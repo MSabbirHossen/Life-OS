@@ -243,7 +243,12 @@ async function run() {
   // 9
   await check('9. missing or publicly known JWT_SECRET blocks token issuance and verification', async () => {
     const validToken = jwt.sign({ id: victim._id }, TEST_JWT_SECRET, { algorithm: 'HS256' });
-    for (const value of [undefined, '', 'super_secret_jwt_key_change_in_production_lifeos_2026']) {
+    for (const value of [
+      undefined,
+      '',
+      'super_secret_jwt_key_change_in_production_lifeos_2026',
+      'your_jwt_secret_key_minimum_32_characters',
+    ]) {
       if (value === undefined) delete process.env.JWT_SECRET;
       else process.env.JWT_SECRET = value;
       try {

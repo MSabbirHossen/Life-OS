@@ -1,9 +1,12 @@
 // Single source of the JWT signing secret. There is deliberately no fallback:
 // signing and verification fail closed when JWT_SECRET is missing or unsafe.
 
-// This value was shipped as a hard-coded fallback and is public in the repository history,
-// so it must never be accepted as a real secret.
-const PUBLICLY_KNOWN_SECRETS = new Set(['super_secret_jwt_key_change_in_production_lifeos_2026']);
+// Values published in this repository (the former hard-coded fallback and the .env.example
+// placeholder) must never be accepted as a real secret.
+const PUBLICLY_KNOWN_SECRETS = new Set([
+  'super_secret_jwt_key_change_in_production_lifeos_2026',
+  'your_jwt_secret_key_minimum_32_characters',
+]);
 
 export const JWT_ALGORITHM = 'HS256';
 
@@ -21,7 +24,7 @@ export const getJwtSecret = () => {
     throw new AuthConfigError('JWT_SECRET is not set');
   }
   if (PUBLICLY_KNOWN_SECRETS.has(secret)) {
-    throw new AuthConfigError('JWT_SECRET uses the publicly known former default value');
+    throw new AuthConfigError('JWT_SECRET uses a publicly known value from this repository');
   }
   return secret;
 };
