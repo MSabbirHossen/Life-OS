@@ -1,9 +1,7 @@
 import jwt from 'jsonwebtoken';
-import { OAuth2Client } from 'google-auth-library';
+import { verifyGoogleIdentity, GoogleAuthError } from '../utils/googleIdentity.js';
 import { User } from '../models/User.js';
 import { getJwtSecret, JWT_ALGORITHM } from '../config/jwt.js';
-
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const generateToken = (id) => {
   return jwt.sign({ id }, getJwtSecret(), {
@@ -118,95 +116,30 @@ export const loginUser = async (req, res) => {
 // @access  Public
 export const googleAuth = async (req, res) => {
   try {
-    const { credential, accessToken, testUser } = req.body;
+    const { credential, accessToken } = req.body || {};
 
-    let payload = null;
-
-    // 1. If accessToken provided via OAuth2 Token Client
-    if (accessToken) {
-      try {
-        const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        });
-        if (userInfoRes.ok) {
-          payload = await userInfoRes.json();
-        } else {
-          console.warn('[Google OAuth2 UserInfo Error]: Status', userInfoRes.status);
-        }
-      } catch (err) {
-        console.warn('[Google OAuth2 UserInfo Fetch Notice]:', err.message);
+    // Only a cryptographically verified Google identity is accepted. Client-supplied emails,
+    // profile objects and unverified token payloads are never trusted.
+    let identity;
+    try {
+      identity = await verifyGoogleIdentity({ credential, accessToken });
+    } catch (err) {
+      if (err instanceof GoogleAuthError) {
+        console.warn('[Google Auth Rejected]:', err.message);
+        return res.status(err.status).json({ message: err.message });
       }
+      throw err;
     }
 
-    // 2. Verify via Google Client ID if available (ID token)
-    if (!payload && credential && process.env.GOOGLE_CLIENT_ID) {
-      try {
-        const ticket = await googleClient.verifyIdToken({
-          idToken: credential,
-          audience: process.env.GOOGLE_CLIENT_ID,
-        });
-        payload = ticket.getPayload();
-      } catch (err) {
-        console.warn('[Google Auth Client Verification Notice]:', err.message);
-      }
-    }
-
-    // 3. Verification fallback via Google's tokeninfo API
-    if (!payload && credential) {
-      try {
-        const response = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${credential}`);
-        if (response.ok) {
-          payload = await response.json();
-        }
-      } catch (err) {
-        console.warn('[Google Tokeninfo Notice]:', err.message);
-      }
-    }
-
-    // 3. Fallback decode for valid JWT payload if direct verification succeeded on client
-    if (!payload && credential && typeof credential === 'string') {
-      try {
-        const parts = credential.split('.');
-        if (parts.length === 3) {
-          const base64Url = parts[1];
-          const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-          const decodedJson = Buffer.from(base64, 'base64').toString('utf8');
-          const parsed = JSON.parse(decodedJson);
-          if (parsed && parsed.email) {
-            payload = parsed;
-          }
-        }
-      } catch (err) {
-        console.warn('[JWT Decode Fallback Notice]:', err.message);
-      }
-    }
-
-    // 4. Developer test payload fallback if no Google credential provided in sandbox
-    if (!payload && testUser && testUser.email) {
-      payload = {
-        sub: testUser.googleId || `test_google_${Date.now()}`,
-        email: testUser.email,
-        name: testUser.name || 'Google User',
-        picture: testUser.avatar || '',
-      };
-    }
-
-    if (!payload || !payload.email) {
-      return res.status(400).json({
-        message: 'Invalid Google credential. Unable to verify user profile.',
-      });
-    }
-
-    const googleId = payload.sub;
-    const email = (payload.email || '').trim().toLowerCase();
+    const googleId = identity.sub;
+    const email = identity.email;
 
     // Extract cleanest possible non-empty name from available sources
     let extractedName = '';
-    if (typeof payload.name === 'string' && payload.name.trim()) {
-      extractedName = payload.name.trim();
-    } else if (typeof payload.given_name === 'string' && payload.given_name.trim()) {
-      const family = typeof payload.family_name === 'string' ? payload.family_name.trim() : '';
-      extractedName = `${payload.given_name.trim()} ${family}`.trim();
+    if (identity.name.trim()) {
+      extractedName = identity.name.trim();
+    } else if (identity.givenName.trim()) {
+      extractedName = `${identity.givenName.trim()} ${identity.familyName.trim()}`.trim();
     } else if (typeof req.body.name === 'string' && req.body.name.trim()) {
       extractedName = req.body.name.trim();
     } else if (email && email.includes('@')) {
@@ -216,12 +149,18 @@ export const googleAuth = async (req, res) => {
       extractedName = 'Google User';
     }
 
-    const picture = payload.picture || '';
+    const picture = identity.picture;
 
-    // Check if user already exists by googleId or email
-    let user = await User.findOne({
-      $or: [{ googleId }, { email }],
-    });
+    // Match by Google subject first; fall back to the (Google-verified) email for linking.
+    let user = await User.findOne({ googleId });
+    if (!user) {
+      user = await User.findOne({ email });
+      if (user && user.googleId && user.googleId !== googleId) {
+        return res.status(409).json({
+          message: 'This email is already linked to a different Google account.',
+        });
+      }
+    }
 
     if (user) {
       // Ensure existing user has a valid, non-empty name and link Google ID
