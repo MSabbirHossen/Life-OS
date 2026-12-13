@@ -3,6 +3,9 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import { User } from './models/User.js';
 import * as authCtrl from './controllers/authController.js';
 
+// Test-only signing secret: the server no longer falls back to a built-in default.
+process.env.JWT_SECRET = 'lifeos-test-only-jwt-secret-not-for-production';
+
 async function runAuthTests() {
   console.log('--- STARTING GOOGLE & EMAIL AUTH TEST SUITE ---');
 

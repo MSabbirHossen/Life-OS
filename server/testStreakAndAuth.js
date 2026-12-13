@@ -13,6 +13,9 @@ import * as dashCtrl from './controllers/dashboardController.js';
 import * as habitsCtrl from './controllers/habitsController.js';
 import { protect } from './middleware/auth.js';
 
+// Test-only signing secret: the server no longer falls back to a built-in default.
+process.env.JWT_SECRET = 'lifeos-test-only-jwt-secret-not-for-production';
+
 const mockRes = () => {
   const res = {};
   res.statusCode = 200;
