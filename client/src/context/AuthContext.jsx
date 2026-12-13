@@ -111,12 +111,12 @@ export const AuthProvider = ({ children }) => {
     return res.data;
   };
 
-  const loginWithGoogle = async (credentialOrParams, testUser = null) => {
+  const loginWithGoogle = async (credentialOrParams) => {
     let payload = {};
     if (typeof credentialOrParams === 'object' && credentialOrParams !== null) {
       payload = credentialOrParams;
     } else {
-      payload = { credential: credentialOrParams, testUser };
+      payload = { credential: credentialOrParams };
     }
     const res = await api.post('/auth/google', payload);
     const { token, ...userData } = res.data;
