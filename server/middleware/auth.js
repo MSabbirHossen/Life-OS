@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { User } from '../models/User.js';
+import { getJwtSecret, JWT_ALGORITHM } from '../config/jwt.js';
 
 export const protect = async (req, res, next) => {
   let token;
@@ -10,12 +11,18 @@ export const protect = async (req, res, next) => {
   ) {
     token = req.headers.authorization.split(' ')[1];
 
+    let secret;
+    try {
+      secret = getJwtSecret();
+    } catch (configError) {
+      // 503, not 401: a server misconfiguration must not make clients discard valid sessions.
+      console.error('[Auth Middleware Config Error]:', configError.reason || configError.message);
+      return res.status(503).json({ message: 'Authentication is temporarily unavailable' });
+    }
+
     let decoded;
     try {
-      decoded = jwt.verify(
-        token,
-        process.env.JWT_SECRET || 'super_secret_jwt_key_change_in_production_lifeos_2026'
-      );
+      decoded = jwt.verify(token, secret, { algorithms: [JWT_ALGORITHM] });
     } catch (jwtError) {
       console.warn('[Auth Middleware Notice]: JWT verification failed -', jwtError.message);
       return res.status(401).json({ message: 'Not authorized, token invalid or expired' });

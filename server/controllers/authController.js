@@ -1,11 +1,13 @@
 import jwt from 'jsonwebtoken';
 import { OAuth2Client } from 'google-auth-library';
 import { User } from '../models/User.js';
+import { getJwtSecret, JWT_ALGORITHM } from '../config/jwt.js';
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'super_secret_jwt_key_change_in_production_lifeos_2026', {
+  return jwt.sign({ id }, getJwtSecret(), {
+    algorithm: JWT_ALGORITHM,
     expiresIn: '3650d',
   });
 };
