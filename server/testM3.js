@@ -8,6 +8,9 @@ import timeTrackerRoutes from './routes/timeTrackerRoutes.js';
 import financeRoutes from './routes/financeRoutes.js';
 import { User } from './models/User.js';
 
+// Test-only signing secret: the server no longer falls back to a built-in default.
+process.env.JWT_SECRET = 'lifeos-test-only-jwt-secret-not-for-production';
+
 const app = express();
 app.use(cors());
 app.use(express.json());
