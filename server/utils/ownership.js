@@ -34,6 +34,18 @@ export const findOwnedDocument = async (Model, value, userId, label) => {
   return doc;
 };
 
+// For optional links that are never populated (e.g. a session's goal): returns the id when it
+// is the caller's document, otherwise undefined so nothing foreign is stored. Missing and foreign
+// ids are treated alike (no existence oracle), and stale links to deleted documents are cleared
+// instead of blocking the edit. Malformed ids still throw 400.
+export const ownedIdOrNone = async (Model, value, userId, label) => {
+  if (isEmptyReference(value)) return undefined;
+  const id = toObjectIdString(value);
+  if (!id) throw new OwnershipError(`Invalid ${label} id`, 400);
+  const doc = await Model.exists({ _id: id, userId });
+  return doc ? doc._id : undefined;
+};
+
 // Validates a list of references; all must belong to the caller. Returns unique ObjectIds.
 export const assertOwnedIds = async (Model, values, userId, label) => {
   if (!Array.isArray(values)) throw new OwnershipError(`Invalid ${label} list`, 400);

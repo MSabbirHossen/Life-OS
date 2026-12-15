@@ -1,6 +1,8 @@
 import { StudySession } from '../models/StudySession.js';
 import { StudyTopic } from '../models/StudyTopic.js';
-import { findOwnedDocument, isEmptyReference, sendOwnershipError } from '../utils/ownership.js';
+import { Goal } from '../models/Goal.js';
+import { Habit } from '../models/Habit.js';
+import { findOwnedDocument, isEmptyReference, ownedIdOrNone, sendOwnershipError } from '../utils/ownership.js';
 
 const TOPIC_FIELDS = 'title subject completedChapters totalChapters status';
 
@@ -54,6 +56,9 @@ export const createStudySession = async (req, res) => {
       return res.status(400).json({ message: 'Subject is required' });
     }
 
+    const ownGoalId = await ownedIdOrNone(Goal, goalId, req.user._id, 'Goal');
+    const ownHabitId = await ownedIdOrNone(Habit, habitId, req.user._id, 'Habit');
+
     const session = await StudySession.create({
       userId: req.user._id,
       date,
@@ -64,8 +69,8 @@ export const createStudySession = async (req, res) => {
       endTime: endTime || '',
       topicId: topicDoc ? topicDoc._id : undefined,
       progressPercent: Number(progressPercent) || 0,
-      goalId: goalId || undefined,
-      habitId: habitId || undefined,
+      goalId: ownGoalId,
+      habitId: ownHabitId,
       notes: notes?.trim() || '',
     });
 
@@ -114,8 +119,8 @@ export const updateStudySession = async (req, res) => {
         : (await findOwnedDocument(StudyTopic, topicId, req.user._id, 'Study topic'))._id;
     }
     if (progressPercent !== undefined) session.progressPercent = Number(progressPercent) || 0;
-    if (goalId !== undefined) session.goalId = goalId || undefined;
-    if (habitId !== undefined) session.habitId = habitId || undefined;
+    if (goalId !== undefined) session.goalId = await ownedIdOrNone(Goal, goalId, req.user._id, 'Goal');
+    if (habitId !== undefined) session.habitId = await ownedIdOrNone(Habit, habitId, req.user._id, 'Habit');
     if (notes !== undefined) session.notes = notes.trim();
 
     await session.save();
@@ -174,6 +179,8 @@ export const createStudyTopic = async (req, res) => {
       ).filter((st) => st.title.length > 0);
     }
 
+    const ownLinkedGoalId = await ownedIdOrNone(Goal, linkedGoalId, req.user._id, 'Goal');
+
     const topic = await StudyTopic.create({
       userId: req.user._id,
       subject: subject.trim(),
@@ -183,12 +190,13 @@ export const createStudyTopic = async (req, res) => {
       completedChapters: completed,
       subtopics: formattedSubtopics,
       targetDate: targetDate || '',
-      linkedGoalId: linkedGoalId || undefined,
+      linkedGoalId: ownLinkedGoalId,
       notes: notes?.trim() || '',
     });
 
     res.status(201).json(topic);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to create study topic' });
   }
 };
@@ -203,7 +211,7 @@ export const updateStudyTopic = async (req, res) => {
     if (subject) topic.subject = subject.trim();
     if (title) topic.title = title.trim();
     if (targetDate !== undefined) topic.targetDate = targetDate;
-    if (linkedGoalId !== undefined) topic.linkedGoalId = linkedGoalId || undefined;
+    if (linkedGoalId !== undefined) topic.linkedGoalId = await ownedIdOrNone(Goal, linkedGoalId, req.user._id, 'Goal');
     if (notes !== undefined) topic.notes = notes.trim();
 
     if (totalChapters !== undefined) {
@@ -235,6 +243,7 @@ export const updateStudyTopic = async (req, res) => {
     await topic.save();
     res.json(topic);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to update study topic' });
   }
 };

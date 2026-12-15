@@ -233,20 +233,44 @@ async function run() {
     expectStatus(notArray, 400);
   });
 
-  await check("7b. session goal/habit and topic goal links cannot point at another user's documents", async () => {
+  await check("7b. session goal/habit and topic goal links never store another user's documents", async () => {
+    // These links are not populated; foreign or missing ids are dropped rather than stored.
     const s1 = await call(study.createStudySession, bob, {
-      body: { date: '2026-12-15', subject: 'x', durationMinutes: 10, goalId: aliceGoalId },
+      body: { date: '2026-12-15', subject: 'x', durationMinutes: 10, goalId: aliceGoalId, habitId: aliceHabitId },
     });
-    expectStatus(s1, 404);
-    const s2 = await call(study.updateStudySession, bob, { params: { id: bobSessionId }, body: { habitId: aliceHabitId } });
-    expectStatus(s2, 404);
+    expectStatus(s1, 201);
+    expect(!s1.json_.goalId && !s1.json_.habitId, 'foreign goal/habit stored on new session');
+    expectNoLeak(s1, 'create');
+    const s2 = await call(study.updateStudySession, bob, { params: { id: bobSessionId }, body: { habitId: aliceHabitId, goalId: aliceGoalId } });
+    expectStatus(s2, 200);
     const t1 = await call(study.createStudyTopic, bob, { body: { subject: 'x', title: 'y', linkedGoalId: aliceGoalId } });
-    expectStatus(t1, 404);
+    expectStatus(t1, 201);
+    expect(!t1.json_.linkedGoalId, 'foreign goal stored on new topic');
     const t2 = await call(study.updateStudyTopic, bob, { params: { id: bobTopicId }, body: { linkedGoalId: aliceGoalId } });
-    expectStatus(t2, 404);
+    expectStatus(t2, 200);
+    expectNoLeak(t2, 'topic update');
     const stored = await StudySession.findById(bobSessionId);
     expect(!stored.habitId && !stored.goalId, 'foreign goal/habit stored on session');
     expect(!(await StudyTopic.findById(bobTopicId)).linkedGoalId, 'foreign goal stored on topic');
+    const bad = await call(study.createStudySession, bob, {
+      body: { date: '2026-12-15', subject: 'x', durationMinutes: 10, goalId: 'not-an-id' },
+    });
+    expectStatus(bad, 400);
+  });
+
+  await check('7c. a stale link to a deleted goal does not block editing', async () => {
+    const goal = await call(goals.createGoal, bob, { body: { title: 'Temporary goal' } });
+    const sess = await call(study.createStudySession, bob, {
+      body: { date: '2026-12-15', subject: 'x', durationMinutes: 10, goalId: goal.json_._id },
+    });
+    expect(String(sess.json_.goalId) === goal.json_._id, 'own goal not linked');
+    await call(goals.deleteGoal, bob, { params: { id: goal.json_._id } });
+    const edit = await call(study.updateStudySession, bob, {
+      params: { id: sess.json_._id },
+      body: { durationMinutes: 15, goalId: goal.json_._id },
+    });
+    expectStatus(edit, 200);
+    expect(edit.json_.durationMinutes === 15 && !edit.json_.goalId, 'stale link not cleared or edit not applied');
   });
 
   // 8
