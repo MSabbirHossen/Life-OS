@@ -15,8 +15,9 @@
       "style": "DARK"
     },
     "SplashScreen": {
-      "launchAutoHide": false,
-      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "launchShowDuration": 4000,
+      "launchFadeOutDuration": 200,
       "backgroundColor": "#0F172A",
       "showSpinner": false
     },

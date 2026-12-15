@@ -61,3 +61,24 @@ test('signing material is ignored by Git', () => {
     assert.ok(gitignore.split('\n').includes(pattern), `${pattern} must be in android/.gitignore`);
   }
 });
+
+test('launcher icon and splash use the Life OS vector mark', async () => {
+  const { readdirSync } = await import('node:fs');
+  const res = new URL('../android/app/src/main/res/', import.meta.url);
+  for (const name of ['ic_launcher', 'ic_launcher_round']) {
+    const icon = read(`android/app/src/main/res/mipmap-anydpi/${name}.xml`);
+    assert.match(icon, /<background android:drawable="@drawable\/ic_launcher_background" \/>/);
+    assert.match(icon, /<foreground android:drawable="@drawable\/ic_launcher_foreground" \/>/);
+    assert.match(icon, /<monochrome android:drawable="@drawable\/ic_launcher_monochrome" \/>/);
+  }
+  const styles = read('android/app/src/main/res/values/styles.xml');
+  assert.match(styles, /windowSplashScreenAnimatedIcon">@drawable\/ic_launcher_foreground/);
+  assert.match(styles, /postSplashScreenTheme">@style\/AppTheme\.NoActionBar/);
+  // No leftover template (Capacitor-branded) bitmaps.
+  const pngs = readdirSync(res, { recursive: true }).filter((f) => String(f).endsWith('.png'));
+  assert.deepEqual(pngs, []);
+  // The splash plugin must hold the launch splash, but never indefinitely.
+  const splash = capConfig.plugins?.SplashScreen;
+  assert.ok(splash.launchShowDuration > 0 && splash.launchShowDuration <= 5000);
+  assert.equal(splash.launchAutoHide, true);
+});
