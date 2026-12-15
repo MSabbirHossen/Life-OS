@@ -1,5 +1,11 @@
 import { StudySession } from '../models/StudySession.js';
 import { StudyTopic } from '../models/StudyTopic.js';
+import { findOwnedDocument, isEmptyReference, sendOwnershipError } from '../utils/ownership.js';
+
+const TOPIC_FIELDS = 'title subject completedChapters totalChapters status';
+
+// Populates the session's topic only when it belongs to the same user.
+const ownTopicPopulate = (userId) => ({ path: 'topicId', select: TOPIC_FIELDS, match: { userId } });
 
 export const getStudySessions = async (req, res) => {
   try {
@@ -15,7 +21,7 @@ export const getStudySessions = async (req, res) => {
     }
 
     const sessions = await StudySession.find(filter)
-      .populate('topicId', 'title subject completedChapters totalChapters status')
+      .populate(ownTopicPopulate(req.user._id))
       .sort({ date: -1, createdAt: -1 });
     res.json(sessions);
   } catch (error) {
@@ -32,14 +38,15 @@ export const createStudySession = async (req, res) => {
     }
 
     let finalSubject = subject?.trim();
-    if (topicId) {
-      const topicDoc = await StudyTopic.findOne({ _id: topicId, userId: req.user._id });
-      if (topicDoc) {
-        if (!finalSubject) finalSubject = topicDoc.subject;
-        if (topicDoc.status === 'backlog') {
-          topicDoc.status = 'in_progress';
-          await topicDoc.save();
-        }
+    let topicDoc = null;
+    if (!isEmptyReference(topicId)) {
+      topicDoc = await findOwnedDocument(StudyTopic, topicId, req.user._id, 'Study topic');
+    }
+    if (topicDoc) {
+      if (!finalSubject) finalSubject = topicDoc.subject;
+      if (topicDoc.status === 'backlog') {
+        topicDoc.status = 'in_progress';
+        await topicDoc.save();
       }
     }
 
@@ -55,16 +62,17 @@ export const createStudySession = async (req, res) => {
       durationMinutes: Number(finalDuration),
       startTime: startTime || '',
       endTime: endTime || '',
-      topicId: topicId || undefined,
+      topicId: topicDoc ? topicDoc._id : undefined,
       progressPercent: Number(progressPercent) || 0,
       goalId: goalId || undefined,
       habitId: habitId || undefined,
       notes: notes?.trim() || '',
     });
 
-    const populated = await StudySession.findById(session._id).populate('topicId', 'title subject completedChapters totalChapters status');
+    const populated = await StudySession.findById(session._id).populate(ownTopicPopulate(req.user._id));
     res.status(201).json(populated);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to log study session' });
   }
 };
@@ -100,16 +108,21 @@ export const updateStudySession = async (req, res) => {
     if (finalDuration !== undefined) session.durationMinutes = Number(finalDuration);
     if (startTime !== undefined) session.startTime = startTime;
     if (endTime !== undefined) session.endTime = endTime;
-    if (topicId !== undefined) session.topicId = topicId || undefined;
+    if (topicId !== undefined) {
+      session.topicId = isEmptyReference(topicId)
+        ? undefined
+        : (await findOwnedDocument(StudyTopic, topicId, req.user._id, 'Study topic'))._id;
+    }
     if (progressPercent !== undefined) session.progressPercent = Number(progressPercent) || 0;
     if (goalId !== undefined) session.goalId = goalId || undefined;
     if (habitId !== undefined) session.habitId = habitId || undefined;
     if (notes !== undefined) session.notes = notes.trim();
 
     await session.save();
-    const populated = await StudySession.findById(session._id).populate('topicId', 'title subject completedChapters totalChapters status');
+    const populated = await StudySession.findById(session._id).populate(ownTopicPopulate(req.user._id));
     res.json(populated);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to update study session' });
   }
 };
