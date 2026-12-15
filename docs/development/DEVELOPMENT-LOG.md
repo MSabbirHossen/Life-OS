@@ -75,3 +75,26 @@ Entry format:
   - The Android toolchain is not installed and the app ID is not confirmed, so there is no native project or APK yet.
   - Secure storage has only been verified in the web build, not on a device.
   - The security fixes (S1, F2, F1, F3) and the CORS fix are committed on local branches only; they are not pushed or deployed.
+
+## 2026-12-15 — Android project, hardening, icon, app shell
+
+- Changed:
+  - Created the Android project with the approved identity (`com.msabbirhossen.lifeos`, "Life OS").
+  - Disabled backup and data transfer, and blocked cleartext traffic.
+  - Added the vector launcher icon and launch splash.
+  - Added the native app shell: bottom tabs, safe areas, back button, keyboard handling, offline banner.
+  - Made sign-in email-only inside the app.
+  - Added retryable load errors to the five beta modules.
+  - Wrote the beta build and install guide.
+- Files: `client/capacitor.config.json`, `client/android/**`, `client/src/**` (see the commits), `client/tests/*.test.mjs`, `docs/mobile/*.md`
+- Checks:
+  - `npm run build`: passed
+  - `npm run lint`: 0 errors, 106 warnings (the existing baseline)
+  - `npm test`: 33/33 passed
+  - `npx cap sync android`: passed
+  - Headless Chrome preview at 393×873: inspected
+  - Gradle: not run (no JDK or SDK installed)
+- Commits: `ff065be`, `ce789a9`, `4f3a32e`, `e51d287`, `6ed4651`, `03fa35a`, `9ad959e`, `97f090f`, `17ce4d2`
+- Remaining issues:
+  - Android toolchain not installed, so no APK and no device testing yet.
+  - The CORS fix and S1 are not deployed.
