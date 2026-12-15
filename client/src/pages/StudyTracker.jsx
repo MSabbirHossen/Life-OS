@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
@@ -75,6 +77,8 @@ export const StudyTracker = ({ selectedDate }) => {
   const [topicNotes, setTopicNotes] = useState('');
   const [savingTopic, setSavingTopic] = useState(false);
 
+  const [loadError, setLoadError] = useState(false);
+
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
@@ -90,8 +94,10 @@ export const StudyTracker = ({ selectedDate }) => {
       setSubjects(subjectsRes.data || []);
       setGoals(goalsRes.data || []);
       setHabits(habitsRes.data || []);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch study data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -546,6 +552,8 @@ export const StudyTracker = ({ selectedDate }) => {
           </div>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
       {/* Top Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">

@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
@@ -83,13 +85,17 @@ export const Journal = ({ selectedDate }) => {
   };
 
   // Fetch Journal Entries
+  const [loadError, setLoadError] = useState(false);
+
   const fetchEntries = async () => {
     setLoading(true);
     try {
       const res = await api.get('/journal');
       setEntries(res.data || []);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch journal entries', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -244,6 +250,8 @@ export const Journal = ({ selectedDate }) => {
           </div>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchEntries()} />}
 
       {/* Guided Reflection Hero Card */}
       {prompt && (

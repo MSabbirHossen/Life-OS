@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
@@ -118,6 +120,8 @@ export const Dashboard = ({ selectedDate }) => {
     }));
   };
 
+  const [loadError, setLoadError] = useState(false);
+
   const fetchDashboardData = useCallback(async (isSilent = false) => {
     const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
     if (!cached && !isSilent) {
@@ -150,8 +154,10 @@ export const Dashboard = ({ selectedDate }) => {
       }
       setTodayFast(fastRes.data?.[0] || null);
       setFastingSummary(fastSummaryRes.data || null);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch dashboard summary', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -326,6 +332,8 @@ export const Dashboard = ({ selectedDate }) => {
           </div>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchDashboardData(true)} />}
 
       {/* 5-Prayer Salah Interactive Pills Strip */}
       <div

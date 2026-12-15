@@ -45,6 +45,11 @@ export const en = {
     grams: 'g',
     calories: 'kcal',
   },
+  loadError: {
+    title: "Couldn't load the latest data",
+    body: 'Check your connection and try again. What you see may be out of date or incomplete.',
+    retry: 'Retry',
+  },
   tabs: {
     label: 'Main',
     home: 'Home',

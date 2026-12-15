@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
@@ -326,6 +328,8 @@ export const FinanceTracker = ({ selectedDate }) => {
   const [transferNotes, setTransferNotes] = useState('');
   const [savingTransfer, setSavingTransfer] = useState(false);
 
+  const [loadError, setLoadError] = useState(false);
+
   const fetchFinanceData = useCallback(async (showLoading = true) => {
     const hasCache = getLocalCache('/finance/transactions');
     if (showLoading && !hasCache) setLoading(true);
@@ -349,8 +353,10 @@ export const FinanceTracker = ({ selectedDate }) => {
 
       setTransactions(txData);
       setSummary(sumData);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch finance data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -733,6 +739,8 @@ export const FinanceTracker = ({ selectedDate }) => {
           </div>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchFinanceData(false)} />}
 
       {/* Top Summary Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">

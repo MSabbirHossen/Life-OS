@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
@@ -129,6 +131,8 @@ export const HabitsTracker = ({ selectedDate }) => {
     );
   };
 
+  const [loadError, setLoadError] = useState(false);
+
   const fetchData = useCallback(async (showLoading = true) => {
     const hasCache = getLocalCache(`/habits?date=${activeDate}`);
     if (showLoading && !hasCache) setLoading(true);
@@ -161,8 +165,10 @@ export const HabitsTracker = ({ selectedDate }) => {
       if (heatmapRes.data?.lifetimeStats) {
         setServerLifetimeStats(heatmapRes.data.lifetimeStats);
       }
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch habits data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -573,6 +579,8 @@ export const HabitsTracker = ({ selectedDate }) => {
           </Button>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
       {/* Top Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
