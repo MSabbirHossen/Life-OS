@@ -1,6 +1,9 @@
 import 'dotenv/config';
+import { assertLocalTestServer } from './testHelpers/testDatabase.js';
 
 const run = async () => {
+  // Writes test users and data: only against a local server on a local database.
+  await assertLocalTestServer('http://localhost:5000/api');
   try {
     console.log('--- Health Tracker & Calorie Math Verification ---');
 
