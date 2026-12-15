@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { Logo } from './Logo';
+import { useBackHandler } from '../hooks/useBackHandler';
 import {
   LayoutDashboard,
   BookOpen,
@@ -25,6 +26,7 @@ import {
 
 export const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen }) => {
   const { t, isRTL } = useLanguage();
+  useBackHandler(isMobileOpen, () => setIsMobileOpen(false));
 
   const navigationGroups = [
     {
@@ -80,7 +82,7 @@ export const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobile
       )}
 
       <aside
-        className={`fixed top-0 bottom-0 left-0 rtl:left-auto rtl:right-0 z-40 bg-surface border-r rtl:border-r-0 rtl:border-l border-theme transition-all duration-300 flex flex-col ${
+        className={`app-sidebar fixed top-0 bottom-0 left-0 rtl:left-auto rtl:right-0 z-40 bg-surface border-r rtl:border-r-0 rtl:border-l border-theme transition-all duration-300 flex flex-col ${
           isCollapsed ? 'w-64 max-w-[85vw] lg:w-20' : 'w-64 max-w-[85vw]'
         } ${
           isMobileOpen

@@ -783,3 +783,90 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 
 
 
+
+/* ==========================================================================
+   Android app layout
+   Active only when <html> has .native-layout (set in main.jsx inside the
+   Capacitor app). Browsers never get this class, so the web layout is
+   unchanged. Capacitor injects --safe-area-inset-* (SystemBars
+   insetsHandling: "css"); env() is the fallback.
+   ========================================================================== */
+:root {
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --tab-bar-height: 4rem;
+}
+
+.native-layout body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Status bar: header and drawer start below it. */
+.native-layout .app-header {
+  height: calc(4rem + var(--safe-top));
+  padding-top: var(--safe-top);
+  padding-left: max(0.75rem, var(--safe-left));
+  padding-right: max(0.75rem, var(--safe-right));
+}
+
+.native-layout .app-sidebar {
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+.native-layout .auth-screen {
+  padding-top: calc(var(--safe-top) + 0.75rem);
+  padding-bottom: calc(var(--safe-bottom) + 0.75rem);
+}
+
+.native-layout .modal-overlay {
+  padding-top: calc(var(--safe-top) + 0.5rem);
+  padding-bottom: calc(var(--safe-bottom) + 0.5rem);
+}
+
+.native-layout .swal2-container {
+  padding-top: calc(var(--safe-top) + 0.625em) !important;
+  padding-bottom: calc(var(--safe-bottom) + 0.625em) !important;
+}
+
+/* Bottom tab bar, above the gesture / navigation bar. */
+.mobile-tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
+}
+
+@media (max-width: 1023.98px) {
+  .native-layout .app-main {
+    padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 1rem);
+  }
+
+  /* While typing, the keyboard replaces the tab bar. */
+  .native-layout.keyboard-open .mobile-tab-bar {
+    display: none;
+  }
+
+  .native-layout.keyboard-open .app-main {
+    padding-bottom: 1rem;
+  }
+
+  /* Comfortable touch targets for the header's icon buttons. */
+  .native-layout .app-header > div > button:first-child {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

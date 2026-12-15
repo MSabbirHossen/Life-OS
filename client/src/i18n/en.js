@@ -45,6 +45,18 @@ export const en = {
     grams: 'g',
     calories: 'kcal',
   },
+  tabs: {
+    label: 'Main',
+    home: 'Home',
+    habits: 'Habits',
+    journal: 'Journal',
+    study: 'Study',
+    finance: 'Finance',
+  },
+  offline: {
+    title: "You're offline",
+    body: 'Showing saved data where available. Changes need a connection.',
+  },
   nav: {
     dashboard: 'Dashboard',
     habits: 'Habits Tracker',

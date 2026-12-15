@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { useBackHandler } from '../hooks/useBackHandler';
 
 export const Modal = ({
   isOpen,
@@ -23,13 +24,15 @@ export const Modal = ({
     };
   }, [isOpen, onClose]);
 
+  useBackHandler(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const normalizedMaxWidth = maxWidth.startsWith('max-w-') ? maxWidth : `max-w-${maxWidth}`;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/60 transition-opacity animate-in fade-in duration-150"
+      className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/60 transition-opacity animate-in fade-in duration-150"
       onClick={onClose}
     >
       <div

@@ -8,6 +8,10 @@ import { Header } from './components/Header';
 import { GuestBanner } from './components/GuestBanner';
 import { getFormattedDate } from './utils/dateHelpers';
 import { LoadingScreen } from './components/LoadingScreen';
+import { NativeShell } from './components/NativeShell';
+import { MobileTabBar } from './components/MobileTabBar';
+import { OfflineBanner } from './components/OfflineBanner';
+import { isNativeApp, hasNativeLayout } from './utils/platform';
 
 // Lazy-loaded Pages (code-split per route for ultra-fast initial bundle load)
 const Auth = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Auth || m.default })));
@@ -55,11 +59,13 @@ const Layout = ({ children, selectedDate, setSelectedDate }) => {
           selectedDate={selectedDate}
           setSelectedDate={setSelectedDate}
         />
-        <main className="flex-1 p-2.5 sm:p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+        <main className="app-main flex-1 p-2.5 sm:p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
+          {hasNativeLayout && <OfflineBanner />}
           {!user && <GuestBanner />}
           {children}
         </main>
       </div>
+      {hasNativeLayout && <MobileTabBar />}
     </div>
   );
 };
@@ -101,6 +107,7 @@ export function App() {
       <AuthProvider>
         <LanguageProvider>
           <Router>
+            {isNativeApp && <NativeShell />}
             <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 {/* Auth Routes */}

@@ -93,7 +93,7 @@ export const Header = ({ onOpenMobileMenu, selectedDate, setSelectedDate }) => {
   const isToday = currentDate === getFormattedDate();
 
   return (
-    <header className="h-16 solid-header bg-surface px-3 sm:px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30 card-shadow gap-2">
+    <header className="app-header h-16 solid-header bg-surface px-3 sm:px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30 card-shadow gap-2">
       {/* Left: Mobile Menu & Date Control Pill */}
       <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
         <button
