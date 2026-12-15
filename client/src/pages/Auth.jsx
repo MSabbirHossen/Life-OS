@@ -7,6 +7,8 @@ import { Sparkles, Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { isNativeApp, hasNativeLayout } from '../utils/platform';
 
 // Official Google 'G' Logo SVG
 const GoogleIcon = () => (
@@ -106,7 +108,10 @@ export const Auth = () => {
   const tokenClientRef = useRef(null);
   const isGoogleIdInitializedRef = useRef(false);
 
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  // Google's web sign-in cannot run inside the Android WebView (embedded
+  // browsers are blocked by Google), so the app offers email and password only.
+  const showGoogleSignIn = !isNativeApp;
+  const googleClientId = showGoogleSignIn ? import.meta.env.VITE_GOOGLE_CLIENT_ID : undefined;
 
   // Real-time password strength calculation
   const pwdStrength = useMemo(() => evaluatePasswordStrength(password), [password]);
@@ -317,7 +322,7 @@ export const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-3 sm:p-6 bg-bg relative overflow-hidden">
+    <div className="auth-screen min-h-screen flex items-center justify-center p-3 sm:p-6 bg-bg relative overflow-hidden">
       {/* Ambient background glow */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -332,7 +337,11 @@ export const Auth = () => {
             {isLogin ? t('auth.welcomeBack') : t('auth.signUpTitle')}
           </h1>
           <p className="text-xs sm:text-sm text-secondary mt-1 font-medium">
-            {isLogin ? t('auth.signInSubtitle') : t('auth.signUpSubtitle')}
+            {isLogin
+              ? showGoogleSignIn
+                ? t('auth.signInSubtitle')
+                : t('auth.signInSubtitleEmail', 'Sign in with your email and password')
+              : t('auth.signUpSubtitle')}
           </p>
         </div>
 
@@ -366,6 +375,8 @@ export const Auth = () => {
           </button>
         </div>
 
+        {hasNativeLayout && <OfflineBanner />}
+
         {error && (
           <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
@@ -373,50 +384,54 @@ export const Auth = () => {
           </div>
         )}
 
-        {/* --- GOOGLE AUTHENTICATION SECTION --- */}
-        <div className="space-y-3">
-          {/* Primary High-Visibility "Continue with Google" Button */}
-          <button
-            type="button"
-            id="google-auth-button"
-            onClick={handleGoogleClick}
-            disabled={googleLoading}
-            aria-label={t('auth.googleSignIn')}
-            className="w-full h-12 flex items-center justify-center gap-3.5 px-5 rounded-2xl bg-surface hover:bg-subtle active:scale-[0.99] border-2 border-theme hover:border-indigo-500/50 dark:hover:border-indigo-400/50 text-primary font-semibold text-sm sm:text-base transition-all duration-200 card-shadow hover:shadow-md hover:shadow-indigo-500/10 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-          >
-            {/* Ambient hover glow gradient */}
-            <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/[0.04] via-purple-500/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+        {showGoogleSignIn && (
+          <>
+            {/* --- GOOGLE AUTHENTICATION SECTION --- */}
+            <div className="space-y-3">
+              {/* Primary High-Visibility "Continue with Google" Button */}
+              <button
+                type="button"
+                id="google-auth-button"
+                onClick={handleGoogleClick}
+                disabled={googleLoading}
+                aria-label={t('auth.googleSignIn')}
+                className="w-full h-12 flex items-center justify-center gap-3.5 px-5 rounded-2xl bg-surface hover:bg-subtle active:scale-[0.99] border-2 border-theme hover:border-indigo-500/50 dark:hover:border-indigo-400/50 text-primary font-semibold text-sm sm:text-base transition-all duration-200 card-shadow hover:shadow-md hover:shadow-indigo-500/10 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                {/* Ambient hover glow gradient */}
+                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/[0.04] via-purple-500/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-            {googleLoading ? (
-              <Logo size="xs" loading={true} />
-            ) : (
-              <div className="shrink-0 transition-transform duration-200 group-hover:scale-110">
-                <GoogleIcon />
-              </div>
-            )}
+                {googleLoading ? (
+                  <Logo size="xs" loading={true} />
+                ) : (
+                  <div className="shrink-0 transition-transform duration-200 group-hover:scale-110">
+                    <GoogleIcon />
+                  </div>
+                )}
 
-            <span className="font-semibold tracking-tight text-primary">
-              {googleLoading
-                ? 'Connecting to Google...'
-                : t('auth.googleSignIn')}
-            </span>
-          </button>
+                <span className="font-semibold tracking-tight text-primary">
+                  {googleLoading
+                    ? 'Connecting to Google...'
+                    : t('auth.googleSignIn')}
+                </span>
+              </button>
 
-          {/* Hidden GSI container for background service initialization */}
-          <div
-            ref={googleBtnContainerRef}
-            aria-hidden="true"
-            className="hidden"
-          />
-        </div>
+              {/* Hidden GSI container for background service initialization */}
+              <div
+                ref={googleBtnContainerRef}
+                aria-hidden="true"
+                className="hidden"
+              />
+            </div>
 
-        {/* Divider */}
-        <div className="relative my-5 flex items-center justify-center">
-          <div className="w-full border-t border-theme" />
-          <span className="absolute bg-surface px-3 text-[11px] font-bold text-secondary uppercase tracking-wider">
-            or continue with email
-          </span>
-        </div>
+            {/* Divider */}
+            <div className="relative my-5 flex items-center justify-center">
+              <div className="w-full border-t border-theme" />
+              <span className="absolute bg-surface px-3 text-[11px] font-bold text-secondary uppercase tracking-wider">
+                or continue with email
+              </span>
+            </div>
+          </>
+        )}
 
         {/* --- EMAIL & PASSWORD FORM --- */}
         <form onSubmit={handleSubmit} className="space-y-4">

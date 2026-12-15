@@ -945,6 +945,7 @@ export const en = {
   auth: {
     welcomeBack: 'Welcome back to Life OS',
     signInSubtitle: 'Enter your credentials or use Google Single Sign-On',
+    signInSubtitleEmail: 'Sign in with your email and password',
     signUpTitle: 'Create your Life OS account',
     signUpSubtitle: 'Take control of your habits, health, focus, and spiritual life',
     email: 'Email Address',
