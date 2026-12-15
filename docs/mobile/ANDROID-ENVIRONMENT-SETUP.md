@@ -2,7 +2,7 @@
 
 What this Mac needs to build and install the Life OS Android beta, and how to check it. The versions come from the installed Capacitor 9.2.0 Android template (`client/node_modules/@capacitor/cli/assets/android-template.tar.gz`), not from memory.
 
-Last checked: 2026-12-15 (Asia/Riyadh).
+Last checked: 2026-12-15 16:17 (Asia/Riyadh). The toolchain was still not installed.
 
 ## 1. Required versions
 
@@ -68,21 +68,23 @@ sdkmanager --list_installed | grep -E "platforms;android-37|build-tools|platform
 
 ## 5. What happens after setup
 
-When the toolchain is installed and you have confirmed the app ID, the project steps are:
+The native project already exists at `client/android/`, with the approved app ID `com.msabbirhossen.lifeos`. It was created on 2026-12-15 with `npx cap add android`, which doesn't need the SDK. These settings are already in place:
+- Backup is off: `allowBackup="false"`, `fullBackupContent="false"`, and data extraction rules that exclude everything.
+- Cleartext traffic is blocked.
+- The `https` Android scheme is used, so the WebView origin is `https://localhost`.
+- Only the Internet permission is requested.
+- The launcher icon and splash use the vector Life OS mark.
+
+When the toolchain is installed, build and install by following `ANDROID-BETA-RELEASE.md`. In short:
 
 ```sh
 cd client
-npm run build
-npx cap add android        # one time only: creates client/android/
-npx cap sync android
+npm run build && npx cap sync android
 cd android && ./gradlew assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Native settings to apply when `client/android/` is created:
-- Set `android:allowBackup="false"`. The template sets it to `true`. A session restored from a backup could not be decrypted on a new device anyway; the app treats that as being logged out.
-- Use the `https` Android scheme, so the app's WebView origin is `https://localhost`, which the server's CORS fix allows.
-- Add only the Internet permission. Capacitor adds it by default.
+On the first build, Gradle downloads itself (9.8.2) and the Android Gradle Plugin (9.4.1), and it writes `client/android/local.properties` with your SDK path. That file is gitignored.
 
 ## 6. Troubleshooting
 
