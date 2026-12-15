@@ -1,0 +1,27 @@
+{
+  "appId": "com.msabbirhossen.lifeos",
+  "appName": "Life OS",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchAutoHide": false,
+      "launchShowDuration": 0,
+      "backgroundColor": "#0F172A",
+      "showSpinner": false
+    },
+    "Keyboard": {
+      "resizeOnFullScreen": true
+    }
+  }
+}
