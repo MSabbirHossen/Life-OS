@@ -2,7 +2,7 @@
 
 **Goal:** by 2026-12-31 (Asia/Riyadh), have an installable Life OS Android beta running on the owner's Redmi Note 11 Pro.
 
-**Last updated:** 2026-12-15 16:17 (Asia/Riyadh)
+**Last updated:** 2026-12-15 16:30 (Asia/Riyadh)
 
 **Statuses:**
 - NOT STARTED.
@@ -11,7 +11,7 @@
 - COMPLETE (code committed locally and checked with the commands listed; not run on a device).
 - VERIFIED (checked on the Redmi or in production).
 
-Nothing has been pushed, merged or deployed by Claude. Every branch below is local unless marked otherwise. **Nothing has been verified on a device yet.**
+With the owner's authorization, Claude pushed, merged and triggered deployment of the CORS fix only (PR #1). Nothing else has been pushed, merged or deployed. Every other branch below is local unless marked otherwise. **Nothing has been verified on a device yet.**
 
 ## Approved application identity
 
@@ -55,7 +55,7 @@ Gradle 9.8.2 and AGP 9.4.1 download automatically on the first build. Install st
 | F2 authorization fix | `hotfix/cross-user-references` (`21efa99`) | COMPLETE | `node testCrossUserReferences.js`: 14/14 on the fix; 10 fail on `main` | Approve push and PR; deploy after S1 |
 | F1 remove production demo seeding | `hotfix/remove-demo-seed` (`c6a275b`) | COMPLETE | `node testNoDemoSeed.js`: 6/6 on the fix; 6/6 fail on `main` | Approve push and PR; then the read-only Atlas checks and demo account removal |
 | F3 test database isolation | `fix/test-db-isolation` (`481d45e`, stacked on S1) | COMPLETE | `node testTestDbGuard.js`: 8/8 | Approve push and PR after S1 merges |
-| CORS for the Android app | `fix/cors-capacitor-origins` (`27395b5`) | COMPLETE, **not deployed** | `node testCorsOrigins.js`: 9/9 on the fix; 2 fail on `main`. The production preflight from the app origins returns 500. | Approve push, PR and deploy. **The app cannot sign in until this is live.** |
+| CORS for the Android app | `fix/cors-capacitor-origins` (`27395b5`), PR #1, merged to `main` as `6987f0b` | MERGED; **production API not updated** | Branch: `testCorsOrigins.js` 9/9 (main 7/9). Vercel production deployment `8568486494` of `6987f0b` succeeded (2026-12-15 16:23), but in the `sabb1rhossen` Vercel scope. At 16:30, `lifeosserver.vercel.app` still returned 500 for both app origins; the website origin still returned 204. | Redeploy `main` at `6987f0b` in the Vercel project that serves `lifeosserver.vercel.app` (earlier production deployments came from the `ms-hossen-s-projects` scope, last on 2026-09-29), or point the domain at the project that deploys from GitHub. **The app cannot sign in until this is live.** |
 
 ## P1: Android platform (`feature/mobile-v1`)
 
@@ -108,7 +108,7 @@ Run in `client/` after the last commit (`17ce4d2`):
 ## Remaining blockers and owner actions, in order
 
 1. **Deploy S1.** Set the Vercel environment variables, then merge and deploy.
-2. **Approve the push, PR and deploy of `fix/cors-capacitor-origins`.** The app cannot reach the API until it is live. Also approve pushes and PRs for F2, F1 and F3.
+2. **Redeploy the API project that serves `lifeosserver.vercel.app`** from `main` at `6987f0b`. The CORS fix is merged, but that project didn't deploy it. Also approve pushes and PRs for F2, F1 and F3.
 3. **Install JDK 21 and Android Studio with SDK 37** (`ANDROID-ENVIRONMENT-SETUP.md`, section 2), then tell Claude. Claude will then run the Gradle build and report the APK path and size.
 4. **On the Redmi:** enable USB debugging and Install via USB, then connect it by USB.
 5. Then: install the APK and run the 14 checks in `ANDROID-BETA-RELEASE.md`, section 4.
