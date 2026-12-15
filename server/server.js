@@ -54,7 +54,12 @@ const defaultAllowedOrigins = [
   'http://127.0.0.1:3000',
 ];
 
-const allAllowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...configuredOrigins]));
+// Origins of the Capacitor mobile app's WebView: Android (androidScheme https) and iOS.
+const nativeAppOrigins = ['https://localhost', 'capacitor://localhost'];
+
+const allAllowedOrigins = Array.from(
+  new Set([...defaultAllowedOrigins, ...nativeAppOrigins, ...configuredOrigins])
+);
 
 app.use(
   cors({
