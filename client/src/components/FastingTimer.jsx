@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from './Card';
 import { Button } from './Button';
 import { Badge } from './Badge';
+import tokenStore from '../utils/authToken';
 import { useLanguage } from '../context/LanguageContext';
 import {
   Clock,
@@ -150,7 +151,7 @@ export const FastingTimer = ({
 
     // Cross-device periodic sync every 20 seconds
     const syncInterval = setInterval(() => {
-      if (localStorage.getItem('lifeos_token')) {
+      if (tokenStore.hasToken()) {
         fetchFastingData().then((res) => {
           if (res?.activeState) setFastingState(res.activeState);
           if (res?.stats) setFastingStats(res.stats);
