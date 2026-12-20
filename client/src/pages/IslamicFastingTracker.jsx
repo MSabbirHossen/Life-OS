@@ -46,8 +46,8 @@ const FAST_CATEGORIES = [
     desc: 'Obligatory month of fasting',
     virtue: 'Pillar of Islam · Immense Reward',
     colorClasses: {
-      active: 'border-emerald-500/80 bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 ring-1 ring-emerald-500/40 shadow-sm shadow-emerald-500/10',
-      iconBox: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30',
+      active: 'border-emerald-500/80 bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 ring-1 ring-emerald-500/40 ',
+      iconBox: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ',
       hover: 'hover:border-emerald-500/50 hover:bg-emerald-500/5 hover:shadow-emerald-500/10',
       badge: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 font-bold',
       pill: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/35 font-bold',
@@ -65,8 +65,8 @@ const FAST_CATEGORIES = [
     desc: 'Weekly prophetic Sunnah practice',
     virtue: 'Deeds presented to Allah (Tirmidhi)',
     colorClasses: {
-      active: 'border-amber-500/80 bg-amber-500/15 text-amber-950 dark:text-amber-300 ring-1 ring-amber-500/40 shadow-sm shadow-amber-500/10',
-      iconBox: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30',
+      active: 'border-amber-500/80 bg-amber-500/15 text-amber-950 dark:text-amber-300 ring-1 ring-amber-500/40 ',
+      iconBox: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 ',
       hover: 'hover:border-amber-500/50 hover:bg-amber-500/5 hover:shadow-amber-500/10',
       badge: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/40 font-bold',
       pill: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/35 font-bold',
@@ -103,8 +103,8 @@ const FAST_CATEGORIES = [
     desc: 'Virtuous fasts following Ramadan',
     virtue: 'Reward of a full year (Muslim)',
     colorClasses: {
-      active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 shadow-sm shadow-sky-500/10',
-      iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 border border-sky-500/30',
+      active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 ',
+      iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 ',
       hover: 'hover:border-sky-500/50 hover:bg-sky-500/5 hover:shadow-sky-500/10',
       badge: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/40 font-bold',
       pill: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/35 font-bold',
@@ -122,8 +122,8 @@ const FAST_CATEGORIES = [
     desc: '9th & 10th of Muharram',
     virtue: 'Expiates previous year sins',
     colorClasses: {
-      active: 'border-purple-500/80 bg-purple-500/15 text-purple-950 dark:text-purple-300 ring-1 ring-purple-500/40 shadow-sm shadow-purple-500/10',
-      iconBox: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 border border-purple-500/30',
+      active: 'border-purple-500/80 bg-purple-500/15 text-purple-950 dark:text-purple-300 ring-1 ring-purple-500/40 ',
+      iconBox: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 ',
       hover: 'hover:border-purple-500/50 hover:bg-purple-500/5 hover:shadow-purple-500/10',
       badge: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/40 font-bold',
       pill: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/35 font-bold',
@@ -141,8 +141,8 @@ const FAST_CATEGORIES = [
     desc: '9th of Dhul Hijjah',
     virtue: 'Expels 2 years of sins (Muslim)',
     colorClasses: {
-      active: 'border-rose-500/80 bg-rose-500/15 text-rose-950 dark:text-rose-300 ring-1 ring-rose-500/40 shadow-sm shadow-rose-500/10',
-      iconBox: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30',
+      active: 'border-rose-500/80 bg-rose-500/15 text-rose-950 dark:text-rose-300 ring-1 ring-rose-500/40 ',
+      iconBox: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ',
       hover: 'hover:border-rose-500/50 hover:bg-rose-500/5 hover:shadow-rose-500/10',
       badge: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/40 font-bold',
       pill: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/35 font-bold',
@@ -179,8 +179,8 @@ const FAST_CATEGORIES = [
     desc: 'Spiritual vow / fulfillment of pledge',
     virtue: 'Fulfill sworn spiritual covenant',
     colorClasses: {
-      active: 'border-orange-500/80 bg-orange-500/15 text-orange-950 dark:text-orange-300 ring-1 ring-orange-500/40 shadow-sm shadow-orange-500/10',
-      iconBox: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/30',
+      active: 'border-orange-500/80 bg-orange-500/15 text-orange-950 dark:text-orange-300 ring-1 ring-orange-500/40 ',
+      iconBox: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 ',
       hover: 'hover:border-orange-500/50 hover:bg-orange-500/5 hover:shadow-orange-500/10',
       badge: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/40 font-bold',
       pill: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/35 font-bold',
@@ -198,8 +198,8 @@ const FAST_CATEGORIES = [
     desc: 'General voluntary fasting for reward',
     virtue: 'Draw closer to Allah (Hadith Qudsi)',
     colorClasses: {
-      active: 'border-teal-500/80 bg-teal-500/15 text-teal-950 dark:text-teal-300 ring-1 ring-teal-500/40 shadow-sm shadow-teal-500/10',
-      iconBox: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border border-teal-500/30',
+      active: 'border-teal-500/80 bg-teal-500/15 text-teal-950 dark:text-teal-300 ring-1 ring-teal-500/40 ',
+      iconBox: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 ',
       hover: 'hover:border-teal-500/50 hover:bg-teal-500/5 hover:shadow-teal-500/10',
       badge: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/40 font-bold',
       pill: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/35 font-bold',
@@ -216,8 +216,8 @@ const FAST_STATUSES = [
     defaultLabel: 'Completed (Full Fast)',
     icon: CheckCircle2,
     activeClass:
-      'bg-gradient-to-r from-emerald-600 to-teal-600 text-white border-emerald-500 shadow-md shadow-emerald-500/20 ring-2 ring-emerald-500/30 scale-102',
-    inactiveClass: 'bg-subtle/80 hover:bg-surface text-secondary hover:text-primary border-theme',
+      'bg-[var(--color-success)] text-white border-emerald-500 ',
+    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
   {
     value: 'fasting',
@@ -225,8 +225,8 @@ const FAST_STATUSES = [
     defaultLabel: 'Fasting (In Progress)',
     icon: Moon,
     activeClass:
-      'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-amber-500 shadow-md shadow-amber-500/20 ring-2 ring-amber-500/30 scale-102',
-    inactiveClass: 'bg-subtle/80 hover:bg-surface text-secondary hover:text-primary border-theme',
+      'bg-[var(--color-warning)] text-white border-amber-500 ',
+    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
   {
     value: 'broken',
@@ -234,8 +234,8 @@ const FAST_STATUSES = [
     defaultLabel: 'Exempt / Broken',
     icon: Minus,
     activeClass:
-      'bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-500 shadow-md shadow-rose-500/20 ring-2 ring-rose-500/30 scale-102',
-    inactiveClass: 'bg-subtle/80 hover:bg-surface text-secondary hover:text-primary border-theme',
+      'bg-[var(--color-danger)] text-white border-rose-500 ',
+    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
 ];
 
@@ -519,7 +519,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         <Tile tone="teal" title={t('deen.fastToday', 'Today')} className="col-span-2 lg:row-span-2">
           <div className="flex items-center gap-3">
             <span
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
+              className={`w-14 h-14 rounded-[22px] flex items-center justify-center shrink-0 ${
                 todayStatus === 'completed' ? 'bg-[#0F7A6B] text-white' : todayStatus === 'fasting' ? 'bg-[#F0A85A] text-[#3A1E05]' : 'bg-surface text-[#0F7A6B]'
               }`}
               aria-hidden="true"
@@ -638,21 +638,17 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 key={cat.id}
                 type="button"
                 onClick={() => handleOpenCreateFastModal(cat.id)}
-                className={`relative overflow-hidden p-4 rounded-[22px] bg-surface card-shadow text-start flex flex-col justify-between space-y-2.5 group cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${theme.borderGlow} ${theme.hover}`}
+                className={`relative overflow-hidden p-4 rounded-[22px] bg-surface card-shadow text-start flex flex-col justify-between space-y-2.5 group cursor-pointer transition-all duration-200 hover:bg-[var(--color-surface-hover)]`}
               >
-                {/* Subtle Card Background Glow */}
-                <div
-                  className={`absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl ${theme.gradient} rounded-full blur-xl pointer-events-none group-hover:scale-125 transition-transform duration-500`}
-                />
 
                 <div className="relative z-10 flex items-start justify-between gap-2 w-full">
                   <div
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-200 group-hover:scale-105 shadow-xs ${theme.iconBox}`}
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200 ${theme.iconBox}`}
                   >
                     <IconComponent className="w-4 h-4" />
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold border transition-all ${theme.badge}`}
+                    className={`px-2 py-0.5 rounded-full text-xs font-extrabold border transition-all ${theme.badge}`}
                   >
                     {count} {count === 1 ? 'done' : 'done'}
                   </span>
@@ -665,11 +661,11 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                     </span>
                     <ArrowRight className="w-3 h-3 text-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                   </div>
-                  <span className="text-[11px] text-secondary block line-clamp-1">
+                  <span className="text-[13px] text-secondary block line-clamp-1">
                     {cat.desc}
                   </span>
                   {cat.virtue && (
-                    <span className={`inline-block text-[9px] font-semibold px-1.5 py-0.5 rounded border mt-0.5 ${theme.pill}`}>
+                    <span className={`inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded border mt-0.5 ${theme.pill}`}>
                       {cat.virtue}
                     </span>
                   )}
@@ -700,7 +696,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 key={flt.id}
                 type="button"
                 onClick={() => setFastFilter(flt.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all duration-150 cursor-pointer border flex items-center gap-1.5 shrink-0 ${fastFilter === flt.id
+                className={`px-3 py-1.5 text-xs font-bold rounded-2xl transition-all duration-150 cursor-pointer border flex items-center gap-1.5 shrink-0 ${fastFilter === flt.id
                   ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-sm shadow-accent/20'
                   : 'bg-surface text-secondary hover:text-primary hover:bg-subtle border-theme'
                   }`}
@@ -708,7 +704,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 <span>{flt.label}</span>
                 {flt.count > 0 && (
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${fastFilter === flt.id ? 'bg-white/20 text-white' : 'bg-subtle text-secondary border border-theme'
+                    className={`text-xs px-1.5 py-0.2 rounded-full font-extrabold ${fastFilter === flt.id ? 'bg-white/20 text-white' : 'bg-subtle text-secondary '
                       }`}
                   >
                     {flt.count}
@@ -720,8 +716,8 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         }
       >
         {filteredFasts.length === 0 ? (
-          <div className="p-8 sm:p-12 rounded-2xl bg-subtle/40 border border-theme text-center flex flex-col items-center justify-center mt-2">
-            <div className="w-16 h-16 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center mb-3.5 shadow-xs">
+          <div className="p-8 sm:p-12 rounded-[22px] bg-subtle/40 text-center flex flex-col items-center justify-center mt-2">
+            <div className="w-16 h-16 rounded-[28px] bg-amber-500/10 text-amber-500 flex items-center justify-center mb-3.5">
               <Moon className="w-8 h-8" />
             </div>
             <h4 className="text-base font-bold text-primary mb-1">
@@ -752,12 +748,12 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               return (
                 <div
                   key={fast._id}
-                  className="p-4.5 rounded-2xl bg-surface/95 border border-theme hover:border-theme-strong hover:shadow-lg transition-all duration-200 flex flex-col justify-between space-y-3 relative group"
+                  className="p-5 rounded-[22px] bg-surface card-shadow transition-all duration-200 flex flex-col justify-between space-y-3 relative group"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3.5 min-w-0">
                       <div
-                        className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform ${theme.iconBox}`}
+                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${theme.iconBox}`}
                       >
                         <IconComp className="w-5 h-5" />
                       </div>
@@ -790,14 +786,14 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                   </div>
 
                   {fast.notes && (
-                    <p className="text-xs text-secondary italic line-clamp-2 bg-subtle/80 p-3 rounded-xl border border-theme/60">
+                    <p className="text-xs text-secondary italic line-clamp-2 bg-subtle/80 p-3 rounded-2xl /60">
                       "{fast.notes}"
                     </p>
                   )}
 
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-theme/40 text-xs">
                     {(fast.suhoorTime || fast.iftarTime) ? (
-                      <div className="flex items-center gap-3 text-[11px] text-muted flex-wrap">
+                      <div className="flex items-center gap-3 text-[13px] text-muted flex-wrap">
                         {fast.suhoorTime && (
                           <span className="flex items-center gap-1 font-medium">
                             <Sunrise className="w-3.5 h-3.5 text-amber-500" /> {fast.suhoorTime}
@@ -810,14 +806,14 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                         )}
                       </div>
                     ) : (
-                      <span className="text-[11px] text-muted">{cat.desc}</span>
+                      <span className="text-[13px] text-muted">{cat.desc}</span>
                     )}
 
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => handleEditFast(fast)}
-                        className="p-1.5 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                         title="Edit fast"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -825,7 +821,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                       <button
                         type="button"
                         onClick={() => handleDeleteFast(fast._id)}
-                        className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         title="Delete fast log"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -863,8 +859,8 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
           {/* Main 2-Column Responsive Layout */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
             {/* Left Column: Date, Status, Times & Reflection */}
-            <div className="space-y-3.5 p-3.5 rounded-2xl bg-subtle border border-theme">
-              <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider block">
+            <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle">
+              <span className="text-[13px] font-extrabold text-secondary block">
                 1. Fasting Details
               </span>
 
@@ -875,7 +871,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               />
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1.5">
                   {t('islamic.fastStatus', 'Fast Status')}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
@@ -888,7 +884,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                         key={st.value}
                         type="button"
                         onClick={() => setFastStatus(st.value)}
-                        className={`py-2 px-2 text-xs font-bold rounded-xl border text-center transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs ${isSelected ? st.activeClass : st.inactiveClass
+                        className={`py-2 px-2 text-xs font-bold rounded-2xl border text-center transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs ${isSelected ? st.activeClass : st.inactiveClass
                           }`}
                       >
                         <IconComponent className="w-3.5 h-3.5 shrink-0" />
@@ -901,7 +897,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1">
                     <Sunrise className="w-3.5 h-3.5 text-amber-500" />
                     {t('islamic.suhoorTimeLabel', 'Suhoor (Optional)')}
                   </label>
@@ -914,7 +910,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1">
+                  <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1">
                     <Sunset className="w-3.5 h-3.5 text-indigo-400" />
                     {t('islamic.iftarTimeLabel', 'Iftar (Optional)')}
                   </label>
@@ -929,7 +925,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-secondary" />
                   {t('common.notes', 'Personal Notes & Duas')}
                 </label>
@@ -947,9 +943,9 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
             </div>
 
             {/* Right Column: Fast Category Selection */}
-            <div className="space-y-2 p-3.5 rounded-2xl bg-subtle border border-theme flex flex-col justify-between">
+            <div className="space-y-2 p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between">
               <div>
-                <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider block mb-2">
+                <span className="text-[13px] font-extrabold text-secondary block mb-2">
                   2. {t('islamic.fastCategory', 'Select Fast Category')}
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -963,14 +959,14 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                         key={cat.id}
                         type="button"
                         onClick={() => setFastType(cat.id)}
-                        className={`p-2.5 rounded-xl border text-start flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer select-none ${isSelected
+                        className={`p-2.5 rounded-2xl border text-start flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer select-none ${isSelected
                           ? theme.active
                           : `bg-surface border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)] shadow-2xs`
                           }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <div
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${theme.iconBox}`}
+                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${theme.iconBox}`}
                           >
                             <IconComp className="w-3.5 h-3.5" />
                           </div>
@@ -995,7 +991,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
           </div>
 
           {modalError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
+            <div className="p-3 rounded-2xl bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
               <span>{modalError}</span>
             </div>

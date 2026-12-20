@@ -578,7 +578,7 @@ export const StudyTracker = ({ selectedDate }) => {
         }
       >
         {topics.length === 0 ? (
-          <div className="p-3.5 sm:p-4 text-center text-xs text-secondary bg-subtle/50 rounded-xl border border-dashed border-theme mt-1">
+          <div className="p-3.5 sm:p-4 text-center text-xs text-secondary bg-subtle/50 rounded-2xl border border-dashed border-theme mt-1">
             No chapter topics planned yet. Click "Add Chapter / Topic" to organize your curriculum and eliminate backlogs.
           </div>
         ) : (
@@ -598,7 +598,7 @@ export const StudyTracker = ({ selectedDate }) => {
               return (
                 <div
                   key={top._id}
-                  className="p-4 rounded-2xl bg-subtle border border-theme flex flex-col justify-between space-y-3.5 transition-all duration-200 hover:border-accent/40 shadow-sm"
+                  className="p-4 rounded-[22px] bg-subtle flex flex-col justify-between space-y-3.5 transition-all duration-200 hover:border-accent/40 shadow-sm"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
@@ -614,14 +614,14 @@ export const StudyTracker = ({ selectedDate }) => {
                     {top.notes && <p className="text-xs text-secondary font-medium">{top.notes}</p>}
 
                     {/* Chapter Counter & Steppers */}
-                    <div className="p-2.5 rounded-xl bg-surface border border-theme/60 space-y-2">
+                    <div className="p-2.5 rounded-2xl bg-subtle space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <span className="text-secondary">Chapters Progress:</span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-primary">
                             {compCh} / {totalCh}
                           </span>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${remainingCh === 0
+                          <span className={`text-xs px-1.5 py-0.5 rounded font-bold ${remainingCh === 0
                             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                             : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
                             }`}>
@@ -631,22 +631,22 @@ export const StudyTracker = ({ selectedDate }) => {
                       </div>
 
                       {/* Progress bar */}
-                      <div className="w-full h-1.5 bg-subtle rounded-full overflow-hidden border border-theme/50">
+                      <div className="w-full h-1.5 bg-subtle rounded-full overflow-hidden /50">
                         <div
-                          className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300"
+                          className="h-full bg-accent rounded-full transition-all duration-300"
                           style={{ width: `${chapterPercent}%` }}
                         />
                       </div>
 
                       {/* Quick Chapter Stepper Buttons */}
                       <div className="flex items-center justify-between gap-1.5 flex-wrap pt-1">
-                        <span className="text-[11px] text-secondary font-medium">Quick Stepper:</span>
+                        <span className="text-[13px] text-secondary font-medium">Quick Stepper:</span>
                         <div className="flex items-center gap-1.5">
                           <button
                             type="button"
                             disabled={compCh <= 0}
                             onClick={() => handleDeltaChapter(top._id, -1)}
-                            className="px-2 py-1 rounded-lg bg-subtle hover:bg-rose-500/10 text-secondary hover:text-rose-600 border border-theme/60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
+                            className="px-2 py-1 rounded-xl bg-subtle hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
                             title="Decrement completed chapters"
                           >
                             <Minus className="w-3 h-3" /> 1 Ch
@@ -655,7 +655,7 @@ export const StudyTracker = ({ selectedDate }) => {
                             type="button"
                             disabled={compCh >= totalCh}
                             onClick={() => handleDeltaChapter(top._id, 1)}
-                            className="px-2 py-1 rounded-lg bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
+                            className="px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
                             title="Increment completed chapters"
                           >
                             <Plus className="w-3 h-3" /> 1 Ch
@@ -667,7 +667,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     {/* Sub-topics Checklist */}
                     {top.subtopics && top.subtopics.length > 0 && (
                       <div className="space-y-1.5 pt-1">
-                        <div className="text-[11px] font-bold text-secondary uppercase tracking-wider">
+                        <div className="text-[13px] font-bold text-secondary">
                           Sub-topics ({top.subtopics.filter((s) => s.completed).length}/{top.subtopics.length})
                         </div>
                         <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
@@ -675,7 +675,7 @@ export const StudyTracker = ({ selectedDate }) => {
                             <div
                               key={sIdx}
                               onClick={() => handleToggleSubtopic(top._id, sIdx)}
-                              className="flex items-center gap-2 p-1.5 rounded-lg bg-surface/80 hover:bg-surface border border-theme/40 text-xs cursor-pointer transition-colors"
+                              className="flex items-center gap-2 p-1.5 rounded-xl bg-surface/80 hover:bg-surface border border-theme/40 text-xs cursor-pointer transition-colors"
                             >
                               {sub.completed ? (
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -696,10 +696,10 @@ export const StudyTracker = ({ selectedDate }) => {
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-theme/50 gap-2 flex-wrap">
-                    <div className="flex items-center gap-1 bg-subtle p-0.5 rounded-xl border border-theme/40">
+                    <div className="flex items-center gap-1 bg-subtle p-0.5 rounded-2xl /40">
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'backlog')}
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer transition-all duration-150 ${top.status === 'backlog'
+                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'backlog'
                           ? 'bg-amber-500 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
@@ -708,7 +708,7 @@ export const StudyTracker = ({ selectedDate }) => {
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'in_progress')}
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer transition-all duration-150 ${top.status === 'in_progress'
+                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'in_progress'
                           ? 'bg-indigo-600 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
@@ -717,7 +717,7 @@ export const StudyTracker = ({ selectedDate }) => {
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'completed')}
-                        className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer transition-all duration-150 ${top.status === 'completed'
+                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'completed'
                           ? 'bg-emerald-500 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
@@ -729,14 +729,14 @@ export const StudyTracker = ({ selectedDate }) => {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => handleEditTopic(top)}
-                        className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                         title="Edit Topic"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteTopic(top._id)}
-                        className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                        className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
                         title="Delete Topic"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -777,14 +777,14 @@ export const StudyTracker = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleEditSession(sess)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                       title="Edit Session"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteSession(sess._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                       title="Delete Session"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -802,7 +802,7 @@ export const StudyTracker = ({ selectedDate }) => {
                         {Math.floor(sess.durationMinutes / 60)}h {sess.durationMinutes % 60}m
                       </span>
                       {sess.startTime && sess.endTime && (
-                        <span className="text-[10px] text-secondary font-medium block">
+                        <span className="text-xs text-secondary font-medium block">
                           {sess.startTime} - {sess.endTime}
                         </span>
                       )}
@@ -811,7 +811,7 @@ export const StudyTracker = ({ selectedDate }) => {
 
                   {/* Attached Topic Badge if applicable */}
                   {sess.topicId && (
-                    <div className="flex items-center gap-1.5 text-xs text-secondary bg-subtle p-2 rounded-xl border border-theme/50">
+                    <div className="flex items-center gap-1.5 text-xs text-secondary bg-subtle p-2 rounded-2xl /50">
                       <Bookmark className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                       <span className="truncate font-medium text-primary">
                         Plan: {typeof sess.topicId === 'object' ? sess.topicId.title : 'Attached Topic'}
@@ -837,20 +837,20 @@ export const StudyTracker = ({ selectedDate }) => {
 
                   {/* Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-secondary">
+                    <div className="flex items-center justify-between text-[13px] font-bold text-secondary">
                       <span>Completion</span>
                       <span className="text-primary">{sess.progressPercent}%</span>
                     </div>
-                    <div className="w-full h-2 bg-subtle rounded-full overflow-hidden border border-theme">
+                    <div className="w-full h-2 bg-subtle rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500"
+                        className="h-full bg-accent rounded-full transition-all duration-500"
                         style={{ width: `${sess.progressPercent}%` }}
                       />
                     </div>
                   </div>
 
                   {sess.notes && (
-                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                       {sess.notes}
                     </p>
                   )}
@@ -875,12 +875,12 @@ export const StudyTracker = ({ selectedDate }) => {
             {/* Left Column (6 Cols): Session Context & Time */}
             <div className="md:col-span-6 flex flex-col justify-between space-y-3">
               {/* Context Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.sessionContext', 'Session Context')}
                   </span>
-                  <span className="text-[10px] text-accent font-bold px-1.5 py-0.5 rounded-md bg-accent/10">
+                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
                   </span>
                 </div>
@@ -894,7 +894,7 @@ export const StudyTracker = ({ selectedDate }) => {
                   />
 
                   <div>
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.subjectTopic', 'Subject Name')} *
                     </label>
                     <input
@@ -903,7 +903,7 @@ export const StudyTracker = ({ selectedDate }) => {
                       placeholder={t('study.subjectPlaceholder', 'e.g. Algorithms, Physics')}
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
                       list="subject-suggestions"
                     />
                     <datalist id="subject-suggestions">
@@ -917,13 +917,13 @@ export const StudyTracker = ({ selectedDate }) => {
                 {/* Attach to Planned Topic Dropdown */}
                 {topics.length > 0 && (
                   <div>
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.attachTopic', 'Attach to Planned Topic')}
                     </label>
                     <select
                       value={selectedTopicId}
                       onChange={(e) => handleTopicSelectionInSession(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                     >
                       <option value="">{t('study.noneIndependent', 'None (Independent Session)')}</option>
                       {topics.map((tItem) => (
@@ -937,9 +937,9 @@ export const StudyTracker = ({ selectedDate }) => {
               </div>
 
               {/* Time & Duration Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('study.timeSchedule', 'Timing & Duration')}
                   </span>
                 </div>
@@ -947,13 +947,13 @@ export const StudyTracker = ({ selectedDate }) => {
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="text-xs font-bold text-secondary">
                         {t('study.startTime', 'Start')}
                       </label>
                       <button
                         type="button"
                         onClick={handleSetStartNow}
-                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
                       >
                         <Play className="w-2.5 h-2.5" /> Now
                       </button>
@@ -962,19 +962,19 @@ export const StudyTracker = ({ selectedDate }) => {
                       type="time"
                       value={startTime}
                       onChange={(e) => handleStartTimeChange(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="text-xs font-bold text-secondary">
                         {t('study.endTime', 'End')}
                       </label>
                       <button
                         type="button"
                         onClick={handleSetEndNow}
-                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-500 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-500 hover:underline cursor-pointer"
                       >
                         <Square className="w-2.5 h-2.5" /> Now
                       </button>
@@ -983,14 +983,14 @@ export const StudyTracker = ({ selectedDate }) => {
                       type="time"
                       value={endTime}
                       onChange={(e) => handleEndTimeChange(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-1 border-t border-theme/40 items-center">
                   <div>
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.durationMinutes', 'Duration (min)')} *
                     </label>
                     <input
@@ -1000,16 +1000,16 @@ export const StudyTracker = ({ selectedDate }) => {
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(e.target.value)}
                       placeholder="e.g. 45"
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   <div>
                     <div className="flex justify-between items-center mb-1">
-                      <label className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="text-xs font-bold text-secondary">
                         {t('study.progress', 'Progress')}
                       </label>
-                      <span className="text-[10px] font-extrabold text-accent">{progressPercent}%</span>
+                      <span className="text-xs font-extrabold text-accent">{progressPercent}%</span>
                     </div>
                     <input
                       type="range"
@@ -1027,15 +1027,15 @@ export const StudyTracker = ({ selectedDate }) => {
             {/* Right Column (6 Cols): Resource, Goal & Takeaways */}
             <div className="md:col-span-6 flex flex-col justify-between space-y-3">
               {/* Resource & Goal Alignment Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <ExternalLink className="w-3.5 h-3.5 text-teal-500" /> {t('study.resourcesGoals', 'Resource & Goal Linkage')}
                   </span>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-secondary mb-1">
                     {t('study.resourceLink', 'Resource / URL / Textbook')}
                   </label>
                   <input
@@ -1043,19 +1043,19 @@ export const StudyTracker = ({ selectedDate }) => {
                     placeholder={t('study.resourcePlaceholder', 'e.g. Coursera Course, Ch 4 Notes')}
                     value={resource}
                     onChange={(e) => setResource(e.target.value)}
-                    className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                   />
                 </div>
 
                 {goals.length > 0 && (
                   <div>
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.linkToGoal', 'Link to Goal')}
                     </label>
                     <select
                       value={selectedGoalId}
                       onChange={(e) => setSelectedGoalId(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                     >
                       <option value="">{t('study.noneIndependent', 'None (Independent)')}</option>
                       {goals.map((g) => (
@@ -1069,8 +1069,8 @@ export const StudyTracker = ({ selectedDate }) => {
               </div>
 
               {/* Takeaways Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-1.5 flex-1 flex flex-col justify-between">
-                <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-1.5 flex-1 flex flex-col justify-between">
+                <label className="block text-xs font-bold text-secondary">
                   {t('study.takeaways', 'Key Takeaways & Summary')} ({t('common.optional', 'Optional')})
                 </label>
                 <textarea
@@ -1078,7 +1078,7 @@ export const StudyTracker = ({ selectedDate }) => {
                   placeholder={t('study.takeawaysPlaceholder', 'e.g. Mastered dynamic programming memoization, completed 3 practice problems...')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-surface border border-theme rounded-xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
+                  className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
                 />
               </div>
             </div>
@@ -1110,19 +1110,19 @@ export const StudyTracker = ({ selectedDate }) => {
             {/* Left Column (5 Cols): Subject, Title, Chapters & Status */}
             <div className="md:col-span-5 flex flex-col justify-between space-y-3">
               {/* Subject & Topic Identity Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.topicDetails', 'Topic Details')}
                   </span>
-                  <span className="text-[10px] text-accent font-bold px-1.5 py-0.5 rounded-md bg-accent/10">
+                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
                   </span>
                 </div>
 
                 {/* Subject Name */}
                 <div>
-                  <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-secondary mb-1">
                     {t('study.subjectName', 'Subject Name')} *
                   </label>
                   <input
@@ -1131,7 +1131,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     placeholder={t('study.subjectPlaceholder', 'e.g. System Design, Algorithms, Physics')}
                     value={topicSubject}
                     onChange={(e) => setTopicSubject(e.target.value)}
-                    className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
+                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
                     list="topic-subject-suggestions"
                   />
                   <datalist id="topic-subject-suggestions">
@@ -1143,7 +1143,7 @@ export const StudyTracker = ({ selectedDate }) => {
 
                 {/* Topic / Syllabus Title */}
                 <div>
-                  <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-xs font-bold text-secondary mb-1">
                     {t('study.topicTitle', 'Topic / Syllabus Title')} *
                   </label>
                   <input
@@ -1152,26 +1152,26 @@ export const StudyTracker = ({ selectedDate }) => {
                     placeholder={t('study.topicPlaceholder', 'e.g. Scalability, Consensus & Caching')}
                     value={topicTitle}
                     onChange={(e) => setTopicTitle(e.target.value)}
-                    className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
+                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
                   />
                 </div>
               </div>
 
               {/* Chapter Metrics & Milestones Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <GraduationCap className="w-3.5 h-3.5 text-indigo-500" /> {t('study.chaptersProgress', 'Chapter Metrics')}
                   </span>
-                  <span className="text-[10px] text-secondary font-semibold">
+                  <span className="text-xs text-secondary font-semibold">
                     {completedChapters || 0} / {totalChapters || 0} Chapters ({totalChapters && Number(totalChapters) > 0 ? Math.min(100, Math.round(((Number(completedChapters) || 0) / Number(totalChapters)) * 100)) : 0}%)
                   </span>
                 </div>
 
                 {/* Total & Completed Chapters Row */}
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2 rounded-xl bg-surface border border-theme shadow-xs">
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <div className="p-2 rounded-2xl bg-subtle">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.totalChapters', 'Total Chapters')} *
                     </label>
                     <input
@@ -1181,12 +1181,12 @@ export const StudyTracker = ({ selectedDate }) => {
                       value={totalChapters}
                       onChange={(e) => setTotalChapters(e.target.value)}
                       placeholder="e.g. 10"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
-                  <div className="p-2 rounded-xl bg-surface border border-theme shadow-xs">
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <div className="p-2 rounded-2xl bg-subtle">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.completedChapters', 'Completed')}
                     </label>
                     <input
@@ -1196,7 +1196,7 @@ export const StudyTracker = ({ selectedDate }) => {
                       value={completedChapters}
                       onChange={(e) => setCompletedChapters(e.target.value)}
                       placeholder="e.g. 0"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
@@ -1205,7 +1205,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 <div className="space-y-1">
                   <div className="h-1.5 w-full bg-subtle rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-accent to-indigo-500 rounded-full transition-all duration-300"
+                      className="h-full bg-accent rounded-full transition-all duration-300"
                       style={{
                         width: `${totalChapters && Number(totalChapters) > 0 ? Math.min(100, Math.round(((Number(completedChapters) || 0) / Number(totalChapters)) * 100)) : 0}%`,
                       }}
@@ -1216,13 +1216,13 @@ export const StudyTracker = ({ selectedDate }) => {
                 {/* Status & Target Date Row */}
                 <div className="grid grid-cols-2 gap-2 pt-1 border-t border-theme/40 items-end">
                   <div>
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-xs font-bold text-secondary mb-1">
                       {t('study.initialStatus', 'Initial Status')}
                     </label>
                     <select
                       value={topicStatus}
                       onChange={(e) => setTopicStatus(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     >
                       <option value="backlog">{t('study.backlog', 'Backlog')}</option>
                       <option value="in_progress">{t('study.inProgress', 'In Progress')}</option>
@@ -1244,12 +1244,12 @@ export const StudyTracker = ({ selectedDate }) => {
             {/* Right Column (7 Cols): Sub-topics Checklist & Notes */}
             <div className="md:col-span-7 flex flex-col justify-between space-y-3">
               {/* Subtopics Checklist Builder Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <ListTodo className="w-3.5 h-3.5 text-accent" /> {t('study.subtopicsChecklist', 'Sub-topics / Sections Checklist')}
                   </span>
-                  <span className="text-[10px] text-secondary font-semibold">
+                  <span className="text-xs text-secondary font-semibold">
                     {subtopicsList.length} items
                   </span>
                 </div>
@@ -1267,7 +1267,7 @@ export const StudyTracker = ({ selectedDate }) => {
                         handleAddSubtopicToDraft();
                       }
                     }}
-                    className="flex-1 bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                    className="flex-1 bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                   />
                   <Button
                     type="button"
@@ -1281,15 +1281,15 @@ export const StudyTracker = ({ selectedDate }) => {
                 </div>
 
                 {/* Subtopics Checklist Container */}
-                <div className="min-h-[110px] max-h-[140px] overflow-y-auto p-2 bg-surface/60 rounded-xl border border-theme/80 space-y-1.5">
+                <div className="min-h-[110px] max-h-[140px] overflow-y-auto p-2 bg-surface/60 rounded-2xl border border-theme/80 space-y-1.5">
                   {subtopicsList.length > 0 ? (
                     subtopicsList.map((st, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between text-xs py-1 px-2.5 bg-subtle/80 hover:bg-subtle rounded-lg border border-theme/60 group transition-all"
+                        className="flex items-center justify-between text-xs py-1 px-2.5 bg-subtle/80 hover:bg-subtle rounded-xl /60 group transition-all"
                       >
                         <div className="flex items-center gap-2 truncate">
-                          <span className="text-[10px] font-bold text-accent">#{idx + 1}</span>
+                          <span className="text-xs font-bold text-accent">#{idx + 1}</span>
                           <span className="text-primary font-medium truncate">{st.title}</span>
                         </div>
                         <button
@@ -1305,16 +1305,16 @@ export const StudyTracker = ({ selectedDate }) => {
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center text-center p-3 text-tertiary">
                       <ListTodo className="w-5 h-5 mb-1 opacity-40 text-accent" />
-                      <p className="text-[11px] font-medium text-secondary">No sub-topics added yet</p>
-                      <p className="text-[10px] text-tertiary">Type above & press Enter to breakdown your chapter milestones</p>
+                      <p className="text-[13px] font-medium text-secondary">No sub-topics added yet</p>
+                      <p className="text-xs text-tertiary">Type above & press Enter to breakdown your chapter milestones</p>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Notes Card */}
-              <div className="p-2.5 bg-subtle/30 rounded-2xl border border-theme">
-                <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+              <div className="p-2.5 bg-subtle/30 rounded-[22px]">
+                <label className="block text-xs font-bold text-secondary mb-1">
                   {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
                 </label>
                 <input
@@ -1322,7 +1322,7 @@ export const StudyTracker = ({ selectedDate }) => {
                   placeholder="e.g. Focus on video exercises, practice past questions and summary notes"
                   value={topicNotes}
                   onChange={(e) => setTopicNotes(e.target.value)}
-                  className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                  className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                 />
               </div>
             </div>

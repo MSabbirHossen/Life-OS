@@ -29,7 +29,7 @@ export const DateInput = ({
       <div className="flex items-center justify-between gap-1.5 min-w-0">
         <label
           htmlFor={id}
-          className="block text-[11px] sm:text-xs font-bold text-secondary uppercase tracking-wider truncate"
+          className="block text-[13px] font-semibold text-secondary truncate"
         >
           {displayLabel} {required && <span className="text-rose-500">*</span>}
         </label>
@@ -39,10 +39,10 @@ export const DateInput = ({
           type="button"
           onClick={handleSetToday}
           disabled={disabled || isToday}
-          className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-md transition-all duration-150 cursor-pointer shrink-0 ${
+          className={`inline-flex items-center gap-1 h-7 px-2.5 text-xs font-semibold rounded-full transition-colors duration-150 cursor-pointer shrink-0 ${
             isToday
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 cursor-default'
-              : 'bg-accent/10 text-accent hover:bg-accent/20 border border-accent/20 active:scale-95'
+              ? 'bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] cursor-default'
+              : 'bg-accent/10 text-accent hover:bg-accent/20'
           }`}
           title={isToday ? t('common.today') : t('common.setToday')}
         >
@@ -59,9 +59,9 @@ export const DateInput = ({
           disabled={disabled}
           value={currentValue}
           onChange={(e) => onChange(e.target.value)}
-          className="input-base w-full text-xs font-semibold cursor-pointer pr-9"
+          className="input-base w-full text-sm font-semibold cursor-pointer pe-10"
         />
-        <div className="absolute right-3 pointer-events-none text-secondary">
+        <div className="absolute end-3 pointer-events-none text-secondary">
           <Calendar className="w-4 h-4 opacity-70" />
         </div>
       </div>

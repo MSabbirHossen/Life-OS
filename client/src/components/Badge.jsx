@@ -49,14 +49,14 @@ export const Badge = ({
   };
 
   const sizes = {
-    xs: 'px-2 py-0.5 text-[10px] gap-1 font-bold',
-    sm: 'px-2.5 py-0.5 text-xs gap-1.5 font-bold',
-    md: 'px-3 py-1 text-xs gap-1.5 font-bold',
+    xs: 'px-2 py-0.5 text-[11px] gap-1',
+    sm: 'px-2.5 py-0.5 text-xs gap-1.5',
+    md: 'px-3 py-1 text-[13px] gap-1.5',
   };
 
   return (
     <span
-      className={`inline-flex items-center font-bold tracking-tight rounded-full border ${variants[variant] || variants.neutral} ${sizes[size] || sizes.md} ${className}`}
+      className={`inline-flex items-center font-semibold rounded-full border-0 ${variants[variant] || variants.neutral} ${sizes[size] || sizes.md} ${className}`}
     >
       {dot && (
         <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[variant] || dotColors.neutral}`} />

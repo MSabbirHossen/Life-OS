@@ -93,16 +93,16 @@ export const AdhkarCounter = () => {
                 key={d.id}
                 type="button"
                 onClick={() => handleSelectDhikr(d)}
-                className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-1.5 ${isSelected
-                  ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 shadow-xs ring-1 ring-emerald-500/30 font-black'
+                className={`px-2.5 py-1.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-1.5 ${isSelected
+                  ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 ring-1 ring-emerald-500/30 font-extrabold'
                   : 'bg-subtle text-primary border-theme hover:bg-surface hover:border-theme-strong font-bold'
                   }`}
               >
                 <span className="truncate">{d.text}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-md shrink-0 font-bold ${isSelected
+                  className={`text-xs px-1.5 py-0.5 rounded-lg shrink-0 font-bold ${isSelected
                     ? 'bg-emerald-500/25 text-emerald-950 dark:text-emerald-300'
-                    : 'bg-surface border border-theme text-secondary font-bold'
+                    : 'bg-subtle text-secondary font-bold'
                     }`}
                 >
                   {d.target}
@@ -113,7 +113,7 @@ export const AdhkarCounter = () => {
         </div>
 
         {/* Selected Dhikr Display Card */}
-        <div className="text-center py-2.5 px-3 bg-gradient-to-b from-subtle/80 to-subtle rounded-2xl border border-theme/80 relative overflow-hidden">
+        <div className="text-center py-2.5 px-3 bg-subtle rounded-[22px] border border-theme/80 relative overflow-hidden">
           <div className="absolute inset-0 bg-emerald-500/5 opacity-50 pointer-events-none" />
           <p className="text-xl sm:text-2xl font-bold font-serif text-primary tracking-wide leading-relaxed drop-shadow-xs">
             {selectedDhikr.arabic}
@@ -158,21 +158,21 @@ export const AdhkarCounter = () => {
               {justCompletedLap ? (
                 <div className="flex flex-col items-center animate-bounce">
                   <Award className="w-6 h-6 text-emerald-600 mb-0.5" />
-                  <span className="text-xs font-black text-emerald-900 dark:text-emerald-300 uppercase tracking-wider">
+                  <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
                     Set Done! 🎉
                   </span>
                 </div>
               ) : (
                 <>
-                  <span className="text-3xl sm:text-4xl font-black text-primary tracking-tight">
+                  <span className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
                     {count}
                   </span>
                   <div className="flex items-center gap-1 mt-0.5">
-                    <span className="text-xs font-black text-emerald-900 dark:text-emerald-300 tracking-wider">
+                    <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300 tracking-wider">
                       / {selectedDhikr.target}
                     </span>
                   </div>
-                  <span className="text-[10px] font-bold text-secondary mt-0.5 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-secondary mt-0.5">
                     {t('adhkar.tapToCount', 'Tap ')}
                   </span>
                 </>
@@ -186,7 +186,7 @@ export const AdhkarCounter = () => {
               type="button"
               onClick={handleDecrement}
               disabled={count === 0}
-              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-subtle text-secondary border border-theme hover:text-primary hover:bg-surface disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
+              className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
               title="Undo 1"
             >
               -1
@@ -194,14 +194,14 @@ export const AdhkarCounter = () => {
             <button
               type="button"
               onClick={handleIncrement}
-              className="px-3.5 py-1 rounded-lg text-xs font-black bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all cursor-pointer shadow-xs"
+              className="px-3.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all cursor-pointer "
             >
               +1 Tap
             </button>
             <button
               type="button"
               onClick={handleAddTen}
-              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-subtle text-secondary border border-theme hover:text-primary hover:bg-surface transition-all cursor-pointer"
+              className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface transition-all cursor-pointer"
               title="Add 10"
             >
               + 10
@@ -222,7 +222,7 @@ export const AdhkarCounter = () => {
           <button
             type="button"
             onClick={handleReset}
-            className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer"
+            className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer"
             title="Reset counter"
           >
             <RotateCcw className="w-3.5 h-3.5" /> {t('adhkar.reset', 'Reset')}

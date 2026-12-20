@@ -14,12 +14,12 @@ export const OfflineBanner = () => {
     <div
       role="status"
       aria-live="polite"
-      className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-amber-700 dark:text-amber-300"
+      className="mb-3 flex items-start gap-2.5 rounded-2xl bg-amber-500/10 px-3.5 py-2.5 text-amber-700 dark:text-amber-300"
     >
       <WifiOff className="w-4 h-4 mt-0.5 shrink-0" />
       <div className="min-w-0">
         <p className="text-xs font-bold">{t('offline.title', "You're offline")}</p>
-        <p className="text-[11px] font-medium opacity-90">
+        <p className="text-[13px] font-medium opacity-90">
           {t('offline.body', 'Showing saved data where available. Changes need a connection.')}
         </p>
       </div>

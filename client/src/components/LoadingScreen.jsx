@@ -19,14 +19,11 @@ export const LoadingScreen = ({
   className = '',
 }) => {
   const containerClasses = fullScreen
-    ? 'fixed inset-0 z-50 min-h-screen bg-bg/95 backdrop-blur-md flex items-center justify-center'
+    ? 'fixed inset-0 z-50 min-h-screen bg-[var(--color-bg)] flex items-center justify-center'
     : 'w-full py-16 flex items-center justify-center';
 
   return (
     <div className={`${containerClasses} ${className}`} role="status" aria-live="polite">
-      {/* Background ambient lighting */}
-      <div className="absolute w-72 h-72 rounded-full bg-[#4B3FD1]/10 blur-3xl pointer-events-none" />
-      <div className="absolute w-60 h-60 rounded-full bg-[#2B2380]/10 blur-3xl pointer-events-none translate-x-12 translate-y-12" />
 
       <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
         {/* Animated Brand Logo with Loading Halo & Pulse */}
@@ -35,13 +32,13 @@ export const LoadingScreen = ({
         </div>
 
         {/* Primary Loading Message */}
-        <h3 className="text-sm sm:text-base font-bold text-primary tracking-tight mb-1 flex items-center gap-1.5">
+        <h3 className="font-heading text-base sm:text-lg font-bold text-primary tracking-tight mb-1 flex items-center gap-1.5">
           <span>{message}</span>
         </h3>
 
         {/* Shimmering Progress Bar */}
-        <div className="w-36 h-1 bg-subtle rounded-full overflow-hidden my-2.5 border border-theme/40 relative">
-          <div className="h-full bg-gradient-to-r from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
+        <div className="w-36 h-1.5 bg-[var(--color-border)] rounded-full overflow-hidden my-2.5 relative">
+          <div className="h-full bg-accent rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
                style={{
                  animation: 'indeterminateProgress 1.4s ease-in-out infinite'
                }}
@@ -50,7 +47,7 @@ export const LoadingScreen = ({
 
         {/* Sub-message or Hint */}
         {subMessage && (
-          <p className="text-xs text-secondary font-medium mt-1 animate-pulse">
+          <p className="text-sm text-muted mt-1">
             {subMessage}
           </p>
         )}
@@ -68,7 +65,7 @@ export const LoadingScreen = ({
             transform: translateX(200%) scaleX(0.4);
           }
         }
-      `}</style>
+`}</style>
     </div>
   );
 };

@@ -576,7 +576,7 @@ export const QadaMatrix = ({ selectedDate }) => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
+            <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
               <Compass className="w-5 h-5" />
             </div>
             <div>
@@ -653,7 +653,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(record)}
-                      className="p-1 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                       title={`Edit ${prayer} baseline or dates`}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -664,29 +664,29 @@ export const QadaMatrix = ({ selectedDate }) => {
               >
                 {/* 3 Metric Badges: Owed, Made Up, Remaining */}
                 <div className="grid grid-cols-3 gap-1.5 my-0.5 text-center">
-                  <div className="bg-subtle border border-theme rounded-lg p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[9px] font-extrabold uppercase tracking-wider text-secondary truncate">
+                  <div className="bg-subtle rounded-xl p-1.5 flex flex-col justify-center min-w-0">
+                    <span className="text-[11px] font-extrabold text-secondary truncate">
                       Owed
                     </span>
-                    <span className="text-xs sm:text-sm font-black text-primary mt-0.5 truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-primary mt-0.5 truncate">
                       {record.totalOwed.toLocaleString()}
                     </span>
                   </div>
 
-                  <div className="bg-emerald-500/15 border border-emerald-500/35 rounded-lg p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-950 dark:text-emerald-300 truncate">
+                  <div className="bg-emerald-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
+                    <span className="text-[11px] font-extrabold text-emerald-950 dark:text-emerald-300 truncate">
                       Made Up
                     </span>
-                    <span className="text-xs sm:text-sm font-black text-emerald-950 dark:text-emerald-300 mt-0.5 truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-emerald-950 dark:text-emerald-300 mt-0.5 truncate">
                       {record.totalCompleted.toLocaleString()}
                     </span>
                   </div>
 
-                  <div className="bg-rose-500/15 border border-rose-500/35 rounded-lg p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[9px] font-extrabold uppercase tracking-wider text-rose-950 dark:text-rose-300 truncate">
+                  <div className="bg-rose-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
+                    <span className="text-[11px] font-extrabold text-rose-950 dark:text-rose-300 truncate">
                       Remaining
                     </span>
-                    <span className="text-xs sm:text-sm font-black text-rose-950 dark:text-rose-300 mt-0.5 truncate">
+                    <span className="text-xs sm:text-sm font-extrabold text-rose-950 dark:text-rose-300 mt-0.5 truncate">
                       {remaining.toLocaleString()}
                     </span>
                   </div>
@@ -695,12 +695,12 @@ export const QadaMatrix = ({ selectedDate }) => {
                 {/* Progress bar */}
                 <div className="mt-2.5 space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[10px] font-semibold text-secondary">Progress</span>
-                    <span className="text-[10px] font-bold text-primary">{percent}%</span>
+                    <span className="text-xs font-semibold text-secondary">Progress</span>
+                    <span className="text-xs font-bold text-primary">{percent}%</span>
                   </div>
-                  <div className="h-1.5 bg-subtle rounded-full overflow-hidden border border-theme">
+                  <div className="h-1.5 bg-subtle rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-emerald-600 to-teal-500 rounded-full transition-all duration-300"
+                      className="h-full bg-[var(--color-success)] rounded-full transition-all duration-300"
                       style={{ width: `${percent}%` }}
                     />
                   </div>
@@ -708,13 +708,13 @@ export const QadaMatrix = ({ selectedDate }) => {
 
                 {/* Quick Make-Up Actions with right padding to clear bottomAction */}
                 <div className="mt-2.5 pt-2 border-t border-subtle flex items-center justify-between gap-2 pr-10">
-                  <span className="text-[11px] font-bold text-secondary">Quick Log</span>
+                  <span className="text-[13px] font-bold text-secondary">Quick Log</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleStep(prayer, -1)}
                       disabled={record.totalCompleted <= 0}
-                      className="p-1.5 rounded-lg bg-subtle text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                       title="Step back 1 completed prayer"
                     >
                       <Minus className="w-3 h-3" />
@@ -722,7 +722,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleStep(prayer, 1)}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all text-xs font-black flex items-center gap-1 cursor-pointer shadow-xs active:scale-95"
+                      className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95"
                       title={`Add 1 completed ${prayer}`}
                     >
                       <Plus className="w-3 h-3 stroke-[3]" />
@@ -750,7 +750,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         }
       >
         {vows.length === 0 ? (
-          <div className="py-8 text-center text-xs text-secondary italic bg-subtle/50 rounded-xl border border-dashed border-theme mt-2">
+          <div className="py-8 text-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
             No active spiritual vows recorded.
           </div>
         ) : (
@@ -760,7 +760,7 @@ export const QadaMatrix = ({ selectedDate }) => {
               return (
                 <div
                   key={vow._id}
-                  className={`p-4 rounded-2xl border transition-all flex items-start justify-between gap-3 ${isDone
+                  className={`p-4 rounded-[22px] border transition-all flex items-start justify-between gap-3 ${isDone
                     ? 'bg-subtle/40 border-theme opacity-75'
                     : 'bg-surface border-theme card-shadow'
                     }`}
@@ -769,7 +769,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleToggleVow(vow._id, vow.status)}
-                      className={`mt-0.5 p-1 rounded-lg border transition-colors cursor-pointer ${isDone
+                      className={`mt-0.5 p-1 rounded-xl border transition-colors cursor-pointer ${isDone
                         ? 'bg-emerald-500 border-emerald-500 text-white'
                         : 'border-theme text-transparent hover:border-emerald-500'
                         }`}
@@ -784,7 +784,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                         {vow.title}
                       </p>
                       {vow.targetDate && (
-                        <p className="text-[11px] text-secondary flex items-center gap-1 mt-1 font-medium">
+                        <p className="text-[13px] text-secondary flex items-center gap-1 mt-1 font-medium">
                           <Calendar className="w-3 h-3 text-accent" /> Target: {vow.targetDate}
                         </p>
                       )}
@@ -800,7 +800,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleEditVow(vow)}
-                      className="p-1.5 text-secondary hover:text-accent hover:bg-accent/10 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-secondary hover:text-accent hover:bg-accent/10 rounded-xl transition-colors cursor-pointer"
                       title="Edit vow"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -808,7 +808,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleDeleteVow(vow._id)}
-                      className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer"
+                      className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
                       title="Delete vow"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -835,7 +835,7 @@ export const QadaMatrix = ({ selectedDate }) => {
           >
             <form onSubmit={handleSaveEdit} className="space-y-4">
               {/* Date Range Calculator Box */}
-              <div className="p-3.5 rounded-2xl bg-subtle/80 border border-theme space-y-3">
+              <div className="p-3.5 rounded-[22px] bg-subtle/80 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-primary flex items-center gap-1.5">
                     <Calculator className="w-4 h-4 text-emerald-500" />
@@ -869,7 +869,7 @@ export const QadaMatrix = ({ selectedDate }) => {
 
                 {/* Quick Presets */}
                 <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                  <span className="text-[10px] text-secondary font-bold uppercase tracking-wider">{t('qada.quickPresets')}</span>
+                  <span className="text-xs text-secondary font-bold">{t('qada.quickPresets')}</span>
                   {[
                     { label: '3 Months', months: 3 },
                     { label: '6 Months', months: 6 },
@@ -881,7 +881,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                       key={preset.label}
                       type="button"
                       onClick={() => setQuickRange(preset.months)}
-                      className="px-2 py-0.5 text-[11px] font-semibold rounded-lg bg-surface border border-theme hover:border-accent hover:text-accent transition-colors cursor-pointer"
+                      className="px-2 py-0.5 text-[13px] font-semibold rounded-xl bg-subtle hover:border-accent hover:text-accent transition-colors cursor-pointer"
                     >
                       {preset.label}
                     </button>
@@ -889,14 +889,14 @@ export const QadaMatrix = ({ selectedDate }) => {
                 </div>
 
                 {editCalcDays > 0 && (
-                  <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                    <span className="text-secondary text-[11px]">
+                  <div className="flex items-center justify-between text-xs p-2.5 rounded-2xl bg-emerald-500/10 ">
+                    <span className="text-secondary text-[13px]">
                       {t('qada.calcSummary')}: <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold">{editCalcDays} {t('qada.days')}</strong> ({formatDuration(editCalcDays)})
                     </span>
                     <button
                       type="button"
                       onClick={() => setTotalOwedInput(editCalcDays)}
-                      className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition-colors cursor-pointer shadow-xs"
+                      className="px-2.5 py-1 text-[13px] font-bold rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 transition-colors cursor-pointer "
                     >
                       {t('qada.usePrayers').replace('{count}', editCalcDays)}
                     </button>
@@ -917,7 +917,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                   className="input-base"
                   required
                 />
-                <span className="text-[11px] text-secondary mt-1 block">
+                <span className="text-[13px] text-secondary mt-1 block">
                   {t('qada.totalOwedDesc')}
                 </span>
               </div>
@@ -947,7 +947,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                   />
                   <span>{t('qada.applyToAllPrayers')} ({totalOwedInput || 0})</span>
                 </label>
-                <p className="text-[11px] text-secondary ml-5 mt-0.5">
+                <p className="text-[13px] text-secondary ml-5 mt-0.5">
                   {t('qada.applyToAllDesc')}
                 </p>
               </div>
@@ -995,11 +995,11 @@ export const QadaMatrix = ({ selectedDate }) => {
           >
             <form onSubmit={handleApplyCalculator} className="space-y-4">
               {/* Islamic Guidance Info Banner */}
-              <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/20 text-xs text-secondary flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-emerald-500/[0.08] text-xs text-secondary flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <Compass className="w-4 h-4" />
                 </div>
-                <p className="text-[11px] leading-relaxed text-secondary">
+                <p className="text-[13px] leading-relaxed text-secondary">
                   <strong className="text-primary font-bold">{t('qada.fiqhMethodTitle', 'Islamic Fiqh Rule')}:</strong>{' '}
                   {t('qada.fiqhMethodDesc', 'Set Start Date when prayers became obligatory upon puberty (Bulugh), and End Date when regular daily prayers resumed.')}
                 </p>
@@ -1008,8 +1008,8 @@ export const QadaMatrix = ({ selectedDate }) => {
               {/* Main 2-Column Responsive Layout */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                 {/* Left Column: Calculation Parameters */}
-                <div className="space-y-3.5 p-3.5 rounded-2xl bg-subtle border border-theme">
-                  <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider block">
+                <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle">
+                  <span className="text-[13px] font-extrabold text-secondary block">
                     1. Obligation Timeline
                   </span>
 
@@ -1033,7 +1033,7 @@ export const QadaMatrix = ({ selectedDate }) => {
 
                   {/* Quick Duration Shortcuts */}
                   <div>
-                    <span className="text-[10px] text-secondary font-bold uppercase tracking-wider block mb-1.5">
+                    <span className="text-xs text-secondary font-bold block mb-1.5">
                       {t('qada.quickDuration', 'Quick Duration Preset')}
                     </span>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
@@ -1049,7 +1049,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                           key={preset.label}
                           type="button"
                           onClick={() => setCalcQuickRange(preset.months)}
-                          className="py-1 text-[11px] font-bold rounded-lg bg-surface border border-theme hover:border-emerald-500/50 hover:text-emerald-500 transition-all active:scale-95 text-center cursor-pointer shadow-2xs"
+                          className="py-1 text-[13px] font-bold rounded-xl bg-subtle hover:border-emerald-500/50 hover:text-emerald-500 transition-all active:scale-95 text-center cursor-pointer shadow-2xs"
                         >
                           {preset.label}
                         </button>
@@ -1060,10 +1060,10 @@ export const QadaMatrix = ({ selectedDate }) => {
                   {/* Excused Days Deduction */}
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary uppercase tracking-wider">
+                      <label className="text-xs font-bold text-secondary">
                         {t('qada.excusedDays', 'Excused Days')}
                       </label>
-                      <span className="text-[10px] text-muted">{t('qada.excusedDaysDesc', 'Haiz, illness, travel')}</span>
+                      <span className="text-xs text-muted">{t('qada.excusedDaysDesc', 'Haiz, illness, travel')}</span>
                     </div>
                     <div className="relative">
                       <input
@@ -1083,17 +1083,17 @@ export const QadaMatrix = ({ selectedDate }) => {
                 </div>
 
                 {/* Right Column: Live Results & Prayers Selection */}
-                <div className="space-y-3.5 p-3.5 rounded-2xl bg-subtle border border-theme flex flex-col justify-between">
+                <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between">
                   <div className="space-y-3">
-                    <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider block">
+                    <span className="text-[13px] font-extrabold text-secondary block">
                       2. Calculation Summary & Target
                     </span>
 
                     {/* Live Calculation Preview Banner */}
                     {rawDays > 0 ? (
-                      <div className="p-3 rounded-xl bg-surface border border-theme space-y-2 card-shadow">
+                      <div className="p-3 rounded-2xl bg-surface space-y-2 card-shadow">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">
+                          <span className="text-[13px] font-bold text-secondary">
                             {t('qada.calcSummary', 'Calculated Output')}
                           </span>
                           <Badge variant="success" size="xs">
@@ -1102,12 +1102,12 @@ export const QadaMatrix = ({ selectedDate }) => {
                         </div>
 
                         <div className="grid grid-cols-2 gap-2">
-                          <div className="p-2 rounded-lg bg-subtle border border-theme/60">
-                            <span className="text-[10px] text-secondary font-medium block">Total Timeline</span>
+                          <div className="p-2 rounded-xl bg-subtle /60">
+                            <span className="text-xs text-secondary font-medium block">Total Timeline</span>
                             <span className="text-sm font-extrabold text-primary">{rawDays} days</span>
                           </div>
-                          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                            <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium block">Net Owed per Prayer</span>
+                          <div className="p-2 rounded-xl bg-emerald-500/10 ">
+                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">Net Owed per Prayer</span>
                             <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{netDays} prayers</span>
                           </div>
                         </div>
@@ -1116,13 +1116,13 @@ export const QadaMatrix = ({ selectedDate }) => {
                           <span className="text-secondary font-medium">
                             Total across {calcSelectedPrayers.length} selected:
                           </span>
-                          <span className="text-sm font-black text-rose-600 dark:text-rose-400">
+                          <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">
                             {totalAllPrayers.toLocaleString()} prayers
                           </span>
                         </div>
                       </div>
                     ) : (
-                      <div className="py-4 px-3 text-center text-xs text-secondary italic bg-surface/80 rounded-xl border border-dashed border-theme">
+                      <div className="py-4 px-3 text-center text-xs text-secondary italic bg-surface/80 rounded-2xl border border-dashed border-theme">
                         {t('qada.selectDatesPrompt', 'Select valid Start and End dates to calculate totals.')}
                       </div>
                     )}
@@ -1130,13 +1130,13 @@ export const QadaMatrix = ({ selectedDate }) => {
                     {/* Prayers to Apply */}
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-secondary uppercase tracking-wider">
+                        <label className="text-xs font-bold text-secondary">
                           {t('qada.applyToSelected', 'Apply to Selected Prayers:')}
                         </label>
                         <button
                           type="button"
                           onClick={toggleAllPrayers}
-                          className="text-[11px] font-bold text-accent hover:underline cursor-pointer"
+                          className="text-[13px] font-bold text-accent hover:underline cursor-pointer"
                         >
                           {calcSelectedPrayers.length === ALL_PRAYERS.length ? t('qada.deselectAll', 'Deselect All') : t('qada.selectAll', 'Select All')}
                         </button>
@@ -1148,7 +1148,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                           return (
                             <label
                               key={p}
-                              className={`flex items-center gap-1.5 p-2 rounded-xl border cursor-pointer transition-all select-none text-xs ${isChecked
+                              className={`flex items-center gap-1.5 p-2 rounded-2xl border cursor-pointer transition-all select-none text-xs ${isChecked
                                 ? 'bg-emerald-500/15 border-emerald-500/40 text-primary font-bold shadow-2xs'
                                 : 'bg-surface border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)]'
                                 }`}
@@ -1215,7 +1215,7 @@ export const QadaMatrix = ({ selectedDate }) => {
       >
         <form onSubmit={handleSaveVow} className="space-y-4 pt-1">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('qada.vowDescriptionReq', 'Vow Description / Resolution')} <span className="text-rose-500">*</span>
             </label>
             <input
@@ -1236,7 +1236,7 @@ export const QadaMatrix = ({ selectedDate }) => {
             />
             <div className="space-y-1.5">
               <div className="h-6 flex items-center justify-between">
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider">
+                <label className="block text-xs font-bold text-secondary">
                   {t('qada.relatedSalah', 'Related Salah')}
                 </label>
               </div>
@@ -1256,7 +1256,7 @@ export const QadaMatrix = ({ selectedDate }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('qada.vowNotes', 'Personal Notes / Intention')}
             </label>
             <textarea

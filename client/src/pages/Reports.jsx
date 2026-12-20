@@ -250,7 +250,7 @@ export const Reports = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleDeleteReview(rev._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                       title={t('common.delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export const Reports = ({ selectedDate }) => {
                       {rev.type === 'monthly' ? t('reports.monthlyReview') : t('reports.weeklyReview')}
                     </Badge>
                     <span className="text-xs font-bold text-secondary">
-                      {rev.startDate ? `${formatDisplayDate(rev.startDate)} — ` : ''}
+                      {rev.startDate ? `${formatDisplayDate(rev.startDate)} —` : ''}
                       {formatDisplayDate(rev.endDate || rev.createdAt)}
                     </span>
                   </div>
@@ -275,7 +275,7 @@ export const Reports = ({ selectedDate }) => {
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> {t('reports.whatWentWellTitle')}
                       </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                         {rev.whatWentWell}
                       </p>
                     </div>
@@ -286,7 +286,7 @@ export const Reports = ({ selectedDate }) => {
                       <span className="text-xs font-bold text-[var(--color-danger)] flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5" /> {t('reports.whatDidntGoWellTitle')}
                       </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                         {rev.whatDidntGoWell}
                       </p>
                     </div>
@@ -297,7 +297,7 @@ export const Reports = ({ selectedDate }) => {
                       <span className="text-xs font-bold text-accent flex items-center gap-1">
                         <Sparkles className="w-3.5 h-3.5" /> {t('reports.howToImproveTitle')}
                       </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                         {rev.howToImprove}
                       </p>
                     </div>
@@ -305,7 +305,7 @@ export const Reports = ({ selectedDate }) => {
 
                   {rev.actionItems && (
                     <div className="pt-2 border-t border-subtle">
-                      <span className="text-[11px] font-bold text-secondary uppercase tracking-wider block mb-1">
+                      <span className="text-[13px] font-bold text-secondary block mb-1">
                         {t('reports.actionItems')}
                       </span>
                       <p className="text-xs text-secondary font-medium">{rev.actionItems}</p>
@@ -332,7 +332,7 @@ export const Reports = ({ selectedDate }) => {
             <div className="md:col-span-6 space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('reports.reviewCycle')}
                   </label>
                   <select
@@ -359,7 +359,7 @@ export const Reports = ({ selectedDate }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1.5 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5" /> 1. {t('reports.whatWentWell')}
                 </label>
                 <textarea
@@ -373,7 +373,7 @@ export const Reports = ({ selectedDate }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1.5">
                   {t('reports.actionItems')} ({t('common.optional')})
                 </label>
                 <input
@@ -389,7 +389,7 @@ export const Reports = ({ selectedDate }) => {
             {/* Right Column: Challenges & Solutions */}
             <div className="md:col-span-6 space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-[var(--color-danger)] uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-[var(--color-danger)] mb-1.5 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5" /> 2. {t('reports.whatDidntGoWell')}
                 </label>
                 <textarea
@@ -403,7 +403,7 @@ export const Reports = ({ selectedDate }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-accent uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-accent mb-1.5 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> 3. {t('reports.howToImprove')}
                 </label>
                 <textarea

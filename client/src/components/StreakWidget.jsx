@@ -79,7 +79,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-xl bg-subtle/50 border border-theme text-xs text-secondary ${className}`}>
+      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-subtle/50 text-xs text-secondary ${className}`}>
         <Logo size="xs" loading={true} />
         <span>{t('streakWidget.loading', 'Loading streak...')}</span>
       </div>
@@ -94,7 +94,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
       onClick={() => setShowTooltip((prev) => !prev)}
     >
       <div
-        className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl border text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
+        className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
           isSecuredToday
             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
             : currentStreak > 0
@@ -119,7 +119,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
           <>
             <span className="text-theme opacity-40">|</span>
 
-            <div className="flex items-center gap-1 text-[11px] font-semibold">
+            <div className="flex items-center gap-1 text-[13px] font-semibold">
               <Clock className="w-3 h-3 opacity-70" />
               <span className="font-mono">{countdownFormatted}</span>
             </div>
@@ -128,9 +128,9 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
             <span
               className={`w-2 h-2 rounded-full shrink-0 ${
                 isSecuredToday
-                  ? 'bg-emerald-500 shadow-sm shadow-emerald-500/50'
+                  ? 'bg-emerald-500 '
                   : currentStreak > 0
-                  ? 'bg-amber-500 shadow-sm shadow-amber-500/50'
+                  ? 'bg-amber-500 '
                   : 'bg-muted'
               }`}
               title={isSecuredToday ? t('streakWidget.streakSecured') : t('streakWidget.streakAtRisk')}
@@ -141,7 +141,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
       {/* Hover / Click Detail Popover */}
       {showTooltip && (
-        <div className={`absolute top-full ${isRTL ? 'left-0' : 'right-0'} mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-3.5 bg-surface border border-theme rounded-2xl card-shadow z-50 animate-in fade-in zoom-in-95 duration-150 text-xs`}>
+        <div className={`absolute top-full ${isRTL ? 'left-0' : 'right-0'} mt-2 w-72 sm:w-80 max-w-[calc(100vw-2rem)] p-3.5 bg-surface rounded-[22px] card-shadow z-50 animate-in fade-in zoom-in-95 duration-150 text-xs`}>
           <div className="flex items-center gap-2 mb-2 pb-2 border-b border-subtle">
             {isSecuredToday ? (
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
@@ -153,14 +153,14 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
             </span>
           </div>
 
-          <p className="text-[11px] text-secondary leading-relaxed mb-2.5">
+          <p className="text-[13px] text-secondary leading-relaxed mb-2.5">
             {isSecuredToday
               ? `${t('streakWidget.securedMsg')} (${currentStreak} ${t('common.days')})`
               : `${t('streakWidget.atRiskMsg')} (${currentStreak} ${t('common.days')})`}
           </p>
 
-          <div className="flex items-center justify-between p-2 rounded-xl bg-subtle border border-theme font-mono font-bold text-primary text-xs">
-            <span className="text-[10px] uppercase tracking-wider text-secondary font-sans font-bold">
+          <div className="flex items-center justify-between p-2 rounded-2xl bg-subtle font-mono font-bold text-primary text-xs">
+            <span className="text-xs text-secondary font-sans font-bold">
               {isSecuredToday ? t('streakWidget.resetIn') : t('streakWidget.expiresIn')}
             </span>
             <span className={isSecuredToday ? 'text-emerald-500' : 'text-amber-500'}>

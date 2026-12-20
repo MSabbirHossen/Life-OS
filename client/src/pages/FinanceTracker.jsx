@@ -186,7 +186,7 @@ const CurrencySelectorInput = ({
     <div className={className}>
       {label && (
         <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor={id} className="block text-xs font-bold text-secondary uppercase tracking-wider">
+          <label htmlFor={id} className="block text-xs font-bold text-secondary">
             {label}
           </label>
           <button
@@ -199,7 +199,7 @@ const CurrencySelectorInput = ({
                 setCustomMode(false);
               }
             }}
-            className="text-[10px] font-bold text-accent hover:underline cursor-pointer transition-colors"
+            className="text-xs font-bold text-accent hover:underline cursor-pointer transition-colors"
           >
             {customMode ? '← Common Currencies' : '+ Custom Code'}
           </button>
@@ -221,7 +221,7 @@ const CurrencySelectorInput = ({
           <button
             type="button"
             onClick={() => setCustomMode(false)}
-            className="px-2.5 py-2 rounded-xl border border-theme text-secondary hover:text-primary text-xs cursor-pointer hover:bg-subtle transition-colors"
+            className="px-2.5 py-2 rounded-2xl text-secondary hover:text-primary text-xs cursor-pointer hover:bg-subtle transition-colors"
             title="Switch back to currency list"
           >
             ✕
@@ -821,11 +821,11 @@ export const FinanceTracker = ({ selectedDate }) => {
                   return (
                     <div
                       key={c}
-                      className="p-3 rounded-2xl bg-subtle/80 border border-theme flex flex-col justify-between relative overflow-hidden group hover:border-accent/40 hover:bg-surface transition-all shadow-xs"
+                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between relative overflow-hidden group hover:border-accent/40 hover:bg-surface transition-all "
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-xl bg-accent/10 text-accent font-extrabold text-xs flex items-center justify-center">
+                          <span className="w-7 h-7 rounded-2xl bg-accent/10 text-accent font-extrabold text-xs flex items-center justify-center">
                             {sym}
                           </span>
                           <div>
@@ -833,11 +833,11 @@ export const FinanceTracker = ({ selectedDate }) => {
                               {c}
                             </span>
                             {c === defaultCurrency ? (
-                              <span className="text-[9px] font-bold text-accent uppercase tracking-wider block">
+                              <span className="text-[11px] font-bold text-accent block">
                                 Default
                               </span>
                             ) : (
-                              <span className="text-[9px] text-secondary font-medium block">
+                              <span className="text-[11px] text-secondary font-medium block">
                                 Vault
                               </span>
                             )}
@@ -846,7 +846,7 @@ export const FinanceTracker = ({ selectedDate }) => {
 
                         <button
                           onClick={() => openTransferModal(c)}
-                          className="text-[11px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
+                          className="text-[13px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
                           title={`Exchange ${c} to another currency`}
                         >
                           Swap ⇄
@@ -860,10 +860,10 @@ export const FinanceTracker = ({ selectedDate }) => {
                           }`}
                         >
                           {bal >= 0 ? '' : '-'}{sym} {Math.abs(bal).toFixed(2)}{' '}
-                          <span className="text-[10px] text-secondary font-semibold">{c}</span>
+                          <span className="text-xs text-secondary font-semibold">{c}</span>
                         </div>
                         {c !== displayCurrency && (
-                          <div className="text-[11px] text-secondary mt-0.5 font-medium">
+                          <div className="text-[13px] text-secondary mt-0.5 font-medium">
                             ≈ {(balInTarget || 0).toFixed(2)} {displayCurrency}
                           </div>
                         )}
@@ -874,7 +874,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               </div>
 
               {/* Summary Valuation Pill */}
-              <div className="p-2.5 rounded-xl bg-accent/5 border border-accent/15 text-[11px] text-secondary flex items-center justify-between">
+              <div className="p-2.5 rounded-2xl bg-accent/5 border border-accent/15 text-[13px] text-secondary flex items-center justify-between">
                 <span className="font-medium">Total Multi-Currency Valuation:</span>
                 <span className="font-extrabold text-primary">
                   {(summary.netSavings || 0).toFixed(2)} {displayCurrency}
@@ -906,13 +906,13 @@ export const FinanceTracker = ({ selectedDate }) => {
                   return (
                     <div
                       key={method}
-                      className="p-3 rounded-2xl bg-subtle/80 border border-theme flex flex-col justify-between group hover:border-theme-strong hover:bg-surface transition-all shadow-xs"
+                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between group hover:border-theme-strong hover:bg-surface transition-all "
                     >
                       <div className="flex items-center gap-1.5 mb-1.5">
-                        <div className="w-5 h-5 rounded-lg bg-surface border border-theme flex items-center justify-center text-secondary group-hover:text-primary transition-colors shrink-0">
+                        <div className="w-5 h-5 rounded-xl bg-subtle flex items-center justify-center text-secondary group-hover:text-primary transition-colors shrink-0">
                           <IconComp className="w-3 h-3" />
                         </div>
-                        <span className="text-[10px] font-bold text-secondary uppercase tracking-wider truncate block">
+                        <span className="text-xs font-bold text-secondary truncate block">
                           {displayName}
                         </span>
                       </div>
@@ -921,7 +921,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                           bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
                         }`}
                       >
-                        {bal.toFixed(2)} <span className="text-[10px] text-secondary font-medium">{displayCurrency}</span>
+                        {bal.toFixed(2)} <span className="text-xs text-secondary font-medium">{displayCurrency}</span>
                       </div>
                     </div>
                   );
@@ -929,7 +929,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               </div>
 
               {/* Status summary */}
-              <div className="p-2.5 rounded-xl bg-subtle border border-theme text-[11px] text-secondary flex items-center justify-between">
+              <div className="p-2.5 rounded-2xl bg-subtle text-[13px] text-secondary flex items-center justify-between">
                 <span className="font-medium">Active Channels:</span>
                 <span className="font-bold text-secondary">
                   {PAYMENT_METHODS.length} Recorded Accounts
@@ -953,7 +953,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             <select
               value={filterCurrency}
               onChange={(e) => setFilterCurrency(e.target.value)}
-              className="select-base text-xs py-1.5 px-2.5 rounded-lg flex-1 sm:w-36 font-medium"
+              className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 sm:w-36 font-medium"
             >
               <option value="all">All Currencies</option>
               {availableCurrencies.map((c) => (
@@ -966,7 +966,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="select-base text-xs py-1.5 px-2.5 rounded-lg flex-1 sm:w-36 font-medium"
+              className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 sm:w-36 font-medium"
             >
               <option value="all">All Types</option>
               <option value="income">Income</option>
@@ -997,12 +997,12 @@ export const FinanceTracker = ({ selectedDate }) => {
                 return (
                   <div
                     key={tx._id}
-                    className="p-3 rounded-xl bg-subtle/40 hover:bg-subtle/80 border border-theme space-y-2 transition-all"
+                    className="p-3 rounded-2xl bg-subtle/40 hover:bg-subtle/80 space-y-2 transition-all"
                   >
                     {/* Top Row: Date + Badge + Amount */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <span className="text-[11px] font-bold text-secondary">
+                        <span className="text-[13px] font-bold text-secondary">
                           {formatDisplayDate(tx.date)}
                         </span>
                         <Badge
@@ -1037,7 +1037,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                           (isExchange ? (
                             <div className="leading-tight">
                               <div>{tx.amount.toFixed(2)} {tx.currency}</div>
-                              <div className="text-[10px] text-accent font-semibold">
+                              <div className="text-xs text-accent font-semibold">
                                 ➔ {(tx.toAmount !== undefined ? tx.toAmount : tx.amount).toFixed(2)} {tx.toCurrency}
                               </div>
                             </div>
@@ -1052,7 +1052,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                       <div className="font-bold text-xs text-primary break-words flex-1">
                         {tx.title || tx.category}
                       </div>
-                      <div className="text-[10px] text-secondary font-semibold shrink-0 bg-surface px-2 py-0.5 rounded-md border border-theme">
+                      <div className="text-xs text-secondary font-semibold shrink-0 bg-surface px-2 py-0.5 rounded-lg border border-theme">
                         {isTransfer && tx.toPaymentMethod ? (
                           <span>{tx.paymentMethod} ➔ {tx.toPaymentMethod}</span>
                         ) : (
@@ -1063,27 +1063,27 @@ export const FinanceTracker = ({ selectedDate }) => {
 
                     {/* Transfer Details Breakdown */}
                     {isTransfer && tx.toPaymentMethod && (
-                      <div className="text-[10px] text-secondary">
+                      <div className="text-xs text-secondary">
                         {tx.paymentMethod} ({tx.currency}) → {tx.toPaymentMethod} ({tx.toCurrency || tx.currency})
                       </div>
                     )}
 
                     {/* Notes & Action Buttons */}
                     <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-theme/60">
-                      <div className="text-[11px] text-secondary truncate flex-1">
+                      <div className="text-[13px] text-secondary truncate flex-1">
                         {tx.notes || <span className="opacity-40 italic">No notes</span>}
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
                           onClick={() => handleEditTransaction(tx)}
-                          className="p-1.5 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                           title="Edit Transaction"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleDeleteTransaction(tx._id)}
-                          className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                           title="Delete Transaction"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1099,7 +1099,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             <div className="hidden sm:block touch-scroll-x overflow-x-auto mt-3 -mx-2 sm:mx-0 px-2 sm:px-0">
               <table className="w-full min-w-[660px] text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-theme text-secondary font-bold uppercase tracking-wider">
+                  <tr className="border-b border-theme text-secondary font-bold">
                     <th className="pb-3 px-3">Date</th>
                     <th className="pb-3 px-3">Title / Details</th>
                     <th className="pb-3 px-3">Type</th>
@@ -1124,7 +1124,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                             {tx.title || tx.category}
                           </span>
                           {isTransfer && tx.toPaymentMethod && (
-                            <span className="text-[11px] text-secondary">
+                            <span className="text-[13px] text-secondary">
                               {tx.paymentMethod} ({tx.currency}) → {tx.toPaymentMethod} ({tx.toCurrency || tx.currency})
                             </span>
                           )}
@@ -1170,7 +1170,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                             isExchange ? (
                               <div className="flex flex-col items-end leading-tight">
                                 <span>{tx.amount.toFixed(2)} {tx.currency}</span>
-                                <span className="text-[11px] text-accent font-semibold">
+                                <span className="text-[13px] text-accent font-semibold">
                                   ➔ {(tx.toAmount !== undefined ? tx.toAmount : tx.amount).toFixed(2)} {tx.toCurrency}
                                 </span>
                               </div>
@@ -1183,14 +1183,14 @@ export const FinanceTracker = ({ selectedDate }) => {
                           <div className="flex items-center justify-end gap-1">
                             <button
                               onClick={() => handleEditTransaction(tx)}
-                              className="p-1.5 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                               title="Edit Transaction"
                             >
                               <Edit2 className="w-4 h-4" />
                             </button>
                             <button
                               onClick={() => handleDeleteTransaction(tx._id)}
-                              className="p-1.5 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                               title="Delete Transaction"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1216,7 +1216,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleCreateTransaction} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('finance.titleDescription')}
             </label>
             <input
@@ -1231,7 +1231,7 @@ export const FinanceTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('finance.amount')}
               </label>
               <input
@@ -1259,7 +1259,7 @@ export const FinanceTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('common.category')}
               </label>
               <select
@@ -1287,7 +1287,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             {((formType === 'income' && NESTED_INCOME_CATEGORIES[category]) ||
               (formType === 'expense' && NESTED_EXPENSE_CATEGORIES[category])) && (
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1.5">
                   {t('finance.subcategory')}
                 </label>
                 <select
@@ -1308,7 +1308,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             )}
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('finance.paymentMethod')}
               </label>
               <select
@@ -1333,7 +1333,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           />
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('common.notes')} ({t('common.optional')})
             </label>
             <input
@@ -1368,7 +1368,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           {/* Top Row: Title (2 cols) & Date (1 col) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
             <div className="md:col-span-2">
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('finance.transferTitle')}
               </label>
               <input
@@ -1394,24 +1394,24 @@ export const FinanceTracker = ({ selectedDate }) => {
           </div>
 
           {/* Main Horizontal Transfer Deck */}
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-subtle border border-theme space-y-3">
+          <div className="p-3.5 sm:p-4 rounded-[22px] bg-subtle space-y-3">
             {/* 2-Column Side-by-Side Cards with Central Swap Action */}
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-3 items-center">
               {/* SOURCE (FROM) CARD */}
-              <div className="p-3.5 rounded-xl bg-surface border border-theme space-y-3 shadow-xs">
+              <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
                 <div className="flex items-center justify-between pb-1 border-b border-subtle">
-                  <span className="text-xs font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
                     {t('finance.fromSend')}
                   </span>
-                  <span className="text-[10px] text-secondary font-bold uppercase tracking-wider bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded-md border border-rose-500/20">
+                  <span className="text-xs text-secondary font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded-lg ">
                     {t('finance.sourceAccount')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-[13px] font-bold text-secondary mb-1">
                       {t('finance.fromMethod')}
                     </label>
                     <select
@@ -1439,7 +1439,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-bold text-secondary mb-1">
                     {t('finance.amountToSend')} ({fromCurrency})
                   </label>
                   <div className="relative">
@@ -1453,7 +1453,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                       onChange={(e) => handleFromAmountChange(e.target.value)}
                       className="input-base font-extrabold text-base pr-12"
                     />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-secondary pointer-events-none">
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-secondary pointer-events-none">
                       {fromCurrency}
                     </div>
                   </div>
@@ -1465,7 +1465,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                 <button
                   type="button"
                   onClick={handleSwapCurrenciesAndMethods}
-                  className="p-2.5 lg:p-3 rounded-2xl bg-surface border border-theme text-accent hover:bg-accent hover:text-white shadow-xs hover:shadow-md transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer group active:scale-95"
+                  className="p-2.5 lg:p-3 rounded-[22px] bg-subtle text-accent hover:bg-accent hover:text-white hover:shadow-md transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer group active:scale-95"
                   title={t('finance.swapCurrencies')}
                   aria-label={t('finance.swapCurrencies')}
                 >
@@ -1475,20 +1475,20 @@ export const FinanceTracker = ({ selectedDate }) => {
               </div>
 
               {/* DESTINATION (TO) CARD */}
-              <div className="p-3.5 rounded-xl bg-surface border border-theme space-y-3 shadow-xs">
+              <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
                 <div className="flex items-center justify-between pb-1 border-b border-subtle">
-                  <span className="text-xs font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     {t('finance.toReceive')}
                   </span>
-                  <span className="text-[10px] text-secondary font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-500/20">
+                  <span className="text-xs text-secondary font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg ">
                     {t('finance.destAccount')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-[13px] font-bold text-secondary mb-1">
                       {t('finance.toMethod')}
                     </label>
                     <select
@@ -1517,14 +1517,14 @@ export const FinanceTracker = ({ selectedDate }) => {
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider">
+                    <label className="block text-[13px] font-bold text-secondary">
                       {t('finance.amountReceived')} ({toCurrency})
                     </label>
                     {isCustomRate && (
                       <button
                         type="button"
                         onClick={resetToMarketRate}
-                        className="text-[10px] font-bold text-accent hover:underline flex items-center gap-0.5 cursor-pointer"
+                        className="text-xs font-bold text-accent hover:underline flex items-center gap-0.5 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
                         {t('finance.resetMarketRate')}
@@ -1542,7 +1542,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                       onChange={(e) => handleToAmountChange(e.target.value)}
                       className="input-base font-extrabold text-base text-emerald-600 dark:text-emerald-400 pr-12"
                     />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-black text-secondary pointer-events-none">
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-secondary pointer-events-none">
                       {toCurrency}
                     </div>
                   </div>
@@ -1552,7 +1552,7 @@ export const FinanceTracker = ({ selectedDate }) => {
 
             {/* LIVE EXCHANGE RATE & SPREAD PREVIEW */}
             {isCrossCurrency ? (
-              <div className="p-2.5 sm:p-3 rounded-xl bg-surface border border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-xs">
+              <div className="p-2.5 sm:p-3 rounded-2xl bg-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="font-extrabold text-primary">
@@ -1562,13 +1562,13 @@ export const FinanceTracker = ({ selectedDate }) => {
                       {isCustomRate ? t('finance.customUserRate') : t('finance.marketReference')}
                     </Badge>
                   </div>
-                  <div className="text-[11px] text-secondary">
+                  <div className="text-[13px] text-secondary">
                     1 {toCurrency} ≈ {inverseReferenceRate >= 100 ? inverseReferenceRate.toFixed(2) : inverseReferenceRate.toFixed(4)} {fromCurrency}
                   </div>
                 </div>
 
                 {isCustomRate && fromAmount && toAmount && Number(fromAmount) > 0 && (
-                  <div className="text-right text-[11px]">
+                  <div className="text-right text-[13px]">
                     <span className="text-secondary font-medium block">{t('finance.effectiveAppliedRate')}:</span>
                     <span className="font-bold text-accent">
                       1 {fromCurrency} = {effectiveCustomRate.toFixed(4)} {toCurrency}
@@ -1577,9 +1577,9 @@ export const FinanceTracker = ({ selectedDate }) => {
                 )}
               </div>
             ) : (
-              <div className="p-2.5 rounded-xl bg-surface border border-theme text-xs text-secondary flex items-center justify-between shadow-xs">
+              <div className="p-2.5 rounded-2xl bg-subtle text-xs text-secondary flex items-center justify-between">
                 <span className="font-medium">{t('finance.directTransferDesc')} {fromCurrency}</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-accent bg-accent/10 px-2.5 py-0.5 rounded-md border border-accent/20">
+                <span className="text-xs font-bold text-accent bg-accent/10 px-2.5 py-0.5 rounded-lg border border-accent/20">
                   {t('finance.oneToOneRatio', '1:1 Ratio')}
                 </span>
               </div>
@@ -1589,7 +1589,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           {/* Bottom Row: Notes & Action Buttons in a single balanced row */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
             <div className="sm:col-span-7">
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('common.notes')} ({t('common.optional')})
               </label>
               <input

@@ -1217,6 +1217,8 @@ export const en = {
     connectBio: 'Direct thoughts, feedback, or collaboration queries delivered straight via WhatsApp',
   },
   auth: {
+    heroTitle: 'One calm place for your whole day.',
+    heroText: 'Salah, habits, body, money and reflection, side by side.',
     welcomeBack: 'Welcome back to Life OS',
     signInSubtitle: 'Enter your credentials or use Google Single Sign-On',
     signInSubtitleEmail: 'Sign in with your email and password',

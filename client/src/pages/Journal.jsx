@@ -371,14 +371,14 @@ export const Journal = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => openEditModal(entry)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                       title={t('common.edit')}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDelete(entry._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                       title={t('common.delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -412,7 +412,7 @@ export const Journal = ({ selectedDate }) => {
 
                   {/* Prompt Q&A */}
                   {entry.promptQuestion && entry.promptAnswer && (
-                    <div className="p-3 bg-subtle rounded-xl border border-theme text-xs space-y-1">
+                    <div className="p-3 bg-subtle rounded-2xl text-xs space-y-1">
                       <span className="font-bold text-accent block">"{entry.promptQuestion}"</span>
                       <p className="text-secondary italic">{entry.promptAnswer}</p>
                     </div>
@@ -421,7 +421,7 @@ export const Journal = ({ selectedDate }) => {
                   {/* Highlights / Gratitude Chips */}
                   {entry.gratitude && entry.gratitude.length > 0 && (
                     <div className="space-y-1.5">
-                      <span className="text-[11px] font-bold text-secondary uppercase tracking-wider flex items-center gap-1">
+                      <span className="text-[13px] font-bold text-secondary flex items-center gap-1">
                         <Heart className="w-3 h-3 text-rose-500" /> {t('reflection.gratitude')}
                       </span>
                       <ul className="text-xs text-secondary space-y-1 pl-4 list-disc">
@@ -472,7 +472,7 @@ export const Journal = ({ selectedDate }) => {
                   />
                 </div>
                 <div className="sm:col-span-7">
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('reflection.mood')}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -483,9 +483,9 @@ export const Journal = ({ selectedDate }) => {
                           key={m.label}
                           type="button"
                           onClick={() => handleMoodToggle(m.label)}
-                          className={`px-2.5 py-1 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer select-none ${
+                          className={`px-2.5 py-1 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer select-none ${
                             isSelected
-                              ? 'bg-accent/15 border-accent text-accent shadow-xs'
+                              ? 'bg-accent/15 border-accent text-accent '
                               : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-subtle/80'
                           }`}
                         >
@@ -500,7 +500,7 @@ export const Journal = ({ selectedDate }) => {
 
               {/* Wins & Highlights */}
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
                   <span>✨</span> {t('reflection.wins')}
                 </label>
                 <textarea
@@ -514,7 +514,7 @@ export const Journal = ({ selectedDate }) => {
 
               {/* Obstacles & Challenges */}
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
                   <span>⚡</span> {t('reflection.obstacles')}
                 </label>
                 <textarea
@@ -528,7 +528,7 @@ export const Journal = ({ selectedDate }) => {
 
               {/* Notes for Tomorrow */}
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
                   <span>🎯</span> {t('reflection.tomorrowPlan')}
                 </label>
                 <input
@@ -545,7 +545,7 @@ export const Journal = ({ selectedDate }) => {
             <div className="md:col-span-6 space-y-3.5">
               {/* Guided Prompt Card */}
               {formPromptQuestion ? (
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-indigo-500/5 border border-indigo-500/25 shadow-xs space-y-2">
+                <div className="p-3.5 rounded-[22px] bg-[var(--tone-indigo-bg)] space-y-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="purple" size="xs">
                       <Sparkles className="w-3 h-3 mr-1 text-purple-500" /> {t('reflection.guidedPrompt')}
@@ -563,8 +563,8 @@ export const Journal = ({ selectedDate }) => {
                   />
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-subtle/50 border border-theme space-y-1 text-xs">
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider">
+                <div className="p-3.5 rounded-[22px] bg-subtle/50 space-y-1 text-xs">
+                  <label className="block text-xs font-bold text-secondary">
                     {t('common.notes')} / Summary
                   </label>
                   <textarea
@@ -578,9 +578,9 @@ export const Journal = ({ selectedDate }) => {
               )}
 
               {/* Gratitude List */}
-              <div className="p-3.5 rounded-2xl bg-subtle/40 border border-theme space-y-2.5">
+              <div className="p-3.5 rounded-[22px] bg-subtle/40 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-secondary flex items-center gap-1.5">
                     <span>🙏</span> {t('reflection.gratitudeList')}
                   </label>
                   <button
@@ -594,7 +594,7 @@ export const Journal = ({ selectedDate }) => {
                 <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1">
                   {gratitudeList.map((g, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0 text-accent font-bold text-[10px]">
+                      <div className="w-5 h-5 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0 text-accent font-bold text-xs">
                         #{idx + 1}
                       </div>
                       <input
@@ -608,7 +608,7 @@ export const Journal = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => removeGratitudeItem(idx)}
-                          className="p-1.5 text-secondary hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                          className="p-1.5 text-secondary hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer shrink-0"
                           title={t('common.delete')}
                         >
                           <Trash2 className="w-3.5 h-3.5" />

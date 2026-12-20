@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck } from 'lucide-react';
+import { Sparkles, Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
@@ -322,21 +322,45 @@ export const Auth = () => {
   };
 
   return (
-    <div className="auth-screen min-h-screen flex items-center justify-center p-3 sm:p-6 bg-bg relative overflow-hidden">
-      {/* Ambient background glow */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="auth-screen min-h-screen flex items-center justify-center p-3 sm:p-6 bg-[var(--color-bg)] relative overflow-hidden">
+      <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-4 relative z-10">
+      {/* Brand tile (desktop) */}
+      <div className="hidden lg:flex flex-col justify-between rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-8 xl:p-10">
+        <div className="flex items-center gap-2.5"><Logo size="md" /><span className="font-heading text-lg font-extrabold">Life OS</span></div>
+        <div className="space-y-6">
+          <h2 className="font-heading text-4xl xl:text-5xl font-extrabold leading-[1.05] tracking-tight">
+            {t('auth.heroTitle', 'One calm place for your whole day.')}
+          </h2>
+          <p className="text-[var(--tile-ink-muted)] text-base max-w-sm">
+            {t('auth.heroText', 'Salah, habits, body, money and reflection, side by side.')}
+          </p>
+          <div className="grid grid-cols-3 gap-2.5">
+            <div className="rounded-[22px] bg-[rgba(76,196,174,0.16)] text-[#8FE0D0] p-4">
+              <Moon className="w-5 h-5 mb-6" aria-hidden="true" />
+              <span className="font-heading font-bold">{t('spaces.deen', 'Deen')}</span>
+            </div>
+            <div className="rounded-[22px] bg-[rgba(143,132,245,0.18)] text-[#C9C2FB] p-4">
+              <Sprout className="w-5 h-5 mb-6" aria-hidden="true" />
+              <span className="font-heading font-bold">{t('spaces.growth', 'Growth')}</span>
+            </div>
+            <div className="rounded-[22px] bg-[rgba(240,140,100,0.16)] text-[#F7B898] p-4">
+              <HeartPulse className="w-5 h-5 mb-6" aria-hidden="true" />
+              <span className="font-heading font-bold">{t('spaces.body', 'Body')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
-      <div className="w-full max-w-md bg-surface border border-theme rounded-3xl p-4 sm:p-8 card-shadow relative z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md lg:max-w-none mx-auto bg-surface rounded-[28px] p-5 sm:p-8 xl:p-10 card-shadow animate-in fade-in zoom-in-95 duration-200">
         {/* Header Branding */}
         <div className="text-center mb-5 sm:mb-6">
-          <div className="flex justify-center mb-4">
-            <Logo size="lg" variant="glow" animated={true} />
+          <div className="flex justify-center mb-4 lg:hidden">
+            <Logo size="lg" animated={true} />
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
             {isLogin ? t('auth.welcomeBack') : t('auth.signUpTitle')}
           </h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1 font-medium">
+          <p className="text-sm text-muted mt-1.5">
             {isLogin
               ? showGoogleSignIn
                 ? t('auth.signInSubtitle')
@@ -346,15 +370,15 @@ export const Auth = () => {
         </div>
 
         {/* Tab Switcher: Sign In vs Create Account */}
-        <div className="flex bg-subtle p-1 rounded-xl border border-theme mb-5">
+        <div className="flex bg-subtle p-1 rounded-full mb-5">
           <button
             type="button"
             onClick={() => {
               setIsLogin(true);
               setError('');
             }}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${isLogin
-                ? 'bg-surface text-primary card-shadow'
+            className={`flex-1 h-10 text-sm font-bold rounded-full transition-colors cursor-pointer ${isLogin
+                ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
                 : 'text-secondary hover:text-primary'
               }`}
           >
@@ -366,8 +390,8 @@ export const Auth = () => {
               setIsLogin(false);
               setError('');
             }}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all cursor-pointer ${!isLogin
-                ? 'bg-surface text-primary card-shadow'
+            className={`flex-1 h-10 text-sm font-bold rounded-full transition-colors cursor-pointer ${!isLogin
+                ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
                 : 'text-secondary hover:text-primary'
               }`}
           >
@@ -378,7 +402,7 @@ export const Auth = () => {
         {hasNativeLayout && <OfflineBanner />}
 
         {error && (
-          <div className="mb-5 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
+          <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-[var(--tone-coral-bg)] text-sm text-[var(--tone-coral-fg)] font-semibold flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
             <span>{error}</span>
           </div>
@@ -395,10 +419,8 @@ export const Auth = () => {
                 onClick={handleGoogleClick}
                 disabled={googleLoading}
                 aria-label={t('auth.googleSignIn')}
-                className="w-full h-12 flex items-center justify-center gap-3.5 px-5 rounded-2xl bg-surface hover:bg-subtle active:scale-[0.99] border-2 border-theme hover:border-indigo-500/50 dark:hover:border-indigo-400/50 text-primary font-semibold text-sm sm:text-base transition-all duration-200 card-shadow hover:shadow-md hover:shadow-indigo-500/10 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                className="w-full h-12 flex items-center justify-center gap-3 px-5 rounded-full bg-subtle hover:bg-[var(--color-surface-active)] active:scale-[0.99] text-primary font-semibold text-sm sm:text-base transition-colors duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed group relative overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)]"
               >
-                {/* Ambient hover glow gradient */}
-                <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/[0.04] via-purple-500/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                 {googleLoading ? (
                   <Logo size="xs" loading={true} />
@@ -426,7 +448,7 @@ export const Auth = () => {
             {/* Divider */}
             <div className="relative my-5 flex items-center justify-center">
               <div className="w-full border-t border-theme" />
-              <span className="absolute bg-surface px-3 text-[11px] font-bold text-secondary uppercase tracking-wider">
+              <span className="absolute bg-surface px-3 text-[13px] font-semibold text-muted">
                 or continue with email
               </span>
             </div>
@@ -437,7 +459,7 @@ export const Auth = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('auth.name')}
               </label>
               <div className="relative">
@@ -456,7 +478,7 @@ export const Auth = () => {
           )}
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('auth.email')}
             </label>
             <div className="relative">
@@ -474,7 +496,7 @@ export const Auth = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('auth.password')}
             </label>
             <div className="relative">
@@ -502,8 +524,8 @@ export const Auth = () => {
 
             {/* Client-side Smooth Password Strength Validation (on Create Account tab) */}
             {!isLogin && (password.length > 0 || isPasswordFocused) && (
-              <div className="mt-2.5 p-3 rounded-xl bg-subtle border border-theme space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-                <div className="flex items-center justify-between text-[11px] font-semibold">
+              <div className="mt-2.5 p-3 rounded-2xl bg-subtle space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="flex items-center justify-between text-[13px] font-semibold">
                   <span className="text-secondary">Password Strength:</span>
                   <span className={`font-bold transition-colors duration-200 ${pwdStrength.textColor}`}>
                     {pwdStrength.label}
@@ -515,14 +537,14 @@ export const Auth = () => {
                   {[1, 2, 3, 4].map((step) => (
                     <div
                       key={step}
-                      className={`h-full rounded-full transition-all duration-300 ${pwdStrength.score >= step ? pwdStrength.barColor : 'bg-surface border border-theme/40'
+                      className={`h-full rounded-full transition-all duration-300 ${pwdStrength.score >= step ? pwdStrength.barColor : 'bg-subtle'
                         }`}
                     />
                   ))}
                 </div>
 
                 {/* Validation Criteria Checkpoints */}
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[11px]">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[13px]">
                   <div
                     className={`flex items-center gap-1.5 transition-colors duration-150 ${pwdStrength.hasMinLength ? 'text-emerald-500 font-medium' : 'text-secondary'
                       }`}
@@ -567,7 +589,7 @@ export const Auth = () => {
               loading={loading}
               icon={ArrowRight}
               iconPosition="right"
-              className="w-full font-bold shadow-md shadow-indigo-500/20"
+              className="w-full font-bold "
             >
               {isLogin ? t('auth.loginBtn') : t('auth.registerBtn')}
             </Button>
@@ -575,19 +597,20 @@ export const Auth = () => {
         </form>
 
         {/* Continue Exploring without Login */}
-        <div className="mt-5 pt-4 border-t border-theme text-center">
+        <div className="mt-5 pt-5 border-t border-subtle text-center">
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
-            className="w-full py-2.5 px-4 rounded-xl border border-theme hover:bg-subtle active:scale-[0.99] text-primary font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-2 group cursor-pointer card-shadow"
+            className="w-full h-11 px-4 rounded-full bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] hover:opacity-90 active:scale-[0.99] font-semibold text-sm transition-colors duration-200 flex items-center justify-center gap-2 group cursor-pointer"
           >
             <span>Continue Exploring without Login</span>
-            <ArrowRight className="w-3.5 h-3.5 text-secondary group-hover:text-primary group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
-          <p className="text-[11px] text-muted mt-2 font-medium">
+          <p className="text-[13px] text-muted mt-2 font-medium">
             Test features, input data, and explore trackers in live preview mode
           </p>
         </div>
+      </div>
       </div>
     </div>
   );

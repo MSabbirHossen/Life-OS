@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PageHeader } from '../components/PageHeader';
+import { BentoHeader } from '../components/Bento';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
@@ -259,10 +259,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
   if (isCompact) {
     return (
-      <div className="p-4 rounded-2xl bg-surface border border-theme card-shadow space-y-4">
+      <div className="p-4 rounded-[22px] bg-surface card-shadow space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-indigo-500/25">
+            <div className="w-10 h-10 rounded-[22px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm">
               MS
             </div>
             <div>
@@ -282,7 +282,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               href={s.link || '#'}
               target={s.link ? '_blank' : undefined}
               rel="noopener noreferrer"
-              className={`p-2 rounded-xl bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-all flex items-center gap-1.5 text-xs font-semibold ${!s.link ? 'opacity-60 cursor-default' : 'cursor-pointer'
+              className={`p-2 rounded-2xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-all flex items-center gap-1.5 text-xs font-semibold ${!s.link ? 'opacity-60 cursor-default' : 'cursor-pointer'
                 }`}
               title={s.name}
             >
@@ -297,11 +297,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in max-w-6xl mx-auto">
-      <PageHeader
-        category={t('developer.category', 'Creator & Community')}
+      <BentoHeader
         title={t('developer.title', 'Developer & Creator Portfolio')}
-        description={t('developer.subtitle', 'Architecture, engineering details, and portfolio connection.')}
-        action={
+        subtitle={t('developer.subtitle', 'Architecture, engineering details, and portfolio connection.')}
+        actions={
           <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <Button
               variant="secondary"
@@ -325,7 +324,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="gradient" size="md" icon={ExternalLink}>
+              <Button variant="primary" size="md" icon={ExternalLink}>
                 LinkedIn
               </Button>
             </a>
@@ -334,37 +333,37 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       />
 
       {/* Hero Developer Showcase Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2B2380]/10 via-[#4B3FD1]/10 to-surface border border-[#4B3FD1]/25 p-6 sm:p-8 card-shadow">
+      <div className="relative overflow-hidden rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] p-0.5 shadow-lg shadow-[#4B3FD1]/25 flex items-center justify-center">
-                <div className="w-full h-full bg-surface rounded-[22px] flex items-center justify-center text-primary font-black text-2xl sm:text-3xl tracking-tight">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[28px] bg-white/10 flex items-center justify-center">
+                <div className="w-full h-full rounded-[28px] flex items-center justify-center font-heading text-[#C9C2FB] font-extrabold text-2xl sm:text-3xl tracking-tight">
                   MS
                 </div>
               </div>
               <span
-                className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-surface flex items-center justify-center animate-pulse"
+                className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-[#4CC4AE] border-2 border-[var(--tile-ink-bg)]"
                 title="Active Developer"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-2xl sm:text-3xl font-black text-primary tracking-tight">
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
                   MS Hossen
                 </h2>
-                <Badge variant="purple" size="sm" dot>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(143,132,245,0.22)] text-[#C9C2FB]">
                   Part-Time Coder
-                </Badge>
-                <Badge variant="success" size="sm">
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(76,196,174,0.2)] text-[#8FE0D0]">
                   Available for Hire & Collabs
-                </Badge>
+                </span>
               </div>
-              <p className="text-sm font-semibold text-accent">
+              <p className="text-sm font-semibold text-[#C9C2FB]">
                 Full-Stack Software Engineer • Creator & Maintainer of Life OS
               </p>
-              <p className="text-xs text-secondary leading-relaxed max-w-2xl font-medium">
+              <p className="text-sm text-[var(--tile-ink-muted)] leading-relaxed max-w-2xl">
                 Designing cohesive, human-centered operating systems that bring structure to personal growth, daily discipline, spirituality, health, and finance. Crafted with Next.js, React, Node.js, and modern aesthetic design.
               </p>
 
@@ -372,7 +371,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               <div className="flex items-center gap-2 pt-1 flex-wrap text-xs font-semibold">
                 <a
                   href="mailto:mshossen724@gmail.com"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-accent transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#EA4335]" />
                   <span>mshossen724@gmail.com</span>
@@ -381,7 +380,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://wa.me/+8801773511874"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-[#25D366] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
                   <span>WhatsApp: +8801773511874</span>
@@ -390,7 +389,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://t.me/sabb1rhossen"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-[#229ED9] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <Send className="w-3.5 h-3.5 text-[#229ED9]" />
                   <span>Telegram: @sabb1rhossen</span>
@@ -399,9 +398,9 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://msabbirhossen.github.io/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-purple-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
-                  <Globe className="w-3.5 h-3.5 text-purple-400" />
+                  <Globe className="w-3.5 h-3.5 text-[#C9C2FB]" />
                   <span>msabbirhossen.github.io</span>
                 </a>
               </div>
@@ -415,7 +414,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none"
             >
-              <Button variant="secondary" size="sm" icon={Globe} className="w-full">
+              <Button variant="primary" size="sm" icon={Globe} className="w-full">
                 Visit Portfolio
               </Button>
             </a>
@@ -425,7 +424,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none"
             >
-              <Button variant="ghost" size="sm" icon={Star} className="w-full">
+              <Button variant="ghost" size="sm" icon={Star} className="w-full !bg-white/10 !text-[var(--tile-ink-fg)] hover:!bg-white/15">
                 Star on GitHub
               </Button>
             </a>
@@ -433,14 +432,14 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         </div>
 
         {/* Tech Stack & Core Domains Pill Strip */}
-        <div className="mt-6 pt-6 border-t border-theme/60 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[11px] font-bold text-secondary uppercase tracking-wider mr-1">
+        <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[13px] font-bold text-[var(--tile-ink-muted)] me-1">
             Core Toolkit:
           </span>
           {['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS', 'System Architecture'].map((tech) => (
             <span
               key={tech}
-              className="px-2.5 py-1 rounded-xl bg-surface/80 border border-theme text-secondary font-semibold text-[11px]"
+              className="px-3 py-1 rounded-full bg-white/10 font-semibold text-[13px]"
             >
               {tech}
             </span>
@@ -452,7 +451,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold text-primary tracking-tight">
+            <h3 className="font-heading text-xl font-bold text-primary tracking-tight">
               Connect Across Channels & Ventures
             </h3>
             <p className="text-xs text-secondary font-medium">
@@ -461,13 +460,13 @@ export const DeveloperInfo = ({ isCompact = false }) => {
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex bg-subtle p-1 rounded-xl border border-theme self-start sm:self-auto">
+          <div className="flex bg-subtle p-1 rounded-2xl self-start sm:self-auto">
             {['All', 'Direct Chat', 'Platforms', 'Ventures'].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setFilterCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${filterCategory === cat
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${filterCategory === cat
                   ? 'bg-surface text-primary card-shadow'
                   : 'text-secondary hover:text-primary'
                   }`}
@@ -490,7 +489,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm transition-transform group-hover:scale-105"
+                      className="w-11 h-11 rounded-[22px] flex items-center justify-center text-white shrink-0 shadow-sm transition-transform "
                       style={{ backgroundColor: item.color }}
                     >
                       {item.icon}
@@ -515,7 +514,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(item.email)}
-                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-2xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                         title="Copy Email Address"
                       >
                         {copiedEmail ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
@@ -525,7 +524,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors"
+                        className="p-1.5 rounded-2xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors"
                         title={`Open ${item.name}`}
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -545,7 +544,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               </div>
 
               <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-secondary">
+                <span className="text-[13px] font-semibold text-secondary">
                   {item.subHandle || item.category}
                 </span>
                 {item.isUpcoming ? (
@@ -593,11 +592,11 @@ export const DeveloperInfo = ({ isCompact = false }) => {
             <p>
               By fusing <strong className="text-primary font-bold">Spiritual Accountability (Salah & Qada)</strong>, <strong className="text-primary font-bold">Physical Health (Calories & Gym)</strong>, <strong className="text-primary font-bold">Deep Work & Study</strong>, and <strong className="text-primary font-bold">Financial Clarity</strong> into a single cohesive dashboard, Life OS empowers you to design a balanced, focused life.
             </p>
-            <div className="p-3 bg-subtle rounded-2xl border border-theme space-y-1">
-              <span className="text-[11px] font-bold text-primary block">
+            <div className="p-3 bg-subtle rounded-[22px] space-y-1">
+              <span className="text-[13px] font-bold text-primary block">
                 Open to Feedback & Collaboration
               </span>
-              <span className="text-[10px] text-secondary block">
+              <span className="text-xs text-secondary block">
                 Got feature suggestions, questions, or ideas for improvement? Reach out on WhatsApp, Telegram, or drop a message below.
               </span>
             </div>
@@ -613,8 +612,8 @@ export const DeveloperInfo = ({ isCompact = false }) => {
           className="lg:col-span-2"
         >
           {feedbackSent ? (
-            <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-col items-center justify-center text-center space-y-2 animate-fade-in my-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30">
+            <div className="p-6 rounded-[22px] bg-emerald-500/10 flex flex-col items-center justify-center text-center space-y-2 animate-fade-in my-4">
+              <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center ">
                 <Check className="w-6 h-6" />
               </div>
               <h4 className="text-base font-bold text-primary">Opening WhatsApp...</h4>
@@ -644,10 +643,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                     type="button"
                     onClick={() =>
                       setFeedbackText((prev) =>
-                        prev ? `${prev}\n[Topic: ${tag}] ` : `[Topic: ${tag}] `
+                        prev ? `${prev}\n[Topic: ${tag}]` : `[Topic: ${tag}] `
                       )
                     }
-                    className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-all cursor-pointer"
+                    className="px-2.5 py-1 rounded-2xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary transition-all cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -655,7 +654,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1.5">
                   Your Message / Feedback
                 </label>
                 <textarea
@@ -675,10 +674,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                 </div>
                 <Button
                   type="submit"
-                  variant="gradient"
+                  variant="primary"
                   size="md"
                   icon={Send}
-                  className="shadow-sm shadow-indigo-500/20 w-full sm:w-auto"
+                  className=" w-full sm:w-auto"
                 >
                   Send Note to Developer
                 </Button>
@@ -691,7 +690,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       {/* Project Attribution Footer */}
       <footer className="mt-8 pt-6 border-t border-theme flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white text-[10px] font-bold">
+          <div className="w-6 h-6 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center text-xs font-bold">
             MS
           </div>
           <span>
@@ -708,7 +707,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
           </span>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] font-medium">
+        <div className="flex items-center gap-4 text-[13px] font-medium">
           <span>Life OS Personal Productivity System</span>
           <span>•</span>
           <span>© {new Date().getFullYear()} All Rights Reserved</span>

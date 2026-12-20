@@ -302,14 +302,14 @@ export const GoalsTracker = () => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleEditGoal(goal)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                       title={t('common.edit')}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteGoal(goal._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                       title={t('common.delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -344,14 +344,14 @@ export const GoalsTracker = () => {
                       </span>
                       <span className="text-accent font-extrabold">{goal.progressPercent || 0}%</span>
                     </div>
-                    <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden border border-theme">
+                    <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500"
+                        className="h-full bg-accent rounded-full transition-all duration-500"
                         style={{ width: `${goal.progressPercent || 0}%` }}
                       />
                     </div>
                     {goal.targetCompletions && (
-                      <div className="flex items-center justify-between text-[11px] text-secondary font-medium">
+                      <div className="flex items-center justify-between text-[13px] text-secondary font-medium">
                         <span>{t('goals.habitConsistency')}</span>
                         <span>{goal.totalCompletedCount || 0} / {goal.targetCompletions || 30} {t('common.days')}</span>
                       </div>
@@ -361,7 +361,7 @@ export const GoalsTracker = () => {
                   {/* Linked Habits Status */}
                   {goal.linkedHabitIds && goal.linkedHabitIds.length > 0 && (
                     <div className="pt-2 border-t border-subtle space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-bold">
+                      <div className="flex items-center justify-between text-[13px] font-bold">
                         <span className="text-secondary flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                           {t('goals.todaysLinkedHabits')}
@@ -377,7 +377,7 @@ export const GoalsTracker = () => {
                           return (
                             <span
                               key={hId}
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xl text-xs font-bold border ${
                                 isDoneToday
                                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                                   : 'bg-subtle text-secondary border-theme'
@@ -418,7 +418,7 @@ export const GoalsTracker = () => {
             {/* Left Column: Core Goal Details */}
             <div className="md:col-span-6 space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold text-secondary mb-1.5">
                   {t('goals.goalTitle', 'Goal Title')}
                 </label>
                 <input
@@ -433,7 +433,7 @@ export const GoalsTracker = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('goals.horizonType')}
                   </label>
                   <select
@@ -447,7 +447,7 @@ export const GoalsTracker = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('common.category')}
                   </label>
                   <select
@@ -473,7 +473,7 @@ export const GoalsTracker = () => {
                 />
 
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('goals.targetDays')}
                   </label>
                   <input
@@ -489,7 +489,7 @@ export const GoalsTracker = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-secondary mb-1">
                   {t('common.notes')} ({t('common.optional')})
                 </label>
                 <textarea
@@ -503,13 +503,13 @@ export const GoalsTracker = () => {
             </div>
 
             {/* Right Column: Connected Habits */}
-            <div className="md:col-span-6 space-y-3 p-3.5 rounded-2xl bg-subtle/40 border border-theme flex flex-col justify-between">
+            <div className="md:col-span-6 space-y-3 p-3.5 rounded-[22px] bg-subtle/40 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-secondary flex items-center gap-1.5">
                     <Link2 className="w-3.5 h-3.5 text-accent" /> {t('goals.linkHabits')}
                   </label>
-                  <span className="text-[11px] text-muted font-bold">
+                  <span className="text-[13px] text-muted font-bold">
                     {linkedHabits.length} {t('goals.linkedHabitsCount')}
                   </span>
                 </div>
@@ -541,9 +541,9 @@ export const GoalsTracker = () => {
                             <div
                               key={habit._id}
                               onClick={() => handleToggleHabitSelection(habit._id)}
-                              className={`flex items-center justify-between p-2 rounded-xl border transition-all cursor-pointer select-none text-xs ${
+                              className={`flex items-center justify-between p-2 rounded-2xl border transition-all cursor-pointer select-none text-xs ${
                                 isSelected
-                                  ? 'bg-accent/10 border-accent text-primary font-bold shadow-xs'
+                                  ? 'bg-accent/10 border-accent text-primary font-bold '
                                   : 'bg-surface border-theme text-secondary hover:text-primary hover:border-theme'
                               }`}
                             >
@@ -556,11 +556,11 @@ export const GoalsTracker = () => {
                                 />
                                 <div className="truncate">
                                   <span className="truncate block font-semibold">{habit.name}</span>
-                                  <span className="text-[10px] text-secondary font-normal">{habit.category}</span>
+                                  <span className="text-xs text-secondary font-normal">{habit.category}</span>
                                 </div>
                               </div>
                               {(habit.streak || habit.currentStreak) > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-amber-500 shrink-0">
+                                <span className="inline-flex items-center gap-0.5 text-xs font-extrabold text-amber-500 shrink-0">
                                   <Flame className="w-2.5 h-2.5 fill-amber-500/20" />
                                   {habit.streak || habit.currentStreak}d
                                 </span>

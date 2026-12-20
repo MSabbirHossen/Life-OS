@@ -630,7 +630,7 @@ export const HabitsTracker = ({ selectedDate }) => {
               onClick={() => setSelectedCategory('all')}
               className={`px-3 py-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
+                  ? 'bg-accent text-[var(--color-on-accent)] '
                   : 'bg-surface card-shadow text-secondary hover:text-primary'
               }`}
             >
@@ -659,7 +659,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors shrink-0 cursor-pointer ${
                     selectedCategory === cat
-                      ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
+                      ? 'bg-accent text-[var(--color-on-accent)] '
                       : 'bg-surface card-shadow text-secondary hover:text-primary'
                   }`}
                 >
@@ -714,14 +714,14 @@ export const HabitsTracker = ({ selectedDate }) => {
                     <div className="flex items-center gap-1.5">
                       <button
                         onClick={() => handleEditHabit(habit)}
-                        className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                         title="Edit Habit"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteHabit(habit._id)}
-                        className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                         title="Delete Habit"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -733,9 +733,9 @@ export const HabitsTracker = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleToggleHabit(habit._id, isDone)}
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0 mt-0.5 border ${
+                      className={`w-8 h-8 rounded-2xl flex items-center justify-center transition-all duration-150 cursor-pointer shrink-0 mt-0.5 border ${
                         isDone
-                          ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-500/25 scale-105'
+                          ? 'bg-emerald-500 text-white border-emerald-500 scale-105'
                           : 'bg-surface border-theme text-transparent hover:border-accent hover:text-accent/30'
                       }`}
                     >
@@ -765,7 +765,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                           <Badge
                             variant="danger"
                             size="xs"
-                            className="font-bold shrink-0 bg-rose-500/10 text-rose-500 border border-rose-500/20"
+                            className="font-bold shrink-0 bg-rose-500/10 text-rose-500 "
                           >
                             Top Priority (0 done)
                           </Badge>
@@ -774,7 +774,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                             variant="warning"
                             size="xs"
                             icon={Flame}
-                            className="font-bold shrink-0 bg-amber-500/10 text-amber-500 border border-amber-500/20"
+                            className="font-bold shrink-0 bg-amber-500/10 text-amber-500 "
                           >
                             Incomplete {displayMissedDays}d
                           </Badge>
@@ -792,14 +792,14 @@ export const HabitsTracker = ({ selectedDate }) => {
 
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span
-                          className={`px-2 py-0.5 text-[11px] rounded-lg border leading-tight ${categoryBadgeClass}`}
+                          className={`px-2 py-0.5 text-[13px] rounded-xl border leading-tight ${categoryBadgeClass}`}
                         >
                           {habit.category}
                         </span>
 
                         {isCustom ? (
                           <span
-                            className={`px-2 py-0.5 text-[10px] rounded-lg border font-semibold leading-tight ${
+                            className={`px-2 py-0.5 text-xs rounded-xl border font-semibold leading-tight ${
                               isScheduledForActiveDate
                                 ? 'bg-primary/10 text-primary border-primary/20'
                                 : 'bg-subtle text-secondary border-theme opacity-80'
@@ -812,11 +812,11 @@ export const HabitsTracker = ({ selectedDate }) => {
                             {!isScheduledForActiveDate && ' (Off today)'}
                           </span>
                         ) : habit.targetFrequency === 'weekly' ? (
-                          <span className="px-2 py-0.5 text-[10px] rounded-lg border bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20 font-semibold leading-tight">
+                          <span className="px-2 py-0.5 text-xs rounded-xl border bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20 font-semibold leading-tight">
                             Weekly
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 text-[10px] rounded-lg border bg-subtle text-secondary border-theme font-medium leading-tight">
+                          <span className="px-2 py-0.5 text-xs rounded-xl border bg-subtle text-secondary border-theme font-medium leading-tight">
                             Daily
                           </span>
                         )}
@@ -852,15 +852,15 @@ export const HabitsTracker = ({ selectedDate }) => {
           </Badge>
         }
         action={
-          <div className="flex items-center gap-1 bg-subtle/50 p-1 rounded-xl border border-theme/50 overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1 bg-subtle/50 p-1 rounded-2xl /50 overflow-x-auto max-w-full">
             {timeframeOptions.map((opt) => (
               <button
                 key={opt.key}
                 type="button"
                 onClick={() => setSelectedTimeframe(opt.key)}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all duration-150 cursor-pointer shrink-0 ${
+                className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all duration-150 cursor-pointer shrink-0 ${
                   selectedTimeframe === opt.key
-                    ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
+                    ? 'bg-accent text-[var(--color-on-accent)] '
                     : 'text-secondary hover:text-primary hover:bg-subtle/70'
                 }`}
               >
@@ -873,8 +873,8 @@ export const HabitsTracker = ({ selectedDate }) => {
         <div className="pt-2 space-y-4">
           {/* Lifetime & Period Summary KPI Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
-            <div className="p-3 sm:p-3.5 rounded-xl bg-subtle/40 border border-theme/50 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-secondary text-[11px] font-semibold">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-subtle/40 /50 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-secondary text-[13px] font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="truncate">Lifetime Check-ins</span>
               </div>
@@ -884,8 +884,8 @@ export const HabitsTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            <div className="p-3 sm:p-3.5 rounded-xl bg-subtle/40 border border-theme/50 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-secondary text-[11px] font-semibold">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-subtle/40 /50 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-secondary text-[13px] font-semibold">
                 <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />
                 <span className="truncate">Lifetime Active Days</span>
               </div>
@@ -895,8 +895,8 @@ export const HabitsTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            <div className="p-3 sm:p-3.5 rounded-xl bg-subtle/40 border border-theme/50 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-secondary text-[11px] font-semibold">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-subtle/40 /50 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-secondary text-[13px] font-semibold">
                 <Flame className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                 <span className="truncate">All-Time Best Streak</span>
               </div>
@@ -906,8 +906,8 @@ export const HabitsTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            <div className="p-3 sm:p-3.5 rounded-xl bg-subtle/40 border border-theme/50 flex flex-col justify-between">
-              <div className="flex items-center gap-1.5 text-secondary text-[11px] font-semibold">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-subtle/40 /50 flex flex-col justify-between">
+              <div className="flex items-center gap-1.5 text-secondary text-[13px] font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                 <span className="truncate">Period Consistency</span>
               </div>
@@ -921,11 +921,11 @@ export const HabitsTracker = ({ selectedDate }) => {
           </div>
 
           {/* Full GitHub-Style Heatmap Grid Container */}
-          <div className="p-3 sm:p-5 rounded-2xl bg-subtle/30 border border-theme/60 w-full">
+          <div className="p-3 sm:p-5 rounded-[22px] bg-subtle/30 /60 w-full">
             <div className="overflow-x-auto touch-scroll-x custom-scrollbar pb-2">
               <div className="min-w-fit">
                 {/* Month Labels Header */}
-                <div className="flex text-[10px] font-semibold text-secondary mb-1.5 pl-6 sm:pl-7">
+                <div className="flex text-xs font-semibold text-secondary mb-1.5 pl-6 sm:pl-7">
                   {contributionWeeks.map((w, idx) => (
                     <div
                       key={idx}
@@ -941,7 +941,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                 {/* Grid with Day Labels on Left and Week Columns */}
                 <div className="flex items-start">
                   {/* Day of week labels (Sun - Sat, labeled Mon, Wed, Fri like GitHub) */}
-                  <div className="grid grid-rows-7 gap-1 sm:gap-1 text-[9px] sm:text-[10px] font-medium text-secondary pr-1.5 sm:pr-2 select-none shrink-0">
+                  <div className="grid grid-rows-7 gap-1 sm:gap-1 text-[11px] sm:text-xs font-medium text-secondary pr-1.5 sm:pr-2 select-none shrink-0">
                     <span className="h-3 sm:h-3.5 flex items-center leading-none"></span>
                     <span className="h-3 sm:h-3.5 flex items-center leading-none">Mon</span>
                     <span className="h-3 sm:h-3.5 flex items-center leading-none"></span>
@@ -969,8 +969,8 @@ export const HabitsTracker = ({ selectedDate }) => {
                           let bg = 'bg-subtle/70 border-theme/60 hover:border-theme';
                           if (count === 1) bg = 'bg-emerald-200 dark:bg-emerald-950/70 border-emerald-300 dark:border-emerald-800/60';
                           else if (count === 2) bg = 'bg-emerald-400 dark:bg-emerald-700/80 border-emerald-400 dark:border-emerald-600';
-                          else if (count === 3) bg = 'bg-emerald-500 dark:bg-emerald-600 border-emerald-500 shadow-xs shadow-emerald-500/20';
-                          else if (count >= 4) bg = 'bg-emerald-600 dark:bg-emerald-400 border-emerald-600 dark:border-emerald-300 shadow-sm shadow-emerald-500/30';
+                          else if (count === 3) bg = 'bg-emerald-500 dark:bg-emerald-600 border-emerald-500 shadow-emerald-500/20';
+                          else if (count >= 4) bg = 'bg-emerald-600 dark:bg-emerald-400 border-emerald-600 dark:border-emerald-300 ';
 
                           return (
                             <div
@@ -990,7 +990,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             </div>
 
             {/* Bottom Status & GitHub Legend */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[11px] text-secondary font-medium mt-3.5 pt-2.5 border-t border-subtle">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-[13px] text-secondary font-medium mt-3.5 pt-2.5 border-t border-subtle">
               <div className="flex items-center gap-1.5 min-h-[1.25rem]">
                 {hoveredDay ? (
                   <span className="font-semibold text-primary">
@@ -1004,15 +1004,15 @@ export const HabitsTracker = ({ selectedDate }) => {
               </div>
 
               <div className="flex items-center gap-1.5 self-end sm:self-auto select-none">
-                <span className="text-[10px]">−</span>
+                <span className="text-xs">−</span>
                 <div className="flex gap-1 items-center">
-                  <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-subtle/70 border border-theme/60" title="0 habits" />
+                  <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-subtle/70 /60" title="0 habits" />
                   <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-emerald-200 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/60" title="1 habit" />
                   <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-emerald-400 dark:bg-emerald-700/80 border border-emerald-400 dark:border-emerald-600" title="2 habits" />
                   <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-emerald-500 dark:bg-emerald-600 border border-emerald-500" title="3 habits" />
-                  <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-emerald-600 dark:bg-emerald-400 border border-emerald-600 dark:border-emerald-300 shadow-xs shadow-emerald-500/20" title="4+ habits" />
+                  <span className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-[2.5px] bg-emerald-600 dark:bg-emerald-400 border border-emerald-600 dark:border-emerald-300 shadow-emerald-500/20" title="4+ habits" />
                 </div>
-                <span className="text-[10px]">+</span>
+                <span className="text-xs">+</span>
               </div>
             </div>
           </div>
@@ -1028,12 +1028,12 @@ export const HabitsTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleCreateHabit} className="space-y-4">
           {createError && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold animate-in fade-in">
+            <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold animate-in fade-in">
               {createError}
             </div>
           )}
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('habits.habitName', 'Habit Name')}
             </label>
             <input
@@ -1048,7 +1048,7 @@ export const HabitsTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('common.category')}
               </label>
               <select
@@ -1065,7 +1065,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('habits.frequency')}
               </label>
               <select
@@ -1082,12 +1082,12 @@ export const HabitsTracker = ({ selectedDate }) => {
 
           {/* Interactive Custom Days Selector when targetFrequency is 'custom' */}
           {targetFrequency === 'custom' && (
-            <div className="p-3.5 rounded-2xl bg-subtle/50 border border-theme space-y-3 animate-in fade-in">
+            <div className="p-3.5 rounded-[22px] bg-subtle/50 space-y-3 animate-in fade-in">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-primary uppercase tracking-wider">
+                <label className="block text-xs font-bold text-primary">
                   {t('habits.selectDays', 'Select Active Days')}
                 </label>
-                <span className="text-[11px] font-semibold text-secondary">
+                <span className="text-[13px] font-semibold text-secondary">
                   {customDays.length} / 7 days selected
                 </span>
               </div>
@@ -1102,9 +1102,9 @@ export const HabitsTracker = ({ selectedDate }) => {
                       type="button"
                       onClick={() => handleToggleDay(day.id)}
                       title={day.full}
-                      className={`h-10 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center cursor-pointer border ${
+                      className={`h-10 rounded-2xl text-xs font-bold transition-all flex flex-col items-center justify-center cursor-pointer border ${
                         isSelected
-                          ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs scale-102'
+                          ? 'bg-accent text-[var(--color-on-accent)] border-accent scale-102'
                           : 'bg-surface border-theme text-secondary hover:text-primary hover:border-accent/40'
                       }`}
                     >
@@ -1115,40 +1115,40 @@ export const HabitsTracker = ({ selectedDate }) => {
               </div>
 
               {/* Quick Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[11px]">
+              <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[13px]">
                 <span className="text-secondary font-medium mr-1">Presets:</span>
                 <button
                   type="button"
                   onClick={() => setCustomDays(['Sun', 'Mon', 'Tue', 'Wed', 'Thu'])}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
+                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
                 >
                   {t('habits.weekdays', 'Weekdays (Sun-Thu)')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCustomDays(['Fri', 'Sat'])}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
+                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
                 >
                   {t('habits.weekends', 'Weekends (Fri-Sat)')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCustomDays(['Sun', 'Tue', 'Thu'])}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
+                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
                 >
                   {t('habits.sunTueThu', 'Sun / Tue / Thu')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCustomDays(['Mon', 'Wed', 'Sat'])}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
+                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
                 >
                   {t('habits.monWedSat', 'Mon / Wed / Sat')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setCustomDays(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])}
-                  className="px-2.5 py-1 rounded-lg bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
+                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
                 >
                   {t('habits.allDays', 'All Days')}
                 </button>
@@ -1157,7 +1157,7 @@ export const HabitsTracker = ({ selectedDate }) => {
           )}
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('common.notes')} ({t('common.optional')})
             </label>
             <input

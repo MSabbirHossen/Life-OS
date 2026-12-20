@@ -819,14 +819,14 @@ export const FitnessTracker = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => handleEditWorkout(w)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                       title="Edit Workout"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteWorkout(w._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                       title="Delete Workout"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -847,21 +847,21 @@ export const FitnessTracker = ({ selectedDate }) => {
                   <h4 className="text-base font-bold text-primary tracking-tight">{w.name}</h4>
 
                   {w.trackingType === 'sets_reps' || w.sets > 0 ? (
-                    <div className="flex items-center gap-2 text-xs font-bold text-primary bg-subtle p-2 rounded-xl border border-theme">
+                    <div className="flex items-center gap-2 text-xs font-bold text-primary bg-subtle p-2 rounded-2xl">
                       <Zap className="w-3.5 h-3.5 text-accent" />
                       <span>
                         {w.sets} Sets × {w.reps} Reps {w.weight > 0 ? `@ ${w.weight} kg` : ''}
                       </span>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 text-xs text-secondary font-semibold bg-subtle p-2 rounded-xl border border-theme">
+                    <div className="flex items-center gap-2 text-xs text-secondary font-semibold bg-subtle p-2 rounded-2xl">
                       <Activity className="w-3.5 h-3.5 text-accent" />
                       <span>Duration: {w.durationMinutes} minutes</span>
                     </div>
                   )}
 
                   {w.notes && (
-                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2 rounded-xl border border-theme">
+                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2 rounded-2xl">
                       {w.notes}
                     </p>
                   )}
@@ -881,12 +881,12 @@ export const FitnessTracker = ({ selectedDate }) => {
           icon={LineChartIcon}
           className="lg:col-span-2"
           badge={
-            <div className="flex bg-subtle p-0.5 rounded-xl border border-theme">
+            <div className="flex bg-subtle p-0.5 rounded-2xl">
               <button
                 type="button"
                 onClick={() => handleUnitSystemChange('metric')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${unitSystem === 'metric'
-                  ? 'bg-surface text-primary shadow-xs'
+                className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer ${unitSystem === 'metric'
+                  ? 'bg-surface text-primary '
                   : 'text-secondary hover:text-primary'
                   }`}
               >
@@ -895,8 +895,8 @@ export const FitnessTracker = ({ selectedDate }) => {
               <button
                 type="button"
                 onClick={() => handleUnitSystemChange('imperial')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${unitSystem === 'imperial'
-                  ? 'bg-surface text-primary shadow-xs'
+                className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer ${unitSystem === 'imperial'
+                  ? 'bg-surface text-primary '
                   : 'text-secondary hover:text-primary'
                   }`}
               >
@@ -906,7 +906,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           }
         >
           {activeMetrics.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2 p-6 text-center">
+            <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-[22px] border border-dashed border-theme mt-2 p-6 text-center">
               <Scale className="w-10 h-10 text-muted mb-2 stroke-1" />
               <p className="font-bold text-primary text-sm not-italic">No measurements recorded yet</p>
               <p className="text-secondary mt-1 max-w-xs">
@@ -929,8 +929,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <button
                   type="button"
                   onClick={() => setSelectedGraphMetric('all')}
-                  className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer border ${selectedGraphMetric === 'all'
-                    ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs'
+                  className={`px-2.5 py-1 text-xs font-bold rounded-2xl transition-all cursor-pointer border ${selectedGraphMetric === 'all'
+                    ? 'bg-accent text-[var(--color-on-accent)] border-accent '
                     : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-surface'
                     }`}
                 >
@@ -944,8 +944,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                       key={key}
                       type="button"
                       onClick={() => setSelectedGraphMetric(key)}
-                      className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer border flex items-center gap-1.5 ${isSelected
-                        ? 'bg-surface text-primary border-accent shadow-xs'
+                      className={`px-2.5 py-1 text-xs font-bold rounded-2xl transition-all cursor-pointer border flex items-center gap-1.5 ${isSelected
+                        ? 'bg-surface text-primary border-accent '
                         : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-surface'
                         }`}
                     >
@@ -968,7 +968,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         if (active && payload && payload.length) {
                           const fullDate = payload[0]?.payload?.fullDate || label;
                           return (
-                            <div className="bg-surface border border-theme rounded-2xl shadow-xl p-3 text-xs space-y-1.5 min-w-[180px]">
+                            <div className="bg-subtle rounded-[22px] shadow-xl p-3 text-xs space-y-1.5 min-w-[180px]">
                               <span className="font-bold text-primary block pb-1 border-b border-subtle">
                                 {formatDisplayDate(fullDate)}
                               </span>
@@ -1048,7 +1048,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 .map((m, idx) => (
                   <div
                     key={m._id || idx}
-                    className="p-3.5 rounded-2xl bg-subtle border border-theme flex flex-col justify-between gap-2.5 transition-all hover:border-theme-strong"
+                    className="p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between gap-2.5 transition-all hover:border-theme-strong"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-primary block">{formatDisplayDate(m.date)}</span>
@@ -1056,7 +1056,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => handleEditMetric(m)}
-                          className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                          className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
                           title="Edit Measurement"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -1064,7 +1064,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => handleDeleteMetric(m._id)}
-                          className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                          className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
                           title="Delete Measurement"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1072,66 +1072,66 @@ export const FitnessTracker = ({ selectedDate }) => {
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 text-[11px]">
+                    <div className="flex flex-wrap gap-1.5 text-[13px]">
                       {m.weightKg && (
-                        <span className="px-2 py-0.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-bold">
+                        <span className="px-2 py-0.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">
                           Weight: {unitSystem === 'metric' ? `${m.weightKg} kg` : `${kgToLbs(m.weightKg)} lbs`}
                         </span>
                       )}
                       {m.heightCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-semibold">
                           Height: {unitSystem === 'metric' ? `${m.heightCm} cm` : `${cmToIn(m.heightCm)} in`}
                         </span>
                       )}
                       {m.waistCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
                           Waist: {unitSystem === 'metric' ? `${m.waistCm} cm` : `${cmToIn(m.waistCm)} in`}
                         </span>
                       )}
                       {m.bodyFatPercent !== undefined && m.bodyFatPercent !== null && (
-                        <span className="px-2 py-0.5 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold">
                           BF: {m.bodyFatPercent}%
                         </span>
                       )}
                       {m.chestCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-pink-500/10 text-pink-600 dark:text-pink-400 border border-pink-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 font-semibold">
                           Chest: {unitSystem === 'metric' ? `${m.chestCm} cm` : `${cmToIn(m.chestCm)} in`}
                         </span>
                       )}
                       {m.armCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">
                           Arms: {unitSystem === 'metric' ? `${m.armCm} cm` : `${cmToIn(m.armCm)} in`}
                         </span>
                       )}
                       {m.shouldersCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">
                           Shoulders: {unitSystem === 'metric' ? `${m.shouldersCm} cm` : `${cmToIn(m.shouldersCm)} in`}
                         </span>
                       )}
                       {m.hipsCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 font-semibold">
                           Hips: {unitSystem === 'metric' ? `${m.hipsCm} cm` : `${cmToIn(m.hipsCm)} in`}
                         </span>
                       )}
                       {m.thighsCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold">
                           Thighs: {unitSystem === 'metric' ? `${m.thighsCm} cm` : `${cmToIn(m.thighsCm)} in`}
                         </span>
                       )}
                       {m.calvesCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-lime-500/10 text-lime-600 dark:text-lime-400 border border-lime-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-lime-500/10 text-lime-600 dark:text-lime-400 border border-lime-500/20 font-semibold">
                           Calves: {unitSystem === 'metric' ? `${m.calvesCm} cm` : `${cmToIn(m.calvesCm)} in`}
                         </span>
                       )}
                       {m.neckCm && (
-                        <span className="px-2 py-0.5 rounded-lg bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 font-semibold">
                           Neck: {unitSystem === 'metric' ? `${m.neckCm} cm` : `${cmToIn(m.neckCm)} in`}
                         </span>
                       )}
                     </div>
 
                     {m.notes && (
-                      <p className="text-[11px] text-secondary italic border-t border-subtle/80 pt-1.5">
+                      <p className="text-[13px] text-secondary italic border-t border-subtle/80 pt-1.5">
                         "{m.notes}"
                       </p>
                     )}
@@ -1154,10 +1154,10 @@ export const FitnessTracker = ({ selectedDate }) => {
           {/* Top Row: Tracking Type Mode Switcher + Target Category + Workout Date */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-5">
-              <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-[13px] font-bold text-secondary mb-1.5">
                 Tracking Mode
               </label>
-              <div className="flex bg-subtle p-1 rounded-xl border border-theme">
+              <div className="flex bg-subtle p-1 rounded-2xl">
                 <button
                   type="button"
                   onClick={() => {
@@ -1166,7 +1166,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     if (!wSets) setWSets(3);
                     if (!wReps) setWReps(10);
                   }}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'sets_reps'
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'sets_reps'
                     ? 'bg-surface text-primary card-shadow ring-1 ring-accent/20'
                     : 'text-secondary hover:text-primary'
                     }`}
@@ -1180,7 +1180,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     if (wTarget === 'Muscle') setWTarget('Cardio');
                     if (!wDuration) setWDuration(30);
                   }}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'duration'
+                  className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'duration'
                     ? 'bg-surface text-primary card-shadow ring-1 ring-accent/20'
                     : 'text-secondary hover:text-primary'
                     }`}
@@ -1191,7 +1191,7 @@ export const FitnessTracker = ({ selectedDate }) => {
             </div>
 
             <div className="sm:col-span-4">
-              <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-[13px] font-bold text-secondary mb-1.5">
                 {t('fitness.targetCategory')}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
@@ -1213,8 +1213,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                           if (!wReps) setWReps(10);
                         }
                       }}
-                      className={`flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl border text-[11px] font-bold transition-all duration-200 cursor-pointer ${isSelected
-                        ? 'bg-accent/15 border-accent text-accent shadow-xs ring-1 ring-accent/30'
+                      className={`flex items-center justify-center gap-1 py-1.5 px-1 rounded-2xl border text-[13px] font-bold transition-all duration-200 cursor-pointer ${isSelected
+                        ? 'bg-accent/15 border-accent text-accent ring-1 ring-accent/30'
                         : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
                         }`}
                     >
@@ -1243,11 +1243,11 @@ export const FitnessTracker = ({ selectedDate }) => {
               {/* Autocomplete Exercise Search Input & Quick Staples */}
               <div className="space-y-1.5 relative">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider">
+                  <label className="block text-[13px] font-bold text-secondary">
                     {t('fitness.searchServerLib')}
                   </label>
                   {selectedWorkoutType && (
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       {selectedWorkoutType.source || t('fitness.verifiedLibrary')}
                     </span>
@@ -1296,7 +1296,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                 {/* Popular Staples Quick Chips */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
-                  <span className="text-[10px] font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
+                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
                     <Sparkles className="w-2.5 h-2.5 text-accent" /> {t('calories.staples')}
                   </span>
                   {POPULAR_WORKOUT_STAPLES.map((staple) => {
@@ -1306,8 +1306,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                         type="button"
                         key={staple.name}
                         onClick={() => handleSelectWorkoutType(staple)}
-                        className={`shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent/15 border-accent text-accent shadow-xs font-bold'
+                        className={`shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${isCurrent
+                          ? 'bg-accent/15 border-accent text-accent font-bold'
                           : 'bg-subtle/70 hover:bg-subtle border-theme text-secondary hover:text-primary'
                           }`}
                       >
@@ -1320,7 +1320,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                 {/* Suggestions Dropdown */}
                 {showWSuggestions && wSuggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-theme rounded-2xl card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-[22px] card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
                     {wSuggestions.map((wt, idx) => (
                       <div
                         key={wt._id || idx}
@@ -1333,16 +1333,16 @@ export const FitnessTracker = ({ selectedDate }) => {
                               {wt.name}
                             </span>
                             {wt.equipment && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-subtle text-secondary border border-theme">
+                              <span className="text-[11px] px-1.5 py-0.2 rounded bg-subtle text-secondary">
                                 {wt.equipment}
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-secondary font-medium">
+                          <span className="text-xs text-secondary font-medium">
                             {wt.trackingType === 'duration'
                               ? `⏱️ ${wt.defaultDuration || 30} ${t('common.minutes')}`
                               : `🏋️ ${wt.defaultSets || 3}s × ${wt.defaultReps || 10}r ${wt.defaultWeight ? `@ ${wt.defaultWeight}kg` : ''}`}
-                            {wt.met ? ` · MET: ${wt.met}` : ''}
+                            {wt.met ?` · MET: ${wt.met}` : ''}
                           </span>
                         </div>
                         <div className="flex items-center gap-1.5">
@@ -1350,7 +1350,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             {wt.target || 'Exercise'}
                           </Badge>
                           {wt.source && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-surface border border-theme text-secondary font-medium">
+                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-subtle text-secondary font-medium">
                               {wt.source}
                             </span>
                           )}
@@ -1379,13 +1379,13 @@ export const FitnessTracker = ({ selectedDate }) => {
 
               {/* Exercise Numeric Parameters (Sets & Reps vs Duration) */}
               {wTrackingType === 'sets_reps' ? (
-                <div className="p-3 bg-subtle/40 rounded-2xl border border-theme space-y-2">
+                <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[13px] font-extrabold text-secondary flex items-center gap-1.5">
                       <Dumbbell className="w-3.5 h-3.5 text-accent" /> {t('fitness.setsAndReps')}
                     </span>
                     {(!wSets || !wReps) && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
+                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
                         <Info className="w-3 h-3" /> {t('fitness.missingSetsOrReps')}
                       </span>
                     )}
@@ -1393,8 +1393,8 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   <div className="grid grid-cols-3 gap-2">
                     {/* Sets */}
-                    <div className="p-2 rounded-xl bg-surface shadow-xs">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <div className="p-2 rounded-2xl bg-surface">
+                      <label className="block text-xs font-bold text-secondary mb-1">
                         {t('fitness.sets')}
                       </label>
                       <input
@@ -1404,7 +1404,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         value={wSets}
                         onChange={(e) => setWSets(e.target.value)}
                         placeholder="e.g. 3"
-                        className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                       />
                       <div className="flex items-center gap-1 mt-1.5">
                         {[3, 4, 5].map((s) => (
@@ -1412,7 +1412,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={s}
                             onClick={() => setWSets(s)}
-                            className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${Number(wSets) === s
+                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wSets) === s
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1424,8 +1424,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                     </div>
 
                     {/* Reps */}
-                    <div className="p-2 rounded-xl bg-surface shadow-xs">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <div className="p-2 rounded-2xl bg-surface">
+                      <label className="block text-xs font-bold text-secondary mb-1">
                         {t('fitness.reps')}
                       </label>
                       <input
@@ -1435,7 +1435,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         value={wReps}
                         onChange={(e) => setWReps(e.target.value)}
                         placeholder="e.g. 10"
-                        className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                       />
                       <div className="flex items-center gap-0.5 mt-1.5">
                         {[8, 10, 12, 15].map((r) => (
@@ -1443,7 +1443,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={r}
                             onClick={() => setWReps(r)}
-                            className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${Number(wReps) === r
+                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wReps) === r
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1455,8 +1455,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                     </div>
 
                     {/* Weight */}
-                    <div className="p-2 rounded-xl bg-surface shadow-xs">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1 truncate">
+                    <div className="p-2 rounded-2xl bg-surface">
+                      <label className="block text-xs font-bold text-secondary mb-1 truncate">
                         {t('fitness.weight')} ({unitSystem === 'metric' ? 'kg' : 'lbs'})
                       </label>
                       <input
@@ -1465,7 +1465,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         placeholder="e.g. 20"
                         value={wWeight}
                         onChange={(e) => setWWeight(e.target.value)}
-                        className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                       />
                       <div className="flex items-center gap-0.5 mt-1.5">
                         {[0, 20, 40, 60, 80].map((wtVal) => (
@@ -1473,7 +1473,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={wtVal}
                             onClick={() => setWWeight(wtVal)}
-                            className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
+                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1486,24 +1486,24 @@ export const FitnessTracker = ({ selectedDate }) => {
                   </div>
                 </div>
               ) : (
-                <div className="p-3 bg-subtle/40 rounded-2xl border border-theme space-y-2">
+                <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                    <span className="text-[13px] font-extrabold text-secondary flex items-center gap-1.5">
                       <Timer className="w-3.5 h-3.5 text-rose-500" /> {t('fitness.timeAndDuration')}
                     </span>
                     {!wDuration && (
-                      <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
+                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
                         <Info className="w-3 h-3" /> {t('fitness.missingDuration')}
                       </span>
                     )}
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-surface border border-theme shadow-xs">
+                  <div className="p-2.5 rounded-2xl bg-subtle">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-secondary">
                         {t('fitness.durationMinutes')}
                       </label>
-                      <span className="text-[9px] text-secondary font-semibold">{t('common.minutes')}</span>
+                      <span className="text-[11px] text-secondary font-semibold">{t('common.minutes')}</span>
                     </div>
                     <input
                       type="number"
@@ -1512,7 +1512,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       value={wDuration}
                       onChange={(e) => setWDuration(e.target.value)}
                       placeholder="e.g. 30"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2.5 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-rose-500"
+                      className="w-full bg-subtle/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-rose-500"
                     />
 
                     <div className="flex items-center gap-1.5 mt-2">
@@ -1521,8 +1521,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                           type="button"
                           key={d}
                           onClick={() => setWDuration(d)}
-                          className={`flex-1 py-1 text-[10px] font-bold rounded border transition-all cursor-pointer ${Number(wDuration) === d
-                            ? 'bg-rose-500 text-white border-rose-500 shadow-xs'
+                          className={`flex-1 py-1 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wDuration) === d
+                            ? 'bg-rose-500 text-white border-rose-500 '
                             : 'bg-subtle text-secondary hover:text-primary border-theme'
                             }`}
                         >
@@ -1538,33 +1538,33 @@ export const FitnessTracker = ({ selectedDate }) => {
             {/* Right Column: Live Calorie Estimation & Notes */}
             <div className="space-y-3 flex flex-col justify-between">
               {/* Live Calorie Burn Estimation HUD */}
-              <div className="p-3.5 bg-gradient-to-br from-surface to-subtle rounded-2xl border border-theme shadow-xs space-y-2.5">
+              <div className="p-3.5 bg-subtle rounded-[22px] border border-theme space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Flame className="w-4 h-4 text-rose-500" />
-                    <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">
+                    <span className="text-[13px] font-bold text-secondary">
                       {t('fitness.liveCalorieEstimation')}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold border border-rose-500/20">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold ">
                       {wTrackingType === 'sets_reps'
                         ? `${wSets || 0}s × ${wReps || 0}r ${wWeight ? `@ ${wWeight}kg` : ''}`
                         : `${wDuration || 0} ${t('common.minutes')}`}
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-black text-rose-600 dark:text-rose-400 tracking-tight">
+                    <span className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tracking-tight">
                       ~{estimatedCalories}
                     </span>
                     <span className="text-xs font-bold text-secondary">{t('common.calories')}</span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-secondary">
+                <p className="text-[13px] text-secondary">
                   Formula based on MET {wMet || 6.0} and your weight ({latestUserWeight} kg).
                 </p>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-secondary mb-1">
+                  <label className="block text-xs font-bold text-secondary mb-1">
                     {t('fitness.customCalorieOverride')}
                   </label>
                   <input
@@ -1578,8 +1578,8 @@ export const FitnessTracker = ({ selectedDate }) => {
               </div>
 
               {/* Notes Input */}
-              <div className="p-3 bg-subtle/40 rounded-2xl border border-theme space-y-1">
-                <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider">
+              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-1">
+                <label className="block text-[13px] font-bold text-secondary">
                   {t('common.notes')} ({t('common.optional')})
                 </label>
                 <input
@@ -1622,17 +1622,17 @@ export const FitnessTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleMetricSubmit} className="space-y-3.5">
           {/* Top Bar: Unit Switcher & Date */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 bg-subtle/40 rounded-2xl border border-theme">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 bg-subtle/40 rounded-[22px]">
             {/* Unit Switcher */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[11px] font-bold text-secondary uppercase tracking-wider shrink-0">
+              <span className="text-[13px] font-bold text-secondary shrink-0">
                 {t('fitness.system', 'System')}:
               </span>
-              <div className=" flex bg-surface/80 p-0.5 rounded-xl border border-theme shadow-xs">
+              <div className="flex bg-surface/80 p-0.5 rounded-2xl border border-theme">
                 <button
                   type="button"
                   onClick={() => handleToggleModalUnit('metric')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'metric'
+                  className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'metric'
                     ? 'bg-accent text-accent-contrast card-shadow'
                     : 'text-secondary hover:text-primary'
                     }`}
@@ -1642,7 +1642,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <button
                   type="button"
                   onClick={() => handleToggleModalUnit('imperial')}
-                  className={`px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'imperial'
+                  className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'imperial'
                     ? 'bg-accent text-accent-contrast card-shadow'
                     : 'text-secondary hover:text-primary'
                     }`}
@@ -1667,23 +1667,23 @@ export const FitnessTracker = ({ selectedDate }) => {
             {/* Left Column (5 Cols): Core Vitals & Notes */}
             <div className="md:col-span-5 flex flex-col justify-between space-y-3">
               {/* Core Body Vitals Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                     <Scale className="w-3.5 h-3.5 text-accent" /> {t('fitness.coreBodyVitals', 'Core Body Vitals')}
                   </span>
-                  <span className="text-[10px] text-accent font-bold px-1.5 py-0.5 rounded-md bg-accent/10">
+                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     {t('fitness.primaryEssential', 'Primary')}
                   </span>
                 </div>
 
                 {/* Weight Input (Prominent) */}
-                <div className="p-2 rounded-xl bg-surface border-theme shadow-xs">
+                <div className="p-2 rounded-2xl bg-surface border-theme">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-secondary">
                       {t('fitness.weight', 'Weight')} ({unitSystem === 'metric' ? 'kg' : 'lbs'}) *
                     </label>
-                    <span className="text-[9px] text-accent font-bold">{t('fitness.primary', 'Primary')}</span>
+                    <span className="text-[11px] text-accent font-bold">{t('fitness.primary', 'Primary')}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <input
@@ -1692,14 +1692,14 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 74.5' : 'e.g. 164.2'}
                       value={mWeight}
                       onChange={(e) => setMWeight(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2.5 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2.5 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-accent"
                       required
                     />
                     <div className="flex gap-1 shrink-0">
                       <button
                         type="button"
                         onClick={() => setMWeight((prev) => (prev ? (Number(prev) + 0.5).toFixed(1) : (unitSystem === 'metric' ? '70.5' : '155.5')))}
-                        className="px-2 py-1 text-[10px] font-bold rounded-lg bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-colors cursor-pointer"
+                        className="px-2 py-1 text-xs font-bold rounded-xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-colors cursor-pointer"
                         title="Add 0.5"
                       >
                         + 0.5
@@ -1707,7 +1707,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       <button
                         type="button"
                         onClick={() => setMWeight((prev) => (prev && Number(prev) > 0.5 ? (Number(prev) - 0.5).toFixed(1) : (unitSystem === 'metric' ? '69.5' : '154.5')))}
-                        className="px-2 py-1 text-[10px] font-bold rounded-lg bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-colors cursor-pointer"
+                        className="px-2 py-1 text-xs font-bold rounded-xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-colors cursor-pointer"
                         title="Subtract 0.5"
                       >
                         - 0.5
@@ -1719,9 +1719,9 @@ export const FitnessTracker = ({ selectedDate }) => {
                 {/* Height & Body Fat % Row */}
                 <div className="grid grid-cols-2 gap-2">
                   {/* Height */}
-                  <div className="p-2 rounded-xl bg-surface border-theme shadow-xs">
+                  <div className="p-2 rounded-2xl bg-surface border-theme">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-secondary">
                         {t('fitness.height', 'Height')} ({unitSystem === 'metric' ? 'cm' : 'in'})
                       </label>
                     </div>
@@ -1731,14 +1731,14 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 178' : 'e.g. 70'}
                       value={mHeight}
                       onChange={(e) => setMHeight(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Body Fat % */}
-                  <div className="p-2 rounded-xl bg-surface border-theme shadow-xs">
+                  <div className="p-2 rounded-2xl bg-surface border-theme">
                     <div className="flex items-center justify-between mb-1">
-                      <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+                      <label className="block text-xs font-bold text-secondary">
                         {t('fitness.bodyFat', 'Body Fat %')}
                       </label>
                     </div>
@@ -1750,28 +1750,28 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder="e.g. 15.5"
                       value={mBodyFat}
                       onChange={(e) => setMBodyFat(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
 
                 {/* Live BMI & Health Indicator */}
-                <div className="p-2 rounded-xl bg-surface border-theme/80 flex items-center justify-between">
+                <div className="p-2 rounded-2xl bg-surface border-theme/80 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
-                    <span className="text-[10px] font-bold text-secondary">
+                    <span className="text-xs font-bold text-secondary">
                       {liveBmi ? 'Computed BMI:' : 'Composition:'}
                     </span>
                   </div>
                   {liveBmi ? (
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-extrabold text-primary">{liveBmi.bmi}</span>
-                      <span className={`text-[10px] font-bold px-1.5 py-1.5 rounded-md border ${liveBmi.badgeClass}`}>
+                      <span className={`text-xs font-bold px-1.5 py-1.5 rounded-lg border ${liveBmi.badgeClass}`}>
                         {liveBmi.label}
                       </span>
                     </div>
                   ) : (
-                    <span className="text-[10px] text-tertiary">
+                    <span className="text-xs text-tertiary">
                       Enter height & weight
                     </span>
                   )}
@@ -1780,7 +1780,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
               {/* Notes Input */}
               <div className="p-2.5 bg-subtle/30border-theme">
-                <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-secondary mb-1">
                   {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
                 </label>
                 <input
@@ -1788,18 +1788,18 @@ export const FitnessTracker = ({ selectedDate }) => {
                   placeholder={t('fitness.measurementNotesPlaceholder', 'e.g. Morning weigh-in after fasting, post-workout pump')}
                   value={mNotes}
                   onChange={(e) => setMNotes(e.target.value)}
-                  className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
+                  className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                 />
               </div>
             </div>
 
             {/* Right Column (7 Cols): Circumferences Matrix */}
-            <div className="md:col-span-7 p-3 bg-subtle/30 rounded-2xl border border-theme flex flex-col justify-between space-y-2.5">
+            <div className="md:col-span-7 p-3 bg-subtle/30 rounded-[22px] flex flex-col justify-between space-y-2.5">
               <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-indigo-500" /> {t('fitness.bodyDimensions', 'Body Dimensions')}
                 </span>
-                <span className="text-[10px] text-secondary font-semibold">
+                <span className="text-xs text-secondary font-semibold">
                   Unit: {unitSystem === 'metric' ? 'cm' : 'inches'} (Optional)
                 </span>
               </div>
@@ -1808,15 +1808,15 @@ export const FitnessTracker = ({ selectedDate }) => {
               <div className="space-y-1.5">
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                  <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                  <span className="text-xs font-bold text-secondary">
                     {t('fitness.upperBody', 'Upper Body')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-6 gap-1.5">
                   {/* Chest */}
-                  <div className="col-span-2 p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.chest', 'Chest')}
                     </label>
                     <input
@@ -1825,13 +1825,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 98' : 'e.g. 38.5'}
                       value={mChest}
                       onChange={(e) => setMChest(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Waist */}
-                  <div className="col-span-2 p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.waist', 'Waist')}
                     </label>
                     <input
@@ -1840,13 +1840,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 82' : 'e.g. 32.3'}
                       value={mWaist}
                       onChange={(e) => setMWaist(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Arms / Biceps */}
-                  <div className="col-span-2 p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.arms', 'Arms')}
                     </label>
                     <input
@@ -1855,13 +1855,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 36' : 'e.g. 14.2'}
                       value={mArm}
                       onChange={(e) => setMArm(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Shoulders */}
-                  <div className="col-span-3 p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.shoulders', 'Shoulders')}
                     </label>
                     <input
@@ -1870,13 +1870,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 115' : 'e.g. 45.2'}
                       value={mShoulders}
                       onChange={(e) => setMShoulders(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Neck */}
-                  <div className="col-span-3 p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.neck', 'Neck')}
                     </label>
                     <input
@@ -1885,7 +1885,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 38' : 'e.g. 15.0'}
                       value={mNeck}
                       onChange={(e) => setMNeck(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>
@@ -1895,15 +1895,15 @@ export const FitnessTracker = ({ selectedDate }) => {
               <div className="space-y-1.5 pt-1 border-t border-theme/40">
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                  <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                  <span className="text-xs font-bold text-secondary">
                     {t('fitness.lowerBody', 'Lower Body')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-3 gap-1.5">
                   {/* Hips */}
-                  <div className="p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.hips', 'Hips')}
                     </label>
                     <input
@@ -1912,13 +1912,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 96' : 'e.g. 37.8'}
                       value={mHips}
                       onChange={(e) => setMHips(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Thighs */}
-                  <div className="p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.thighs', 'Thighs')}
                     </label>
                     <input
@@ -1927,13 +1927,13 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 56' : 'e.g. 22.0'}
                       value={mThighs}
                       onChange={(e) => setMThighs(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
 
                   {/* Calves */}
-                  <div className="p-1.5 rounded-xl bg-surface border-theme shadow-xs">
-                    <label className="block text-[9px] font-bold text-secondary uppercase tracking-wider mb-0.5">
+                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
+                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
                       {t('fitness.calves', 'Calves')}
                     </label>
                     <input
@@ -1942,7 +1942,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       placeholder={unitSystem === 'metric' ? 'e.g. 37' : 'e.g. 14.5'}
                       value={mCalves}
                       onChange={(e) => setMCalves(e.target.value)}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                     />
                   </div>
                 </div>

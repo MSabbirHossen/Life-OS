@@ -49,7 +49,7 @@ export const Logo = ({
         {/* Active Loading Outer Rotating Halo & Ambient Glow */}
         {(loading || variant === 'glow') && (
           <div
-            className={`absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] opacity-40 blur-lg ${
+            className={`absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] opacity-40 blur-lg ${
               loading ? 'animate-pulse' : ''
             }`}
             aria-hidden="true"
@@ -59,7 +59,7 @@ export const Logo = ({
         {/* Loading Spinner Aura Ring */}
         {loading && (
           <div
-            className="absolute -inset-1.5 rounded-2xl border-2 border-[#4B3FD1]/20 border-t-[#7B6FF0] border-r-[#4B3FD1] animate-spin"
+            className="absolute -inset-1.5 rounded-[22px] border-2 border-[#4B3FD1]/20 border-t-[#7B6FF0] border-r-[#4B3FD1] animate-spin"
             style={{ animationDuration: '1.2s' }}
             aria-hidden="true"
           />
@@ -155,12 +155,12 @@ export const Logo = ({
       {showText && (
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 leading-none">
-            <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] dark:from-[#A79EF8] dark:via-[#C9C2FB] dark:to-[#BEEFFF] bg-clip-text text-transparent">
+            <span className="font-extrabold text-base tracking-tight bg-accent dark:from-[#A79EF8] dark:via-[#C9C2FB] dark:to-[#BEEFFF] bg-clip-text text-transparent">
               Life OS
             </span>
           </div>
           {subtitle && (
-            <span className="text-[10px] text-secondary font-semibold uppercase tracking-wider mt-0.5">
+            <span className="text-xs text-secondary font-semibold mt-0.5">
               {subtitle}
             </span>
           )}

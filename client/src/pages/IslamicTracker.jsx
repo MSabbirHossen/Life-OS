@@ -670,7 +670,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         >
           {quranLogs.length === 0 ? (
             <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mb-2.5 shadow-xs">
+              <div className="w-12 h-12 rounded-[22px] bg-purple-500/10 text-purple-400 flex items-center justify-center mb-2.5">
                 <BookOpen className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
@@ -690,13 +690,13 @@ export const IslamicTracker = ({ selectedDate }) => {
               {quranLogs.map((q) => (
                 <div
                   key={q._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
                 >
                   <div className="min-w-0 flex-1">
                     <span className="text-xs font-bold text-primary block truncate">
                       {q.surahName ? `Surah ${q.surahName}` : 'Recitation Session'}
                     </span>
-                    <span className="text-[11px] text-secondary block truncate mt-0.5">
+                    <span className="text-[13px] text-secondary block truncate mt-0.5">
                       {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'} {q.ayatsRead ? `· ${q.ayatsRead} ayats` : ''}
                     </span>
                   </div>
@@ -707,14 +707,14 @@ export const IslamicTracker = ({ selectedDate }) => {
                     <div className="flex items-center gap-0.5">
                       <button
                         onClick={() => handleEditQuran(q)}
-                        className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                         title="Edit Quran Log"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => handleDeleteQuran(q._id)}
-                        className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                         title="Delete Quran Log"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -746,7 +746,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         >
           {hadiths.length === 0 ? (
             <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mb-2.5 shadow-xs">
+              <div className="w-12 h-12 rounded-[22px] bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-2.5">
                 <Quote className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
@@ -766,12 +766,12 @@ export const IslamicTracker = ({ selectedDate }) => {
               {hadiths.map((h) => (
                 <div
                   key={h._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex flex-col justify-between space-y-2 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex flex-col justify-between space-y-2 hover:border-theme-strong transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
                       {h.narrator ? (
-                        <span className="text-[10px] font-bold text-accent truncate">
+                        <span className="text-xs font-bold text-accent truncate">
                           {h.narrator}
                         </span>
                       ) : (
@@ -787,7 +787,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                       "{h.text}"
                     </p>
                     {h.reflection && (
-                      <p className="text-[11px] text-secondary mt-1 bg-surface p-1.5 rounded-lg border border-theme/60 line-clamp-1">
+                      <p className="text-[13px] text-secondary mt-1 bg-surface p-1.5 rounded-xl border border-theme/60 line-clamp-1">
                         {h.reflection}
                       </p>
                     )}
@@ -796,14 +796,14 @@ export const IslamicTracker = ({ selectedDate }) => {
                   <div className="flex items-center justify-end gap-1 pt-1 border-t border-theme/40">
                     <button
                       onClick={() => handleEditHadith(h)}
-                      className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                       title={t('common.edit', 'Edit')}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteHadith(h._id)}
-                      className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       title={t('common.delete', 'Delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -834,7 +834,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         >
           {vows.length === 0 ? (
             <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-2.5 shadow-xs">
+              <div className="w-12 h-12 rounded-[22px] bg-amber-500/10 text-amber-400 flex items-center justify-center mb-2.5">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
@@ -854,7 +854,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               {vows.map((v) => (
                 <div
                   key={v._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <input
@@ -874,7 +874,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                         {v.title || v.description}
                       </span>
                       {v.targetDate && (
-                        <span className="text-[10px] text-secondary block truncate mt-0.5">
+                        <span className="text-xs text-secondary block truncate mt-0.5">
                           {t('common.target', 'Target')}: {formatDisplayDate(v.targetDate)}
                         </span>
                       )}
@@ -884,14 +884,14 @@ export const IslamicTracker = ({ selectedDate }) => {
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       onClick={() => handleEditVow(v)}
-                      className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                       title={t('common.edit', 'Edit')}
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleDeleteVow(v._id)}
-                      className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
                       title={t('common.delete', 'Delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -917,7 +917,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleCreateHadith} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.hadithText', 'Hadith Text')}
             </label>
             <textarea
@@ -932,7 +932,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.narrator', 'Narrator (Optional)')}
               </label>
               <input
@@ -945,7 +945,7 @@ export const IslamicTracker = ({ selectedDate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.bookReference', 'Book / Reference (Optional)')}
               </label>
               <input
@@ -959,7 +959,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.personalReflection', 'Personal Reflection & Application')}
             </label>
             <textarea
@@ -991,7 +991,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleCreateVow} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.vowDesc', 'Vow Description / Resolution')}
             </label>
             <input
@@ -1034,7 +1034,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       >
         <form onSubmit={handleLogQuran} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.surahName', 'Surah Name (Optional)')}
             </label>
             <input
@@ -1048,7 +1048,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.pagesRead', 'Pages Read')}
               </label>
               <input
@@ -1064,7 +1064,7 @@ export const IslamicTracker = ({ selectedDate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.ayatsRead', 'Ayats Read (Optional)')}
               </label>
               <input

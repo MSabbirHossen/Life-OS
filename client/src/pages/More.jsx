@@ -31,7 +31,7 @@ export const More = () => {
 
   return (
     <div className="flex flex-col gap-5 max-w-xl mx-auto">
-      <h1 className="text-3xl font-extrabold tracking-tight text-primary">{t('tabs.more', 'More')}</h1>
+      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-primary">{t('tabs.more', 'More')}</h1>
 
       <div className="flex items-center gap-3.5">
         <div className="w-14 h-14 rounded-full bg-accent/15 text-accent flex items-center justify-center font-bold text-lg">

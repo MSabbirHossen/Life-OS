@@ -14,6 +14,43 @@
   --color-success: #0F7A6B;
   --color-warning: #B8640F;
   --color-danger: #C2412D;
+
+  /* Tailwind's colour scales retinted to the Soft Bento palette, so every
+     emerald/amber/rose/indigo… class in the app uses the new colours. */
+  --color-emerald-50: #EEF8F5; --color-emerald-100: #DDF0EC; --color-emerald-200: #B9E2D9; --color-emerald-300: #8FD0C2; --color-emerald-400: #4CC4AE; --color-emerald-500: #1E9E88; --color-emerald-600: #0F7A6B; --color-emerald-700: #0B5A4F; --color-emerald-800: #094A41; --color-emerald-900: #073B34; --color-emerald-950: #042621;
+  --color-teal-50: #EEF8F5; --color-teal-100: #DDF0EC; --color-teal-200: #B9E2D9; --color-teal-300: #8FD0C2; --color-teal-400: #4CC4AE; --color-teal-500: #1E9E88; --color-teal-600: #0F7A6B; --color-teal-700: #0B5A4F; --color-teal-800: #094A41; --color-teal-900: #073B34; --color-teal-950: #042621;
+  --color-green-50: #EEF8F5; --color-green-100: #DDF0EC; --color-green-200: #B9E2D9; --color-green-300: #8FD0C2; --color-green-400: #4CC4AE; --color-green-500: #1E9E88; --color-green-600: #0F7A6B; --color-green-700: #0B5A4F; --color-green-800: #094A41; --color-green-900: #073B34; --color-green-950: #042621;
+  --color-lime-50: #EEF8F5; --color-lime-100: #DDF0EC; --color-lime-200: #B9E2D9; --color-lime-300: #8FD0C2; --color-lime-400: #4CC4AE; --color-lime-500: #1E9E88; --color-lime-600: #0F7A6B; --color-lime-700: #0B5A4F; --color-lime-800: #094A41; --color-lime-900: #073B34; --color-lime-950: #042621;
+  --color-amber-50: #FFF7EC; --color-amber-100: #FFF1DC; --color-amber-200: #F9DDB0; --color-amber-300: #F4C27E; --color-amber-400: #F0A85A; --color-amber-500: #D98325; --color-amber-600: #B8640F; --color-amber-700: #8F4C0B; --color-amber-800: #6E3A0A; --color-amber-900: #532C08; --color-amber-950: #331A04;
+  --color-orange-50: #FFF7EC; --color-orange-100: #FFF1DC; --color-orange-200: #F9DDB0; --color-orange-300: #F4C27E; --color-orange-400: #F0A85A; --color-orange-500: #D98325; --color-orange-600: #B8640F; --color-orange-700: #8F4C0B; --color-orange-800: #6E3A0A; --color-orange-900: #532C08; --color-orange-950: #331A04;
+  --color-yellow-50: #FFF7EC; --color-yellow-100: #FFF1DC; --color-yellow-200: #F9DDB0; --color-yellow-300: #F4C27E; --color-yellow-400: #F0A85A; --color-yellow-500: #D98325; --color-yellow-600: #B8640F; --color-yellow-700: #8F4C0B; --color-yellow-800: #6E3A0A; --color-yellow-900: #532C08; --color-yellow-950: #331A04;
+  --color-rose-50: #FFF4F1; --color-rose-100: #FDE8E3; --color-rose-200: #F9CDC3; --color-rose-300: #F4AA99; --color-rose-400: #F2876F; --color-rose-500: #E0614A; --color-rose-600: #C2412D; --color-rose-700: #9C3222; --color-rose-800: #7A271B; --color-rose-900: #5C1E15; --color-rose-950: #3A110B;
+  --color-red-50: #FFF4F1; --color-red-100: #FDE8E3; --color-red-200: #F9CDC3; --color-red-300: #F4AA99; --color-red-400: #F2876F; --color-red-500: #E0614A; --color-red-600: #C2412D; --color-red-700: #9C3222; --color-red-800: #7A271B; --color-red-900: #5C1E15; --color-red-950: #3A110B;
+  --color-pink-50: #FFF4F1; --color-pink-100: #FDE8E3; --color-pink-200: #F9CDC3; --color-pink-300: #F4AA99; --color-pink-400: #F2876F; --color-pink-500: #E0614A; --color-pink-600: #C2412D; --color-pink-700: #9C3222; --color-pink-800: #7A271B; --color-pink-900: #5C1E15; --color-pink-950: #3A110B;
+  --color-indigo-50: #F4F2FE; --color-indigo-100: #EEEBFD; --color-indigo-200: #D9D3FA; --color-indigo-300: #C9C2FB; --color-indigo-400: #A79EF8; --color-indigo-500: #7B6FF0; --color-indigo-600: #4B3FD1; --color-indigo-700: #3529A8; --color-indigo-800: #2B2380; --color-indigo-900: #211B61; --color-indigo-950: #15112B;
+  --color-blue-50: #F4F2FE; --color-blue-100: #EEEBFD; --color-blue-200: #D9D3FA; --color-blue-300: #C9C2FB; --color-blue-400: #A79EF8; --color-blue-500: #7B6FF0; --color-blue-600: #4B3FD1; --color-blue-700: #3529A8; --color-blue-800: #2B2380; --color-blue-900: #211B61; --color-blue-950: #15112B;
+  --color-purple-50: #F7F3FE; --color-purple-100: #F1ECFD; --color-purple-200: #E0D5FA; --color-purple-300: #CBB8F7; --color-purple-400: #B4A3F7; --color-purple-500: #9A7FEE; --color-purple-600: #7C5CE0; --color-purple-700: #6343BF; --color-purple-800: #4D3496; --color-purple-900: #3A2870; --color-purple-950: #241848;
+  --color-violet-50: #F7F3FE; --color-violet-100: #F1ECFD; --color-violet-200: #E0D5FA; --color-violet-300: #CBB8F7; --color-violet-400: #B4A3F7; --color-violet-500: #9A7FEE; --color-violet-600: #7C5CE0; --color-violet-700: #6343BF; --color-violet-800: #4D3496; --color-violet-900: #3A2870; --color-violet-950: #241848;
+  --color-fuchsia-50: #F7F3FE; --color-fuchsia-100: #F1ECFD; --color-fuchsia-200: #E0D5FA; --color-fuchsia-300: #CBB8F7; --color-fuchsia-400: #B4A3F7; --color-fuchsia-500: #9A7FEE; --color-fuchsia-600: #7C5CE0; --color-fuchsia-700: #6343BF; --color-fuchsia-800: #4D3496; --color-fuchsia-900: #3A2870; --color-fuchsia-950: #241848;
+  --color-sky-50: #EEF8FB; --color-sky-100: #E1F3F8; --color-sky-200: #BDE5EF; --color-sky-300: #8FD3E5; --color-sky-400: #5CC8E6; --color-sky-500: #2AA3C4; --color-sky-600: #0E7C9E; --color-sky-700: #0B6280; --color-sky-800: #094D65; --color-sky-900: #073B4D; --color-sky-950: #042532;
+  --color-cyan-50: #EEF8FB; --color-cyan-100: #E1F3F8; --color-cyan-200: #BDE5EF; --color-cyan-300: #8FD3E5; --color-cyan-400: #5CC8E6; --color-cyan-500: #2AA3C4; --color-cyan-600: #0E7C9E; --color-cyan-700: #0B6280; --color-cyan-800: #094D65; --color-cyan-900: #073B4D; --color-cyan-950: #042532;
+  --color-slate-50: #F7F6FB; --color-slate-100: #F3F1FA; --color-slate-200: #E6E2F2; --color-slate-300: #D0CBE0; --color-slate-400: #9792B0; --color-slate-500: #6B6782; --color-slate-600: #4A4660; --color-slate-700: #36324A; --color-slate-800: #2A2545; --color-slate-900: #1E1B2E; --color-slate-950: #121020;
+  --color-zinc-50: #F7F6FB; --color-zinc-100: #F3F1FA; --color-zinc-200: #E6E2F2; --color-zinc-300: #D0CBE0; --color-zinc-400: #9792B0; --color-zinc-500: #6B6782; --color-zinc-600: #4A4660; --color-zinc-700: #36324A; --color-zinc-800: #2A2545; --color-zinc-900: #1E1B2E; --color-zinc-950: #121020;
+  --color-gray-50: #F7F6FB; --color-gray-100: #F3F1FA; --color-gray-200: #E6E2F2; --color-gray-300: #D0CBE0; --color-gray-400: #9792B0; --color-gray-500: #6B6782; --color-gray-600: #4A4660; --color-gray-700: #36324A; --color-gray-800: #2A2545; --color-gray-900: #1E1B2E; --color-gray-950: #121020;
+  --color-neutral-50: #F7F6FB; --color-neutral-100: #F3F1FA; --color-neutral-200: #E6E2F2; --color-neutral-300: #D0CBE0; --color-neutral-400: #9792B0; --color-neutral-500: #6B6782; --color-neutral-600: #4A4660; --color-neutral-700: #36324A; --color-neutral-800: #2A2545; --color-neutral-900: #1E1B2E; --color-neutral-950: #121020;
+  --color-stone-50: #F7F6FB; --color-stone-100: #F3F1FA; --color-stone-200: #E6E2F2; --color-stone-300: #D0CBE0; --color-stone-400: #9792B0; --color-stone-500: #6B6782; --color-stone-600: #4A4660; --color-stone-700: #36324A; --color-stone-800: #2A2545; --color-stone-900: #1E1B2E; --color-stone-950: #121020;
+}
+
+/* Theme colours as Tailwind colours, read from the runtime variables so
+   light/dark switching works and opacity modifiers (bg-subtle/60,
+   border-theme/40 …) resolve. */
+@theme inline {
+  --color-subtle: var(--color-bg-subtle);
+  --color-theme: var(--color-border);
+  --color-theme-strong: var(--color-border-hover);
+  --color-primary: var(--color-text-primary);
+  --color-secondary: var(--color-text-secondary);
+  --color-muted: var(--color-text-muted);
 }
 
 :root {
@@ -207,47 +244,17 @@ h1, h2, h3, h4, h5, h6 {
   border-bottom: 1px solid var(--color-border);
 }
 
-.bg-surface {
-  background-color: var(--color-surface);
-}
 
-.bg-subtle {
-  background-color: var(--color-bg-subtle);
-}
 
-.border-theme {
-  border-color: var(--color-border);
-}
 
-.border-theme-strong {
-  border-color: var(--color-border-hover);
-}
 
-.border-subtle {
-  border-color: var(--color-border-subtle);
-}
 
-.text-primary {
-  color: var(--color-text-primary);
-}
 
-.text-secondary {
-  color: var(--color-text-secondary);
-}
 
-.text-muted {
-  color: var(--color-text-muted);
-}
 
-.bg-accent {
-  background-color: var(--color-accent);
-}
 
-.text-accent {
-  color: var(--color-accent);
-}
 
-.card-shadow {
+@utility card-shadow {
   box-shadow: var(--shadow-card);
 }
 
@@ -260,6 +267,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--color-border-hover);
 }
 
+@layer components {
 /* Standardized Form Input / Select / Textarea */
 .input-base {
   width: 100%;
@@ -269,19 +277,21 @@ h1, h2, h3, h4, h5, h6 {
   padding-right: 0.875rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  border-radius: 0.75rem;
-  background-color: var(--color-surface);
+  border-radius: 14px;
+  background-color: var(--color-bg-subtle);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid transparent;
+  box-shadow: none;
   transition: all 0.15s ease-in-out;
   outline: none;
+  min-height: 44px;
 }
 .input-base:hover {
-  border-color: var(--color-border-hover);
+  border-color: var(--color-border);
 }
 .input-base:focus {
   border-color: var(--color-accent);
+  background-color: var(--color-surface);
   box-shadow: 0 0 0 3px var(--color-accent-glow);
 }
 .input-base::placeholder {
@@ -355,20 +365,22 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   padding: 0.625rem 2rem 0.625rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
-  border-radius: 0.75rem;
-  background-color: var(--color-surface);
+  border-radius: 14px;
+  background-color: var(--color-bg-subtle);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid transparent;
+  box-shadow: none;
   transition: all 0.15s ease-in-out;
   outline: none;
   cursor: pointer;
+  min-height: 44px;
 }
 .select-base:hover {
-  border-color: var(--color-border-hover);
+  border-color: var(--color-border);
 }
 .select-base:focus {
   border-color: var(--color-accent);
+  background-color: var(--color-surface);
   box-shadow: 0 0 0 3px var(--color-accent-glow);
 }
 
@@ -377,24 +389,34 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   padding: 0.75rem 0.875rem;
   font-size: 0.875rem;
   line-height: 1.4rem;
-  border-radius: 0.75rem;
-  background-color: var(--color-surface);
+  border-radius: 14px;
+  background-color: var(--color-bg-subtle);
   color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid transparent;
+  box-shadow: none;
   transition: all 0.15s ease-in-out;
   outline: none;
   resize: vertical;
 }
 .textarea-base:hover {
-  border-color: var(--color-border-hover);
+  border-color: var(--color-border);
 }
 .textarea-base:focus {
   border-color: var(--color-accent);
+  background-color: var(--color-surface);
   box-shadow: 0 0 0 3px var(--color-accent-glow);
 }
 .textarea-base::placeholder {
   color: var(--color-text-muted);
+}
+
+}
+
+/* Fields sitting on a tinted panel switch to the tile colour so they stay visible */
+@layer components {
+  .bg-subtle :is(.input-base, .select-base, .textarea-base):not(:focus) {
+    background-color: var(--color-surface);
+  }
 }
 
 /* Gradient text utility */
@@ -624,8 +646,8 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 }
 
 .lifeos-swal-popup {
-  border-radius: var(--radius-2xl) !important;
-  border: 1px solid var(--color-border) !important;
+  border-radius: 28px !important;
+  border: none !important;
   background-color: var(--color-surface) !important;
   color: var(--color-text-primary) !important;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35) !important;
@@ -661,21 +683,21 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  min-height: 44px !important;
   padding: 0.625rem 1.25rem !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: 9999px !important;
   font-size: 0.875rem !important;
   font-weight: 700 !important;
-  color: #FFFFFF !important;
-  background: linear-gradient(135deg, #4B3FD1 0%, #2B2380 100%) !important;
+  color: var(--color-on-accent) !important;
+  background: var(--color-accent) !important;
   border: none !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  box-shadow: 0 4px 14px rgba(75, 63, 209, 0.3) !important;
+  box-shadow: none !important;
 }
 
 .lifeos-swal-confirm-btn:hover {
-  transform: translateY(-1px) !important;
-  box-shadow: 0 6px 20px rgba(75, 63, 209, 0.45) !important;
+  background: var(--color-accent-hover) !important;
 }
 
 .lifeos-swal-confirm-btn:active {
@@ -683,25 +705,26 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 }
 
 .lifeos-swal-danger-btn {
-  background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%) !important;
-  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3) !important;
+  background: var(--color-danger) !important;
+  color: #FFFFFF !important;
 }
 
 .lifeos-swal-danger-btn:hover {
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45) !important;
+  opacity: 0.92 !important;
 }
 
 .lifeos-swal-cancel-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  min-height: 44px !important;
   padding: 0.625rem 1.25rem !important;
-  border-radius: var(--radius-md) !important;
+  border-radius: 9999px !important;
   font-size: 0.875rem !important;
   font-weight: 600 !important;
-  color: var(--color-text-secondary) !important;
+  color: var(--color-text-primary) !important;
   background-color: var(--color-bg-subtle) !important;
-  border: 1px solid var(--color-border) !important;
+  border: none !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
