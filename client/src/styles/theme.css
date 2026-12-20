@@ -893,3 +893,38 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   }
 
 }
+
+/* ==========================================================================
+   Page transitions
+   The layout stays in place between tabs; only the page area fades and
+   rises a few pixels. Pages that already fade themselves skip their own
+   animation so it isn't played twice.
+   ========================================================================== */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: pageEnter 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.page-enter > .animate-fade-in {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: pageEnter-fade 0.12s linear both;
+  }
+  @keyframes pageEnter-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}

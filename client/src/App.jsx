@@ -1,5 +1,5 @@
-import React, { useState, useCallback, Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useState, useCallback, useEffect, Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -15,29 +15,92 @@ import { OfflineBanner } from './components/OfflineBanner';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 
 // Lazy-loaded Pages (code-split per route for ultra-fast initial bundle load)
-const Auth = lazy(() => import('./pages/Auth').then((m) => ({ default: m.Auth || m.default })));
-const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard || m.default })));
-const Journal = lazy(() => import('./pages/Journal').then((m) => ({ default: m.Journal || m.default })));
-const TimeTracker = lazy(() => import('./pages/TimeTracker').then((m) => ({ default: m.TimeTracker || m.default })));
-const StudyTracker = lazy(() => import('./pages/StudyTracker').then((m) => ({ default: m.StudyTracker || m.default })));
-const FitnessTracker = lazy(() => import('./pages/FitnessTracker').then((m) => ({ default: m.FitnessTracker || m.default })));
-const CalorieTracker = lazy(() => import('./pages/CalorieTracker').then((m) => ({ default: m.CalorieTracker || m.default })));
-const FinanceTracker = lazy(() => import('./pages/FinanceTracker').then((m) => ({ default: m.FinanceTracker || m.default })));
-const IslamicTracker = lazy(() => import('./pages/IslamicTracker').then((m) => ({ default: m.IslamicTracker || m.default })));
-const IslamicFastingTracker = lazy(() => import('./pages/IslamicFastingTracker').then((m) => ({ default: m.IslamicFastingTracker || m.default })));
-const QadaMatrix = lazy(() => import('./pages/QadaMatrix').then((m) => ({ default: m.QadaMatrix || m.default })));
-const HabitsTracker = lazy(() => import('./pages/HabitsTracker').then((m) => ({ default: m.HabitsTracker || m.default })));
-const GoalsTracker = lazy(() => import('./pages/GoalsTracker').then((m) => ({ default: m.GoalsTracker || m.default })));
-const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports || m.default })));
-const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings || m.default })));
-const More = lazy(() => import('./pages/More').then((m) => ({ default: m.More || m.default })));
-const DeveloperInfo = lazy(() => import('./pages/DeveloperInfo').then((m) => ({ default: m.DeveloperInfo || m.default })));
+const PAGE_LOADERS = {
+  Auth: () => import('./pages/Auth'),
+  Dashboard: () => import('./pages/Dashboard'),
+  Journal: () => import('./pages/Journal'),
+  TimeTracker: () => import('./pages/TimeTracker'),
+  StudyTracker: () => import('./pages/StudyTracker'),
+  FitnessTracker: () => import('./pages/FitnessTracker'),
+  CalorieTracker: () => import('./pages/CalorieTracker'),
+  FinanceTracker: () => import('./pages/FinanceTracker'),
+  IslamicTracker: () => import('./pages/IslamicTracker'),
+  IslamicFastingTracker: () => import('./pages/IslamicFastingTracker'),
+  QadaMatrix: () => import('./pages/QadaMatrix'),
+  HabitsTracker: () => import('./pages/HabitsTracker'),
+  GoalsTracker: () => import('./pages/GoalsTracker'),
+  Reports: () => import('./pages/Reports'),
+  Settings: () => import('./pages/Settings'),
+  More: () => import('./pages/More'),
+  DeveloperInfo: () => import('./pages/DeveloperInfo'),
+};
 
-const Layout = ({ children, selectedDate, setSelectedDate }) => {
-  const { user } = useAuth();
+const lazyPage = (name) =>
+  lazy(() => PAGE_LOADERS[name]().then((m) => ({ default: m[name] || m.default })));
+
+const Auth = lazyPage('Auth');
+const Dashboard = lazyPage('Dashboard');
+const Journal = lazyPage('Journal');
+const TimeTracker = lazyPage('TimeTracker');
+const StudyTracker = lazyPage('StudyTracker');
+const FitnessTracker = lazyPage('FitnessTracker');
+const CalorieTracker = lazyPage('CalorieTracker');
+const FinanceTracker = lazyPage('FinanceTracker');
+const IslamicTracker = lazyPage('IslamicTracker');
+const IslamicFastingTracker = lazyPage('IslamicFastingTracker');
+const QadaMatrix = lazyPage('QadaMatrix');
+const HabitsTracker = lazyPage('HabitsTracker');
+const GoalsTracker = lazyPage('GoalsTracker');
+const Reports = lazyPage('Reports');
+const Settings = lazyPage('Settings');
+const More = lazyPage('More');
+const DeveloperInfo = lazyPage('DeveloperInfo');
+
+// Fetch every page's code once the first screen is up, so later tab
+// switches never wait on the network.
+const prefetchPages = () => {
+  Object.values(PAGE_LOADERS).forEach((load) => load().catch(() => {}));
+};
+
+// Placeholder shown inside the layout while a page's code is still loading.
+const PageFallback = () => (
+  <div className="space-y-5 py-2" aria-busy="true" aria-live="polite">
+    <span className="sr-only">Loading…</span>
+    <div className="h-10 w-64 max-w-full rounded-2xl bg-subtle animate-pulse" />
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse sm:col-span-2" />
+      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
+      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
+    </div>
+  </div>
+);
+
+// One layout for every app screen. It stays mounted while the user moves
+// between tabs: only the page inside it changes, with a short fade-in.
+const AppLayout = ({ selectedDate, setSelectedDate }) => {
+  const { user, loading } = useAuth();
+  const { pathname } = useLocation();
   const [isLogOpen, setIsLogOpen] = useState(false);
   const openLog = useCallback(() => setIsLogOpen(true), []);
   const closeLog = useCallback(() => setIsLogOpen(false), []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
+
+  useEffect(() => {
+    if (loading) return undefined;
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(prefetchPages, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(prefetchPages, 1500);
+    return () => window.clearTimeout(id);
+  }, [loading]);
+
+  if (loading) {
+    return <LoadingScreen fullScreen={true} message="Loading Life OS..." />;
+  }
 
   return (
     <div className="app-shell min-h-screen bg-bg flex flex-col">
@@ -46,23 +109,16 @@ const Layout = ({ children, selectedDate, setSelectedDate }) => {
         {hasNativeLayout && <OfflineBanner />}
         {!user && <GuestBanner />}
         <PageToolbar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-        {children}
+        <Suspense fallback={<PageFallback />}>
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
+        </Suspense>
       </main>
       <MobileTabBar onOpenLog={openLog} />
       <QuickLogSheet isOpen={isLogOpen} onClose={closeLog} />
     </div>
   );
-};
-
-// Accessible to both Authenticated Users and Unauthenticated Guests exploring the app
-const AppRoute = ({ children, selectedDate, setSelectedDate }) => {
-  const { loading } = useAuth();
-
-  if (loading) {
-    return <LoadingScreen fullScreen={true} message="Loading Life OS..." />;
-  }
-
-  return <Layout selectedDate={selectedDate} setSelectedDate={setSelectedDate}>{children}</Layout>;
 };
 
 const PublicOnlyRoute = ({ children }) => {
@@ -79,9 +135,7 @@ const PublicOnlyRoute = ({ children }) => {
   return children;
 };
 
-const SuspenseFallback = () => (
-  <LoadingScreen fullScreen={false} message="Loading module..." size="md" />
-);
+const SuspenseFallback = () => <LoadingScreen fullScreen={true} message="Loading Life OS..." />;
 
 export function App() {
   const [selectedDate, setSelectedDate] = useState(getFormattedDate());
@@ -98,143 +152,35 @@ export function App() {
                 <Route path="/login" element={<PublicOnlyRoute><Auth /></PublicOnlyRoute>} />
                 <Route path="/register" element={<PublicOnlyRoute><Auth /></PublicOnlyRoute>} />
 
-                {/* Dashboard & Tracker Routes - Accessible to all (Guests & Users) */}
                 <Route
                   path="/"
                   element={<Navigate to="/dashboard" replace />}
                 />
                 <Route
-                  path="/dashboard"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <Dashboard selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/journal"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <Journal selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/time-tracker"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <TimeTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/study"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <StudyTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/fitness"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <FitnessTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/calories"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/finance"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/islamic"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/islamic-fasting"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
                   path="/sawm"
                   element={<Navigate to="/islamic-fasting" replace />}
                 />
-                <Route
-                  path="/qada-matrix"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <QadaMatrix selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/habits"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/goals"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <GoalsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/reports"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <Reports selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/settings"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <Settings selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/more"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <More />
-                    </AppRoute>
-                  }
-                />
-                <Route
-                  path="/developer"
-                  element={
-                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
-                      <DeveloperInfo />
-                    </AppRoute>
-                  }
-                />
+
+                {/* App screens share one layout - open to guests and signed-in users */}
+                <Route element={<AppLayout selectedDate={selectedDate} setSelectedDate={setSelectedDate} />}>
+                  <Route path="/dashboard" element={<Dashboard selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/journal" element={<Journal selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/time-tracker" element={<TimeTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/study" element={<StudyTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/fitness" element={<FitnessTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/calories" element={<CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/finance" element={<FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/islamic-fasting" element={<IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/qada-matrix" element={<QadaMatrix selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/habits" element={<HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/goals" element={<GoalsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/reports" element={<Reports selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/settings" element={<Settings selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/more" element={<More />} />
+                  <Route path="/developer" element={<DeveloperInfo />} />
+                </Route>
+
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
               </Routes>
             </Suspense>
