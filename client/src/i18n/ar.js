@@ -233,7 +233,33 @@ export const ar = {
     topicsDone: 'مواضيع منتهية',
     subjects: 'المواد',
     subjectsHint: 'التي تدرسها',
+  },  body: {
+    fitnessTitle: 'اللياقة',
+    burned: 'المحروق اليوم',
+    exercises: '{n} تمارين مسجلة',
+    trainingTime: 'وقت التمرين',
+    trainingHint: 'مجموع تمارين اليوم',
+    weight: 'الوزن',
+    weightEstimate: 'تقديري — أضف قياساً',
+    weightFirst: 'قياسك الأول',
+    weightChange: '{d} {u} منذ {date}',
+    nutritionTitle: 'التغذية',
+    calories: 'السعرات',
+    over: '{n} سعرة فوق هدفك',
+    remaining: '{n} سعرة متبقية اليوم',
+    setBudget: 'حدد ميزانيتي',
+    howItWorks: 'كيف يعمل',
+    protein: 'البروتين',
+    ofTarget: 'من هدف {n} غ',
+    ifFasts: 'الصيام المتقطع',
+    ifHint: 'سلسلة {s} يوم · {p} جزئي',
+    water: 'الماء',
+    glassOne: 'كوب واحد',
+    glasses: '{n} أكواب',
+    removeGlass: 'أزل كوباً',
+    addGlass: 'كوب',
   },
+
 
 
   offline: {

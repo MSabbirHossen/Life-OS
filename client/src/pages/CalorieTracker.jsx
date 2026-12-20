@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -13,7 +14,7 @@ import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import {
   Utensils,
   Plus,
@@ -25,14 +26,9 @@ import {
   PieChart as PieChartIcon,
   Sparkles,
   Search,
-  Timer,
-  Trophy,
   Calculator,
   BookOpen,
-  AlertCircle,
-  Info,
   CheckCircle2,
-  ArrowRight,
   X,
   Zap,
   Dumbbell,
@@ -136,7 +132,8 @@ const UNITS = ['piece', 'gram', 'ml', 'cup', 'bowl', 'tablespoon', 'teaspoon'];
 const MACRO_COLORS = ['#6366F1', '#10B981', '#F59E0B']; // Protein (Indigo), Carbs (Emerald), Fat (Amber)
 
 export const CalorieTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -571,10 +568,10 @@ export const CalorieTracker = ({ selectedDate }) => {
   };
 
 
-  const caloriePercentage = Math.min(
-    100,
-    Math.round(((summary.caloriesConsumed || 0) / (summary.dailyCalorieGoal || 2000)) * 100)
-  );
+  const consumed = summary.caloriesConsumed || 0;
+  const goal = summary.dailyCalorieGoal || 2000;
+  const isOver = consumed > goal;
+  const proteinTarget = currentMacroTargets?.targetGrams?.protein || 0;
 
   const macroData = [
     { name: 'Protein', value: summary.totalProtein || 0 },
@@ -584,148 +581,90 @@ export const CalorieTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('categories.nutrition', 'Nutrition & Macros')}
-        title={t('calories.title', 'Calorie & Meal Tracker')}
-        description={`${t('calories.subtitle', 'Manage caloric intake, macronutrient ratios, and dietary goals with precision')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={() => openCreateModal('Breakfast')}>
+      <BentoHeader
+        title={t('body.nutritionTitle', 'Nutrition')}
+        subtitle={formatLongDate(activeDate, language)}
+        actions={
+          <button type="button" onClick={() => openCreateModal('Breakfast')} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             {t('calories.logMeal', 'Log Meal')}
-          </Button>
+          </button>
         }
       />
 
-      {/* Top Stat Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-        <StatCard
-          title={t('dashboard.caloriesToday', 'Calories Consumed')}
-          value={`${summary.caloriesConsumed || 0} kcal`}
-          subtitle={`Goal: ${summary.dailyCalorieGoal || 2000} kcal`}
-          icon={Flame}
-          color="amber"
-        />
-        <StatCard
-          title={t('calories.budgetRemaining', 'Remaining Budget')}
-          value={`${summary.remainingCalories || 0} kcal`}
-          subtitle="Energy balance"
-          icon={Utensils}
-          color="indigo"
-        />
-        <StatCard
-          title={t('calories.protein', 'Total Protein')}
-          value={`${summary.totalProtein || 0}g`}
-          subtitle="Muscle recovery"
-          icon={Sparkles}
-          color="purple"
-        />
-        <StatCard
-          title={t('dashboard.waterToday', 'Water Hydration')}
-          value={`${summary.waterGlasses || 0} Glasses`}
-          subtitle={`${summary.waterMl || 0} ml consumed`}
-          icon={Droplets}
-          color="cyan"
-        />
-        <StatCard
-          title={t('fasting.title', 'IF Completed Fasts')}
-          value={`${fastingStats.completedCount} Done`}
-          subtitle={`${fastingStats.streak}d streak · ${fastingStats.partialCount} partial · ${fastingStats.earlyEndedCount} <20%`}
-          icon={Trophy}
-          color="emerald"
-        />
-      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Calories against goal */}
+        <Tile tone="indigo" title={t('body.calories', 'Calories')} className="sm:col-span-2 lg:row-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{num(consumed)}</Big>
+            <Meta className="pb-1">/ {num(goal)} kcal</Meta>
+          </div>
+          <Bar value={consumed / goal} color={isOver ? '#D4562A' : 'var(--color-accent)'} height={14} label={t('body.calories', 'Calories')} />
+          <p className="font-heading text-xl font-bold leading-snug">
+            {isOver
+              ? t('body.over', '{n} kcal over your goal').replace('{n}', num(consumed - goal))
+              : t('body.remaining', '{n} kcal left today').replace('{n}', num(goal - consumed))}
+          </p>
+          <div className="flex flex-wrap gap-2 mt-auto">
+            <button type="button" onClick={() => setShowCalculatorModal(true)} className={`${pill.base} ${pill.surface}`}>
+              <Calculator className="w-4 h-4" aria-hidden="true" />
+              {t('body.setBudget', 'Set my budget')}
+            </button>
+            <button type="button" onClick={() => setShowDocsModal(true)} className={`${pill.base} ${pill.surface}`}>
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {t('body.howItWorks', 'How it works')}
+            </button>
+          </div>
+        </Tile>
 
-      {/* Calorie Goal Progress & Hydration Quick Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
-        {/* Calorie Progress Card */}
-        <Card
-          hover
-          title="Daily Calorie Budget"
-          subtitle="Intake progress against goal"
-          icon={Flame}
-          className="lg:col-span-2"
-          badge={
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={BookOpen}
-                onClick={() => setShowDocsModal(true)}
-                className="text-secondary hover:text-primary text-[11px] cursor-pointer"
-                title="Read Calorie & Macro Science Documentation"
-              >
-                Science Docs
-              </Button>
-              <Button
-                variant="outline"
-                size="xs"
-                icon={Calculator}
-                onClick={() => setShowCalculatorModal(true)}
-                className="font-bold text-[11px] cursor-pointer"
-                title="Calculate Personal Body Calorie Budget (Mifflin-St Jeor)"
-              >
-                Calculate Body Budget
-              </Button>
+        {/* Protein */}
+        <Tile tone="coral" title={t('body.protein', 'Protein')}>
+          <Big>{num(summary.totalProtein)}g</Big>
+          <Bar value={proteinTarget ? (summary.totalProtein || 0) / proteinTarget : 0} color="#D4562A" label={t('body.protein', 'Protein')} />
+          <Meta>{t('body.ofTarget', 'of {n}g target').replace('{n}', num(proteinTarget))}</Meta>
+        </Tile>
+
+        {/* Intermittent fasting record */}
+        <Tile title={t('body.ifFasts', 'IF fasts')}>
+          <Big>{num(fastingStats.completedCount)}</Big>
+          <Meta className="mt-auto text-muted">
+            {t('body.ifHint', '{s}-day streak · {p} partial').replace('{s}', num(fastingStats.streak)).replace('{p}', num(fastingStats.partialCount))}
+          </Meta>
+        </Tile>
+
+        {/* Water */}
+        <Tile tone="teal" title={t('body.water', 'Water')} className="sm:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <Big>{(summary.waterGlasses === 1 ? t('body.glassOne', '{n} glass') : t('body.glasses', '{n} glasses')).replace('{n}', num(summary.waterGlasses))}</Big>
+              <Meta>{num(summary.waterMl)} ml</Meta>
             </div>
-          }
-        >
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-secondary">Progress: {caloriePercentage}%</span>
-              <span className="text-primary">{summary.caloriesConsumed || 0} / {summary.dailyCalorieGoal || 2000} kcal</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleWaterAction(-1)}
+                disabled={!summary.waterGlasses || summary.waterGlasses <= 0}
+                className={`${pill.base} ${pill.surface} w-11 px-0 disabled:opacity-40 disabled:cursor-not-allowed`}
+                aria-label={t('body.removeGlass', 'Remove a glass')}
+                title={t('body.removeGlass', 'Remove a glass')}
+              >
+                <Minus className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => handleWaterAction(1)} className={`${pill.base} ${pill.teal}`}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {t('body.addGlass', 'Glass')}
+              </button>
             </div>
-            <div className="w-full h-3.5 bg-subtle rounded-full overflow-hidden border border-theme p-0.5">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${(summary.caloriesConsumed || 0) > (summary.dailyCalorieGoal || 2000)
-                  ? 'bg-rose-500'
-                  : 'bg-gradient-to-r from-indigo-500 to-purple-600'
-                  }`}
-                style={{ width: `${caloriePercentage}%` }}
+          </div>
+          <div className="flex gap-1.5 flex-wrap" aria-hidden="true">
+            {Array.from({ length: Math.max(8, summary.waterGlasses || 0) }).map((_, idx) => (
+              <span
+                key={idx}
+                className={`w-4 h-7 rounded-md transition-colors ${idx < (summary.waterGlasses || 0) ? 'bg-[#0F7A6B]' : 'bg-[color-mix(in_srgb,currentColor_16%,transparent)]'}`}
               />
-            </div>
+            ))}
           </div>
-        </Card>
-
-        {/* Water Hydration Interactive Tracker */}
-        <Card hover title="Hydration Counter" subtitle="Track every glass of water" icon={Droplets}>
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-extrabold text-primary tracking-tight">
-                  {summary.waterGlasses || 0} <span className="text-xs font-medium text-secondary">Glasses</span>
-                </div>
-                <span className="text-xs text-secondary font-medium">{summary.waterMl || 0} ml logged</span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleWaterAction(-1)}
-                  disabled={!summary.waterGlasses || summary.waterGlasses <= 0}
-                  className="p-2 rounded-xl bg-subtle text-secondary hover:text-primary hover:bg-surface border border-theme transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                  title="Remove 1 Glass"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <Button variant="primary" size="sm" icon={Plus} onClick={() => handleWaterAction(1)}>
-                  +1 Glass
-                </Button>
-              </div>
-            </div>
-
-            {/* Visual Glass Dots */}
-            <div className="flex gap-1.5 flex-wrap pt-1">
-              {Array.from({ length: Math.max(8, summary.waterGlasses || 0) }).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`w-3.5 h-6 rounded-md border transition-all duration-200 ${idx < (summary.waterGlasses || 0)
-                    ? 'bg-cyan-500 border-cyan-400 shadow-sm shadow-cyan-500/25 scale-105'
-                    : 'bg-subtle border-theme opacity-40'
-                    }`}
-                />
-              ))}
-            </div>
-          </div>
-        </Card>
+        </Tile>
       </div>
 
       {/* Macronutrient Budget & Intake Breakdown (Taken vs Yet to Take) */}

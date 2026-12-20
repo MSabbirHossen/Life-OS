@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
-import { StatCard } from '../components/StatCard';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -24,7 +25,6 @@ import {
   Scale,
   LineChart as LineChartIcon,
   Zap,
-  Check,
   Search,
   CheckCircle2,
   Sparkles,
@@ -164,7 +164,8 @@ const cmToIn = (cm) => (cm !== undefined && cm !== null && cm !== '' ? Number((N
 const inToCm = (inches) => (inches !== undefined && inches !== null && inches !== '' ? Number((Number(inches) * IN_TO_CM).toFixed(1)) : '');
 
 export const FitnessTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const currentDate = selectedDate || getFormattedDate();
 
@@ -701,6 +702,14 @@ export const FitnessTracker = ({ selectedDate }) => {
   const totalCaloriesBurned = workouts.reduce((sum, w) => sum + (w.caloriesBurned || 0), 0);
   const totalWorkoutMinutes = workouts.reduce((sum, w) => sum + (w.durationMinutes || 0), 0);
   const latestWeight = bodyMetrics.slice().reverse().find((m) => m.weightKg)?.weightKg;
+  const firstWeightEntry = bodyMetrics.find((m) => m.weightKg);
+  const isImperial = unitSystem === 'imperial';
+  const weightUnit = isImperial ? 'lb' : 'kg';
+  const showWeight = (kg) => num(isImperial ? kgToLbs(kg) : Number(Number(kg).toFixed(1)));
+  const weightChange =
+    latestWeight && firstWeightEntry && bodyMetrics.filter((m) => m.weightKg).length > 1
+      ? Number(((isImperial ? kgToLbs(latestWeight) - kgToLbs(firstWeightEntry.weightKg) : latestWeight - firstWeightEntry.weightKg)).toFixed(1))
+      : null;
 
   // Compute full multi-metric chart data
   const chartData = useMemo(() => {
@@ -734,55 +743,51 @@ export const FitnessTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('categories.health', 'Health & Physicality')}
-        title={t('fitness.title', 'Fitness & Workouts')}
-        description={`${t('fitness.subtitle', 'Track strength, cardio, and energy expenditure with real MET-based calorie burn calculations')} (${formatDisplayDate(currentDate)})`}
-        action={
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Scale}
-              onClick={openCreateMetricModal}
-            >
+      <BentoHeader
+        title={t('body.fitnessTitle', 'Fitness')}
+        subtitle={formatLongDate(currentDate, language)}
+        actions={
+          <>
+            <button type="button" onClick={openCreateMetricModal} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <Scale className="w-4 h-4" aria-hidden="true" />
               {t('fitness.measurements', 'Measurements')}
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
-              onClick={openCreateWorkoutModal}
-            >
+            </button>
+            <button type="button" onClick={openCreateWorkoutModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
               {t('fitness.logWorkout', 'Log Workout')}
-            </Button>
-          </div>
+            </button>
+          </>
         }
       />
 
-      {/* Top Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <StatCard
-          title={t('fitness.activeEnergyBurned', 'Active Energy Burned')}
-          value={`${totalCaloriesBurned} kcal`}
-          subtitle={`${workouts.length} exercises logged`}
-          icon={Flame}
-          color="rose"
-        />
-        <StatCard
-          title={t('fitness.exerciseDuration', 'Exercise Duration')}
-          value={`${Math.floor(totalWorkoutMinutes / 60)}h ${totalWorkoutMinutes % 60}m`}
-          subtitle="Total training time"
-          icon={Dumbbell}
-          color="indigo"
-        />
-        <StatCard
-          title={t('fitness.currentWeight', 'Current Weight')}
-          value={latestWeight ? `${latestWeight} kg` : `${latestUserWeight} kg (est)`}
-          subtitle="Used for accurate calorie formula"
-          icon={Scale}
-          color="emerald"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Tile tone="coral" title={t('body.burned', 'Burned today')} className="sm:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{num(totalCaloriesBurned)}</Big>
+            <Meta className="pb-1">kcal</Meta>
+          </div>
+          <Meta>{t('body.exercises', '{n} exercises logged').replace('{n}', num(workouts.length))}</Meta>
+        </Tile>
+        <Tile tone="indigo" title={t('body.trainingTime', 'Training time')}>
+          <Big>{formatDuration(totalWorkoutMinutes, language)}</Big>
+          <Meta className="mt-auto">{t('body.trainingHint', 'Across today’s workouts')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('body.weight', 'Weight')}>
+          <Big>
+            {latestWeight ? showWeight(latestWeight) : showWeight(latestUserWeight)}
+            <span className="text-lg font-bold ms-1.5">{weightUnit}</span>
+          </Big>
+          <Meta className="mt-auto">
+            {!latestWeight
+              ? t('body.weightEstimate', 'Estimate — add a measurement')
+              : weightChange === null
+              ? t('body.weightFirst', 'Your first measurement')
+              : t('body.weightChange', '{d} {u} since {date}')
+                  .replace('{d}', `${weightChange > 0 ? '+' : ''}${num(weightChange)}`)
+                  .replace('{u}', weightUnit)
+                  .replace('{date}', formatLongDate(firstWeightEntry.date, language, { day: 'numeric', month: 'short' }))}
+          </Meta>
+        </Tile>
       </div>
 
       {/* Workouts Section */}

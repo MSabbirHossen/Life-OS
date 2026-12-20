@@ -233,7 +233,33 @@ export const en = {
     topicsDone: 'Topics finished',
     subjects: 'Subjects',
     subjectsHint: 'You are studying',
+  },  body: {
+    fitnessTitle: 'Fitness',
+    burned: 'Burned today',
+    exercises: '{n} exercises logged',
+    trainingTime: 'Training time',
+    trainingHint: 'Across today’s workouts',
+    weight: 'Weight',
+    weightEstimate: 'Estimate — add a measurement',
+    weightFirst: 'Your first measurement',
+    weightChange: '{d} {u} since {date}',
+    nutritionTitle: 'Nutrition',
+    calories: 'Calories',
+    over: '{n} kcal over your goal',
+    remaining: '{n} kcal left today',
+    setBudget: 'Set my budget',
+    howItWorks: 'How it works',
+    protein: 'Protein',
+    ofTarget: 'of {n}g target',
+    ifFasts: 'IF fasts',
+    ifHint: '{s}-day streak · {p} partial',
+    water: 'Water',
+    glassOne: '{n} glass',
+    glasses: '{n} glasses',
+    removeGlass: 'Remove a glass',
+    addGlass: 'Glass',
   },
+
 
 
   offline: {

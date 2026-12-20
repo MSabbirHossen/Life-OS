@@ -233,7 +233,33 @@ export const bn = {
     topicsDone: 'শেষ হওয়া বিষয়',
     subjects: 'বিষয়সমূহ',
     subjectsHint: 'যা পড়ছেন',
+  },  body: {
+    fitnessTitle: 'ফিটনেস',
+    burned: 'আজ পোড়ানো',
+    exercises: '{n}টি ব্যায়াম লেখা হয়েছে',
+    trainingTime: 'ব্যায়ামের সময়',
+    trainingHint: 'আজকের সব ব্যায়াম মিলিয়ে',
+    weight: 'ওজন',
+    weightEstimate: 'আনুমানিক — একটি মাপ যোগ করুন',
+    weightFirst: 'আপনার প্রথম মাপ',
+    weightChange: '{date} থেকে {d} {u}',
+    nutritionTitle: 'খাবার',
+    calories: 'ক্যালরি',
+    over: 'লক্ষ্যের চেয়ে {n} ক্যালরি বেশি',
+    remaining: 'আজ {n} ক্যালরি বাকি',
+    setBudget: 'আমার বাজেট ঠিক করুন',
+    howItWorks: 'কীভাবে কাজ করে',
+    protein: 'প্রোটিন',
+    ofTarget: '{n} গ্রাম লক্ষ্যের মধ্যে',
+    ifFasts: 'ইন্টারমিটেন্ট ফাস্টিং',
+    ifHint: '{s} দিনের ধারা · {p}টি আংশিক',
+    water: 'পানি',
+    glassOne: '{n} গ্লাস',
+    glasses: '{n} গ্লাস',
+    removeGlass: 'এক গ্লাস কমান',
+    addGlass: 'গ্লাস',
   },
+
 
 
   offline: {
