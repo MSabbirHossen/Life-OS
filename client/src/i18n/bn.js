@@ -302,7 +302,26 @@ export const bn = {
       Frustrated: 'বিরক্ত',
       Reflective: 'চিন্তাশীল',
     },
+  },  insights: {
+    title: 'বিশ্লেষণ',
+    range: '{from} – {to}',
+    export: 'ডেটা এক্সপোর্ট',
+    newReview: 'নতুন পর্যালোচনা',
+    week: 'আপনার সপ্তাহ',
+    prayersWeek: 'এই সপ্তাহের সালাত',
+    habits: 'অভ্যাস',
+    habitsRate: 'গড়ে অভ্যাস সম্পন্ন',
+    studyPart: 'তার মধ্যে {s} পড়াশোনা',
+    spent: 'খরচ',
+    perDay: 'দিনে গড়ে {n}',
+    eating: 'খাওয়া',
+    kcalDay: 'লেখা দিনে গড় ক্যালরি · এই সপ্তাহে {b} পোড়ানো',
+    reviews: 'পর্যালোচনা',
+    allReviews: 'সব পর্যালোচনা',
+    weekly: 'সাপ্তাহিক',
+    monthly: 'মাসিক',
   },
+
 
 
 

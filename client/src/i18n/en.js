@@ -302,7 +302,26 @@ export const en = {
       Frustrated: 'Frustrated',
       Reflective: 'Reflective',
     },
+  },  insights: {
+    title: 'Insights',
+    range: '{from} – {to}',
+    export: 'Export data',
+    newReview: 'New review',
+    week: 'Your week',
+    prayersWeek: 'prayers this week',
+    habits: 'Habits',
+    habitsRate: 'of habits done on average',
+    studyPart: '{s} of it study',
+    spent: 'Spent',
+    perDay: '{n} a day on average',
+    eating: 'Eating',
+    kcalDay: 'kcal a day on logged days · {b} burned this week',
+    reviews: 'Reviews',
+    allReviews: 'All reviews',
+    weekly: 'Weekly',
+    monthly: 'Monthly',
   },
+
 
 
 

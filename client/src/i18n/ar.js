@@ -302,7 +302,26 @@ export const ar = {
       Frustrated: 'محبط',
       Reflective: 'متأمل',
     },
+  },  insights: {
+    title: 'الإحصاءات',
+    range: '{from} – {to}',
+    export: 'تصدير البيانات',
+    newReview: 'مراجعة جديدة',
+    week: 'أسبوعك',
+    prayersWeek: 'صلوات هذا الأسبوع',
+    habits: 'العادات',
+    habitsRate: 'من العادات أُنجزت في المتوسط',
+    studyPart: 'منها {s} دراسة',
+    spent: 'المصروف',
+    perDay: '{n} يومياً في المتوسط',
+    eating: 'الأكل',
+    kcalDay: 'سعرة يومياً في الأيام المسجلة · {b} محروقة هذا الأسبوع',
+    reviews: 'المراجعات',
+    allReviews: 'كل المراجعات',
+    weekly: 'أسبوعية',
+    monthly: 'شهرية',
   },
+
 
 
 

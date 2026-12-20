@@ -112,3 +112,24 @@ export const BentoHeader = ({ title, subtitle, actions }) => (
     {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
   </div>
 );
+
+// Seven small bars, one per day. `values` are 0..1; `labels` sit under them.
+export const WeekBars = ({ values, labels, color = 'var(--color-accent)', highlightLast = true, height = 72, title }) => (
+  <div className="flex items-end gap-1.5 sm:gap-2" style={{ height: height + 22 }} role="img" aria-label={title}>
+    {values.map((v, i) => (
+      <div key={i} className="flex-1 flex flex-col items-center gap-1.5 min-w-0">
+        <div className="w-full rounded-[8px] overflow-hidden flex items-end" style={{ height, background: 'color-mix(in srgb, currentColor 10%, transparent)' }}>
+          <div
+            className="w-full rounded-[8px] transition-[height] duration-500"
+            style={{
+              height: `${Math.max(0, Math.min(1, v)) * 100}%`,
+              background: color,
+              opacity: highlightLast && i !== values.length - 1 ? 0.7 : 1,
+            }}
+          />
+        </div>
+        <span className="text-[11px] font-semibold opacity-70 truncate">{labels[i]}</span>
+      </div>
+    ))}
+  </div>
+);
