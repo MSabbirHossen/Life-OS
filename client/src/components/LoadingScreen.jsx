@@ -25,8 +25,8 @@ export const LoadingScreen = ({
   return (
     <div className={`${containerClasses} ${className}`} role="status" aria-live="polite">
       {/* Background ambient lighting */}
-      <div className="absolute w-72 h-72 rounded-full bg-[#007EA7]/10 blur-3xl pointer-events-none" />
-      <div className="absolute w-60 h-60 rounded-full bg-[#003459]/10 blur-3xl pointer-events-none translate-x-12 translate-y-12" />
+      <div className="absolute w-72 h-72 rounded-full bg-[#4B3FD1]/10 blur-3xl pointer-events-none" />
+      <div className="absolute w-60 h-60 rounded-full bg-[#2B2380]/10 blur-3xl pointer-events-none translate-x-12 translate-y-12" />
 
       <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
         {/* Animated Brand Logo with Loading Halo & Pulse */}
@@ -41,7 +41,7 @@ export const LoadingScreen = ({
 
         {/* Shimmering Progress Bar */}
         <div className="w-36 h-1 bg-subtle rounded-full overflow-hidden my-2.5 border border-theme/40 relative">
-          <div className="h-full bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#00A8E8] rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
+          <div className="h-full bg-gradient-to-r from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
                style={{
                  animation: 'indeterminateProgress 1.4s ease-in-out infinite'
                }}

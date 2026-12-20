@@ -2,165 +2,134 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Soft Bento design tokens exposed to Tailwind (bg-accent/10, text-muted,
+   font-heading …). The values here are the light theme; :root and
+   [data-theme="dark"] below override them at runtime. */
 @theme {
-  --color-white: #ffffff;
-  --color-white-100: #333333;
-  --color-white-200: #666666;
-  --color-white-300: #999999;
-  --color-white-400: #cccccc;
-  --color-white-500: #ffffff;
-  --color-white-600: #ffffff;
-  --color-white-700: #ffffff;
-  --color-white-800: #ffffff;
-  --color-white-900: #ffffff;
-
-  --color-ink-black: #00171f;
-  --color-ink-black-100: #000506;
-  --color-ink-black-200: #00090c;
-  --color-ink-black-300: #000e12;
-  --color-ink-black-400: #001218;
-  --color-ink-black-500: #00171f;
-  --color-ink-black-600: #005f7e;
-  --color-ink-black-700: #00a7de;
-  --color-ink-black-800: #3fcfff;
-  --color-ink-black-900: #9fe7ff;
-
-  --color-deep-space-blue: #003459;
-  --color-deep-space-blue-100: #000a11;
-  --color-deep-space-blue-200: #001423;
-  --color-deep-space-blue-300: #001e34;
-  --color-deep-space-blue-400: #002845;
-  --color-deep-space-blue-500: #003459;
-  --color-deep-space-blue-600: #0064ab;
-  --color-deep-space-blue-700: #0195ff;
-  --color-deep-space-blue-800: #56b8ff;
-  --color-deep-space-blue-900: #aadcff;
-
-  --color-cerulean: #007ea7;
-  --color-cerulean-100: #001922;
-  --color-cerulean-200: #003243;
-  --color-cerulean-300: #004c65;
-  --color-cerulean-400: #006587;
-  --color-cerulean-500: #007ea7;
-  --color-cerulean-600: #00b1ed;
-  --color-cerulean-700: #32ccff;
-  --color-cerulean-800: #76ddff;
-  --color-cerulean-900: #bbeeff;
-
-  --color-fresh-sky: #00a8e8;
-  --color-fresh-sky-100: #00212e;
-  --color-fresh-sky-200: #00425c;
-  --color-fresh-sky-300: #00638a;
-  --color-fresh-sky-400: #0084b8;
-  --color-fresh-sky-500: #00a8e8;
-  --color-fresh-sky-600: #1fbfff;
-  --color-fresh-sky-700: #57cfff;
-  --color-fresh-sky-800: #8fdfff;
-  --color-fresh-sky-900: #c7efff;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --color-bg: #F3F1FA;
+  --color-surface: #FFFFFF;
+  --color-accent: #4B3FD1;
+  --color-success: #0F7A6B;
+  --color-warning: #B8640F;
+  --color-danger: #C2412D;
 }
 
 :root {
   /* Fonts */
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
 
-  /* Base Colors - Polished High-Readability Light Theme */
-  --color-bg: #FFFFFF;
-  --color-bg-subtle: #F4F9FC;
+  /* Soft Bento — light. Lavender ground, white tiles, one indigo accent. */
+  --color-bg: #F3F1FA;
+  --color-bg-subtle: #ECE9F6;
   --color-surface: #FFFFFF;
-  --color-surface-hover: #F0F7FB;
-  --color-surface-active: #E5F3FA;
-  --color-border: #E1EDF3;
-  --color-border-subtle: #EDF4F8;
-  --color-border-hover: #007EA7;
+  --color-surface-hover: #F7F5FD;
+  --color-surface-active: #EEEAFB;
+  --color-border: #E6E2F2;
+  --color-border-subtle: #EFECF7;
+  --color-border-hover: #B3ABEE;
 
-  /* Typography Colors - High Contrast & Crystal Clear */
-  --color-text-primary: #00171F;
-  --color-text-secondary: #003459;
-  --color-text-muted: #5A7B92;
+  --color-text-primary: #1D1A2E;
+  --color-text-secondary: #4A4660;
+  --color-text-muted: #6B6782;
 
-  /* Vibrant Ocean Accents */
-  --color-accent: #007EA7;
-  --color-accent-hover: #006587;
-  --color-accent-light: #EBF8FE;
-  --color-accent-border: #BCEEFF;
-  --color-accent-glow: rgba(0, 168, 232, 0.20);
+  --color-accent: #4B3FD1;
+  --color-accent-hover: #3529A8;
+  --color-accent-light: #EEEBFD;
+  --color-accent-border: #D3CEF7;
+  --color-accent-glow: rgba(75, 63, 209, 0.22);
+  --color-on-accent: #FFFFFF;
 
-  /* Status Colors */
-  --color-success: #10B981;
-  --color-success-bg: #ECFDF5;
-  --color-success-border: #A7F3D0;
-  --color-warning: #F59E0B;
-  --color-warning-bg: #FFFBEB;
-  --color-warning-border: #FDE68A;
-  --color-danger: #EF4444;
-  --color-danger-bg: #FEF2F2;
-  --color-danger-border: #FECACA;
-  --color-purple: #8B5CF6;
-  --color-purple-bg: #F5F3FF;
-  --color-purple-border: #DDD6FE;
-  --color-cyan: #00A8E8;
-  --color-cyan-bg: #EBF8FE;
-  --color-cyan-border: #BCEEFF;
+  /* Status */
+  --color-success: #0F7A6B;
+  --color-success-bg: #DDF0EC;
+  --color-success-border: #A9DACF;
+  --color-warning: #B8640F;
+  --color-warning-bg: #FFF1DC;
+  --color-warning-border: #F7D49A;
+  --color-danger: #C2412D;
+  --color-danger-bg: #FDE8E3;
+  --color-danger-border: #F4C3B8;
+  --color-purple: #7C5CE0;
+  --color-purple-bg: #F1ECFD;
+  --color-purple-border: #D8CCF8;
+  --color-cyan: #0E7C9E;
+  --color-cyan-bg: #E1F3F8;
+  --color-cyan-border: #AEDCEA;
+
+  /* Tile tones: Deen and money (teal), growth (indigo), body (coral) */
+  --tone-teal-bg: #DDF0EC;
+  --tone-teal-fg: #0B5A4F;
+  --tone-indigo-bg: #E4DFFA;
+  --tone-indigo-fg: #3529A8;
+  --tone-coral-bg: #FFE9DE;
+  --tone-coral-fg: #8A3414;
 
   /* Geometry & Shadows */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 23, 31, 0.04);
-  --shadow-card: 0 2px 6px 0 rgba(0, 52, 89, 0.05), 0 1px 2px -1px rgba(0, 52, 89, 0.04);
-  --shadow-hover: 0 12px 25px -5px rgba(0, 52, 89, 0.10), 0 6px 10px -6px rgba(0, 52, 89, 0.04);
-  --shadow-modal: 0 25px 50px -12px rgba(0, 23, 31, 0.25);
-  --shadow-glow: 0 0 20px rgba(0, 168, 232, 0.25);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --shadow-sm: 0 1px 2px 0 rgba(29, 26, 46, 0.05);
+  --shadow-card: 0 1px 2px 0 rgba(29, 26, 46, 0.06), 0 2px 8px -2px rgba(29, 26, 46, 0.05);
+  --shadow-hover: 0 12px 28px -8px rgba(29, 26, 46, 0.14), 0 4px 10px -6px rgba(29, 26, 46, 0.06);
+  --shadow-modal: 0 25px 50px -12px rgba(29, 26, 46, 0.28);
+  --shadow-glow: 0 0 20px rgba(75, 63, 209, 0.25);
 }
 
 [data-theme="dark"] {
-  /* Base Colors - Dark Theme (Refined Obsidian / Zinc) */
-  --color-bg: #09090B;
-  --color-bg-subtle: #121215;
-  --color-surface: #18181B;
-  --color-surface-hover: #222227;
-  --color-surface-active: #27272A;
-  --color-border: #27272A;
-  --color-border-subtle: #1F1F23;
-  --color-border-hover: #3F3F46;
+  /* Soft Bento — dark. Ink ground, the same indigo accent, lifted. */
+  --color-bg: #121020;
+  --color-bg-subtle: #1A1729;
+  --color-surface: #1E1B2E;
+  --color-surface-hover: #272339;
+  --color-surface-active: #2E2A44;
+  --color-border: #2E2A44;
+  --color-border-subtle: #242036;
+  --color-border-hover: #4A4566;
 
-  /* Typography Colors */
-  --color-text-primary: #F8FAFC;
-  --color-text-secondary: #94A3B8;
-  --color-text-muted: #64748B;
+  --color-text-primary: #F4F2FB;
+  --color-text-secondary: #C3BED8;
+  --color-text-muted: #9792B0;
 
-  /* Vibrant Accents */
-  --color-accent: #6366F1;
-  --color-accent-hover: #818CF8;
-  --color-accent-light: rgba(99, 102, 241, 0.15);
-  --color-accent-border: rgba(99, 102, 241, 0.35);
-  --color-accent-glow: rgba(99, 102, 241, 0.3);
+  --color-accent: #8F84F5;
+  --color-accent-hover: #A79EF8;
+  --color-accent-light: rgba(143, 132, 245, 0.16);
+  --color-accent-border: rgba(143, 132, 245, 0.38);
+  --color-accent-glow: rgba(143, 132, 245, 0.3);
+  --color-on-accent: #15112B;
 
-  /* Status Colors */
-  --color-success: #34D399;
-  --color-success-bg: rgba(52, 211, 153, 0.12);
-  --color-success-border: rgba(52, 211, 153, 0.25);
-  --color-warning: #FBBF24;
-  --color-warning-bg: rgba(251, 191, 36, 0.12);
-  --color-warning-border: rgba(251, 191, 36, 0.25);
-  --color-danger: #F87171;
-  --color-danger-bg: rgba(248, 113, 113, 0.12);
-  --color-danger-border: rgba(248, 113, 113, 0.25);
-  --color-purple: #A78BFA;
-  --color-purple-bg: rgba(167, 139, 250, 0.12);
-  --color-purple-border: rgba(167, 139, 250, 0.25);
-  --color-cyan: #22D3EE;
-  --color-cyan-bg: rgba(34, 211, 238, 0.12);
-  --color-cyan-border: rgba(34, 211, 238, 0.25);
+  --color-success: #4CC4AE;
+  --color-success-bg: rgba(76, 196, 174, 0.14);
+  --color-success-border: rgba(76, 196, 174, 0.3);
+  --color-warning: #F0A85A;
+  --color-warning-bg: rgba(240, 168, 90, 0.14);
+  --color-warning-border: rgba(240, 168, 90, 0.3);
+  --color-danger: #F2876F;
+  --color-danger-bg: rgba(242, 135, 111, 0.14);
+  --color-danger-border: rgba(242, 135, 111, 0.3);
+  --color-purple: #B4A3F7;
+  --color-purple-bg: rgba(180, 163, 247, 0.14);
+  --color-purple-border: rgba(180, 163, 247, 0.3);
+  --color-cyan: #5CC8E6;
+  --color-cyan-bg: rgba(92, 200, 230, 0.14);
+  --color-cyan-border: rgba(92, 200, 230, 0.3);
+
+  --tone-teal-bg: rgba(76, 196, 174, 0.16);
+  --tone-teal-fg: #8FE0D0;
+  --tone-indigo-bg: rgba(143, 132, 245, 0.18);
+  --tone-indigo-fg: #C9C2FB;
+  --tone-coral-bg: rgba(240, 140, 100, 0.16);
+  --tone-coral-fg: #F7B898;
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.4), 0 1px 2px -1px rgba(0, 0, 0, 0.4);
-  --shadow-hover: 0 12px 30px -5px rgba(0, 0, 0, 0.6);
-  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
-  --shadow-glow: 0 0 25px rgba(99, 102, 241, 0.35);
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
+  --shadow-hover: 0 12px 30px -5px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  --shadow-glow: 0 0 25px rgba(143, 132, 245, 0.35);
 }
 
 body {
@@ -175,6 +144,34 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading);
+  letter-spacing: -0.02em;
+}
+
+/* Bangla and Arabic headings keep their own script fonts. */
+[lang="bn"] :is(h1, h2, h3, h4, h5, h6),
+[dir="rtl"] :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+/* Dropdown menu rows (header profile menu) */
+.menu-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.menu-item:hover {
+  background-color: var(--color-bg-subtle);
 }
 
 /* Custom Sleek Scrollbar */
@@ -396,7 +393,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 /* Gradient text utility */
 .text-gradient {
-  background: linear-gradient(135deg, #003459 0%, #007EA7 50%, #00A8E8 100%);
+  background: linear-gradient(135deg, #2B2380 0%, #4B3FD1 55%, #7B6FF0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -439,11 +436,11 @@ html, body {
 
 /* Multilingual Font Families */
 body.font-bengali, [lang="bn"] {
-  font-family: 'Hind Siliguri', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 body.font-arabic, [lang="ar"], [dir="rtl"] {
-  font-family: 'Cairo', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-family: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 /* RTL Layout Enhancements */
@@ -663,16 +660,16 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   font-size: 0.875rem !important;
   font-weight: 700 !important;
   color: #FFFFFF !important;
-  background: linear-gradient(135deg, #007EA7 0%, #003459 100%) !important;
+  background: linear-gradient(135deg, #4B3FD1 0%, #2B2380 100%) !important;
   border: none !important;
   cursor: pointer !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  box-shadow: 0 4px 14px rgba(0, 126, 167, 0.3) !important;
+  box-shadow: 0 4px 14px rgba(75, 63, 209, 0.3) !important;
 }
 
 .lifeos-swal-confirm-btn:hover {
   transform: translateY(-1px) !important;
-  box-shadow: 0 6px 20px rgba(0, 126, 167, 0.45) !important;
+  box-shadow: 0 6px 20px rgba(75, 63, 209, 0.45) !important;
 }
 
 .lifeos-swal-confirm-btn:active {
@@ -796,7 +793,7 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
-  --tab-bar-height: 4rem;
+  --tab-bar-height: 4.5rem;
 }
 
 .native-layout body {
@@ -804,17 +801,11 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Status bar: header and drawer start below it. */
+/* Status bar: the header starts below it. */
 .native-layout .app-header {
-  height: calc(4rem + var(--safe-top));
   padding-top: var(--safe-top);
-  padding-left: max(0.75rem, var(--safe-left));
-  padding-right: max(0.75rem, var(--safe-right));
-}
-
-.native-layout .app-sidebar {
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
 }
 
 .native-layout .auth-screen {
@@ -843,8 +834,19 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.06);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -2px 16px rgb(29 26 46 / 0.08);
+}
+
+.quick-log-sheet {
+  padding-bottom: max(1.5rem, calc(var(--safe-bottom) + 1rem));
+}
+
+/* The tab bar shows below lg on the web too, so leave room for it. */
+@media (max-width: 1023.98px) {
+  .app-main {
+    padding-bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 1.5rem);
+  }
 }
 
 @media (max-width: 1023.98px) {
@@ -861,12 +863,4 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
     padding-bottom: 1rem;
   }
 
-  /* Comfortable touch targets for the header's icon buttons. */
-  .native-layout .app-header > div > button:first-child {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
 }

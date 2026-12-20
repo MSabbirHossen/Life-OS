@@ -28,15 +28,15 @@ export const StatCard = ({
   };
 
   const colorMap = {
-    cerulean: 'bg-[#007EA7]/10 text-[#007EA7] dark:text-[#32CCFF] border-[#007EA7]/20',
-    sky: 'bg-[#00A8E8]/10 text-[#007EA7] dark:text-[#57CFFF] border-[#00A8E8]/20',
-    blue: 'bg-[#003459]/10 text-[#003459] dark:text-[#56B8FF] border-[#003459]/20',
-    indigo: 'bg-[#007EA7]/10 text-[#007EA7] dark:text-[#32CCFF] border-[#007EA7]/20',
+    cerulean: 'bg-[#4B3FD1]/10 text-[#4B3FD1] dark:text-[#A79EF8] border-[#4B3FD1]/20',
+    sky: 'bg-[#7B6FF0]/10 text-[#4B3FD1] dark:text-[#57CFFF] border-[#7B6FF0]/20',
+    blue: 'bg-[#2B2380]/10 text-[#2B2380] dark:text-[#56B8FF] border-[#2B2380]/20',
+    indigo: 'bg-[#4B3FD1]/10 text-[#4B3FD1] dark:text-[#A79EF8] border-[#4B3FD1]/20',
     emerald: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
     amber: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
     rose: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20',
     purple: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20',
-    cyan: 'bg-[#00A8E8]/10 text-[#007EA7] dark:text-[#57CFFF] border-[#00A8E8]/20',
+    cyan: 'bg-[#7B6FF0]/10 text-[#4B3FD1] dark:text-[#57CFFF] border-[#7B6FF0]/20',
   };
 
   const selectedColor = colorMap[color] || colorMap.cerulean;

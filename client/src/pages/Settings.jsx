@@ -316,7 +316,7 @@ export const Settings = () => {
                         <div
                           className={`w-7 h-7 rounded-lg border flex items-center justify-center font-black text-[10px] shrink-0 ${
                             isSelected
-                              ? 'bg-accent text-white border-accent'
+                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : `${lang.badgeBg} ${lang.badgeText} border-theme`
                           }`}
                         >
@@ -332,7 +332,7 @@ export const Settings = () => {
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
+                        <div className="w-4 h-4 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shrink-0">
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </div>
                       )}
@@ -680,7 +680,7 @@ export const Settings = () => {
                           </span>
 
                           {isSelected && (
-                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shadow-xs">
+                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shadow-xs">
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                             </div>
                           )}

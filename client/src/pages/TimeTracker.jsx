@@ -527,7 +527,7 @@ export const TimeTracker = ({ selectedDate }) => {
                         /* Conjugated Tasks -> Continuous Rope Bridge */
                         <div className="flex flex-col items-center justify-center my-0.5 py-1">
                           {/* Upper Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-[#007EA7] to-emerald-500 rounded-full shadow-xs relative flex items-center justify-center">
+                          <div className="w-1.5 h-5 bg-gradient-to-b from-[#4B3FD1] to-emerald-500 rounded-full shadow-xs relative flex items-center justify-center">
                             <div className="w-0.5 h-full bg-white/40 rounded-full" />
                           </div>
                           {/* Connected Link Knot Pill */}
@@ -536,7 +536,7 @@ export const TimeTracker = ({ selectedDate }) => {
                             <span>Conjugated · No Gap</span>
                           </div>
                           {/* Lower Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-emerald-500 to-[#007EA7] rounded-full shadow-xs relative flex items-center justify-center">
+                          <div className="w-1.5 h-5 bg-gradient-to-b from-emerald-500 to-[#4B3FD1] rounded-full shadow-xs relative flex items-center justify-center">
                             <div className="w-0.5 h-full bg-white/40 rounded-full" />
                           </div>
                         </div>

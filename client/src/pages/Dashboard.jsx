@@ -42,11 +42,11 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis } from 'recharts';
 
-const CHART_COLORS = ['#007EA7', '#00A8E8', '#003459', '#10B981', '#F59E0B', '#32CCFF'];
+const CHART_COLORS = ['#4B3FD1', '#7B6FF0', '#2B2380', '#10B981', '#F59E0B', '#A79EF8'];
 
 const SALAH_STATUS_CONFIG = {
   onTime: { label: 'On Time', icon: '🟢', class: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40 font-bold' },
-  jamaah: { label: "Jama'ah", icon: '🕌', class: 'bg-[#007EA7]/15 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 font-bold' },
+  jamaah: { label: "Jama'ah", icon: '🕌', class: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 font-bold' },
   late: { label: 'Late', icon: '🟡', class: 'bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-500/40 font-bold' },
   missed: { label: 'Missed', icon: '🔴', class: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/40 font-bold' },
   qada: { label: 'Qada', icon: '🟣', class: 'bg-purple-500/15 text-purple-900 dark:text-purple-300 border-purple-500/40 font-bold' },

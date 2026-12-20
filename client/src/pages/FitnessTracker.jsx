@@ -925,7 +925,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   type="button"
                   onClick={() => setSelectedGraphMetric('all')}
                   className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer border ${selectedGraphMetric === 'all'
-                    ? 'bg-accent text-white border-accent shadow-xs'
+                    ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs'
                     : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-surface'
                     }`}
                 >
@@ -1408,7 +1408,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             key={s}
                             onClick={() => setWSets(s)}
                             className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${Number(wSets) === s
-                              ? 'bg-accent text-white border-accent'
+                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
                           >
@@ -1439,7 +1439,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             key={r}
                             onClick={() => setWReps(r)}
                             className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${Number(wReps) === r
-                              ? 'bg-accent text-white border-accent'
+                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
                           >
@@ -1469,7 +1469,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             key={wtVal}
                             onClick={() => setWWeight(wtVal)}
                             className={`flex-1 py-0.5 text-[10px] font-bold rounded border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
-                              ? 'bg-accent text-white border-accent'
+                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
                           >

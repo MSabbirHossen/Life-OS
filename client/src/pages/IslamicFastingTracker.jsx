@@ -83,13 +83,13 @@ const FAST_CATEGORIES = [
     desc: 'Three white days of lunar month',
     virtue: 'Equal to fasting the entire year',
     colorClasses: {
-      active: 'border-[#007EA7]/80 bg-[#007EA7]/15 text-[#003459] dark:text-[#76DDFF] ring-1 ring-[#007EA7]/40 shadow-sm shadow-[#007EA7]/10',
-      iconBox: 'bg-[#007EA7]/15 text-[#007EA7] dark:text-[#76DDFF] border border-[#007EA7]/30',
-      hover: 'hover:border-[#007EA7]/50 hover:bg-[#007EA7]/5 hover:shadow-[#007EA7]/10',
-      badge: 'bg-[#007EA7]/15 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 font-bold',
-      pill: 'bg-[#007EA7]/15 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/35 font-bold',
+      active: 'border-[#4B3FD1]/80 bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] ring-1 ring-[#4B3FD1]/40 shadow-sm shadow-[#4B3FD1]/10',
+      iconBox: 'bg-[#4B3FD1]/15 text-[#4B3FD1] dark:text-[#C9C2FB] border border-[#4B3FD1]/30',
+      hover: 'hover:border-[#4B3FD1]/50 hover:bg-[#4B3FD1]/5 hover:shadow-[#4B3FD1]/10',
+      badge: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 font-bold',
+      pill: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/35 font-bold',
       borderGlow: 'hover:shadow-[0_0_20px_rgba(0,126,167,0.15)]',
-      gradient: 'from-[#007EA7]/20 via-[#007EA7]/5 to-transparent',
+      gradient: 'from-[#4B3FD1]/20 via-[#4B3FD1]/5 to-transparent',
     },
   },
   {
@@ -102,11 +102,11 @@ const FAST_CATEGORIES = [
     desc: 'Virtuous fasts following Ramadan',
     virtue: 'Reward of a full year (Muslim)',
     colorClasses: {
-      active: 'border-sky-500/80 bg-sky-500/15 text-[#003459] dark:text-sky-300 ring-1 ring-sky-500/40 shadow-sm shadow-sky-500/10',
-      iconBox: 'bg-sky-500/15 text-[#007EA7] dark:text-sky-400 border border-sky-500/30',
+      active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 shadow-sm shadow-sky-500/10',
+      iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 border border-sky-500/30',
       hover: 'hover:border-sky-500/50 hover:bg-sky-500/5 hover:shadow-sky-500/10',
-      badge: 'bg-sky-500/15 text-[#003459] dark:text-sky-300 border-sky-500/40 font-bold',
-      pill: 'bg-sky-500/15 text-[#003459] dark:text-sky-300 border-sky-500/35 font-bold',
+      badge: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/40 font-bold',
+      pill: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/35 font-bold',
       borderGlow: 'hover:shadow-[0_0_20px_rgba(14,165,233,0.15)]',
       gradient: 'from-sky-500/20 via-sky-500/5 to-transparent',
     },
@@ -159,13 +159,13 @@ const FAST_CATEGORIES = [
     desc: 'Make-up for missed Ramadan days',
     virtue: 'Fulfill obligatory spiritual debt',
     colorClasses: {
-      active: 'border-[#003459]/80 bg-[#003459]/15 text-[#001E34] dark:text-[#8FDFFF] ring-1 ring-[#003459]/40 shadow-sm shadow-[#003459]/10',
-      iconBox: 'bg-[#003459]/15 text-[#003459] dark:text-[#8FDFFF] border border-[#003459]/30',
-      hover: 'hover:border-[#003459]/50 hover:bg-[#003459]/5 hover:shadow-[#003459]/10',
-      badge: 'bg-[#003459]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#003459]/40 font-bold',
-      pill: 'bg-[#003459]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#003459]/35 font-bold',
+      active: 'border-[#2B2380]/80 bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] ring-1 ring-[#2B2380]/40 shadow-sm shadow-[#2B2380]/10',
+      iconBox: 'bg-[#2B2380]/15 text-[#2B2380] dark:text-[#8FDFFF] border border-[#2B2380]/30',
+      hover: 'hover:border-[#2B2380]/50 hover:bg-[#2B2380]/5 hover:shadow-[#2B2380]/10',
+      badge: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/40 font-bold',
+      pill: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/35 font-bold',
       borderGlow: 'hover:shadow-[0_0_20px_rgba(0,52,89,0.15)]',
-      gradient: 'from-[#003459]/20 via-[#003459]/5 to-transparent',
+      gradient: 'from-[#2B2380]/20 via-[#2B2380]/5 to-transparent',
     },
   },
   {
@@ -854,7 +854,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 type="button"
                 onClick={() => setFastFilter(flt.id)}
                 className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all duration-150 cursor-pointer border flex items-center gap-1.5 shrink-0 ${fastFilter === flt.id
-                  ? 'bg-accent text-white border-accent shadow-sm shadow-accent/20'
+                  ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-sm shadow-accent/20'
                   : 'bg-surface text-secondary hover:text-primary hover:bg-subtle border-theme'
                   }`}
               >
@@ -1135,7 +1135,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                           </div>
                         </div>
                         {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0 shadow-2xs">
+                          <div className="w-4 h-4 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shrink-0 shadow-2xs">
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
                           </div>
                         )}

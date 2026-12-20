@@ -10,11 +10,11 @@ export const Badge = ({
 }) => {
   const variants = {
     neutral: 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-200 border-slate-300 dark:border-zinc-700',
-    primary: 'bg-[#007EA7]/15 dark:bg-[#007EA7]/25 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 dark:border-[#007EA7]/50',
-    cerulean: 'bg-[#007EA7]/15 dark:bg-[#007EA7]/25 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 dark:border-[#007EA7]/50',
-    sky: 'bg-[#00A8E8]/15 dark:bg-[#00A8E8]/25 text-[#003459] dark:text-[#8FDFFF] border-[#00A8E8]/40 dark:border-[#00A8E8]/50',
-    info: 'bg-[#007EA7]/15 dark:bg-[#007EA7]/25 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 dark:border-[#007EA7]/50',
-    indigo: 'bg-[#007EA7]/15 dark:bg-[#007EA7]/25 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 dark:border-[#007EA7]/50',
+    primary: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
+    cerulean: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
+    sky: 'bg-[#7B6FF0]/15 dark:bg-[#7B6FF0]/25 text-[#2B2380] dark:text-[#8FDFFF] border-[#7B6FF0]/40 dark:border-[#7B6FF0]/50',
+    info: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
+    indigo: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
     success: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 dark:border-emerald-500/50',
     emerald: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 dark:border-emerald-500/50',
     teal: 'bg-teal-500/15 dark:bg-teal-500/20 text-teal-950 dark:text-teal-300 border-teal-500/40 dark:border-teal-500/50',
@@ -24,17 +24,17 @@ export const Badge = ({
     danger: 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-950 dark:text-rose-300 border-rose-500/40 dark:border-rose-500/50',
     rose: 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-950 dark:text-rose-300 border-rose-500/40 dark:border-rose-500/50',
     purple: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-950 dark:text-purple-300 border-purple-500/40 dark:border-purple-500/50',
-    cyan: 'bg-[#00A8E8]/15 dark:bg-[#00A8E8]/25 text-[#003459] dark:text-[#8FDFFF] border-[#00A8E8]/40 dark:border-[#00A8E8]/50',
-    blue: 'bg-[#003459]/15 dark:bg-[#003459]/30 text-[#001E34] dark:text-[#8FDFFF] border-[#003459]/35 dark:border-[#003459]/50',
+    cyan: 'bg-[#7B6FF0]/15 dark:bg-[#7B6FF0]/25 text-[#2B2380] dark:text-[#8FDFFF] border-[#7B6FF0]/40 dark:border-[#7B6FF0]/50',
+    blue: 'bg-[#2B2380]/15 dark:bg-[#2B2380]/30 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/35 dark:border-[#2B2380]/50',
   };
 
   const dotColors = {
     neutral: 'bg-slate-500',
-    primary: 'bg-[#007EA7]',
-    cerulean: 'bg-[#007EA7]',
-    sky: 'bg-[#00A8E8]',
-    info: 'bg-[#007EA7]',
-    indigo: 'bg-[#007EA7]',
+    primary: 'bg-[#4B3FD1]',
+    cerulean: 'bg-[#4B3FD1]',
+    sky: 'bg-[#7B6FF0]',
+    info: 'bg-[#4B3FD1]',
+    indigo: 'bg-[#4B3FD1]',
     success: 'bg-emerald-600',
     emerald: 'bg-emerald-600',
     teal: 'bg-teal-600',
@@ -44,8 +44,8 @@ export const Badge = ({
     danger: 'bg-rose-600',
     rose: 'bg-rose-600',
     purple: 'bg-purple-600',
-    cyan: 'bg-[#00A8E8]',
-    blue: 'bg-[#003459]',
+    cyan: 'bg-[#7B6FF0]',
+    blue: 'bg-[#2B2380]',
   };
 
   const sizes = {

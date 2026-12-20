@@ -1,15 +1,16 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useCallback, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
-import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { GuestBanner } from './components/GuestBanner';
 import { getFormattedDate } from './utils/dateHelpers';
 import { LoadingScreen } from './components/LoadingScreen';
 import { NativeShell } from './components/NativeShell';
 import { MobileTabBar } from './components/MobileTabBar';
+import { PageToolbar } from './components/PageToolbar';
+import { QuickLogSheet } from './components/QuickLogSheet';
 import { OfflineBanner } from './components/OfflineBanner';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 
@@ -29,43 +30,26 @@ const HabitsTracker = lazy(() => import('./pages/HabitsTracker').then((m) => ({ 
 const GoalsTracker = lazy(() => import('./pages/GoalsTracker').then((m) => ({ default: m.GoalsTracker || m.default })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports || m.default })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings || m.default })));
+const More = lazy(() => import('./pages/More').then((m) => ({ default: m.More || m.default })));
 const DeveloperInfo = lazy(() => import('./pages/DeveloperInfo').then((m) => ({ default: m.DeveloperInfo || m.default })));
 
 const Layout = ({ children, selectedDate, setSelectedDate }) => {
   const { user } = useAuth();
-  const [isCollapsed, setIsCollapsed] = useState(false);
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isLogOpen, setIsLogOpen] = useState(false);
+  const openLog = useCallback(() => setIsLogOpen(true), []);
+  const closeLog = useCallback(() => setIsLogOpen(false), []);
 
   return (
-    <div className="min-h-screen bg-bg flex">
-      {/* Sidebar Navigation */}
-      <Sidebar
-        isCollapsed={isCollapsed}
-        setIsCollapsed={setIsCollapsed}
-        isMobileOpen={isMobileOpen}
-        setIsMobileOpen={setIsMobileOpen}
-      />
-
-      {/* Main Content Area */}
-      <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-300 ${
-          isCollapsed
-            ? 'lg:ml-20 rtl:lg:ml-0 rtl:lg:mr-20'
-            : 'lg:ml-64 rtl:lg:ml-0 rtl:lg:mr-64'
-        }`}
-      >
-        <Header
-          onOpenMobileMenu={() => setIsMobileOpen(true)}
-          selectedDate={selectedDate}
-          setSelectedDate={setSelectedDate}
-        />
-        <main className="app-main flex-1 p-2.5 sm:p-4 md:p-6 lg:p-8 max-w-7xl w-full mx-auto min-w-0">
-          {hasNativeLayout && <OfflineBanner />}
-          {!user && <GuestBanner />}
-          {children}
-        </main>
-      </div>
-      {hasNativeLayout && <MobileTabBar />}
+    <div className="app-shell min-h-screen bg-bg flex flex-col">
+      <Header onOpenLog={openLog} />
+      <main className="app-main flex-1 w-full max-w-[1240px] mx-auto px-3 sm:px-6 lg:px-8 pt-2 pb-8 min-w-0">
+        {hasNativeLayout && <OfflineBanner />}
+        {!user && <GuestBanner />}
+        <PageToolbar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+        {children}
+      </main>
+      <MobileTabBar onOpenLog={openLog} />
+      <QuickLogSheet isOpen={isLogOpen} onClose={closeLog} />
     </div>
   );
 };
@@ -232,6 +216,14 @@ export function App() {
                   element={
                     <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
                       <Settings selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+                    </AppRoute>
+                  }
+                />
+                <Route
+                  path="/more"
+                  element={
+                    <AppRoute selectedDate={selectedDate} setSelectedDate={setSelectedDate}>
+                      <More />
                     </AppRoute>
                   }
                 />

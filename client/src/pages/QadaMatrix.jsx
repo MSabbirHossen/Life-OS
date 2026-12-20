@@ -582,7 +582,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                         type="button"
                         onClick={() => handleUpdateSalah(prayerName, st.value)}
                         className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-150 cursor-pointer border text-center ${isSelected
-                          ? 'bg-accent text-white border-accent shadow-xs font-black'
+                          ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs font-black'
                           : 'bg-surface text-secondary border-theme hover:text-primary hover:bg-subtle'
                           }`}
                       >

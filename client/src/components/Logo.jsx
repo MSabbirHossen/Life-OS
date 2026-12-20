@@ -49,7 +49,7 @@ export const Logo = ({
         {/* Active Loading Outer Rotating Halo & Ambient Glow */}
         {(loading || variant === 'glow') && (
           <div
-            className={`absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#003459] via-[#007EA7] to-[#00A8E8] opacity-40 blur-lg ${
+            className={`absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] opacity-40 blur-lg ${
               loading ? 'animate-pulse' : ''
             }`}
             aria-hidden="true"
@@ -59,7 +59,7 @@ export const Logo = ({
         {/* Loading Spinner Aura Ring */}
         {loading && (
           <div
-            className="absolute -inset-1.5 rounded-2xl border-2 border-[#007EA7]/20 border-t-[#00A8E8] border-r-[#007EA7] animate-spin"
+            className="absolute -inset-1.5 rounded-2xl border-2 border-[#4B3FD1]/20 border-t-[#7B6FF0] border-r-[#4B3FD1] animate-spin"
             style={{ animationDuration: '1.2s' }}
             aria-hidden="true"
           />
@@ -77,22 +77,22 @@ export const Logo = ({
           <defs>
             {/* Core Brand Gradient: Deep Space Blue -> Cerulean -> Fresh Sky */}
             <linearGradient id={coreGradId} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#003459" />
-              <stop offset="50%" stopColor="#007EA7" />
-              <stop offset="100%" stopColor="#00A8E8" />
+              <stop offset="0%" stopColor="#2B2380" />
+              <stop offset="50%" stopColor="#4B3FD1" />
+              <stop offset="100%" stopColor="#7B6FF0" />
             </linearGradient>
 
             {/* Glowing Accent Gradient */}
             <linearGradient id={accentGradId} x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#00A8E8" />
-              <stop offset="100%" stopColor="#32CCFF" />
+              <stop offset="0%" stopColor="#7B6FF0" />
+              <stop offset="100%" stopColor="#A79EF8" />
             </linearGradient>
 
             {/* Orbit Ring Gradient */}
             <linearGradient id={ringGradId} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#003459" stopOpacity="0.5" />
-              <stop offset="50%" stopColor="#007EA7" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#00A8E8" stopOpacity="0.5" />
+              <stop offset="0%" stopColor="#2B2380" stopOpacity="0.5" />
+              <stop offset="50%" stopColor="#4B3FD1" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#7B6FF0" stopOpacity="0.5" />
             </linearGradient>
 
             {/* Glow Filter */}
@@ -146,7 +146,7 @@ export const Logo = ({
 
             {/* Central Sparkle / Nucleus Core */}
             <circle cx="32" cy="32" r="3" fill="#FFFFFF" />
-            <circle cx="32" cy="32" r="5" fill="#00A8E8" fillOpacity="0.5" />
+            <circle cx="32" cy="32" r="5" fill="#7B6FF0" fillOpacity="0.5" />
           </g>
         </svg>
       </div>
@@ -155,7 +155,7 @@ export const Logo = ({
       {showText && (
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 leading-none">
-            <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#00A8E8] dark:from-[#32CCFF] dark:via-[#76DDFF] dark:to-[#BEEFFF] bg-clip-text text-transparent">
+            <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] dark:from-[#A79EF8] dark:via-[#C9C2FB] dark:to-[#BEEFFF] bg-clip-text text-transparent">
               Life OS
             </span>
           </div>

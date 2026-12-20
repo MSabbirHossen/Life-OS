@@ -67,11 +67,11 @@ export const MacroBreakdownCard = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
           
           {/* 1. PROTEIN */}
-          <div className="p-4 rounded-2xl bg-[#007EA7]/5 dark:bg-[#007EA7]/15 border border-[#007EA7]/25 dark:border-[#007EA7]/40 hover:border-[#007EA7]/50 hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-3">
+          <div className="p-4 rounded-2xl bg-[#4B3FD1]/5 dark:bg-[#4B3FD1]/15 border border-[#4B3FD1]/25 dark:border-[#4B3FD1]/40 hover:border-[#4B3FD1]/50 hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="w-2 h-2 rounded-full bg-[#007EA7] shrink-0 shadow-xs" />
-                <span className="text-xs font-bold text-[#003459] dark:text-[#76DDFF] uppercase tracking-wider truncate">
+                <span className="w-2 h-2 rounded-full bg-[#4B3FD1] shrink-0 shadow-xs" />
+                <span className="text-xs font-bold text-[#2B2380] dark:text-[#C9C2FB] uppercase tracking-wider truncate">
                   Protein
                 </span>
                 <span className="text-[10px] text-secondary font-medium shrink-0">
@@ -93,7 +93,7 @@ export const MacroBreakdownCard = ({
                     / {progress.protein.target}g
                   </span>
                 </div>
-                <span className="text-xs font-extrabold text-[#003459] dark:text-[#76DDFF] bg-[#007EA7]/15 px-2 py-0.5 rounded-lg border border-[#007EA7]/30">
+                <span className="text-xs font-extrabold text-[#2B2380] dark:text-[#C9C2FB] bg-[#4B3FD1]/15 px-2 py-0.5 rounded-lg border border-[#4B3FD1]/30">
                   {progress.protein.totalPercent}%
                 </span>
               </div>
@@ -102,7 +102,7 @@ export const MacroBreakdownCard = ({
               <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden border border-theme mt-2 p-0.5">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    progress.protein.over > 0 ? 'bg-[#00A8E8]' : 'bg-gradient-to-r from-[#003459] to-[#007EA7]'
+                    progress.protein.over > 0 ? 'bg-[#7B6FF0]' : 'bg-gradient-to-r from-[#2B2380] to-[#4B3FD1]'
                   }`}
                   style={{ width: `${progress.protein.percent}%` }}
                 />
@@ -110,10 +110,10 @@ export const MacroBreakdownCard = ({
             </div>
 
             {/* Yet to take status */}
-            <div className="pt-2.5 border-t border-[#007EA7]/20 flex items-center justify-between text-[11px] sm:text-xs">
+            <div className="pt-2.5 border-t border-[#4B3FD1]/20 flex items-center justify-between text-[11px] sm:text-xs">
               <span className="text-secondary font-medium">Yet to take:</span>
               {progress.protein.remaining > 0 ? (
-                <span className="font-extrabold text-[#007EA7] dark:text-[#76DDFF]">
+                <span className="font-extrabold text-[#4B3FD1] dark:text-[#C9C2FB]">
                   {progress.protein.remaining}g remaining
                 </span>
               ) : (

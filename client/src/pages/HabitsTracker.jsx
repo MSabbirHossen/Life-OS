@@ -626,7 +626,7 @@ export const HabitsTracker = ({ selectedDate }) => {
               onClick={() => setSelectedCategory('all')}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
-                  ? 'bg-accent text-white shadow-xs'
+                  ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
                   : 'bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle'
               }`}
             >
@@ -655,7 +655,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                     selectedCategory === cat
-                      ? 'bg-accent text-white shadow-xs'
+                      ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
                       : 'bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle'
                   }`}
                 >
@@ -856,7 +856,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                 onClick={() => setSelectedTimeframe(opt.key)}
                 className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all duration-150 cursor-pointer shrink-0 ${
                   selectedTimeframe === opt.key
-                    ? 'bg-accent text-white shadow-xs'
+                    ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
                     : 'text-secondary hover:text-primary hover:bg-subtle/70'
                 }`}
               >
@@ -1100,7 +1100,7 @@ export const HabitsTracker = ({ selectedDate }) => {
                       title={day.full}
                       className={`h-10 rounded-xl text-xs font-bold transition-all flex flex-col items-center justify-center cursor-pointer border ${
                         isSelected
-                          ? 'bg-accent text-white border-accent shadow-xs scale-102'
+                          ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs scale-102'
                           : 'bg-surface border-theme text-secondary hover:text-primary hover:border-accent/40'
                       }`}
                     >

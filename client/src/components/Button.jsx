@@ -14,11 +14,11 @@ export const Button = ({
   iconPosition = 'left',
 }) => {
   const baseStyles =
-    'relative inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#007EA7] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]';
+    'relative inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#4B3FD1] disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none active:scale-[0.98]';
 
   const variants = {
     primary:
-      'bg-accent text-white hover:bg-[var(--color-accent-hover)] shadow-sm hover:shadow-[0_0_15px_var(--color-accent-glow)] border border-transparent',
+      'bg-accent text-[var(--color-on-accent)] hover:bg-[var(--color-accent-hover)] shadow-sm hover:shadow-[0_0_15px_var(--color-accent-glow)] border border-transparent',
     secondary:
       'bg-surface text-primary border border-theme hover:bg-subtle hover:border-[var(--color-border-hover)] shadow-sm',
     outline:
@@ -30,7 +30,7 @@ export const Button = ({
     success:
       'bg-[var(--color-success)] text-white hover:opacity-95 shadow-sm hover:shadow-emerald-500/20 border border-transparent',
     gradient:
-      'bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#00A8E8] text-white hover:opacity-95 shadow-sm hover:shadow-[#007EA7]/25 border border-transparent',
+      'bg-gradient-to-r from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] text-white hover:opacity-95 shadow-sm hover:shadow-[#4B3FD1]/25 border border-transparent',
   };
 
   const sizes = {

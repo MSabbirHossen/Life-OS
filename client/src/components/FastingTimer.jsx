@@ -538,7 +538,7 @@ export const FastingTimer = ({
                   onClick={() => handleProtocolChange(prot.id)}
                   className={`px-3 py-1 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                     selectedProtocolId === prot.id
-                      ? 'bg-[#007EA7] text-white shadow-sm shadow-[#007EA7]/30'
+                      ? 'bg-[#4B3FD1] text-white shadow-sm shadow-[#4B3FD1]/30'
                       : 'bg-subtle hover:bg-surface text-secondary hover:text-primary border border-theme'
                   }`}
                 >
@@ -966,17 +966,17 @@ export const FastingTimer = ({
             </div>
 
             {/* 4. IF Streak */}
-            <div className="p-3 rounded-xl bg-[#007EA7]/10 border border-[#007EA7]/25 flex flex-col justify-between">
+            <div className="p-3 rounded-xl bg-[#4B3FD1]/10 border border-[#4B3FD1]/25 flex flex-col justify-between">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#003459] dark:text-[#76DDFF]">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#2B2380] dark:text-[#C9C2FB]">
                   {t('fasting.ifStreak')}
                 </span>
-                <Flame className="w-3.5 h-3.5 text-[#007EA7] dark:text-[#76DDFF]" />
+                <Flame className="w-3.5 h-3.5 text-[#4B3FD1] dark:text-[#C9C2FB]" />
               </div>
               <div className="text-2xl font-black text-primary my-1">
                 {fastingStats.streak} <span className="text-xs font-semibold text-secondary">{t('fasting.days')}</span>
               </div>
-              <span className="text-[10px] text-[#007EA7] dark:text-[#76DDFF] font-bold">
+              <span className="text-[10px] text-[#4B3FD1] dark:text-[#C9C2FB] font-bold">
                 {fastingStats.totalHoursFasted}h {t('fasting.totalHoursFasted')}
               </span>
             </div>

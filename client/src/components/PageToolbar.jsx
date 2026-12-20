@@ -1,0 +1,56 @@
+import React from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
+import { getSpaceForPath } from '../config/navigation';
+import { DateControl } from './DateControl';
+import { StreakWidget } from './StreakWidget';
+
+// Above every page: the pages of the current space (when it has more than
+// one), then the day picker and the streak.
+export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+  const { pathname } = useLocation();
+  const space = getSpaceForPath(pathname);
+  if (!space) return null;
+  const subRoutes = space.routes.length > 1 ? space.routes : null;
+
+  return (
+    <div className="page-toolbar flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
+      {subRoutes ? (
+        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar max-w-full">
+          <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow w-max">
+            {subRoutes.map((route) => (
+              <li key={route.path}>
+                <NavLink
+                  to={route.path}
+                  className={({ isActive }) =>
+                    `flex items-center h-9 px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
+                      isActive
+                        ? 'bg-accent text-[var(--color-on-accent)] font-bold'
+                        : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
+                    }`
+                  }
+                >
+                  {t(route.labelKey, route.fallback)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : (
+        <span />
+      )}
+
+      {setSelectedDate && (
+        <div className="flex items-center gap-2 min-w-0 ms-auto">
+          {user && <StreakWidget compact />}
+          <DateControl selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PageToolbar;
