@@ -28,3 +28,11 @@ export const formatLongDate = (dateStr, lang, opts = { weekday: 'long', day: 'nu
 
 // A number in the reader's digits (Bangla, Arabic-Indic, Latin).
 export const formatNumber = (n, lang) => Number(n || 0).toLocaleString(lang);
+
+// Minutes as "2h 05m", with digits in the reader's language.
+export const formatDuration = (mins, lang) => {
+  const m = Math.max(0, Math.round(Number(mins) || 0));
+  const h = Math.floor(m / 60);
+  const rest = (m % 60).toLocaleString(lang, { minimumIntegerDigits: 2 });
+  return `${h.toLocaleString(lang)}h ${rest}m`;
+};

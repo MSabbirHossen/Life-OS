@@ -84,7 +84,7 @@ export const Meta = ({ children, className = '' }) => <span className={`text-sm 
 export const Label = ({ children }) => <span className="text-sm font-semibold opacity-75">{children}</span>;
 
 // Rounded progress bar; `track` and `color` are CSS colours.
-export const Bar = ({ value, color = 'var(--color-accent)', track = 'var(--color-bg-subtle)', height = 10, label }) => (
+export const Bar = ({ value, color = 'var(--color-accent)', track = 'color-mix(in srgb, currentColor 16%, transparent)', height = 10, label }) => (
   <div
     className="w-full rounded-full overflow-hidden"
     style={{ height, background: track }}

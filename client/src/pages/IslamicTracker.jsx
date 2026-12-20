@@ -629,7 +629,6 @@ export const IslamicTracker = ({ selectedDate }) => {
               <Bar
                 value={totalQadaMadeUp / totalQadaOwed}
                 color="#D4562A"
-                track="rgba(255,255,255,.55)"
                 label={t('deen.qadaProgress', 'Qada progress')}
               />
               <Meta>{t('deen.qadaMadeUp', '{n} made up so far').replace('{n}', num(totalQadaMadeUp))}</Meta>

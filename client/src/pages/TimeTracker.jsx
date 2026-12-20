@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -31,6 +32,20 @@ import {
 
 const CATEGORIES = ['Work', 'Study', 'Fitness', 'Islamic', 'Personal Task', 'Social', 'Sleep', 'Time Waste', 'Other'];
 
+// Bar colours for the Focus tile.
+const CATEGORY_HEX = {
+  Work: '#7B6FF0',
+  Study: '#B79CFF',
+  Fitness: '#3DBFA8',
+  Islamic: '#5CC8E0',
+  'Personal Task': '#8FB3FF',
+  Personal: '#8FB3FF',
+  Social: '#F0A85A',
+  Sleep: '#F2876F',
+  'Time Waste': '#E8735A',
+  Other: '#9792B0',
+};
+
 const CATEGORY_COLORS = {
   Work: 'indigo',
   Study: 'purple',
@@ -45,7 +60,8 @@ const CATEGORY_COLORS = {
 };
 
 export const TimeTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const currentDate = selectedDate || getFormattedDate();
 
@@ -318,80 +334,74 @@ export const TimeTracker = ({ selectedDate }) => {
     }
   };
 
+  const totalMins = summary.totalMinutes || 0;
+  const usedCategories = Object.entries(summary.byCategory || {})
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const productiveMins = (summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0);
+  const healthMins = (summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0);
+
   const filteredSuggestions = activitiesList.filter(
     (act) => act.toLowerCase().includes(title.toLowerCase()) && act.toLowerCase() !== title.toLowerCase()
   );
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      <PageHeader
-        category={t('categories.time', 'Time Distribution')}
-        title={t('time.title', 'Time Tracker')}
-        description={`${t('time.subtitle', 'Track focused work sessions, manage distraction-free intervals, and analyze daily output.')} (${formatDisplayDate(currentDate)})`}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={openCreateModal}>
+      <BentoHeader
+        title={t('growth.focusTitle', 'Focus')}
+        subtitle={formatLongDate(currentDate, language)}
+        actions={
+          <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             {t('time.startTimer', 'Log Time Block')}
-          </Button>
+          </button>
         }
       />
 
-      {/* Top Stat Summary Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        <StatCard
-          title={t('time.totalFocusTime', 'Total Time Logged')}
-          value={`${Math.floor((summary.totalMinutes || 0) / 60)}h ${(summary.totalMinutes || 0) % 60}m`}
-          subtitle={`${logs.length} time blocks recorded`}
-          icon={Clock}
-          color="indigo"
-        />
-        <StatCard
-          title={t('time.topCategory', 'Top Category')}
-          value={
-            Object.entries(summary.byCategory || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'None'
-          }
-          subtitle={t('time.highestLoggedFocus', 'Highest logged time focus')}
-          icon={Layers}
-          color="purple"
-        />
-        <StatCard
-          title={t('time.productiveHours', 'Productive Hours')}
-          value={`${Math.floor(((summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0)) / 60)}h ${((summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0)) % 60}m`}
-          subtitle={t('time.workStudyTime', 'Work & study time combined')}
-          icon={Sparkles}
-          color="emerald"
-        />
-        <StatCard
-          title={t('time.healthAndDeen', 'Health & Deen Time')}
-          value={`${Math.floor(((summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0)) / 60)}h ${((summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0)) % 60}m`}
-          subtitle={t('time.fitnessDeenTime', 'Fitness & Islamic time combined')}
-          icon={Clock}
-          color="cyan"
-        />
-      </div>
-
-      {/* Category Breakdown Chips */}
-      <Card title={t('time.categoryBreakdown', 'Category Distribution')} subtitle={t('time.timeAllocationCategory', 'Time allocation breakdown across categories')}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5 mt-1">
-          {CATEGORIES.map((cat) => {
-            const mins = summary.byCategory?.[cat] || 0;
-            const hours = Math.floor(mins / 60);
-            const remainderMins = mins % 60;
-            return (
-              <div
-                key={cat}
-                className="p-2 sm:p-2.5 rounded-xl bg-subtle border border-theme flex flex-col justify-between"
-              >
-                <Badge variant={CATEGORY_COLORS[cat] || 'neutral'} size="xs">
-                  {cat}
-                </Badge>
-                <div className="mt-1 text-xs sm:text-sm font-black text-primary tracking-tight">
-                  {hours > 0 ? `${hours}h ${remainderMins}m` : `${mins}m`}
-                </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Tile tone="ink" title={t('today.timeLogged', 'Time logged')} className="sm:col-span-2 lg:row-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{formatDuration(totalMins, language)}</Big>
+            <Meta className="pb-1">{t('growth.blocks', '{n} blocks').replace('{n}', num(logs.length))}</Meta>
+          </div>
+          {usedCategories.length > 0 ? (
+            <>
+              <div className="flex h-3.5 rounded-full overflow-hidden bg-white/10" aria-hidden="true">
+                {usedCategories.map(([name, mins]) => (
+                  <span key={name} style={{ width: `${(mins / totalMins) * 100}%`, background: CATEGORY_HEX[name] || CATEGORY_HEX.Other }} />
+                ))}
               </div>
-            );
-          })}
-        </div>
-      </Card>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {usedCategories.map(([name, mins]) => (
+                  <li key={name} className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-[4px] shrink-0" style={{ background: CATEGORY_HEX[name] || CATEGORY_HEX.Other }} aria-hidden="true" />
+                    <span className="font-semibold truncate">{name}</span>
+                    <span className="text-[var(--tile-ink-muted)] ms-auto">{formatDuration(mins, language)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <Meta className="text-[var(--tile-ink-muted)]">{t('time.noLogs', 'No time logs recorded for today')}</Meta>
+          )}
+        </Tile>
+        <Tile tone="indigo" title={t('growth.productive', 'Work & study')}>
+          <Big>{formatDuration(productiveMins, language)}</Big>
+          <Meta className="mt-auto">{t('growth.productiveHint', 'Productive hours today')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('growth.healthDeen', 'Health & Deen')}>
+          <Big>{formatDuration(healthMins, language)}</Big>
+          <Meta className="mt-auto">{t('growth.healthDeenHint', 'Fitness and Islamic time')}</Meta>
+        </Tile>
+        <Tile tone="coral" title={t('growth.gaps', 'Untracked gaps')}>
+          <Big>{formatDuration(timeBlockAnalysis.totalGapMinutes || 0, language)}</Big>
+          <Meta className="mt-auto">{t('growth.gapsHint', '{n} gaps between blocks').replace('{n}', num(timeBlockAnalysis.totalGaps || 0))}</Meta>
+        </Tile>
+        <Tile title={t('growth.topCategory', 'Top category')}>
+          <Big className="text-[1.75rem]">{usedCategories[0]?.[0] || '—'}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.topCategoryHint', 'Where most time went')}</Meta>
+        </Tile>
+      </div>
 
       {/* Time Logs Timeline & Rope Connection */}
       <div className="space-y-3.5">

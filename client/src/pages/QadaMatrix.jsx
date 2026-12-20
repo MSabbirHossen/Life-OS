@@ -553,7 +553,6 @@ export const QadaMatrix = ({ selectedDate }) => {
           <Bar
             value={totalOwedAll > 0 ? totalCompletedAll / totalOwedAll : 0}
             color="#D4562A"
-            track="rgba(255,255,255,.55)"
             height={12}
             label={t('deen.qadaProgress', 'Qada progress')}
           />

@@ -2,11 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
-import { StatCard } from '../components/StatCard';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -30,11 +31,11 @@ import {
   Play,
   Square,
   Bookmark,
-  Sparkles,
 } from 'lucide-react';
 
 export const StudyTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -527,57 +528,41 @@ export const StudyTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      <PageHeader
-        category={t('nav.study', 'Learning & Mastery')}
-        title={t('study.title', 'Study & Learning Tracker')}
-        description={`${t('study.subtitle', 'Organize subjects, log study pomodoros, schedule spaced repetition, and master topics.')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={ListTodo}
-              onClick={openCreateTopicModal}
-            >
-              {t('study.addSubject', 'Plan Topic / Chapter')}
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
-              onClick={openCreateSessionModal}
-            >
+      <BentoHeader
+        title={t('growth.studyTitle', 'Study')}
+        subtitle={formatLongDate(activeDate, language)}
+        actions={
+          <>
+            <button type="button" onClick={openCreateTopicModal} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <ListTodo className="w-4 h-4" aria-hidden="true" />
+              {t('growth.planTopic', 'Plan a topic')}
+            </button>
+            <button type="button" onClick={openCreateSessionModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
               {t('study.logSession', 'Log Session')}
-            </Button>
-          </div>
+            </button>
+          </>
         }
       />
 
       {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
-      {/* Top Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-3.5">
-        <StatCard
-          title="Study Time Today"
-          value={`${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`}
-          subtitle={`${sessions.length} sessions completed`}
-          icon={Clock}
-          color="indigo"
-        />
-        <StatCard
-          title="Backlog Clearance"
-          value={`${completedTopics} / ${topics.length}`}
-          subtitle="Topics & chapters mastered"
-          icon={GraduationCap}
-          color="purple"
-        />
-        <StatCard
-          title="Active Curriculum"
-          value={subjects.length}
-          subtitle="Distinct study subjects"
-          icon={BookOpen}
-          color="emerald"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Tile tone="indigo" title={t('growth.studiedToday', 'Studied today')} className="sm:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{formatDuration(totalMinutes, language)}</Big>
+            <Meta className="pb-1">{t('growth.sessions', '{n} sessions').replace('{n}', num(sessions.length))}</Meta>
+          </div>
+          <Meta>{t('growth.studyHint', 'Log each sitting to see where your hours go.')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('growth.topicsDone', 'Topics finished')}>
+          <Big>{num(completedTopics)} / {num(topics.length)}</Big>
+          <Bar value={topics.length ? completedTopics / topics.length : 0} color="#0F7A6B" label={t('growth.topicsDone', 'Topics finished')} />
+        </Tile>
+        <Tile title={t('growth.subjects', 'Subjects')}>
+          <Big>{num(subjects.length)}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.subjectsHint', 'You are studying')}</Meta>
+        </Tile>
       </div>
 
       {/* Chapter & Topic Backlog Planning Section */}

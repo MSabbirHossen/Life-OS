@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -18,8 +19,6 @@ import {
   Trash2,
   Edit2,
   Calendar,
-  Layers,
-  Sparkles,
   CheckCircle2,
   TrendingUp,
   Flame,
@@ -31,7 +30,8 @@ import {
 const CATEGORIES = ['Health', 'Career', 'Learning', 'Spiritual', 'Financial', 'Personal'];
 
 export const GoalsTracker = () => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const [goals, setGoals] = useState([]);
   const [availableHabits, setAvailableHabits] = useState([]);
@@ -217,51 +217,42 @@ export const GoalsTracker = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('nav.goals', 'Vision & Long-Term Targets')}
-        title={t('goals.title', 'Goals & Milestones')}
-        description={t('goals.subtitle', 'Set high-impact Objectives & Key Results (OKRs) and track progress milestones.')}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={() => setIsModalOpen(true)}>
+      <BentoHeader
+        title={t('growth.goalsTitle', 'Goals')}
+        subtitle={t('growth.goalsSubtitle', 'Where your habits are taking you.')}
+        actions={
+          <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             {t('goals.addGoal', 'New Goal')}
-          </Button>
+          </button>
         }
       />
 
-      {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <StatCard
-          title="Active Goals"
-          value={goals.length}
-          subtitle="Target objectives"
-          icon={Target}
-          color="indigo"
-        />
-        <StatCard
-          title="Average Progress"
-          value={`${avgProgress}%`}
-          subtitle="Overall completion rate"
-          icon={TrendingUp}
-          color="emerald"
-        />
-        <StatCard
-          title="Achieved Milestones"
-          value={achievedCount}
-          subtitle="100% completed goals"
-          icon={CheckCircle2}
-          color="purple"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Tile tone="indigo" title={t('growth.avgProgress', 'Average progress')} className="sm:col-span-2">
+          <Big className="text-[3rem]">{num(avgProgress)}%</Big>
+          <Bar value={avgProgress / 100} height={12} label={t('growth.avgProgress', 'Average progress')} />
+          <Meta>{t('growth.acrossGoals', 'Across {n} goals').replace('{n}', num(goals.length))}</Meta>
+        </Tile>
+        <Tile title={t('growth.activeGoals', 'Active goals')}>
+          <Big>{num(goals.length - achievedCount)}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.inProgress', 'Still in progress')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('growth.achieved', 'Achieved')}>
+          <Big>{num(achievedCount)}</Big>
+          <Meta className="mt-auto">{t('growth.achievedHint', 'Goals at 100%')}</Meta>
+        </Tile>
       </div>
 
       {/* Goals Filter Tabs & Grid */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex bg-subtle p-1 rounded-xl border border-theme">
+          <div className="flex bg-surface card-shadow p-1 rounded-full">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'all'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -269,9 +260,9 @@ export const GoalsTracker = () => {
             </button>
             <button
               onClick={() => setFilterType('short_term')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'short_term'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -279,9 +270,9 @@ export const GoalsTracker = () => {
             </button>
             <button
               onClick={() => setFilterType('long_term')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'long_term'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >

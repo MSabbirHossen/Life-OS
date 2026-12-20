@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -13,7 +14,7 @@ import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import {
   CheckSquare,
@@ -23,7 +24,6 @@ import {
   Trash2,
   Edit2,
   Calendar,
-  Layers,
   Sparkles,
 } from 'lucide-react';
 
@@ -99,7 +99,8 @@ const getHabitIncompleteDays = (habit, targetDateStr) => {
 };
 
 export const HabitsTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -569,42 +570,45 @@ export const HabitsTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('categories.habits', 'Discipline & Consistency')}
-        title={t('habits.title', 'Habits Tracker')}
-        description={`${t('habits.subtitle', 'Build sustainable daily routines, track completion streaks, and minimize habit decay.')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={handleOpenCreateModal}>
+      <BentoHeader
+        title={t('growth.habitsTitle', 'Habits')}
+        subtitle={formatLongDate(activeDate, language)}
+        actions={
+          <button type="button" onClick={handleOpenCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             {t('habits.newHabit', 'New Habit')}
-          </Button>
+          </button>
         }
       />
 
       {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
-      {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <StatCard
-          title={t('habits.completedToday', 'Completed Today')}
-          value={`${completedCount} / ${safeHabits.length}`}
-          subtitle={`${Math.max(0, safeHabits.length - completedCount)} habits remaining`}
-          icon={CheckSquare}
-          color="emerald"
-        />
-        <StatCard
-          title={t('habits.activeHabits', 'Active Habits')}
-          value={safeHabits.length}
-          subtitle="Daily discipline routines"
-          icon={Layers}
-          color="indigo"
-        />
-        <StatCard
-          title={t('habits.bestStreak', 'Longest Streak')}
-          value={`${longestStreak} ${t('common.days', 'Days')}`}
-          subtitle="Top consistency record"
-          icon={Flame}
-          color="rose"
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Tile tone="indigo" title={t('growth.doneToday', 'Done today')} className="sm:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{num(completedCount)} / {num(safeHabits.length)}</Big>
+            <Meta className="pb-1">
+              {safeHabits.length === 0
+                ? t('today.noHabits', 'No habits yet')
+                : completedCount >= safeHabits.length
+                ? t('growth.allDone', 'All done — well kept.')
+                : t('growth.left', '{n} left today').replace('{n}', num(safeHabits.length - completedCount))}
+            </Meta>
+          </div>
+          <Bar
+            value={safeHabits.length ? completedCount / safeHabits.length : 0}
+            height={12}
+            label={t('growth.doneToday', 'Done today')}
+          />
+        </Tile>
+        <Tile tone="coral" title={t('growth.bestStreak', 'Best streak')}>
+          <Big>{t('today.days', '{n} days').replace('{n}', num(longestStreak))}</Big>
+          <Meta className="mt-auto">{t('growth.bestStreakHint', 'Your longest run on one habit')}</Meta>
+        </Tile>
+        <Tile title={t('growth.allTime', 'All time')}>
+          <Big>{num(totalLifetimeCompletions)}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.checkIns', 'check-ins over {n} active days').replace('{n}', num(totalLifetimeActiveDays))}</Meta>
+        </Tile>
       </div>
 
       {/* Daily Habits Checklist */}
@@ -624,10 +628,10 @@ export const HabitsTracker = ({ selectedDate }) => {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+              className={`px-3 py-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors shrink-0 cursor-pointer ${
                 selectedCategory === 'all'
                   ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
-                  : 'bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle'
+                  : 'bg-surface card-shadow text-secondary hover:text-primary'
               }`}
             >
               {t('common.all', 'All')} ({safeHabits.length})
@@ -653,10 +657,10 @@ export const HabitsTracker = ({ selectedDate }) => {
                   key={cat}
                   type="button"
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  className={`px-3 py-1.5 h-9 rounded-full text-[13px] font-semibold transition-colors shrink-0 cursor-pointer ${
                     selectedCategory === cat
                       ? 'bg-accent text-[var(--color-on-accent)] shadow-xs'
-                      : 'bg-surface border border-theme text-secondary hover:text-primary hover:bg-subtle'
+                      : 'bg-surface card-shadow text-secondary hover:text-primary'
                   }`}
                 >
                   {cat} ({count})
