@@ -928,3 +928,120 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
     to { opacity: 1; }
   }
 }
+
+/* ==========================================================================
+   Morph between tabs (View Transitions)
+   useMorphNavigation starts a view transition on in-app link clicks. The
+   active tab pills, the page title and the first tile are named so they
+   glide and reshape into their place on the next page; the page body
+   cross-fades. Everything else (header, tab bars) stays still.
+   ========================================================================== */
+.page-enter {
+  view-transition-name: page;
+}
+
+/* Header and tab bar don't change between tabs: they sit above the morph
+   untouched (the pills inside them still glide). */
+.app-header {
+  view-transition-name: site-header;
+}
+
+.mobile-tab-bar {
+  view-transition-name: tab-bar;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(tab-bar) {
+  z-index: 10;
+  animation: none;
+}
+
+::view-transition-group(space-pill),
+::view-transition-group(tab-pill) {
+  z-index: 11;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+
+/* The view transition animates the page itself, so skip the plain fade. */
+.morphing .page-enter {
+  animation: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
+}
+
+@keyframes morphOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes morphIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+::view-transition-old(page) {
+  animation: morphOut 0.16s ease-out both;
+}
+
+::view-transition-new(page) {
+  animation: morphIn 0.34s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Pills and tiles change size: fill the box so the colour stretches with it
+   while their labels cross-fade. */
+::view-transition-old(space-pill),
+::view-transition-new(space-pill),
+::view-transition-old(sub-pill),
+::view-transition-new(sub-pill),
+::view-transition-old(tab-pill),
+::view-transition-new(tab-pill),
+::view-transition-old(hero-tile),
+::view-transition-new(hero-tile) {
+  height: 100%;
+  width: 100%;
+  object-fit: fill;
+}
+
+/* Titles keep their letter shapes: no stretching, anchored to the start. */
+::view-transition-old(page-title),
+::view-transition-new(page-title) {
+  height: 100%;
+  width: auto;
+  object-fit: none;
+  object-position: left top;
+}
+
+[dir="rtl"]::view-transition-old(page-title),
+[dir="rtl"]::view-transition-new(page-title) {
+  left: auto;
+  right: 0;
+  object-position: right top;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

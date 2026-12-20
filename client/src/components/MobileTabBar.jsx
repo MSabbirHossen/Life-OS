@@ -51,11 +51,18 @@ export const MobileTabBar = ({ onOpenLog }) => {
               <NavLink
                 to={tab.path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`h-14 flex flex-col items-center justify-center gap-1 px-1 select-none transition-colors ${
+                className={`h-14 flex flex-col items-center justify-center gap-0.5 px-1 select-none transition-colors ${
                   isActive ? 'text-accent' : 'text-muted active:text-primary'
                 }`}
               >
-                <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                <span
+                  className={`flex items-center justify-center w-14 h-8 rounded-full transition-colors ${
+                    isActive ? 'bg-[var(--tone-indigo-bg)]' : ''
+                  }`}
+                  style={isActive ? { viewTransitionName: 'tab-pill' } : undefined}
+                >
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                </span>
                 <span className={`text-[11px] leading-none truncate max-w-full ${isActive ? 'font-bold' : 'font-semibold'}`}>
                   {tab.label}
                 </span>

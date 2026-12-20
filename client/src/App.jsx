@@ -13,6 +13,7 @@ import { PageToolbar } from './components/PageToolbar';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { OfflineBanner } from './components/OfflineBanner';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
+import { useMorphNavigation } from './hooks/useMorphNavigation';
 
 // Lazy-loaded Pages (code-split per route for ultra-fast initial bundle load)
 const PAGE_LOADERS = {
@@ -83,6 +84,7 @@ const AppLayout = ({ selectedDate, setSelectedDate }) => {
   const [isLogOpen, setIsLogOpen] = useState(false);
   const openLog = useCallback(() => setIsLogOpen(true), []);
   const closeLog = useCallback(() => setIsLogOpen(false), []);
+  useMorphNavigation();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -110,7 +112,7 @@ const AppLayout = ({ selectedDate, setSelectedDate }) => {
         {!user && <GuestBanner />}
         <PageToolbar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
         <Suspense fallback={<PageFallback />}>
-          <div key={pathname} className="page-enter">
+          <div key={pathname} className="page-enter" data-path={pathname}>
             <Outlet />
           </div>
         </Suspense>

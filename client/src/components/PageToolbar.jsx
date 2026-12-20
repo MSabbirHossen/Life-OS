@@ -25,6 +25,7 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
               <li key={route.path}>
                 <NavLink
                   to={route.path}
+                  style={({ isActive }) => (isActive ? { viewTransitionName: 'sub-pill' } : undefined)}
                   className={({ isActive }) =>
                     `flex items-center h-9 px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
                       isActive

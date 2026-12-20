@@ -33,7 +33,7 @@ export const Tile = ({
   const { isRTL } = useLanguage();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   return (
-    <section className={`relative rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
+    <section data-tile className={`relative rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
       {(title || link || action || onToggleBlur) && (
         <div className="flex items-center justify-between gap-3 min-h-8">
           {title && <h2 className="text-lg font-bold leading-tight">{title}</h2>}

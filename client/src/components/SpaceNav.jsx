@@ -19,6 +19,7 @@ export const SpaceNav = ({ className = '' }) => {
               <NavLink
                 to={spacePath(space)}
                 aria-current={isActive ? 'page' : undefined}
+                style={isActive ? { viewTransitionName: 'space-pill' } : undefined}
                 className={`flex items-center h-10 px-3.5 xl:px-4 rounded-full text-sm whitespace-nowrap transition-colors ${
                   isActive
                     ? 'bg-accent text-[var(--color-on-accent)] font-bold'
