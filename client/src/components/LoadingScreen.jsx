@@ -2,7 +2,7 @@ import React from 'react';
 import { Logo } from './Logo';
 
 /**
- * Premium Life OS Loading Screen & Page Loader
+ * Loading screen, full-screen or inside a page.
  * 
  * @param {Object} props
  * @param {boolean} [props.fullScreen=true] - When true, takes up entire viewport; when false, fills parent container

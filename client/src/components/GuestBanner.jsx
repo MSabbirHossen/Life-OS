@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, ArrowRight, X, ShieldAlert } from 'lucide-react';
+import { ArrowRight, X, ShieldAlert, UserRound } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const GuestBanner = () => {
@@ -24,15 +24,15 @@ export const GuestBanner = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5" />
+            <UserRound className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold bg-surface/70 px-2.5 py-0.5 rounded-full">Preview Mode</span>
-              <p className="text-sm font-bold leading-snug">You are currently exploring Life OS without an account.</p>
+              <span className="text-xs font-bold bg-surface/70 px-2.5 py-0.5 rounded-full">Guest</span>
+              <p className="text-sm font-bold leading-snug">You're using Life OS without an account.</p>
             </div>
             <p className="text-[13px] opacity-80 mt-1 leading-normal">
-              Any data or changes you input will not be saved. Sign in or create a free account to store and sync your progress.
+              Nothing you add here is saved. Sign in to keep your data.
             </p>
           </div>
         </div>

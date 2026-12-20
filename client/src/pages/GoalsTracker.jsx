@@ -494,7 +494,7 @@ export const GoalsTracker = () => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Why this goal matters and strategic approach..."
+                  placeholder="Why it matters and how you will get there"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="textarea-base text-xs min-h-[60px]"

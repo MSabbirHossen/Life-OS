@@ -20,7 +20,6 @@ import {
   Download,
   Plus,
   Trash2,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -295,7 +294,7 @@ export const Reports = ({ selectedDate }) => {
                   {rev.howToImprove && (
                     <div className="space-y-1">
                       <span className="text-xs font-bold text-accent flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5" /> {t('reports.howToImproveTitle')}
+                        {t('reports.howToImproveTitle')}
                       </span>
                       <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                         {rev.howToImprove}
@@ -404,7 +403,7 @@ export const Reports = ({ selectedDate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-accent mb-1.5 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> 3. {t('reports.howToImprove')}
+                  3. {t('reports.howToImprove')}
                 </label>
                 <textarea
                   rows={3}

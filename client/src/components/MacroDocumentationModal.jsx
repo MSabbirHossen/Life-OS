@@ -7,7 +7,6 @@ import {
   BookOpen,
   ExternalLink,
   Flame,
-  Sparkles,
   Scale,
   Zap,
   Heart,
@@ -84,7 +83,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
       isOpen={isOpen}
       onClose={onClose}
       title={t('macroCard.scienceDocs')}
-      subtitle="Evidence-based nutrition and clinical energy expenditure formulas simplified"
+      subtitle="Where the numbers come from"
       maxWidth="max-w-2xl"
     >
       <div className="space-y-4 text-xs pb-1">
@@ -137,15 +136,15 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
             <div className="p-3.5 bg-[var(--tone-indigo-bg)] rounded-[22px] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-2xl bg-accent text-white flex items-center justify-center shrink-0">
-                  <Flame className="w-5 h-5 animate-pulse" />
+                  <Flame className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-primary text-xs sm:text-sm">Standardized Atwater Energy Factors</span>
-                    <Badge variant="purple" size="xs">4–4–9 Rule</Badge>
+                    <span className="font-extrabold text-primary text-xs sm:text-sm">Calories per gram</span>
+                    <Badge variant="purple" size="xs">4 · 4 · 9</Badge>
                   </div>
                   <p className="text-[13px] text-secondary mt-0.5 leading-relaxed">
-                    Every dietary calorie originates from three core macronutrients with fixed, clinically measured caloric densities per gram.
+                    Calories come from three macronutrients, each with a fixed amount of energy per gram.
                   </p>
                 </div>
               </div>
@@ -171,7 +170,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                   </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
-                    Essential for lean myofibrillar synthesis, immune cellular repair, and highest thermic calorie burn (20–30% TEF).
+                    Builds and repairs muscle. Your body uses the most energy digesting it.
                   </p>
                 </div>
 
@@ -210,7 +209,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                   </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
-                    Primary fast-oxidizing substrate powering brain glucose demands, central nervous system, and explosive training.
+                    Your main source of quick energy, for the brain and for hard training.
                   </p>
                 </div>
 
@@ -249,7 +248,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                   </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
-                    Critical for steroid hormone production (testosterone/estrogen), lipid barriers, and fat-soluble vitamin uptake (A, D, E, K).
+                    Needed for hormones and to absorb vitamins A, D, E and K.
                   </p>
                 </div>
 
@@ -274,9 +273,8 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
             {/* Total Calculation Formula Box */}
             <div className="p-4 rounded-[22px] bg-subtle border border-theme/80 text-center space-y-2">
               <div className="flex items-center justify-center gap-2">
-                <Sparkles className="w-3.5 h-3.5 text-accent" />
-                <span className="text-xs text-primary font-extrabold">
-                  Universal Caloric Math Equation
+                                <span className="text-xs text-primary font-extrabold">
+                  How total calories are worked out
                 </span>
               </div>
               
@@ -299,7 +297,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
               </div>
 
               <span className="text-xs text-muted block font-medium">
-                Thermic Effect of Food (TEF): Protein 20–30% • Carbs 5–10% • Dietary Fats 0–3%
+                Energy used to digest food: protein 20–30%, carbs 5–10%, fat 0–3%
               </span>
             </div>
           </div>
@@ -319,10 +317,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     Basal Metabolic Rate (BMR)
                   </span>
                 </div>
-                <Badge variant="purple" size="xs">Mifflin-St Jeor Clinical Formula</Badge>
+                <Badge variant="purple" size="xs">Mifflin-St Jeor</Badge>
               </div>
               <p className="text-[13px] text-secondary leading-relaxed">
-                The minimum baseline energy required at total rest to sustain vital life (brain function, breathing, organ operation, and cellular turnover).
+                The energy your body uses at complete rest: breathing, brain, organs.
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px]">
@@ -362,7 +360,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <Badge variant="success" size="xs">TDEE = BMR × Activity Factor</Badge>
               </div>
               <p className="text-[13px] text-secondary leading-relaxed">
-                Total calories burned across a 24-hour window incorporating your daily physical movement, steps (NEAT), workouts, and digestion.
+                Everything you burn in a day: rest, walking, workouts and digestion.
               </p>
               
               <div className="grid grid-cols-3 gap-2 text-xs">
@@ -403,7 +401,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     Target Goal Calibration
                   </span>
                 </div>
-                <Badge variant="warning" size="xs">Caloric Deficit vs Surplus</Badge>
+                <Badge variant="warning" size="xs">Deficit or surplus</Badge>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[13px]">
@@ -416,7 +414,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono">-10% to -20%</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
-                    ~250–500 kcal deficit targeting body fat oxidation while preserving metabolic rate.
+                    Eat about 250–500 kcal less than you burn.
                   </p>
                 </div>
 
@@ -429,7 +427,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">±0% (TDEE)</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
-                    Energy balance matching exact TDEE for body weight and hormonal stabilization.
+                    Eat about what you burn.
                   </p>
                 </div>
 
@@ -442,7 +440,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+10% to +20%</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
-                    ~250–500 kcal surplus to optimize substrate for lean myofibrillar hypertrophy.
+                    Eat about 250–500 kcal more than you burn, with enough protein.
                   </p>
                 </div>
               </div>
@@ -456,7 +454,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
             <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-subtle text-secondary text-[13px]">
               <Info className="w-4 h-4 text-accent shrink-0" />
               <span>
-                Life OS relies strictly on peer-reviewed clinical research and official public health institutions:
+                The numbers in Life OS come from these sources:
               </span>
             </div>
 
@@ -517,10 +515,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
         <div className="flex items-center justify-between pt-3 border-t border-theme mt-2">
           <div className="flex items-center gap-1.5 text-[13px] text-muted">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Clinical Standards: Mifflin-St Jeor & USDA AMDR</span>
+            <span>Based on Mifflin-St Jeor and USDA guidelines</span>
           </div>
           <Button variant="primary" size="sm" onClick={onClose} className="px-5">
-            Got It
+            Done
           </Button>
         </div>
       </div>

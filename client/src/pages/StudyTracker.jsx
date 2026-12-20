@@ -568,8 +568,8 @@ export const StudyTracker = ({ selectedDate }) => {
       {/* Chapter & Topic Backlog Planning Section */}
       <Card
         hover
-        title="Chapter & Topic Backlog Planning"
-        subtitle="Manage chapter syllabus, monitor remaining progress, and check off sub-topics"
+        title="Chapters and topics"
+        subtitle="Tick off topics as you finish them"
         icon={ListTodo}
         action={
           <Button variant="outline" size="xs" icon={Plus} onClick={openCreateTopicModal} className="text-xs font-bold">
@@ -763,7 +763,7 @@ export const StudyTracker = ({ selectedDate }) => {
           <EmptyState
             icon={GraduationCap}
             title="No study sessions logged today"
-            description="Log your study session to track duration, completion percentage, and resource materials."
+            description="Add a study session and it will show here."
             actionText="Log Study Session"
             onAction={openCreateSessionModal}
           />

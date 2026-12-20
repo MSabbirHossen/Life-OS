@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { Badge } from './Badge';
-import { Sparkles, Shuffle, Smile, Zap, Heart, CheckCircle2, Save, BookOpen } from 'lucide-react';
+import { Shuffle, Smile, Zap, Heart, CheckCircle2, Save, BookOpen } from 'lucide-react';
 import api from '../utils/api';
 import { notifyCreated, notifyError, notifyGuestAction } from '../utils/alerts';
 import { useLanguage } from '../context/LanguageContext';
@@ -136,7 +136,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
         <div className="p-4 sm:p-5 rounded-[22px] bg-[var(--tone-indigo-bg)] relative transition-all">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <Badge variant="purple" size="xs">
-              <Sparkles className="w-3 h-3 mr-1 text-purple-500" /> {currentPrompt.category} {t('reflection.prompt')}
+              {currentPrompt.category} {t('reflection.prompt')}
             </Badge>
             <button
               type="button"

@@ -5,7 +5,6 @@ import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  Sparkles,
   ExternalLink,
   Code2,
   Heart,
@@ -29,8 +28,8 @@ export const SOCIAL_LINKS = [
     handle: '+8801773511874',
     subHandle: 'Direct Chat',
     category: 'Direct Chat',
-    role: 'Instant Messaging & Voice',
-    description: 'Direct WhatsApp connection for quick project inquiries, instant messaging, and consultations.',
+    role: 'Chat',
+    description: 'Fastest way to reach me.',
     link: 'https://wa.me/+8801773511874',
     color: '#25D366',
     bgBadge: 'bg-[#25D366]/10 text-[#25D366] border-[#25D366]/25',
@@ -46,8 +45,8 @@ export const SOCIAL_LINKS = [
     handle: 'sabb1rhossen',
     subHandle: 'Direct Chat',
     category: 'Direct Chat',
-    role: 'Instant Messaging & Community',
-    description: 'Connect directly on Telegram for real-time discussions, dev updates, and community chats.',
+    role: 'Chat',
+    description: 'Message me on Telegram.',
     link: 'https://t.me/sabb1rhossen',
     color: '#229ED9',
     bgBadge: 'bg-[#229ED9]/10 text-[#229ED9] border-[#229ED9]/25',
@@ -64,8 +63,8 @@ export const SOCIAL_LINKS = [
     email: 'mshossen724@gmail.com',
     subHandle: 'Official Mail',
     category: 'Direct Chat',
-    role: 'Official & Business Mail',
-    description: 'Direct email channel for business proposals, technical consulting, and formal collaboration.',
+    role: 'Email',
+    description: 'For work enquiries.',
     link: 'mailto:mshossen724@gmail.com',
     isEmail: true,
     color: '#EA4335',
@@ -84,8 +83,8 @@ export const SOCIAL_LINKS = [
     handle: 'msabbirhossen.github.io',
     subHandle: 'Personal Showcase',
     category: 'Platforms',
-    role: 'Live Projects & Bio',
-    description: 'Explore live web apps, system design architectures, and personal engineering journey.',
+    role: 'Website',
+    description: 'Projects I have built.',
     link: 'https://msabbirhossen.github.io/',
     color: '#8B5CF6',
     bgBadge: 'bg-purple-500/10 text-purple-500 border-purple-500/25',
@@ -97,8 +96,8 @@ export const SOCIAL_LINKS = [
     handle: '@sabb1rhossen',
     subHandle: 'Professional Network',
     category: 'Platforms',
-    role: 'Professional Network & Career',
-    description: 'Connect for collaborations, technical discussions, and professional networking.',
+    role: 'Work profile',
+    description: 'My work history.',
     link: 'https://www.linkedin.com/in/sabb1rhossen/',
     secondaryLink: 'https://www.linkedin.com/in/sabb1rhossen/',
     color: '#0A66C2',
@@ -115,8 +114,8 @@ export const SOCIAL_LINKS = [
     handle: '@sabb1rhossen',
     subHandle: 'Growth Documentations',
     category: 'Platforms',
-    role: 'Tech Content & Code Teardowns',
-    description: 'Programming walkthroughs, modern stack architectures, and real-world dev projects.',
+    role: 'Videos',
+    description: 'Programming videos.',
     link: 'https://www.youtube.com/@sabb1rhossen',
     color: '#FF0000',
     bgBadge: 'bg-[#FF0000]/10 text-[#FF0000] border-[#FF0000]/25',
@@ -132,8 +131,8 @@ export const SOCIAL_LINKS = [
     handle: '@MSabbirHossen',
     subHandle: 'Source Repositories',
     category: 'Platforms',
-    role: 'Open Source & Codebases',
-    description: 'Explore active repositories, stars, and full-stack personal systems codebases.',
+    role: 'Code',
+    description: 'My public code, including Life OS.',
     link: 'https://github.com/MSabbirHossen',
     color: '#6366F1',
     bgBadge: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/25',
@@ -153,8 +152,8 @@ export const SOCIAL_LINKS = [
     handle: '@sabb1rhossen',
     subHandle: 'Community & Discussion',
     category: 'Platforms',
-    role: 'Community Updates & Insights',
-    description: 'Community interactions, quick programming notes, and project launch updates.',
+    role: 'Updates',
+    description: 'Short posts and project news.',
     link: 'https://www.facebook.com/sabb1rhossen/',
     color: '#1877F2',
     bgBadge: 'bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/25',
@@ -170,8 +169,8 @@ export const SOCIAL_LINKS = [
     handle: '@parttimecoder',
     subHandle: 'Visual Stories & Work',
     category: 'Platforms',
-    role: 'Creative Highlights & BTS',
-    description: 'Behind the scenes, developer workspace snapshots, and daily tech reflections.',
+    role: 'Photos',
+    description: 'Photos from my work and day.',
     link: 'https://www.instagram.com/parttimecoder/',
     color: '#E4405F',
     bgBadge: 'bg-[#E4405F]/10 text-[#E4405F] border-[#E4405F]/25',
@@ -188,8 +187,8 @@ export const SOCIAL_LINKS = [
     name: 'Exploratory Training Academy',
     subHandle: 'Educational Institute',
     category: 'Ventures',
-    role: 'Tech Training & Mentorship',
-    description: 'Empowering students and aspiring software engineers with hands-on training, real projects, and modern technical skills.',
+    role: 'Teaching',
+    description: 'Programming classes for students.',
     link: null,
     isUpcoming: true,
     statusText: 'soon to be added.',
@@ -202,8 +201,8 @@ export const SOCIAL_LINKS = [
     name: 'Part-time Coder',
     subHandle: 'Tech Company',
     category: 'Ventures',
-    role: 'Software Studio & Products',
-    description: 'Engineering scalable software systems, personal productivity suites, and bespoke digital solutions.',
+    role: 'Freelance',
+    description: 'Websites and apps built to order.',
     link: null,
     isUpcoming: true,
     statusText: 'soon to be added.',
@@ -357,14 +356,14 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   Part-Time Coder
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(76,196,174,0.2)] text-[#8FE0D0]">
-                  Available for Hire & Collabs
+                  Open to freelance work
                 </span>
               </div>
               <p className="text-sm font-semibold text-[#C9C2FB]">
-                Full-Stack Software Engineer • Creator & Maintainer of Life OS
+                Full-stack developer · Maker of Life OS
               </p>
               <p className="text-sm text-[var(--tile-ink-muted)] leading-relaxed max-w-2xl">
-                Designing cohesive, human-centered operating systems that bring structure to personal growth, daily discipline, spirituality, health, and finance. Crafted with Next.js, React, Node.js, and modern aesthetic design.
+                I build Life OS to keep salah, habits, health, study and money in one app. It's written in React and Node.js.
               </p>
 
               {/* Direct Quick Contact Badges */}
@@ -452,10 +451,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-heading text-xl font-bold text-primary tracking-tight">
-              Connect Across Channels & Ventures
+              Where to find me
             </h3>
             <p className="text-xs text-secondary font-medium">
-              Direct contacts, official developer profiles, video tutorials, and initiatives
+              Messages, profiles and projects
             </p>
           </div>
 
@@ -580,24 +579,24 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         {/* About Life OS Vision Card */}
         <Card
           hover
-          title="About The Life OS Vision"
-          subtitle="Built by MS Hossen for intentional living"
+          title="Why Life OS"
+          subtitle="Made by MS Hossen"
           icon={Code2}
           className="lg:col-span-1"
         >
           <div className="space-y-3.5 text-xs text-secondary leading-relaxed font-medium mt-1">
             <p>
-              Life OS was born from a personal conviction: productivity apps are often fragmented, noisy, and disconnected from our values.
+              I wanted one app for the things I track every day instead of five separate ones.
             </p>
             <p>
-              By fusing <strong className="text-primary font-bold">Spiritual Accountability (Salah & Qada)</strong>, <strong className="text-primary font-bold">Physical Health (Calories & Gym)</strong>, <strong className="text-primary font-bold">Deep Work & Study</strong>, and <strong className="text-primary font-bold">Financial Clarity</strong> into a single cohesive dashboard, Life OS empowers you to design a balanced, focused life.
+              So Life OS keeps <strong className="text-primary font-bold">salah and Qada</strong>, <strong className="text-primary font-bold">food and workouts</strong>, <strong className="text-primary font-bold">study and focus time</strong> and <strong className="text-primary font-bold">money</strong> side by side.
             </p>
             <div className="p-3 bg-subtle rounded-[22px] space-y-1">
               <span className="text-[13px] font-bold text-primary block">
-                Open to Feedback & Collaboration
+                Feedback welcome
               </span>
               <span className="text-xs text-secondary block">
-                Got feature suggestions, questions, or ideas for improvement? Reach out on WhatsApp, Telegram, or drop a message below.
+                Ideas, bugs or questions: message me on WhatsApp or Telegram, or use the form below.
               </span>
             </div>
           </div>
@@ -606,8 +605,8 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         {/* Quick Connect & Feedback Box */}
         <Card
           hover
-          title="Send a Note to MS Hossen"
-          subtitle="Direct thoughts, feedback, or collaboration queries delivered straight via WhatsApp"
+          title="Send a message"
+          subtitle="Opens WhatsApp with your message filled in"
           icon={Mail}
           className="lg:col-span-2"
         >
@@ -633,10 +632,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
             <form onSubmit={handleFeedbackSubmit} className="space-y-4 mt-2">
               <div className="flex gap-2 flex-wrap">
                 {[
-                  '🚀 Feature Suggestion',
-                  '🐞 Bug Report',
-                  '🤝 Freelance / Hire',
-                  '💡 General Feedback',
+                  'Feature idea',
+                  'Bug report',
+                  'Freelance work',
+                  'General feedback',
                 ].map((tag) => (
                   <button
                     key={tag}
@@ -655,12 +654,12 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
               <div>
                 <label className="block text-xs font-bold text-secondary mb-1.5">
-                  Your Message / Feedback
+                  Your message
                 </label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Share your thoughts about Life OS, request new integrations, or say hello..."
+                  placeholder="Write your message"
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
                   className="textarea-base"
@@ -679,7 +678,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   icon={Send}
                   className=" w-full sm:w-auto"
                 >
-                  Send Note to Developer
+                  Send on WhatsApp
                 </Button>
               </div>
             </form>
@@ -694,7 +693,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
             MS
           </div>
           <span>
-            Crafted with passion by{' '}
+            Made by{' '}
             <a
               href="https://msabbirhossen.github.io/"
               target="_blank"

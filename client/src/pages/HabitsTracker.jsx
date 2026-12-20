@@ -24,7 +24,7 @@ import {
   Trash2,
   Edit2,
   Calendar,
-  Sparkles,
+  Info,
 } from 'lucide-react';
 
 const CATEGORIES = [
@@ -844,7 +844,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             ? 'Habit Contribution Activity'
             : `${selectedTimeframe} Habit Contribution Activity`
         }
-        subtitle="GitHub-style full-year contribution matrix tracking daily discipline, streaks, and lifelong consistency"
+        subtitle={t('habits.contributionSubtitle')}
         icon={Calendar}
         badge={
           <Badge variant="success" size="xs">
@@ -875,7 +875,7 @@ export const HabitsTracker = ({ selectedDate }) => {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
             <div className="p-3 sm:p-3.5 rounded-2xl bg-subtle/40 /50 flex flex-col justify-between">
               <div className="flex items-center gap-1.5 text-secondary text-[13px] font-semibold">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <Info className="w-3.5 h-3.5 text-[var(--color-success)] shrink-0" />
                 <span className="truncate">Lifetime Check-ins</span>
               </div>
               <div className="text-lg sm:text-xl font-extrabold text-primary mt-1.5">

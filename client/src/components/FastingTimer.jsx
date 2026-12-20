@@ -10,7 +10,6 @@ import {
   Play,
   Square,
   RotateCcw,
-  Sparkles,
   Utensils,
   Moon,
   Settings2,
@@ -714,7 +713,7 @@ export const FastingTimer = ({
                   <div className="h-6 w-[1px] bg-purple-500/30 shrink-0" />
                   <div className="min-w-0 text-right">
                     <span className="text-xs text-purple-600 dark:text-purple-400 font-bold block flex items-center justify-end gap-1">
-                      <Sparkles className="w-3 h-3" /> {t('fasting.endsAt', 'Fast Ends (Target)')}
+                      <Clock className="w-3 h-3" /> {t('fasting.endsAt', 'Fast Ends (Target)')}
                     </span>
                     <span className="font-extrabold text-purple-600 dark:text-purple-400 text-xs">
                       {previewEndDateStr}, {previewEndTimeStr}

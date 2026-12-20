@@ -21,7 +21,6 @@ import {
   Save,
   CheckCircle2,
   Lock,
-  Sparkles,
   Code2,
   ExternalLink,
   Coins,
@@ -31,6 +30,7 @@ import {
   Scale,
   BookOpen,
   Wallet,
+  Palette,
 } from 'lucide-react';
 
 const CURRENCY_OPTIONS = [
@@ -233,7 +233,7 @@ export const Settings = () => {
             <Card
               title={t('settings.themeAppearance')}
               subtitle={t('settings.themeAppearanceSubtitle')}
-              icon={Sparkles}
+              icon={Palette}
               headerClassName="pb-2.5"
             >
               <div className="grid grid-cols-3 gap-2">
@@ -448,7 +448,7 @@ export const Settings = () => {
                       <h4 className="text-sm font-bold">
                         {t('settings.calorieBudget')}
                       </h4>
-                      <span className="text-[13px] opacity-80">Daily intake baseline</span>
+                      <span className="text-[13px] opacity-80">Calories per day</span>
                     </div>
                   </div>
 
@@ -496,7 +496,7 @@ export const Settings = () => {
                       <h4 className="text-sm font-bold">
                         {t('settings.targetWeight')}
                       </h4>
-                      <span className="text-[13px] opacity-80">Body goal reference</span>
+                      <span className="text-[13px] opacity-80">Your goal weight</span>
                     </div>
                   </div>
 
@@ -624,7 +624,7 @@ export const Settings = () => {
                 {/* Quick Currency Selection 4x2 Grid */}
                 <div>
                   <label className="block text-[13px] font-semibold text-secondary mb-1.5">
-                    Popular Regional Currencies
+                    Common currencies
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {CURRENCY_OPTIONS.slice(0, 8).map((curr) => {
@@ -718,7 +718,7 @@ export const Settings = () => {
                     ) : (
                       <div className="flex flex-col justify-center">
                         <span className="text-[13px] font-bold text-secondary">
-                          Active Unit Display:
+                          Shown as:
                         </span>
                         <span className="text-[13px] text-muted mt-0.5">
                           Balances & ledgers format in <strong className="text-primary">{effectiveCurrency}</strong>.
@@ -733,8 +733,8 @@ export const Settings = () => {
             {/* Bottom Save Preferences Bar */}
             <div className="p-5 sm:p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="font-heading text-lg font-bold block">Save Your Configuration</span>
-                <span className="text-sm text-[var(--tile-ink-muted)]">Syncs all theme, baseline, and regional units</span>
+                <span className="font-heading text-lg font-bold block">Save changes</span>
+                <span className="text-sm text-[var(--tile-ink-muted)]">Saves your targets and currency to your account</span>
               </div>
               <Button
                 type="submit"

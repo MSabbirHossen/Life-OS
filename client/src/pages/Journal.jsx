@@ -20,13 +20,13 @@ import { GuidedReflectionModal } from '../components/GuidedReflectionModal';
 import {
   BookOpen,
   Plus,
-  Sparkles,
   RefreshCw,
   Trash2,
   Edit2,
   Tag,
   Calendar,
   Heart,
+  PenLine,
 } from 'lucide-react';
 
 const MOOD_OPTIONS = [
@@ -270,7 +270,7 @@ export const Journal = ({ selectedDate }) => {
         actions={
           <>
             <button type="button" onClick={() => setIsGuidedModalOpen(true)} className={`${pill.base} ${pill.surface} rounded-full`}>
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <PenLine className="w-4 h-4" aria-hidden="true" />
               {t('journal.guided', 'Guided reflection')}
             </button>
             <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
@@ -501,7 +501,7 @@ export const Journal = ({ selectedDate }) => {
               {/* Wins & Highlights */}
               <div>
                 <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  <span>✨</span> {t('reflection.wins')}
+                  {t('reflection.wins')}
                 </label>
                 <textarea
                   rows={2}
@@ -515,7 +515,7 @@ export const Journal = ({ selectedDate }) => {
               {/* Obstacles & Challenges */}
               <div>
                 <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  <span>⚡</span> {t('reflection.obstacles')}
+                  {t('reflection.obstacles')}
                 </label>
                 <textarea
                   rows={2}
@@ -529,7 +529,7 @@ export const Journal = ({ selectedDate }) => {
               {/* Notes for Tomorrow */}
               <div>
                 <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  <span>🎯</span> {t('reflection.tomorrowPlan')}
+                  {t('reflection.tomorrowPlan')}
                 </label>
                 <input
                   type="text"
@@ -548,7 +548,7 @@ export const Journal = ({ selectedDate }) => {
                 <div className="p-3.5 rounded-[22px] bg-[var(--tone-indigo-bg)] space-y-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="purple" size="xs">
-                      <Sparkles className="w-3 h-3 mr-1 text-purple-500" /> {t('reflection.guidedPrompt')}
+                      {t('reflection.guidedPrompt')}
                     </Badge>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-primary leading-snug">
@@ -569,7 +569,7 @@ export const Journal = ({ selectedDate }) => {
                   </label>
                   <textarea
                     rows={2}
-                    placeholder="Daily overall reflection and summary..."
+                    placeholder="How did today go?"
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     className="textarea-base text-xs min-h-[65px]"
@@ -581,7 +581,7 @@ export const Journal = ({ selectedDate }) => {
               <div className="p-3.5 rounded-[22px] bg-subtle/40 space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-secondary flex items-center gap-1.5">
-                    <span>🙏</span> {t('reflection.gratitudeList')}
+                    {t('reflection.gratitudeList')}
                   </label>
                   <button
                     type="button"

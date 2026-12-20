@@ -7,7 +7,6 @@ import {
   Calculator,
   Flame,
   Scale,
-  Sparkles,
   CheckCircle2,
   BookOpen,
   ArrowRight,
@@ -297,7 +296,7 @@ export const CalorieCalculatorModal = ({
         <div className="p-3.5 bg-subtle rounded-[22px] space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-purple-500" /> 4. {t('calculatorModal.presets')}
+              4. {t('calculatorModal.presets')}
             </span>
             {onOpenDocs && (
               <button

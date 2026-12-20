@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from './Card';
 import { Badge } from './Badge';
-import { RotateCcw, Sparkles, Award } from 'lucide-react';
+import { RotateCcw, Award, Repeat } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const AdhkarCounter = () => {
@@ -80,7 +80,7 @@ export const AdhkarCounter = () => {
       hover
       title={t('adhkar.title', 'Adhkar & Tasbih Counter')}
       subtitle={t('adhkar.subtitle', 'Digital remembrance counter with authentic targets.')}
-      icon={Sparkles}
+      icon={Repeat}
       badge={<Badge variant="success" size="xs">Deen</Badge>}
     >
       <div className="flex flex-col space-y-3.5 pt-1">
@@ -156,7 +156,7 @@ export const AdhkarCounter = () => {
             {/* Inner Content */}
             <div className="absolute inset-2.5 rounded-full bg-surface/95 border border-theme/50 flex flex-col items-center justify-center shadow-inner group-hover:border-emerald-500/30 transition-all">
               {justCompletedLap ? (
-                <div className="flex flex-col items-center animate-bounce">
+                <div className="flex flex-col items-center">
                   <Award className="w-6 h-6 text-emerald-600 mb-0.5" />
                   <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
                     Set Done! 🎉

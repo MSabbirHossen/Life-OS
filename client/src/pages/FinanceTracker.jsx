@@ -793,7 +793,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           <Card
             hover
             className="h-full flex flex-col justify-between"
-            title="Multi-Currency Asset Holdings"
+            title="Balances by currency"
             subtitle={`Live balances per currency · Valuations in ${displayCurrency}`}
             icon={Coins}
             allowBlur={true}
@@ -889,7 +889,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           <Card
             hover
             className="h-full flex flex-col justify-between"
-            title="Payment Methods & Accounts"
+            title="Accounts"
             subtitle={`Live net balance in ${displayCurrency} equivalent`}
             icon={Layers}
             allowBlur={true}
@@ -942,8 +942,8 @@ export const FinanceTracker = ({ selectedDate }) => {
 
       {/* Filter Bar & Transactions List */}
       <Card
-        title="Transaction & Transfer Ledger"
-        subtitle="Chronological list of all financial entries and currency exchanges"
+        title="Transactions"
+        subtitle="Newest first"
         icon={CreditCard}
         allowBlur={true}
         isBlurred={isCardBlurred('ledger')}
@@ -982,7 +982,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           <EmptyState
             icon={Wallet}
             title="No transactions found"
-            description="Log your first income, expense, or currency transfer to build your financial ledger."
+            description="Add your first income, expense or transfer."
             actionText="Log Transaction"
             onAction={() => openTransactionModal('expense')}
           />
@@ -1401,7 +1401,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
                 <div className="flex items-center justify-between pb-1 border-b border-subtle">
                   <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-rose-500"></span>
                     {t('finance.fromSend')}
                   </span>
                   <span className="text-xs text-secondary font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 px-2 py-0.5 rounded-lg ">
@@ -1478,7 +1478,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
                 <div className="flex items-center justify-between pb-1 border-b border-subtle">
                   <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                     {t('finance.toReceive')}
                   </span>
                   <span className="text-xs text-secondary font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-lg ">

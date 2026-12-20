@@ -10,7 +10,6 @@ import {
   Plus,
   Minus,
   CheckCircle2,
-  Sparkles,
   Calendar,
   Edit2,
   Trash2,
@@ -21,6 +20,7 @@ import {
   Sun,
   Sunset,
   Moon,
+  Star,
 } from 'lucide-react';
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -58,7 +58,7 @@ const PRAYER_META = {
   Asr: { icon: Clock, subtitle: 'Afternoon prayer' },
   Maghrib: { icon: Sunset, subtitle: 'Sunset prayer' },
   Isha: { icon: Moon, subtitle: 'Night prayer' },
-  Witr: { icon: Sparkles, subtitle: 'Wajib prayer' },
+  Witr: { icon: Star, subtitle: 'Wajib prayer' },
 };
 
 export const QadaMatrix = ({ selectedDate }) => {
@@ -572,7 +572,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      {/* Interactive Qada Salah Matrix Section */}
+      {/* Missed prayers Section */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -582,7 +582,7 @@ export const QadaMatrix = ({ selectedDate }) => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
-                  Interactive Qada Salah Matrix
+                  Missed prayers
                 </h2>
                 <Badge variant="success" size="xs">Live Matrix</Badge>
               </div>
@@ -739,8 +739,8 @@ export const QadaMatrix = ({ selectedDate }) => {
       {/* Spiritual Vows & Niyyah Tracker */}
       <Card
         hover
-        title="Spiritual Vows & Niyyah Commitments (Nazr)"
-        subtitle="Manage spiritual promises and solemn resolutions"
+        title="Vows (Nazr)"
+        subtitle="Promises you have made"
         icon={ShieldCheck}
         badge={<Badge variant="purple" size="xs">Vows</Badge>}
         action={
@@ -1210,7 +1210,7 @@ export const QadaMatrix = ({ selectedDate }) => {
           setEditingVowId(null);
         }}
         title={editingVowId ? t('qada.editSpiritualVow', 'Edit Spiritual Vow (Nazr / Niyyah)') : t('qada.recordNewVow', 'Record New Spiritual Vow (Nazr / Niyyah)')}
-        subtitle="Set a dedicated spiritual resolution or milestone to anchor your prayer consistency"
+        subtitle="Write down a vow so you can keep track of it"
         maxWidth="xl"
       >
         <form onSubmit={handleSaveVow} className="space-y-4 pt-1">

@@ -98,7 +98,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
           isSecuredToday
             ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
             : currentStreak > 0
-            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15 animate-pulse'
+            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15'
             : 'bg-subtle text-secondary border-theme hover:text-primary'
         }`}
       >
@@ -108,7 +108,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
               isSecuredToday
                 ? 'text-emerald-500 fill-emerald-500/30'
                 : currentStreak > 0
-                ? 'text-amber-500 fill-amber-500/30 animate-bounce'
+                ? 'text-amber-500 fill-amber-500/30'
                 : 'text-secondary'
             }`}
           />

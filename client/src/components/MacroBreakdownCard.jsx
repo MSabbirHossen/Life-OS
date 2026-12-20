@@ -6,7 +6,6 @@ import {
   PieChart as PieChartIcon,
   Calculator,
   BookOpen,
-  Sparkles,
   CheckCircle2,
   AlertCircle,
   Flame,
@@ -45,7 +44,7 @@ export const MacroBreakdownCard = ({
             icon={BookOpen}
             onClick={onOpenDocs}
             className="text-secondary hover:text-primary cursor-pointer text-[13px]"
-            title="Read Official Macro & Calorie Science Documentation"
+            title="How calories and macros are calculated"
           >
             {t('macroCard.scienceDocs')}
           </Button>

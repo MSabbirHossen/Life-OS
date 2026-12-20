@@ -27,7 +27,6 @@ import {
   Zap,
   Search,
   CheckCircle2,
-  Sparkles,
   X,
   Timer,
   Info,
@@ -876,8 +875,8 @@ export const FitnessTracker = ({ selectedDate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
         <Card
           hover
-          title="Body Measurements Progress"
-          subtitle="Interactive multi-metric trends and sparse data tracking"
+          title="Body measurements"
+          subtitle="Your measurements over time"
           icon={LineChartIcon}
           className="lg:col-span-2"
           badge={
@@ -910,7 +909,7 @@ export const FitnessTracker = ({ selectedDate }) => {
               <Scale className="w-10 h-10 text-muted mb-2 stroke-1" />
               <p className="font-bold text-primary text-sm not-italic">No measurements recorded yet</p>
               <p className="text-secondary mt-1 max-w-xs">
-                Log your weight, height, waist, or body circumferences to visualize your physical transformation trajectory.
+                Add your weight or a body measurement to see how it changes over time.
               </p>
               <Button
                 variant="outline"
@@ -1029,7 +1028,7 @@ export const FitnessTracker = ({ selectedDate }) => {
         <Card
           hover
           title="Measurement Log"
-          subtitle="Recent metrics recorded"
+          subtitle="Latest first"
           icon={Scale}
           action={
             <Button variant="ghost" size="xs" icon={Plus} onClick={openCreateMetricModal}>
@@ -1171,7 +1170,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     : 'text-secondary hover:text-primary'
                     }`}
                 >
-                  <span>🏋️</span> {t('fitness.setsAndReps')}
+                  {t('fitness.setsAndReps')}
                 </button>
                 <button
                   type="button"
@@ -1297,7 +1296,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 {/* Popular Staples Quick Chips */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
                   <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
-                    <Sparkles className="w-2.5 h-2.5 text-accent" /> {t('calories.staples')}
+                    {t('calories.staples')}
                   </span>
                   {POPULAR_WORKOUT_STAPLES.map((staple) => {
                     const isCurrent = selectedWorkoutType?.name === staple.name || wName === staple.name;
@@ -1341,7 +1340,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                           <span className="text-xs text-secondary font-medium">
                             {wt.trackingType === 'duration'
                               ? `⏱️ ${wt.defaultDuration || 30} ${t('common.minutes')}`
-                              : `🏋️ ${wt.defaultSets || 3}s × ${wt.defaultReps || 10}r ${wt.defaultWeight ? `@ ${wt.defaultWeight}kg` : ''}`}
+                              : `${wt.defaultSets || 3}s × ${wt.defaultReps || 10}r ${wt.defaultWeight ? `@ ${wt.defaultWeight}kg` : ''}`}
                             {wt.met ?` · MET: ${wt.met}` : ''}
                           </span>
                         </div>
@@ -1367,7 +1366,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         className="p-2 bg-accent/5 hover:bg-accent/10 cursor-pointer flex items-center justify-between text-xs text-accent font-bold transition-colors"
                       >
                         <span className="flex items-center gap-1.5 text-xs">
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Plus className="w-3.5 h-3.5" />
                           {t('fitness.setCustomExercise')} "{wName}"
                         </span>
                         <Badge variant="primary" size="xs">{t('fitness.customBadge')}</Badge>
@@ -1537,7 +1536,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
             {/* Right Column: Live Calorie Estimation & Notes */}
             <div className="space-y-3 flex flex-col justify-between">
-              {/* Live Calorie Burn Estimation HUD */}
+              {/* Estimated calories burned */}
               <div className="p-3.5 bg-subtle rounded-[22px] border border-theme space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
@@ -1637,7 +1636,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     : 'text-secondary hover:text-primary'
                     }`}
                 >
-                  <span>⚖️</span> {t('fitness.metricUnit', 'Metric (kg, cm)')}
+                  {t('fitness.metricUnit', 'Metric (kg, cm)')}
                 </button>
                 <button
                   type="button"
@@ -1647,7 +1646,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     : 'text-secondary hover:text-primary'
                     }`}
                 >
-                  <span>📏</span> {t('fitness.imperialUnit', 'Imperial (lbs, in)')}
+                  {t('fitness.imperialUnit', 'Imperial (lbs, in)')}
                 </button>
               </div>
             </div>
@@ -1662,7 +1661,7 @@ export const FitnessTracker = ({ selectedDate }) => {
             </div>
           </div>
 
-          {/* Main 2-Column Grid: Left (Core Vitals + Live BMI HUD + Notes) | Right (Circumferences Matrix) */}
+          {/* Left: weight, height, BMI and notes. Right: body measurements. */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
             {/* Left Column (5 Cols): Core Vitals & Notes */}
             <div className="md:col-span-5 flex flex-col justify-between space-y-3">
@@ -1758,7 +1757,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 {/* Live BMI & Health Indicator */}
                 <div className="p-2 rounded-2xl bg-surface border-theme/80 flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
+                    <Info className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span className="text-xs font-bold text-secondary">
                       {liveBmi ? 'Computed BMI:' : 'Composition:'}
                     </span>

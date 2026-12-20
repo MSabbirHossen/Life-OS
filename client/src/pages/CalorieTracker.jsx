@@ -24,7 +24,6 @@ import {
   Droplets,
   Flame,
   PieChart as PieChartIcon,
-  Sparkles,
   Search,
   Calculator,
   BookOpen,
@@ -681,7 +680,7 @@ export const CalorieTracker = ({ selectedDate }) => {
       {/* Macronutrient Chart & Meal Log Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
         {/* Macro Distribution Donut */}
-        <Card hover title="Macronutrient Split" subtitle="Protein, Carbs, and Fat breakdown" icon={PieChartIcon}>
+        <Card hover title="Macros" subtitle="Protein, carbs and fat" icon={PieChartIcon}>
           {macroData.length === 0 ? (
             <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
               <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
@@ -733,7 +732,7 @@ export const CalorieTracker = ({ selectedDate }) => {
             <EmptyState
               icon={Utensils}
               title="No meals logged today"
-              description="Log your breakfast, lunch, dinner or snack with accurate unit calculations."
+              description="Add a meal to see your calories and macros."
               actionText="Log Meal"
               onAction={() => openCreateModal('Breakfast')}
             />
@@ -909,7 +908,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                 {/* Frequently Added Food / Quick Staples Chips */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
                   <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-1">
-                    <Sparkles className="w-2.5 h-2.5 text-accent" /> {t('calories.staples')}
+                    {t('calories.staples')}
                   </span>
                   {frequentFoods.map((staple) => {
                     const isCurrent =
@@ -977,7 +976,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                         className="p-2 bg-accent/5 hover:bg-accent/10 cursor-pointer flex items-center justify-between text-xs text-accent font-bold transition-colors"
                       >
                         <span className="flex items-center gap-1.5 text-xs">
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Plus className="w-3.5 h-3.5" />
                           {t('calories.setCustomNutrition')} "{itemName}"
                         </span>
                         <Badge variant="primary" size="xs">{t('calories.customItemBadge')}</Badge>
@@ -1049,7 +1048,7 @@ export const CalorieTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            {/* Right Column: Nutritional Baseline & Calculated Portion HUD */}
+            {/* Right column: nutrition per unit and for this portion */}
             <div className="space-y-3 flex flex-col justify-between">
               {/* Unit Baseline Values (Micro Macro Cards) */}
               <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
@@ -1067,7 +1066,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                       className="text-xs text-accent hover:underline font-bold flex items-center gap-0.5 cursor-pointer bg-accent/10 px-1.5 py-0.5 rounded-lg border border-accent/20"
                       title="Auto-calculate calories"
                     >
-                      <Sparkles className="w-2.5 h-2.5" />
+                      <Calculator className="w-3 h-3" />
                       {atwaterCalculatedCalories} kcal
                     </button>
                   )}
@@ -1135,7 +1134,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                 </div>
               </div>
 
-              {/* Live Calculated Portion HUD */}
+              {/* Totals for this portion */}
               <div className="p-3 bg-subtle rounded-[22px] border border-theme space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">

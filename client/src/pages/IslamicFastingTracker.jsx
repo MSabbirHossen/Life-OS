@@ -16,7 +16,6 @@ import { pill } from '../components/bentoStyles';
 import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 import {
   Moon,
-  Sparkles,
   Plus,
   Minus,
   Trash2,
@@ -59,7 +58,7 @@ const FAST_CATEGORIES = [
     id: 'sunnah_mon_thu',
     labelKey: 'islamic.fastTypes.sunnah_mon_thu',
     shortKey: 'islamic.fastTypesShort.sunnah_mon_thu',
-    icon: Sparkles,
+    icon: Star,
     badgeVariant: 'amber',
     defaultName: 'Mon & Thu Sunnah',
     desc: 'Weekly prophetic Sunnah practice',
@@ -192,7 +191,7 @@ const FAST_CATEGORIES = [
     id: 'nafl',
     labelKey: 'islamic.fastTypes.nafl',
     shortKey: 'islamic.fastTypesShort.nafl',
-    icon: Sparkles,
+    icon: Star,
     badgeVariant: 'neutral',
     defaultName: 'Nafl / Voluntary',
     desc: 'General voluntary fasting for reward',
@@ -563,7 +562,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               aria-pressed={todayStatus === 'fasting'}
               className={`${pill.base} ${todayStatus === 'fasting' ? 'bg-[#F0A85A] text-[#3A1E05]' : pill.surface}`}
             >
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <Moon className="w-4 h-4" aria-hidden="true" />
               {t('deen.fasting', 'Fasting today')}
             </button>
             <button

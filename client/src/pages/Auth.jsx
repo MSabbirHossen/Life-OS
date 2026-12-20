@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse } from 'lucide-react';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
@@ -412,7 +412,7 @@ export const Auth = () => {
           <>
             {/* --- GOOGLE AUTHENTICATION SECTION --- */}
             <div className="space-y-3">
-              {/* Primary High-Visibility "Continue with Google" Button */}
+              {/* "Continue with Google" button */}
               <button
                 type="button"
                 id="google-auth-button"
@@ -522,7 +522,7 @@ export const Auth = () => {
               </button>
             </div>
 
-            {/* Client-side Smooth Password Strength Validation (on Create Account tab) */}
+            {/* Password strength checks (Create Account tab) */}
             {!isLogin && (password.length > 0 || isPasswordFocused) && (
               <div className="mt-2.5 p-3 rounded-2xl bg-subtle space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
                 <div className="flex items-center justify-between text-[13px] font-semibold">
@@ -596,18 +596,18 @@ export const Auth = () => {
           </div>
         </form>
 
-        {/* Continue Exploring without Login */}
+        {/* Continue without an account */}
         <div className="mt-5 pt-5 border-t border-subtle text-center">
           <button
             type="button"
             onClick={() => navigate('/dashboard')}
             className="w-full h-11 px-4 rounded-full bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] hover:opacity-90 active:scale-[0.99] font-semibold text-sm transition-colors duration-200 flex items-center justify-center gap-2 group cursor-pointer"
           >
-            <span>Continue Exploring without Login</span>
+            <span>Continue without an account</span>
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
           <p className="text-[13px] text-muted mt-2 font-medium">
-            Test features, input data, and explore trackers in live preview mode
+            You can try everything, but nothing will be saved
           </p>
         </div>
       </div>

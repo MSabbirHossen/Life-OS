@@ -15,7 +15,7 @@ import { OfflineBanner } from './components/OfflineBanner';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 import { useMorphNavigation } from './hooks/useMorphNavigation';
 
-// Lazy-loaded Pages (code-split per route for ultra-fast initial bundle load)
+// Pages are code-split per route so the first load stays small.
 const PAGE_LOADERS = {
   Auth: () => import('./pages/Auth'),
   Dashboard: () => import('./pages/Dashboard'),

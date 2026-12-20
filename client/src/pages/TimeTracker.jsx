@@ -21,13 +21,13 @@ import {
   Edit2,
   AlertTriangle,
   Layers,
-  Sparkles,
   Zap,
   Play,
   Link,
   Unlink,
   LayoutList,
   LayoutGrid,
+  Timer,
 } from 'lucide-react';
 
 const CATEGORIES = ['Work', 'Study', 'Fitness', 'Islamic', 'Personal Task', 'Social', 'Sleep', 'Time Waste', 'Other'];
@@ -738,7 +738,7 @@ export const TimeTracker = ({ selectedDate }) => {
                           }}
                           className="p-2 hover:bg-subtle cursor-pointer text-xs font-semibold text-primary flex items-center gap-2 transition-colors"
                         >
-                          <Sparkles className="w-3 h-3 text-accent" />
+                          <Clock className="w-3 h-3 text-muted" />
                           <span>{sugg}</span>
                         </div>
                       ))}
@@ -783,7 +783,7 @@ export const TimeTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            {/* Right Column (6 Cols): Timing, Duration HUD & Notes */}
+            {/* Right column: times, duration and notes */}
             <div className="md:col-span-6 flex flex-col justify-between space-y-3">
               {/* Timing & Duration Card */}
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
@@ -842,7 +842,7 @@ export const TimeTracker = ({ selectedDate }) => {
                 {/* Duration Live Calculation Card */}
                 <div className="p-2.5 rounded-2xl bg-subtle flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
+                    <Timer className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span className="text-xs font-bold text-secondary">
                       {t('time.computedDuration', 'Calculated Duration')}
                     </span>

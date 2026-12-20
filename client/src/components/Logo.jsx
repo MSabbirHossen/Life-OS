@@ -6,7 +6,7 @@ import React from 'react';
  * @param {Object} props
  * @param {'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|number} [props.size='md'] - Predefined or custom pixel size
  * @param {'default'|'glow'|'minimal'|'monochrome'} [props.variant='default']
- * @param {boolean} [props.animated=false] - Enables subtle ambient breathing
+ * @param {boolean} [props.animated=false] - Gently pulses the mark
  * @param {boolean} [props.loading=false] - Enables active loading state with rotating halo & energy pulses
  * @param {boolean} [props.showText=false] - Displays brand name alongside the logo
  * @param {string} [props.subtitle] - Optional subtitle text when showText is true
@@ -46,7 +46,7 @@ export const Logo = ({
         className="relative flex items-center justify-center shrink-0"
         style={{ width: pixelSize, height: pixelSize }}
       >
-        {/* Active Loading Outer Rotating Halo & Ambient Glow */}
+        {/* Loading ring */}
         {(loading || variant === 'glow') && (
           <div
             className={`absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] opacity-40 blur-lg ${
@@ -82,7 +82,7 @@ export const Logo = ({
               <stop offset="100%" stopColor="#7B6FF0" />
             </linearGradient>
 
-            {/* Glowing Accent Gradient */}
+            {/* Accent gradient */}
             <linearGradient id={accentGradId} x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#7B6FF0" />
               <stop offset="100%" stopColor="#A79EF8" />
@@ -95,7 +95,7 @@ export const Logo = ({
               <stop offset="100%" stopColor="#7B6FF0" stopOpacity="0.5" />
             </linearGradient>
 
-            {/* Glow Filter */}
+            {/* Blur filter */}
             <filter id={glowFilterId} x="4" y="4" width="56" height="56" filterUnits="userSpaceOnUse">
               <feGaussianBlur stdDeviation="3" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
@@ -115,7 +115,7 @@ export const Logo = ({
             />
           )}
 
-          {/* Ambient Orbital Ring Track (The "O") */}
+          {/* Ring that forms the "O" */}
           <circle
             cx="32"
             cy="32"
