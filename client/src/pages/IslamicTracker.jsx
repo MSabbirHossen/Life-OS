@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { Badge } from '../components/Badge';
@@ -14,29 +12,37 @@ import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { AdhkarCounter } from '../components/AdhkarCounter';
-import { useNavigate } from 'react-router-dom';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 import {
-  Compass,
   CheckCircle2,
   BookOpen,
   Plus,
   Trash2,
   Edit2,
-  Sparkles,
   Sun,
   Moon,
   ShieldCheck,
-  RotateCcw,
   Quote,
-  ArrowRight,
-  Clock,
-  Calendar,
-  Layers,
 } from 'lucide-react';
 
+const DAILY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+// How each salah status shows on the Deen tiles.
+const SALAH_LOOK = {
+  pending: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
+  unlogged: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
+  onTime: { key: 'today.status.onTime', fallback: 'On time', color: '#3DBFA8' },
+  jamaah: { key: 'today.status.jamaah', fallback: "Jama'ah", color: '#3DBFA8' },
+  late: { key: 'today.status.late', fallback: 'Late', color: '#F0A85A' },
+  qada: { key: 'today.status.qada', fallback: 'Qada', color: '#F0A85A' },
+  missed: { key: 'today.status.missed', fallback: 'Missed', color: '#F2876F' },
+};
+
 export const IslamicTracker = ({ selectedDate }) => {
-  const navigate = useNavigate();
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -527,249 +533,117 @@ export const IslamicTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      {/* Refined Spiritual Hub Page Header */}
-      <PageHeader
-        category={t('categories.spiritual', 'Spiritual Hub')}
-        title={t('islamic.title', 'Islamic & Deen Hub')}
-        description={`${t('islamic.subtitle', 'Daily Adhkar, Tasbih counter, Quran recitation goals, prophetic hadith studies, and vows.')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Compass}
-              onClick={() => navigate('/qada-matrix')}
-            >
-              Salah & Qada
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Moon}
-              onClick={() => navigate('/islamic-fasting')}
-            >
-              Fasting
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
-              onClick={() => setIsQuranModalOpen(true)}
-            >
-              {t('islamic.quranProgress', 'Log Quran')}
-            </Button>
-          </div>
+      <BentoHeader
+        title={t('deen.title', 'Your Deen today')}
+        subtitle={[formatLongDate(activeDate, language), formatHijri(activeDate, language)].filter(Boolean).join(' · ')}
+        actions={
+          <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('deen.logQuran', 'Log Quran')}
+          </button>
         }
       />
 
-      {/* Top Bento KPI Overview / Quick Jump Hub */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <StatCard
-          title={t('islamic.completedToday', 'Salah Today')}
-          value={`${completedSalahToday} / 5 Done`}
-          subtitle={completedSalahToday === 5 ? 'All 5 prayers completed ✨' : `${5 - completedSalahToday} remaining · Matrix →`}
-          icon={CheckCircle2}
-          color="emerald"
-          onClick={() => navigate('/qada-matrix')}
-        />
-        <StatCard
-          title={t('islamic.fastingStatus', 'Fasting (Sawm)')}
-          value={
-            todayFast?.status === 'completed'
-              ? 'Completed ✨'
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Salah */}
+        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('deen.logSalah', 'Log salah')} className="sm:col-span-2">
+          <div className="flex items-end gap-3">
+            <Big className="text-[3rem]">{num(completedSalahToday)} / {num(5)}</Big>
+            <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
+          </div>
+          <ul className="grid grid-cols-5 gap-2">
+            {DAILY_PRAYERS.map((p) => {
+              const status = salahLogs.find((l) => (l.prayerName || l.salah) === p)?.status || 'pending';
+              const cfg = SALAH_LOOK[status] || SALAH_LOOK.pending;
+              return (
+                <li key={p} className="flex flex-col gap-1.5 min-w-0">
+                  <span className="h-2.5 rounded-full" style={{ background: cfg.color }} aria-hidden="true" />
+                  <span className="text-[13px] font-bold truncate">{t(`dashboard.salah${p}`, p)}</span>
+                  <span className="text-xs text-[var(--tile-ink-muted)] truncate sr-only sm:not-sr-only">{t(cfg.key, cfg.fallback)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Tile>
+
+        {/* Quran */}
+        <Tile tone="indigo" title={t('deen.quran', 'Quran')}>
+          <div className="flex flex-col gap-1">
+            <Big>{t('deen.pages', '{n} pages').replace('{n}', num(totalQuranPagesToday))}</Big>
+            <Meta>
+              {totalQuranAyatsToday > 0
+                ? t('deen.ayatsSessions', '{a} ayats · {s} sessions').replace('{a}', num(totalQuranAyatsToday)).replace('{s}', num(quranLogs.length))
+                : t('deen.sessions', '{s} sessions today').replace('{s}', num(quranLogs.length))}
+            </Meta>
+          </div>
+          <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('deen.addReading', 'Add reading')}
+          </button>
+        </Tile>
+
+        {/* Fasting */}
+        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')}>
+          <p className="font-heading text-xl font-bold leading-snug">
+            {todayFast?.status === 'completed'
+              ? t('deen.fastDone', 'Fast completed')
               : todayFast?.status === 'fasting'
-              ? 'Fasting Today 🌙'
-              : 'Not Fasting'
-          }
-          subtitle={`${fastSummary.totalCompleted || 0} Total Fasts Kept · Fasting Suite →`}
-          icon={Moon}
-          color="amber"
-          onClick={() => navigate('/islamic-fasting')}
-        />
-        <StatCard
-          title={t('islamic.totalQadaMadeUp', 'Qada Recovery')}
-          value={`${totalQadaMadeUp} Made Up`}
-          subtitle={totalQadaOwed > 0 ? `${totalQadaRemaining} remaining · Manage Debt →` : 'Manage Lifetime Debt →'}
-          icon={RotateCcw}
-          color="indigo"
-          onClick={() => navigate('/qada-matrix')}
-        />
-        <StatCard
-          title={t('islamic.quranProgress', 'Quran Reading')}
-          value={`${totalQuranPagesToday} Pages Today`}
-          subtitle={totalQuranAyatsToday > 0 ? `${totalQuranAyatsToday} ayats · ${quranLogs.length} logs` : `${quranLogs.length} recitation sessions`}
-          icon={BookOpen}
-          color="purple"
-          onClick={openCreateQuranModal}
-        />
-      </div>
+              ? t('deen.fasting', 'Fasting today')
+              : t('deen.notFasting', 'Not fasting today')}
+          </p>
+          <Meta className="mt-auto">{t('deen.fastsKept', '{n} fasts kept in all').replace('{n}', num(fastSummary.totalCompleted))}</Meta>
+        </Tile>
 
-      {/* ========================================================================= */}
-      {/* SECTION 1: DAILY ADHKAR & DIGITAL TASBIH COUNTER                         */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
-        {/* Left 5-Cols: Daily Morning & Evening Adhkar */}
-        <div className="lg:col-span-5 flex flex-col">
-          <Card
-            hover
-            className="flex-1 flex flex-col"
-            title={t('islamic.dailyAdhkar', 'Daily Adhkar & Remembrance')}
-            subtitle={t('islamic.dailyAdhkarSubtitle', 'Morning & evening prophetic dhikr routines.')}
-            icon={Sparkles}
-            badge={
-              <Badge
-                variant={
-                  adhkarLog.morningCompleted && adhkarLog.eveningCompleted
-                    ? 'success'
-                    : adhkarLog.morningCompleted || adhkarLog.eveningCompleted
-                    ? 'amber'
-                    : 'neutral'
-                }
-                size="xs"
-              >
-                {(adhkarLog.morningCompleted ? 1 : 0) + (adhkarLog.eveningCompleted ? 1 : 0)}/2 Completed
-              </Badge>
-            }
-          >
-            <div className="flex flex-col flex-1 space-y-3.5 pt-1">
-              {/* Daily Progress Completion Bar */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-secondary">
-                  <span>Daily Routine Completion</span>
-                  <span className="text-primary font-bold">
-                    {Math.round(((adhkarLog.morningCompleted ? 1 : 0) + (adhkarLog.eveningCompleted ? 1 : 0)) * 50)}%
-                  </span>
-                </div>
-                <div className="h-2 w-full bg-subtle rounded-full overflow-hidden flex gap-1 p-0.5 border border-theme/40">
-                  <div
-                    className={`h-full flex-1 rounded-full transition-all duration-300 ${
-                      adhkarLog.morningCompleted
-                        ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
-                        : 'bg-transparent'
-                    }`}
-                  />
-                  <div
-                    className={`h-full flex-1 rounded-full transition-all duration-300 ${
-                      adhkarLog.eveningCompleted
-                        ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
-                        : 'bg-transparent'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              {/* Morning Adhkar Card */}
-              <div
-                onClick={() => handleToggleAdhkar('morning')}
-                className={`p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between group ${
-                  adhkarLog.morningCompleted
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-sm shadow-emerald-500/5'
-                    : 'bg-subtle/70 border-theme text-secondary hover:text-primary hover:bg-surface hover:border-theme-strong'
+        {/* Adhkar */}
+        <Tile title={t('deen.adhkar', 'Adhkar')}>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { id: 'morning', icon: Sun, done: adhkarLog.morningCompleted, label: t('deen.morning', 'Morning') },
+              { id: 'evening', icon: Moon, done: adhkarLog.eveningCompleted, label: t('deen.evening', 'Evening') },
+            ].map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => handleToggleAdhkar(a.id)}
+                aria-pressed={a.done}
+                className={`min-h-20 rounded-[18px] p-3.5 flex flex-col items-start justify-between gap-2 text-start cursor-pointer transition-colors ${
+                  a.done ? 'bg-[#0F7A6B] text-white' : 'bg-subtle text-primary hover:bg-[var(--tone-teal-bg)]'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                    adhkarLog.morningCompleted
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                      : 'bg-amber-500/15 text-amber-500'
-                  }`}>
-                    <Sun className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-extrabold text-sm block text-primary tracking-tight">
-                      {t('islamic.morningAdhkar', 'Morning Adhkar')}
-                    </span>
-                    <span className="text-[11px] text-secondary font-medium">
-                      {t('islamic.afterFajr', 'After Fajr until Sunrise')}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                      adhkarLog.morningCompleted
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-surface border border-theme text-secondary'
-                    }`}
-                  >
-                    {adhkarLog.morningCompleted ? 'Completed' : 'Pending'}
-                  </span>
-                  <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${
-                    adhkarLog.morningCompleted
-                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                      : 'border-theme bg-surface text-transparent group-hover:border-emerald-500/50'
-                  }`}>
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                </div>
-              </div>
+                {a.done ? <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> : <a.icon className="w-5 h-5" aria-hidden="true" />}
+                <span className="text-sm font-bold">{a.label}</span>
+              </button>
+            ))}
+          </div>
+          <Meta className="mt-auto">{t('deen.adhkarHint', 'Tap when you finish each set.')}</Meta>
+        </Tile>
 
-              {/* Evening Adhkar Card */}
-              <div
-                onClick={() => handleToggleAdhkar('evening')}
-                className={`p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between group ${
-                  adhkarLog.eveningCompleted
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-sm shadow-emerald-500/5'
-                    : 'bg-subtle/70 border-theme text-secondary hover:text-primary hover:bg-surface hover:border-theme-strong'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                    adhkarLog.eveningCompleted
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                      : 'bg-indigo-500/15 text-indigo-400'
-                  }`}>
-                    <Moon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-extrabold text-sm block text-primary tracking-tight">
-                      {t('islamic.eveningAdhkar', 'Evening Adhkar')}
-                    </span>
-                    <span className="text-[11px] text-secondary font-medium">
-                      {t('islamic.afterAsr', 'After Asr / Maghrib')}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                      adhkarLog.eveningCompleted
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-surface border border-theme text-secondary'
-                    }`}
-                  >
-                    {adhkarLog.eveningCompleted ? 'Completed' : 'Pending'}
-                  </span>
-                  <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${
-                    adhkarLog.eveningCompleted
-                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                      : 'border-theme bg-surface text-transparent group-hover:border-emerald-500/50'
-                  }`}>
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                </div>
+        {/* Qada */}
+        <Tile tone="coral" title={t('subnav.qada', 'Qada')} link="/qada-matrix" linkLabel={t('today.open', 'Open')}>
+          {totalQadaOwed > 0 ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <Big>{num(totalQadaRemaining)}</Big>
+                <Meta>{t('deen.qadaLeft', 'prayers left to make up')}</Meta>
               </div>
+              <Bar
+                value={totalQadaMadeUp / totalQadaOwed}
+                color="#D4562A"
+                track="rgba(255,255,255,.55)"
+                label={t('deen.qadaProgress', 'Qada progress')}
+              />
+              <Meta>{t('deen.qadaMadeUp', '{n} made up so far').replace('{n}', num(totalQadaMadeUp))}</Meta>
+            </>
+          ) : (
+            <>
+              <p className="font-heading text-xl font-bold leading-snug">{t('deen.qadaNone', 'No missed prayers recorded')}</p>
+              <Meta className="mt-auto">{t('deen.qadaSetup', 'Use the calculator on the Qada page to add past prayers.')}</Meta>
+            </>
+          )}
+        </Tile>
 
-              {/* Consistency Wisdom Prompt Card */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-subtle/40 to-teal-500/5 border border-emerald-500/20 text-xs text-secondary font-medium flex items-start gap-2.5 mt-auto">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <p className="italic text-primary font-medium leading-relaxed">
-                    "Keep your tongue moist with the remembrance of Allah."
-                  </p>
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                    — Sunan at-Tirmidhi (1375)
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Right 7-Cols: Digital Tasbih & Adhkar Interactive Counter */}
-        <div className="lg:col-span-7 flex flex-col">
+        {/* Tasbih counter keeps its own card */}
+        <div className="sm:col-span-2 min-w-0 flex flex-col [&>*]:flex-1">
           <AdhkarCounter />
         </div>
       </div>

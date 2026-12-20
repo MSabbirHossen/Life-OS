@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
@@ -12,7 +11,9 @@ import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { showSuccessToast, notifyError, notifyGuestAction } from '../utils/alerts';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
-import { RefreshCw, Eye, EyeOff, ArrowRight, ArrowLeft, Plus } from 'lucide-react';
+import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
+import { Tile, Big, Meta } from '../components/Bento';
+import { formatHijri, formatLongDate } from '../utils/hijri';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -44,33 +45,6 @@ const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', 
 
 const isPrayed = (status) => status !== 'pending' && status !== 'missed';
 
-// Hijri date in the reader's language, or '' where the browser lacks the
-// Islamic calendar.
-const formatHijri = (dateStr, lang) => {
-  try {
-    const [y, m, d] = dateStr.split('-').map(Number);
-    // Drop the era ("AH") so every language reads cleanly.
-    return new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-      .formatToParts(new Date(y, m - 1, d))
-      .filter((p) => p.type !== 'era')
-      .map((p) => p.value)
-      .join('')
-      .replace(/[\s,،]+$/, '')
-      .trim();
-  } catch {
-    return '';
-  }
-};
-
-const formatLongDate = (dateStr, lang, opts) => {
-  const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(lang, opts);
-};
-
 const formatMinutes = (mins) => `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
 
 const formatMoney = (amount, currency, lang) => {
@@ -84,56 +58,6 @@ const formatMoney = (amount, currency, lang) => {
 // ---------------------------------------------------------------------------
 // Building blocks
 // ---------------------------------------------------------------------------
-
-const TILE_TONES = {
-  plain: 'bg-surface card-shadow text-primary',
-  ink: 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]',
-  indigo: 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]',
-  teal: 'bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)]',
-  coral: 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]',
-};
-
-// One bento tile. `blurred` hides its numbers behind a privacy blur; the eye
-// button toggles that for this tile alone.
-const Tile = ({ tone = 'plain', className = '', title, link, linkLabel, blurred, onToggleBlur, blurLabel, children }) => {
-  const { isRTL } = useLanguage();
-  const Arrow = isRTL ? ArrowLeft : ArrowRight;
-  return (
-    <section className={`relative rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
-      {(title || link || onToggleBlur) && (
-        <div className="flex items-center justify-between gap-3 min-h-8">
-          {title && <h2 className="text-lg font-bold leading-tight">{title}</h2>}
-          <div className="flex items-center gap-1 ms-auto">
-            {link && (
-              <Link
-                to={link}
-                className="inline-flex items-center gap-1 h-8 px-2.5 rounded-full text-[13px] font-semibold opacity-80 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition no-underline text-inherit"
-              >
-                {linkLabel}
-                <Arrow className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
-            )}
-            {onToggleBlur && (
-              <button
-                type="button"
-                onClick={onToggleBlur}
-                className="w-8 h-8 rounded-full flex items-center justify-center opacity-60 hover:opacity-100 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
-                aria-label={blurLabel}
-                aria-pressed={blurred}
-                title={blurLabel}
-              >
-                {blurred ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-      <div className={`flex flex-col gap-4 flex-1 transition-[filter] ${blurred ? 'blur-md select-none pointer-events-none' : ''}`} aria-hidden={blurred || undefined}>
-        {children}
-      </div>
-    </section>
-  );
-};
 
 const Ring = ({ radius, value, color, track }) => {
   const c = 2 * Math.PI * radius;
@@ -158,12 +82,6 @@ const Ring = ({ radius, value, color, track }) => {
     </>
   );
 };
-
-const Big = ({ children, className = '' }) => (
-  <span className={`font-heading text-[2.25rem] leading-none font-extrabold tracking-tight ${className}`}>{children}</span>
-);
-
-const Meta = ({ children }) => <span className="text-sm opacity-80">{children}</span>;
 
 // ---------------------------------------------------------------------------
 // Page

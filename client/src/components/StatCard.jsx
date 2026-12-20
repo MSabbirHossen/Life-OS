@@ -45,12 +45,12 @@ export const StatCard = ({
     <Card
       hover
       onClick={isBlurred ? (e) => handleToggleBlur(e) : onClick}
-      className={`bg-surface border border-theme p-3 sm:p-4 rounded-xl sm:rounded-2xl relative ${className}`}
+      className={`p-4 sm:p-5 rounded-[24px] relative ${className}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] sm:text-[11px] font-bold text-secondary uppercase tracking-wider block truncate">
+            <span className="text-sm font-semibold text-muted block truncate">
               {title}
             </span>
             {allowBlur && (
@@ -76,12 +76,12 @@ export const StatCard = ({
                 isBlurred ? 'filter blur-md select-none opacity-30 pointer-events-none' : ''
               }`}
             >
-              <div className="text-lg sm:text-xl lg:text-2xl font-black text-primary tracking-tight truncate">
+              <div className="font-heading text-2xl sm:text-[1.75rem] leading-tight font-extrabold text-primary tracking-tight truncate">
                 {value}
               </div>
               <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                 {subtitle && (
-                  <span className="text-[10px] sm:text-[11px] text-secondary font-medium truncate max-w-full">
+                  <span className="text-[13px] text-muted truncate max-w-full">
                     {subtitle}
                   </span>
                 )}
@@ -123,7 +123,7 @@ export const StatCard = ({
 
         {Icon && (
           <div
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center border shrink-0 transition-all duration-200 group-hover:scale-105 shadow-xs ${selectedColor}`}
+            className={`w-10 h-10 rounded-2xl flex items-center justify-center border-0 shrink-0 ${selectedColor}`}
           >
             <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>

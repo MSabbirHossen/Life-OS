@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { Modal } from '../components/Modal';
@@ -12,13 +10,11 @@ import {
   Plus,
   Minus,
   CheckCircle2,
-  AlertCircle,
   Sparkles,
   Calendar,
   Edit2,
   Trash2,
   Clock,
-  ArrowRight,
   ShieldCheck,
   Calculator,
   Sunrise,
@@ -30,8 +26,11 @@ import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 
 const ALL_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
 const DAILY_5_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
@@ -44,6 +43,15 @@ const SALAH_STATUSES = [
   { label: 'Qada', value: 'qada', variant: 'purple' },
 ];
 
+// Colour of the chosen status chip on the dark salah tile.
+const STATUS_SELECTED = {
+  onTime: 'bg-[#3DBFA8] text-[#06261F]',
+  jamaah: 'bg-[#3DBFA8] text-[#06261F]',
+  late: 'bg-[#F0A85A] text-[#3A1E05]',
+  qada: 'bg-[#F0A85A] text-[#3A1E05]',
+  missed: 'bg-[#F2876F] text-[#3A0F05]',
+};
+
 const PRAYER_META = {
   Fajr: { icon: Sunrise, subtitle: 'Dawn prayer' },
   Dhuhr: { icon: Sun, subtitle: 'Noon prayer' },
@@ -54,7 +62,8 @@ const PRAYER_META = {
 };
 
 export const QadaMatrix = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -448,22 +457,21 @@ export const QadaMatrix = ({ selectedDate }) => {
   const totalRemainingAll = Math.max(0, totalOwedAll - totalCompletedAll);
   const overallProgressPercent = totalOwedAll > 0 ? Math.round((totalCompletedAll / totalOwedAll) * 100) : 100;
 
+  const prayedToday = salahLogs.filter((l) => l.status && l.status !== 'missed' && l.status !== 'unlogged').length;
+
   if (loading) {
     return <LoadingScreen fullScreen={false} message="Loading Qada Matrix..." />;
   }
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      <PageHeader
-        category={t('categories.spiritual', 'Spiritual Discipline')}
-        title={t('qada.title', 'Salah & Qada Matrix')}
-        description={t('qada.subtitle', 'Daily obligatory prayer tracking and lifetime missed prayer (Qada Umri) clearance matrix.')}
-        action={
-          <div className="flex items-center gap-2 flex-wrap">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Calculator}
+      <BentoHeader
+        title={t('deen.qadaTitle', 'Salah & Qada')}
+        subtitle={[formatLongDate(activeDate, language), formatHijri(activeDate, language)].filter(Boolean).join(' · ')}
+        actions={
+          <>
+            <button
+              type="button"
               onClick={() => {
                 setCalcStartDate('');
                 setCalcEndDate('');
@@ -471,13 +479,13 @@ export const QadaMatrix = ({ selectedDate }) => {
                 setCalcSelectedPrayers(ALL_PRAYERS);
                 setIsCalculatorOpen(true);
               }}
+              className={`${pill.base} ${pill.surface} rounded-full`}
             >
-              {t('qada.qadaUmri', 'Lifetime Qada Calculator')}
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
+              <Calculator className="w-4 h-4" aria-hidden="true" />
+              {t('deen.calculator', 'Qada calculator')}
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setEditingVowId(null);
                 setVowDescription('');
@@ -486,116 +494,84 @@ export const QadaMatrix = ({ selectedDate }) => {
                 setVowNotes('');
                 setIsVowModalOpen(true);
               }}
+              className={`${pill.base} ${pill.primary} rounded-full`}
             >
-              {t('common.add', 'New Spiritual Vow')}
-            </Button>
-          </div>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('deen.newVow', 'New vow')}
+            </button>
+          </>
         }
       />
 
-      {/* Top Stat Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        <StatCard
-          title={t('qada.totalQadaOwed')}
-          value={totalOwedAll}
-          subtitle={t('qada.lifetimeMissedLogged')}
-          icon={AlertCircle}
-          color="rose"
-        />
-        <StatCard
-          title={t('qada.prayersMadeUp')}
-          value={totalCompletedAll}
-          subtitle={t('qada.completedQadaPrayers')}
-          icon={CheckCircle2}
-          color="emerald"
-        />
-        <StatCard
-          title={t('qada.remainingDebt')}
-          value={totalRemainingAll}
-          subtitle={t('qada.totalRemaining')}
-          icon={Clock}
-          color="amber"
-        />
-        <StatCard
-          title={t('qada.clearanceProgress')}
-          value={`${overallProgressPercent}%`}
-          subtitle={t('qada.qadaCompletionRatio')}
-          icon={Compass}
-          color="indigo"
-        />
-      </div>
-
-      {/* Today's 5 Daily Prayers (Salah) Interactive Cockpit */}
-      <Card
-        hover
-        title={t('islamic.salahPrayers', "Today's 5 Daily Prayers (Salah)")}
-        subtitle={`${t('islamic.salahPrayersSubtitle', 'Click any status button to instantly toggle and record prayer for')} ${formatDisplayDate(activeDate)}`}
-        icon={Compass}
-        badge={
-          <Badge
-            variant={
-              salahLogs.filter((l) => l.status && l.status !== 'missed' && l.status !== 'unlogged').length === 5
-                ? 'success'
-                : 'primary'
-            }
-            size="xs"
-          >
-            {salahLogs.filter((l) => l.status && l.status !== 'missed' && l.status !== 'unlogged').length} / 5 Done Today
-          </Badge>
-        }
-      >
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 mt-1">
-          {DAILY_5_PRAYERS.map((prayerName, idx) => {
-            const currentLog = salahLogs.find((l) => (l.prayerName || l.salah) === prayerName);
-            const currentStatus = currentLog?.status || 'unlogged';
-            const isLastOnMobile = idx === 4;
-
-            return (
-              <div
-                key={prayerName}
-                className={`p-2.5 sm:p-3 rounded-xl bg-subtle/80 border border-theme flex flex-col justify-between space-y-2 transition-all hover:border-theme-strong ${
-                  isLastOnMobile ? 'col-span-2 sm:col-span-1' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between sm:flex-col sm:items-start gap-1">
-                  <span className="font-extrabold text-xs sm:text-sm text-primary tracking-tight">{prayerName}</span>
-                  {currentStatus !== 'unlogged' ? (
-                    <Badge
-                      variant={
-                        SALAH_STATUSES.find((s) => s.value === currentStatus)?.variant || 'neutral'
-                      }
-                      size="xs"
-                    >
-                      {SALAH_STATUSES.find((s) => s.value === currentStatus)?.label}
-                    </Badge>
-                  ) : (
-                    <span className="text-[10px] text-muted font-semibold">Pending</span>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-1 gap-1 pt-0.5">
-                  {SALAH_STATUSES.map((st) => {
-                    const isSelected = currentStatus === st.value;
-                    return (
-                      <button
-                        key={st.value}
-                        type="button"
-                        onClick={() => handleUpdateSalah(prayerName, st.value)}
-                        className={`py-1 px-1.5 text-[10px] font-bold rounded-lg transition-all duration-150 cursor-pointer border text-center ${isSelected
-                          ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-xs font-black'
-                          : 'bg-surface text-secondary border-theme hover:text-primary hover:bg-subtle'
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Today's five prayers: pick a status for each */}
+        <Tile tone="ink" title={t('deen.todaySalah', 'Today’s salah')} className="sm:col-span-2 lg:col-span-4">
+          <div className="flex items-end gap-3">
+            <Big className="text-[3rem]">{num(prayedToday)} / {num(5)}</Big>
+            <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {DAILY_5_PRAYERS.map((prayerName) => {
+              const currentStatus = salahLogs.find((l) => (l.prayerName || l.salah) === prayerName)?.status || 'unlogged';
+              const Icon = PRAYER_META[prayerName].icon;
+              return (
+                <div key={prayerName} className="rounded-[20px] bg-white/[.07] p-3.5 flex flex-col gap-3" role="group" aria-label={t(`dashboard.salah${prayerName}`, prayerName)}>
+                  <div className="flex items-center gap-2">
+                    <Icon className="w-4 h-4 opacity-80" aria-hidden="true" />
+                    <span className="font-bold text-base">{t(`dashboard.salah${prayerName}`, prayerName)}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SALAH_STATUSES.map((st) => {
+                      const isSelected = currentStatus === st.value;
+                      return (
+                        <button
+                          key={st.value}
+                          type="button"
+                          onClick={() => handleUpdateSalah(prayerName, st.value)}
+                          aria-pressed={isSelected}
+                          className={`h-9 px-3 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                            isSelected ? STATUS_SELECTED[st.value] : 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/20 hover:text-white'
                           }`}
-                      >
-                        {st.label}
-                      </button>
-                    );
-                  })}
+                        >
+                          {t(`today.status.${st.value}`, st.label)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
+              );
+            })}
+          </div>
+        </Tile>
+
+        {/* Lifetime qada */}
+        <Tile tone="coral" title={t('deen.qadaLeftTitle', 'Left to make up')} className="sm:col-span-2">
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
+            <Big className="text-[3rem]">{num(totalRemainingAll)}</Big>
+            <Meta className="pb-1">{t('deen.qadaPrayers', 'prayers')}</Meta>
+          </div>
+          <Bar
+            value={totalOwedAll > 0 ? totalCompletedAll / totalOwedAll : 0}
+            color="#D4562A"
+            track="rgba(255,255,255,.55)"
+            height={12}
+            label={t('deen.qadaProgress', 'Qada progress')}
+          />
+          <Meta>
+            {totalOwedAll > 0
+              ? t('deen.qadaPercent', '{p}% cleared').replace('{p}', num(overallProgressPercent))
+              : t('deen.qadaNone', 'No missed prayers recorded')}
+          </Meta>
+        </Tile>
+        <Tile title={t('deen.owed', 'Owed in all')}>
+          <Big>{num(totalOwedAll)}</Big>
+          <Meta className="text-muted">{t('deen.owedHint', 'Missed prayers you have recorded')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('deen.madeUp', 'Made up')}>
+          <Big>{num(totalCompletedAll)}</Big>
+          <Meta>{t('deen.madeUpHint', 'Qada prayers prayed so far')}</Meta>
+        </Tile>
+      </div>
 
       {/* Interactive Qada Salah Matrix Section */}
       <div className="space-y-4">

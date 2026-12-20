@@ -48,29 +48,29 @@ export const Card = ({
   return (
     <div
       onClick={handleClick}
-      className={`relative group bg-surface border border-theme rounded-2xl card-shadow flex flex-col transition-all duration-200 ${
-        hover || onClick ? 'hover:shadow-md hover:border-theme-strong hover:-translate-y-0.5' : ''
-      } ${onClick ? 'cursor-pointer' : ''} ${noPadding ? '' : 'p-3.5 sm:p-5 md:p-6'} ${className}`}
+      className={`relative group bg-surface rounded-[28px] card-shadow flex flex-col transition-all duration-200 ${
+        hover || onClick ? 'hover:shadow-md' : ''
+      } ${onClick ? 'cursor-pointer' : ''} ${noPadding ? '' : 'p-5 sm:p-6'} ${className}`}
     >
       <div className="flex-1 min-w-0 flex flex-col">
         {(title || action || Icon || badge || allowBlur) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-3.5 sm:mb-4 pb-2.5 sm:pb-3 border-b border-subtle/80 shrink-0">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 shrink-0">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 w-full sm:w-auto">
               {Icon && (
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-accent/10 dark:bg-accent/15 border border-accent/20 flex items-center justify-center text-accent shrink-0 shadow-xs transition-transform duration-200 group-hover:scale-105">
+                <div className="w-10 h-10 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
                   {title && (
-                    <h3 className="text-sm font-bold text-primary tracking-tight leading-snug truncate">
+                    <h3 className="text-lg font-bold text-primary leading-tight">
                       {title}
                     </h3>
                   )}
                   {badge && <span className="shrink-0">{badge}</span>}
                 </div>
-                {subtitle && <p className="text-xs text-secondary mt-0.5 truncate">{subtitle}</p>}
+                {subtitle && <p className="text-sm text-muted mt-0.5 truncate">{subtitle}</p>}
               </div>
             </div>
             {(action || allowBlur) && (
@@ -80,7 +80,7 @@ export const Card = ({
                   <button
                     type="button"
                     onClick={handleToggleBlur}
-                    className={`p-1.5 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
+                    className={`w-8 h-8 rounded-full border transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
                       isBlurred
                         ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
                         : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
