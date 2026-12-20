@@ -66,6 +66,9 @@
   --tone-indigo-fg: #3529A8;
   --tone-coral-bg: #FFE9DE;
   --tone-coral-fg: #8A3414;
+  --tile-ink-bg: #1D1A2E;
+  --tile-ink-fg: #FFFFFF;
+  --tile-ink-muted: #C7C2DD;
 
   /* Geometry & Shadows */
   --radius-sm: 10px;
@@ -124,6 +127,9 @@
   --tone-indigo-fg: #C9C2FB;
   --tone-coral-bg: rgba(240, 140, 100, 0.16);
   --tone-coral-fg: #F7B898;
+  --tile-ink-bg: #2A2545;
+  --tile-ink-fg: #F4F2FB;
+  --tile-ink-muted: #C7C2DD;
 
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
