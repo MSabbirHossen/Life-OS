@@ -275,7 +275,35 @@ export const ar = {
     totalIncome: 'كل الدخل',
     totalExpenses: 'كل المصروفات',
     allRecorded: 'كل ما سُجّل',
+  },  journal: {
+    title: 'اليوميات',
+    guided: 'تأمل موجّه',
+    newEntry: 'تدوينة جديدة',
+    prompt: 'سؤال اليوم',
+    answer: 'أجب عنه',
+    another: 'سؤال آخر',
+    today: 'اليوم',
+    written: 'تمت الكتابة',
+    notYet: 'لم تكتب شيئاً بعد',
+    writtenHint: 'يمكنك تعديلها في الأسفل.',
+    write: 'اكتب',
+    streak: 'سلسلة الكتابة',
+    streakHint: 'أيام متتالية فيها تدوينة',
+    entries: 'التدوينات',
+    thisMonth: '{n} هذا الشهر',
+    mood: 'المزاج المعتاد',
+    moodHint: 'في آخر 30 تدوينة',
+    noMood: 'اختر مزاجك عند الكتابة لترى هذا.',
+    moods: {
+      Happy: 'سعيد',
+      Productive: 'منتج',
+      Calm: 'هادئ',
+      Tired: 'متعب',
+      Frustrated: 'محبط',
+      Reflective: 'متأمل',
+    },
   },
+
 
 
 

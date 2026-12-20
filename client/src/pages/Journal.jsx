@@ -2,7 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -23,12 +25,8 @@ import {
   Trash2,
   Edit2,
   Tag,
-  Smile,
-  CheckCircle2,
   Calendar,
-  AlertTriangle,
   Heart,
-  Lightbulb,
 } from 'lucide-react';
 
 const MOOD_OPTIONS = [
@@ -41,7 +39,8 @@ const MOOD_OPTIONS = [
 ];
 
 export const Journal = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -228,65 +227,122 @@ export const Journal = ({ selectedDate }) => {
     }
   };
 
+  // Numbers for the top tiles.
+  const activeDate = selectedDate || getFormattedDate();
+  const isToday = activeDate === getFormattedDate();
+  const entryDates = new Set(entries.map((e) => e.date));
+  const writtenToday = entryDates.has(activeDate);
+  const entriesThisMonth = entries.filter((e) => (e.date || '').slice(0, 7) === activeDate.slice(0, 7)).length;
+
+  // Days in a row with an entry, ending on the selected day (or the day
+  // before, so the streak still shows before tonight's entry).
+  const writingStreak = (() => {
+    const day = new Date(`${activeDate}T12:00:00`);
+    const key = (d) => getFormattedDate(d);
+    if (!entryDates.has(key(day))) day.setDate(day.getDate() - 1);
+    let n = 0;
+    while (entryDates.has(key(day))) {
+      n += 1;
+      day.setDate(day.getDate() - 1);
+    }
+    return n;
+  })();
+
+  const topMood = (() => {
+    const counts = {};
+    [...entries]
+      .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 30)
+      .forEach((e) => (e.moods || []).forEach((m) => {
+        const label = typeof m === 'string' ? m : m?.label;
+        if (label) counts[label] = (counts[label] || 0) + 1;
+      }));
+    const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (!best) return null;
+    return MOOD_OPTIONS.find((o) => o.label === best[0]) || { label: best[0], emoji: '📝' };
+  })();
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('categories.mindfulness', 'Daily Reflection')}
-        title={t('reflection.title', 'Journal & Reflection')}
-        description={t('reflection.subtitle', 'Mindful evening reviews, gratitude logging, and cognitive reflections.')}
-        action={
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Sparkles}
-              onClick={() => setIsGuidedModalOpen(true)}
-            >
-              {t('reflection.guidedReflection', 'Guided Self-Reflection')}
-            </Button>
-            <Button variant="gradient" size="md" icon={Plus} onClick={openCreateModal}>
-              {t('reflection.newEntry', 'New Journal Entry')}
-            </Button>
-          </div>
+      <BentoHeader
+        title={t('journal.title', 'Journal')}
+        subtitle={formatLongDate(activeDate, language)}
+        actions={
+          <>
+            <button type="button" onClick={() => setIsGuidedModalOpen(true)} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              {t('journal.guided', 'Guided reflection')}
+            </button>
+            <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('journal.newEntry', 'New entry')}
+            </button>
+          </>
         }
       />
 
       {loadError && <LoadErrorNotice onRetry={() => fetchEntries()} />}
 
-      {/* Guided Reflection Hero Card */}
-      {prompt && (
-        <div className="relative overflow-hidden p-4 sm:p-6 lg:p-7 rounded-3xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent border border-indigo-500/20 card-shadow">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Badge variant="purple" size="xs" dot>
-                  {t('reflection.guidedPromptOfTheDay')}
-                </Badge>
-                <span className="text-[11px] font-bold text-secondary uppercase tracking-wider">
-                  {t('reflection.category')}: {prompt.category}
-                </span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-primary tracking-tight">
-                "{prompt.question}"
-              </h3>
-            </div>
-            <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-              <Button
-                variant="secondary"
-                size="sm"
-                icon={RefreshCw}
-                loading={loadingPrompt}
-                onClick={fetchPrompt}
-              >
-                {t('reflection.newPrompt')}
-              </Button>
-              <Button variant="primary" size="sm" icon={Plus} onClick={openCreateModal}>
-                {t('reflection.answerNow')}
-              </Button>
-            </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Prompt of the day */}
+        <Tile tone="indigo" title={t('journal.prompt', 'Today’s prompt')} className="sm:col-span-2 lg:row-span-2">
+          {prompt?.category && <Meta className="font-semibold">{prompt.category}</Meta>}
+          <p className="font-heading text-2xl sm:text-[1.75rem] font-bold leading-snug tracking-tight text-wrap-balance">
+            “{prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
+          </p>
+          <div className="flex flex-wrap gap-2 mt-auto">
+            <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary}`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('journal.answer', 'Answer it')}
+            </button>
+            <button type="button" onClick={fetchPrompt} disabled={loadingPrompt} className={`${pill.base} ${pill.surface} disabled:opacity-60`}>
+              <RefreshCw className={`w-4 h-4 ${loadingPrompt ? 'animate-spin' : ''}`} aria-hidden="true" />
+              {t('journal.another', 'Another prompt')}
+            </button>
           </div>
-        </div>
-      )}
+        </Tile>
+
+        {/* Written today? */}
+        <Tile tone={writtenToday ? 'teal' : 'plain'} title={isToday ? t('journal.today', 'Today') : formatLongDate(activeDate, language, { day: 'numeric', month: 'short' })}>
+          <p className="font-heading text-xl font-bold leading-snug">
+            {writtenToday ? t('journal.written', 'Entry written') : t('journal.notYet', 'Nothing written yet')}
+          </p>
+          {writtenToday ? (
+            <Meta className="mt-auto">{t('journal.writtenHint', 'You can edit it below.')}</Meta>
+          ) : (
+            <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('journal.write', 'Write')}
+            </button>
+          )}
+        </Tile>
+
+        {/* Writing streak */}
+        <Tile tone="coral" title={t('journal.streak', 'Writing streak')}>
+          <Big>{t('today.days', '{n} days').replace('{n}', num(writingStreak))}</Big>
+          <Meta className="mt-auto">{t('journal.streakHint', 'Days in a row with an entry')}</Meta>
+        </Tile>
+
+        {/* Entries */}
+        <Tile title={t('journal.entries', 'Entries')}>
+          <Big>{num(entries.length)}</Big>
+          <Meta className="mt-auto text-muted">{t('journal.thisMonth', '{n} this month').replace('{n}', num(entriesThisMonth))}</Meta>
+        </Tile>
+
+        {/* Most common mood */}
+        <Tile title={t('journal.mood', 'Usual mood')}>
+          {topMood ? (
+            <>
+              <span className="text-[2.5rem] leading-none" aria-hidden="true">{topMood.emoji}</span>
+              <Meta className="mt-auto text-muted">
+                {t(`journal.moods.${topMood.label}`, topMood.label)} · {t('journal.moodHint', 'in your last 30 entries')}
+              </Meta>
+            </>
+          ) : (
+            <Meta className="mt-auto text-muted">{t('journal.noMood', 'Pick moods when you write to see this.')}</Meta>
+          )}
+        </Tile>
+      </div>
 
       {/* Entries Section */}
       <div className="space-y-4">

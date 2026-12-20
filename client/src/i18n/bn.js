@@ -275,7 +275,35 @@ export const bn = {
     totalIncome: 'মোট আয়',
     totalExpenses: 'মোট খরচ',
     allRecorded: 'সব লেখা হিসাব',
+  },  journal: {
+    title: 'জার্নাল',
+    guided: 'নির্দেশিত চিন্তা',
+    newEntry: 'নতুন লেখা',
+    prompt: 'আজকের প্রশ্ন',
+    answer: 'উত্তর দিন',
+    another: 'আরেকটি প্রশ্ন',
+    today: 'আজ',
+    written: 'লেখা হয়েছে',
+    notYet: 'এখনও কিছু লেখা হয়নি',
+    writtenHint: 'নিচে সম্পাদনা করতে পারেন।',
+    write: 'লিখুন',
+    streak: 'লেখার ধারাবাহিকতা',
+    streakHint: 'টানা যত দিন লিখেছেন',
+    entries: 'লেখা',
+    thisMonth: 'এই মাসে {n}টি',
+    mood: 'সাধারণ মেজাজ',
+    moodHint: 'শেষ ৩০টি লেখায়',
+    noMood: 'এটি দেখতে লেখার সময় মেজাজ বেছে নিন।',
+    moods: {
+      Happy: 'খুশি',
+      Productive: 'কর্মঠ',
+      Calm: 'শান্ত',
+      Tired: 'ক্লান্ত',
+      Frustrated: 'বিরক্ত',
+      Reflective: 'চিন্তাশীল',
+    },
   },
+
 
 
 

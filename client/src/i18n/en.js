@@ -275,7 +275,35 @@ export const en = {
     totalIncome: 'All income',
     totalExpenses: 'All expenses',
     allRecorded: 'Everything recorded',
+  },  journal: {
+    title: 'Journal',
+    guided: 'Guided reflection',
+    newEntry: 'New entry',
+    prompt: 'Today’s prompt',
+    answer: 'Answer it',
+    another: 'Another prompt',
+    today: 'Today',
+    written: 'Entry written',
+    notYet: 'Nothing written yet',
+    writtenHint: 'You can edit it below.',
+    write: 'Write',
+    streak: 'Writing streak',
+    streakHint: 'Days in a row with an entry',
+    entries: 'Entries',
+    thisMonth: '{n} this month',
+    mood: 'Usual mood',
+    moodHint: 'in your last 30 entries',
+    noMood: 'Pick moods when you write to see this.',
+    moods: {
+      Happy: 'Happy',
+      Productive: 'Productive',
+      Calm: 'Calm',
+      Tired: 'Tired',
+      Frustrated: 'Frustrated',
+      Reflective: 'Reflective',
+    },
   },
+
 
 
 
