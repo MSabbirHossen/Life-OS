@@ -25,7 +25,7 @@ export const LoadingScreen = ({
   return (
     <div className={`${containerClasses} ${className}`} role="status" aria-live="polite">
 
-      <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
+      <div className="loader-reveal relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
         {/* Animated Brand Logo with Loading Halo & Pulse */}
         <div className="mb-6 relative">
           <Logo size={size} loading={true} animated={true} />

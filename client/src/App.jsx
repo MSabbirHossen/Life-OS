@@ -65,7 +65,7 @@ const prefetchPages = () => {
 
 // Placeholder shown inside the layout while a page's code is still loading.
 const PageFallback = () => (
-  <div className="space-y-5 py-2" aria-busy="true" aria-live="polite">
+  <div className="loader-reveal space-y-5 py-2" aria-busy="true" aria-live="polite">
     <span className="sr-only">Loading…</span>
     <div className="h-10 w-64 max-w-full rounded-2xl bg-subtle animate-pulse" />
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -75,6 +75,18 @@ const PageFallback = () => (
     </div>
   </div>
 );
+
+// Wraps the current page. It decides once, when the page first mounts,
+// whether to play the fade-in: a page that arrived through a morph is already
+// animated by the view transition, so fading it again would make it blink.
+const PageFrame = ({ path }) => {
+  const [arrivedByMorph] = useState(() => document.documentElement.classList.contains('morphing'));
+  return (
+    <div className={arrivedByMorph ? 'page-enter page-enter--morphed' : 'page-enter'} data-path={path}>
+      <Outlet />
+    </div>
+  );
+};
 
 // One layout for every app screen. It stays mounted while the user moves
 // between tabs: only the page inside it changes, with a short fade-in.
@@ -112,9 +124,7 @@ const AppLayout = ({ selectedDate, setSelectedDate }) => {
         {!user && <GuestBanner />}
         <PageToolbar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
         <Suspense fallback={<PageFallback />}>
-          <div key={pathname} className="page-enter" data-path={pathname}>
-            <Outlet />
-          </div>
+          <PageFrame key={pathname} path={pathname} />
         </Suspense>
       </main>
       <MobileTabBar onOpenLog={openLog} />

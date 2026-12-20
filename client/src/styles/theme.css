@@ -971,8 +971,10 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   animation: none;
 }
 
-/* The view transition animates the page itself, so skip the plain fade. */
-.morphing .page-enter {
+/* The view transition animates the page itself, so skip the plain fade,
+   both during the morph and after it ends. */
+.morphing .page-enter,
+.page-enter--morphed {
   animation: none;
 }
 
@@ -1043,5 +1045,26 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Loaders stay invisible for their first moments: a quick load shows
+   nothing at all instead of flashing a spinner, a slow one fades it in. */
+@keyframes loaderReveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loader-reveal {
+  animation: loaderReveal 0.2s ease-out 0.35s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-reveal {
+    animation-duration: 0.01s;
   }
 }
