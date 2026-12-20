@@ -36,3 +36,17 @@ export const formatDuration = (mins, lang) => {
   const rest = (m % 60).toLocaleString(lang, { minimumIntegerDigits: 2 });
   return `${h.toLocaleString(lang)}h ${rest}m`;
 };
+
+// Money in the reader's language, e.g. "৳1,250" or "$1,250.50".
+export const formatMoney = (amount, currency, lang, digits = 2) => {
+  try {
+    return new Intl.NumberFormat(lang, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: digits,
+    }).format(Number(amount) || 0);
+  } catch {
+    return `${(Number(amount) || 0).toFixed(digits)} ${currency}`;
+  }
+};

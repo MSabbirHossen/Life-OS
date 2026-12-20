@@ -258,7 +258,25 @@ export const ar = {
     glasses: '{n} أكواب',
     removeGlass: 'أزل كوباً',
     addGlass: 'كوب',
+  },  money: {
+    title: 'المال',
+    subtitle: 'كل المبالغ بـ {c}',
+    transfer: 'تحويل',
+    income: 'دخل',
+    expense: 'مصروف',
+    net: 'صافي الرصيد',
+    spentShare: 'نسبة المصروف من الدخل',
+    spentOfIncome: 'أنفقت {p}% مما دخل.',
+    noIncome: 'أضف دخلاً لترى كم تدّخر.',
+    accounts: 'الحسابات',
+    currencies: 'العملات',
+    dayOf: 'في {date}',
+    monthHint: 'المصروف حتى الآن هذا الشهر',
+    totalIncome: 'كل الدخل',
+    totalExpenses: 'كل المصروفات',
+    allRecorded: 'كل ما سُجّل',
   },
+
 
 
 

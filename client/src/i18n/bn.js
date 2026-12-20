@@ -258,7 +258,25 @@ export const bn = {
     glasses: '{n} গ্লাস',
     removeGlass: 'এক গ্লাস কমান',
     addGlass: 'গ্লাস',
+  },  money: {
+    title: 'টাকা',
+    subtitle: 'সব হিসাব {c}-এ দেখানো',
+    transfer: 'স্থানান্তর',
+    income: 'আয়',
+    expense: 'খরচ',
+    net: 'নিট ব্যালান্স',
+    spentShare: 'আয়ের কত অংশ খরচ',
+    spentOfIncome: 'আয়ের {p}% খরচ করেছেন।',
+    noIncome: 'কত জমছে দেখতে আয় যোগ করুন।',
+    accounts: 'অ্যাকাউন্ট',
+    currencies: 'মুদ্রা',
+    dayOf: '{date} তারিখে',
+    monthHint: 'এই মাসে এ পর্যন্ত খরচ',
+    totalIncome: 'মোট আয়',
+    totalExpenses: 'মোট খরচ',
+    allRecorded: 'সব লেখা হিসাব',
   },
+
 
 
 

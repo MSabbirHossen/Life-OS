@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber, formatMoney } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -20,8 +21,6 @@ import {
   Plus,
   Trash2,
   Edit2,
-  TrendingUp,
-  TrendingDown,
   ArrowUpRight,
   ArrowRightLeft,
   CreditCard,
@@ -249,7 +248,8 @@ const CurrencySelectorInput = ({
 
 export const FinanceTracker = ({ selectedDate }) => {
   const { user } = useAuth();
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const defaultCurrency = (user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
   const [customCurrencies, setCustomCurrencies] = useState([]);
   const availableCurrencies = Array.from(new Set([defaultCurrency, ...POPULAR_CURRENCIES, ...customCurrencies]));
@@ -690,90 +690,100 @@ export const FinanceTracker = ({ selectedDate }) => {
     activeCurrencies.unshift(defaultCurrency);
   }
 
+  // Numbers for the top tiles (the selected currency only).
+  const activeDate = selectedDate || getFormattedDate();
+  const money = (n) => formatMoney(n, displayCurrency, language);
+  const totalIncome = summary.totalIncome || 0;
+  const totalExpenses = summary.totalExpenses || 0;
+  const accountCount = Object.keys(summary.methodBalances || {}).length;
+  const expensesIn = (match) =>
+    transactions
+      .filter((tx) => tx.type === 'expense' && (tx.currency || displayCurrency) === displayCurrency && match(tx.date || ''))
+      .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+  const spentToday = expensesIn((d) => d === activeDate);
+  const spentMonth = expensesIn((d) => d.slice(0, 7) === activeDate.slice(0, 7));
+  const blurProps = (id) => ({
+    blurred: isCardBlurred(id),
+    onToggleBlur: () => toggleCardBlur(id),
+    blurLabel: isCardBlurred(id) ? t('today.show', 'Show') : t('today.hide', 'Hide'),
+  });
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('nav.finance', 'Wealth & Budgeting')}
-        title={t('finance.title', 'Personal Finance & Wealth')}
-        description={`${t('finance.subtitle', 'Track income streams, categorize daily expenses, and analyze cash flow.')} (${defaultCurrency})`}
-        action={
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <Button
-              variant={isPageBlurred ? 'primary' : 'outline'}
-              size="md"
-              icon={isPageBlurred ? EyeOff : Eye}
+      <BentoHeader
+        title={t('money.title', 'Money')}
+        subtitle={t('money.subtitle', 'Everything shown in {c}').replace('{c}', displayCurrency)}
+        actions={
+          <>
+            <button
+              type="button"
               onClick={togglePageBlur}
-              className={`transition-all duration-200 cursor-pointer ${
-                isPageBlurred
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-xs'
-                  : 'hover:border-theme-strong'
-              }`}
-              title={isPageBlurred ? 'Unblur all content on page' : 'Blur all content on page for privacy'}
+              aria-pressed={isPageBlurred}
+              className={`${pill.base} rounded-full ${isPageBlurred ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : pill.surface}`}
             >
-              {isPageBlurred ? 'Unblur Page' : 'Blur Page'}
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              icon={ArrowRightLeft}
-              onClick={() => openTransferModal()}
-            >
-              Transfer Funds
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              icon={ArrowUpRight}
-              onClick={() => openTransactionModal('income')}
-            >
-              + {t('finance.income', 'Income')}
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
-              onClick={() => openTransactionModal('expense')}
-            >
-              {t('finance.addTransaction', 'Log Expense')}
-            </Button>
-          </div>
+              {isPageBlurred ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
+              {isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}
+            </button>
+            <button type="button" onClick={() => openTransferModal()} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
+              {t('money.transfer', 'Transfer')}
+            </button>
+            <button type="button" onClick={() => openTransactionModal('income')} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+              {t('money.income', 'Income')}
+            </button>
+            <button type="button" onClick={() => openTransactionModal('expense')} className={`${pill.base} ${pill.primary} rounded-full`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('money.expense', 'Expense')}
+            </button>
+          </>
         }
       />
 
       {loadError && <LoadErrorNotice onRetry={() => fetchFinanceData(false)} />}
 
-      {/* Top Summary Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <StatCard
-          title="Net Wealth Balance"
-          value={`${(summary.netSavings || 0).toFixed(2)} ${displayCurrency}`}
-          subtitle="All currency vaults combined"
-          icon={Wallet}
-          color="indigo"
-          allowBlur={true}
-          isBlurred={isCardBlurred('netWealth')}
-          onToggleBlur={() => toggleCardBlur('netWealth')}
-        />
-        <StatCard
-          title="Total Income"
-          value={`${(summary.totalIncome || 0).toFixed(2)} ${displayCurrency}`}
-          subtitle="All recorded earnings"
-          icon={TrendingUp}
-          color="emerald"
-          allowBlur={true}
-          isBlurred={isCardBlurred('totalIncome')}
-          onToggleBlur={() => toggleCardBlur('totalIncome')}
-        />
-        <StatCard
-          title="Total Expenses"
-          value={`${(summary.totalExpenses || 0).toFixed(2)} ${displayCurrency}`}
-          subtitle="All recorded outflows"
-          icon={TrendingDown}
-          color="rose"
-          allowBlur={true}
-          isBlurred={isCardBlurred('totalExpenses')}
-          onToggleBlur={() => toggleCardBlur('totalExpenses')}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Net balance */}
+        <Tile tone="ink" title={t('money.net', 'Net balance')} className="sm:col-span-2 lg:row-span-2" {...blurProps('netWealth')}>
+          <Big className="text-[3rem] break-all">{money(summary.netSavings)}</Big>
+          {totalIncome > 0 ? (
+            <>
+              <Bar value={totalExpenses / totalIncome} color={totalExpenses > totalIncome ? '#F2876F' : '#3DBFA8'} height={12} label={t('money.spentShare', 'Share of income spent')} />
+              <Meta className="text-[var(--tile-ink-muted)]">
+                {t('money.spentOfIncome', 'You have spent {p}% of what came in.').replace('{p}', num(Math.round((totalExpenses / totalIncome) * 100)))}
+              </Meta>
+            </>
+          ) : (
+            <Meta className="text-[var(--tile-ink-muted)]">{t('money.noIncome', 'Add income to see how much you keep.')}</Meta>
+          )}
+          <dl className="grid grid-cols-2 gap-3 mt-auto">
+            <div className="rounded-[18px] bg-white/[.07] p-3.5">
+              <dt className="text-[13px] text-[var(--tile-ink-muted)]">{t('money.accounts', 'Accounts')}</dt>
+              <dd className="font-heading text-2xl font-extrabold">{num(accountCount)}</dd>
+            </div>
+            <div className="rounded-[18px] bg-white/[.07] p-3.5">
+              <dt className="text-[13px] text-[var(--tile-ink-muted)]">{t('money.currencies', 'Currencies')}</dt>
+              <dd className="font-heading text-2xl font-extrabold">{num(activeCurrencies.length)}</dd>
+            </div>
+          </dl>
+        </Tile>
+
+        <Tile tone="coral" title={t('today.spentToday', 'Spent today')} {...blurProps('spentToday')}>
+          <Big className="break-all">{money(spentToday)}</Big>
+          <Meta className="mt-auto">{t('money.dayOf', 'On {date}').replace('{date}', formatLongDate(activeDate, language, { day: 'numeric', month: 'short' }))}</Meta>
+        </Tile>
+        <Tile title={t('today.thisMonth', 'This month')} {...blurProps('spentMonth')}>
+          <Big className="break-all">{money(spentMonth)}</Big>
+          <Meta className="mt-auto text-muted">{t('money.monthHint', 'Spent so far this month')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('money.totalIncome', 'All income')} {...blurProps('totalIncome')}>
+          <Big className="break-all">{money(totalIncome)}</Big>
+          <Meta className="mt-auto">{t('money.allRecorded', 'Everything recorded')}</Meta>
+        </Tile>
+        <Tile tone="indigo" title={t('money.totalExpenses', 'All expenses')} {...blurProps('totalExpenses')}>
+          <Big className="break-all">{money(totalExpenses)}</Big>
+          <Meta className="mt-auto">{t('money.allRecorded', 'Everything recorded')}</Meta>
+        </Tile>
       </div>
 
       {/* 2-Column Side-by-Side: Multi-Currency Holdings & Payment Methods */}

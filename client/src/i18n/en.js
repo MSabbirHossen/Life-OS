@@ -258,7 +258,25 @@ export const en = {
     glasses: '{n} glasses',
     removeGlass: 'Remove a glass',
     addGlass: 'Glass',
+  },  money: {
+    title: 'Money',
+    subtitle: 'Everything shown in {c}',
+    transfer: 'Transfer',
+    income: 'Income',
+    expense: 'Expense',
+    net: 'Net balance',
+    spentShare: 'Share of income spent',
+    spentOfIncome: 'You have spent {p}% of what came in.',
+    noIncome: 'Add income to see how much you keep.',
+    accounts: 'Accounts',
+    currencies: 'Currencies',
+    dayOf: 'On {date}',
+    monthHint: 'Spent so far this month',
+    totalIncome: 'All income',
+    totalExpenses: 'All expenses',
+    allRecorded: 'Everything recorded',
   },
+
 
 
 
