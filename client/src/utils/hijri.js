@@ -1,18 +1,32 @@
 // Date helpers that follow the reader's language.
 
+// Hijri month names, Muharram first. Android's WebView has no Islamic calendar
+// names for English or Bangla and prints the Gregorian ones ("July" for Rajab).
+const HIJRI_MONTHS = {
+  en: ['Muharram', 'Safar', 'Rabiʻ I', 'Rabiʻ II', 'Jumada I', 'Jumada II', 'Rajab', 'Shaʻban', 'Ramadan', 'Shawwal', 'Dhuʻl-Qiʻdah', 'Dhuʻl-Hijjah'],
+  bn: ['মুহররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জমাদিউল আউয়াল', 'জমাদিউস সানি', 'রজব', 'শা‘বান', 'রমজান', 'শাওয়াল', 'জ্বিলকদ', 'জ্বিলহজ্জ'],
+  ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
+};
+
 // Hijri date (Umm al-Qura) without the era, or '' where the browser lacks the
 // Islamic calendar.
 export const formatHijri = (dateStr, lang) => {
   try {
     const [y, m, d] = dateStr.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    // The month number is right everywhere; only the names are unreliable.
+    const monthNumber = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { month: 'numeric' })
+      .formatToParts(date)
+      .find((p) => p.type === 'month').value;
+    const monthName = HIJRI_MONTHS[lang]?.[Number(monthNumber) - 1];
     return new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
     })
-      .formatToParts(new Date(y, m - 1, d))
+      .formatToParts(date)
       .filter((p) => p.type !== 'era')
-      .map((p) => p.value)
+      .map((p) => (p.type === 'month' && monthName ? monthName : p.value))
       .join('')
       .replace(/[\s,،]+$/, '')
       .trim();
