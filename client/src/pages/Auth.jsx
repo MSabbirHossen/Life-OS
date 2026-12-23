@@ -9,6 +9,8 @@ import { Logo } from '../components/Logo';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { isNativeApp, hasNativeLayout } from '../utils/platform';
+import { getGoogleIdToken, googleErrorMessage } from '../utils/nativeGoogle';
+import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 
 // Official Google 'G' Logo SVG
 const GoogleIcon = () => (
@@ -108,10 +110,10 @@ export const Auth = () => {
   const tokenClientRef = useRef(null);
   const isGoogleIdInitializedRef = useRef(false);
 
-  // Google's web sign-in cannot run inside the Android WebView (embedded
-  // browsers are blocked by Google), so the app offers email and password only.
-  const showGoogleSignIn = !isNativeApp;
-  const googleClientId = showGoogleSignIn ? import.meta.env.VITE_GOOGLE_CLIENT_ID : undefined;
+  // Google blocks its web sign-in inside the Android WebView, so the app opens
+  // the phone's own account picker instead. Both use the web client ID.
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const showGoogleSignIn = !isNativeApp || Boolean(googleClientId);
 
   // Real-time password strength calculation
   const pwdStrength = useMemo(() => evaluatePasswordStrength(password), [password]);
@@ -157,7 +159,7 @@ export const Auth = () => {
 
   // Initialize Google Identity Services & OAuth2 Token Client
   useEffect(() => {
-    if (!googleClientId) return;
+    if (!googleClientId || isNativeApp) return;
 
     const setupGoogle = () => {
       // 1. Initialize OAuth2 Token Client (opens Google account chooser popup on button click)
@@ -254,11 +256,32 @@ export const Auth = () => {
     }
   }, [googleClientId, isLogin, effectiveTheme]);
 
+  // Android app: get an ID token from the phone's account picker
+  const handleNativeGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    try {
+      const credential = await getGoogleIdToken(GoogleSignIn, googleClientId);
+      if (credential) await handleGoogleCredentialResponse({ credential });
+    } catch (err) {
+      console.error('[Google native sign-in]:', err?.code, err?.message);
+      const msg = t(...googleErrorMessage(err));
+      setError(msg);
+      showErrorToast(msg, 'Authentication Failed');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   // Google button click handler (uses OAuth2 token client popup)
   const handleGoogleClick = () => {
     setError('');
     if (!googleClientId) {
       setError('Google Sign-In is not currently available. Please sign in with email.');
+      return;
+    }
+
+    if (isNativeApp) {
+      handleNativeGoogleSignIn();
       return;
     }
 
