@@ -13,6 +13,7 @@ import { WaterLog } from '../models/WaterLog.js';
 import { QuranLog } from '../models/QuranLog.js';
 import { AdhkarLog } from '../models/AdhkarLog.js';
 import { HadithLog } from '../models/HadithLog.js';
+import { convertCurrency } from '../utils/currency.js';
 
 // Helper: calculate absolute integer calendar day difference using UTC to avoid DST/timezone jitter
 const parseYMD = (str) => {
@@ -125,18 +126,20 @@ export const getDashboardSummary = async (req, res) => {
     });
     const salahCompletedCount = salahLogs.filter((s) => s.status && s.status !== 'missed' && s.status !== 'pending').length;
 
-    // Finance calculation
+    // Finance calculation, in the user's own currency
+    const userCurrency = (req.user.currency || 'USD').toUpperCase();
+    const toUserCurrency = (t) => convertCurrency(t.amount, t.currency || userCurrency, userCurrency);
     const expensesToday = transactionsToday
       .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     const expensesMonth = transactionsMonth
       .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     const incomeToday = transactionsToday
       .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     // Habit completion count
     const habitsCompletedToday = habitLogs.filter((h) => h.completed).length;
