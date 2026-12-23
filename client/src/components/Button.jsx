@@ -7,6 +7,7 @@ export const Button = ({
   size = 'md',
   onClick,
   type = 'button',
+  form,
   disabled = false,
   loading = false,
   className = '',
@@ -36,6 +37,7 @@ export const Button = ({
   return (
     <button
       type={type}
+      form={form}
       onClick={onClick}
       disabled={disabled || loading}
       className={`${baseStyles} ${variants[variant] || variants.primary} ${sizes[size] || sizes.md} ${className}`}

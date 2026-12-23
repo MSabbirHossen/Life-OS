@@ -547,11 +547,11 @@ export const StudyTracker = ({ selectedDate }) => {
 
       {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile tone="indigo" title={t('growth.studiedToday', 'Studied today')} className="sm:col-span-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="indigo" title={t('growth.studiedToday', 'Studied today')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big className="text-[3rem]">{formatDuration(totalMinutes, language)}</Big>
-            <Meta className="pb-1">{t('growth.sessions', '{n} sessions').replace('{n}', num(sessions.length))}</Meta>
+            <Meta className="pb-1">{t(sessions.length === 1 ? 'growth.sessionOne' : 'growth.sessions', '{n} sessions').replace('{n}', num(sessions.length))}</Meta>
           </div>
           <Meta>{t('growth.studyHint', 'Log each sitting to see where your hours go.')}</Meta>
         </Tile>
@@ -573,13 +573,13 @@ export const StudyTracker = ({ selectedDate }) => {
         icon={ListTodo}
         action={
           <Button variant="outline" size="xs" icon={Plus} onClick={openCreateTopicModal} className="text-xs font-bold">
-            Add Chapter / Topic
+            Add
           </Button>
         }
       >
         {topics.length === 0 ? (
           <div className="p-3.5 sm:p-4 text-center text-xs text-secondary bg-subtle/50 rounded-2xl border border-dashed border-theme mt-1">
-            No chapter topics planned yet. Click "Add Chapter / Topic" to organize your curriculum and eliminate backlogs.
+            No topics planned yet. Tap "Add" to plan what you want to study.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 mt-2">
@@ -606,7 +606,7 @@ export const StudyTracker = ({ selectedDate }) => {
                         {top.subject}
                       </Badge>
                       <Badge variant={statusColors[top.status] || 'neutral'} size="xs" dot>
-                        {top.status.replace('_', ' ')}
+                        {{ backlog: 'To do', in_progress: 'In progress', completed: 'Done' }[top.status] || top.status}
                       </Badge>
                     </div>
 
@@ -616,14 +616,14 @@ export const StudyTracker = ({ selectedDate }) => {
                     {/* Chapter Counter & Steppers */}
                     <div className="p-2.5 rounded-2xl bg-subtle space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-secondary">Chapters Progress:</span>
+                        <span className="text-secondary">Chapters</span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-primary">
                             {compCh} / {totalCh}
                           </span>
                           <span className={`text-xs px-1.5 py-0.5 rounded font-bold ${remainingCh === 0
-                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400'
+                            : 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
                             }`}>
                             {remainingCh === 0 ? 'Completed' : `${remainingCh} left`}
                           </span>
@@ -639,26 +639,25 @@ export const StudyTracker = ({ selectedDate }) => {
                       </div>
 
                       {/* Quick Chapter Stepper Buttons */}
-                      <div className="flex items-center justify-between gap-1.5 flex-wrap pt-1">
-                        <span className="text-[13px] text-secondary font-medium">Quick Stepper:</span>
-                        <div className="flex items-center gap-1.5">
+                      <div className="pt-1">
+                        <div className="grid grid-cols-2 gap-2">
                           <button
                             type="button"
                             disabled={compCh <= 0}
                             onClick={() => handleDeltaChapter(top._id, -1)}
-                            className="px-2 py-1 rounded-xl bg-subtle hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
+                            className="justify-center px-2 py-1 rounded-xl bg-surface hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
                             title="Decrement completed chapters"
                           >
-                            <Minus className="w-3 h-3" /> 1 Ch
+                            <Minus className="w-3 h-3" /> 1 chapter
                           </button>
                           <button
                             type="button"
                             disabled={compCh >= totalCh}
                             onClick={() => handleDeltaChapter(top._id, 1)}
-                            className="px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
+                            className="justify-center px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
                             title="Increment completed chapters"
                           >
-                            <Plus className="w-3 h-3" /> 1 Ch
+                            <Plus className="w-3 h-3" /> 1 chapter
                           </button>
                         </div>
                       </div>
@@ -699,26 +698,26 @@ export const StudyTracker = ({ selectedDate }) => {
                     <div className="flex items-center gap-1 bg-subtle p-0.5 rounded-2xl /40">
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'backlog')}
-                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'backlog'
-                          ? 'bg-amber-500 text-white shadow-sm'
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'backlog'
+                          ? 'bg-amber-600 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
-                        Backlog
+                        To do
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'in_progress')}
-                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'in_progress'
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'in_progress'
                           ? 'bg-indigo-600 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
-                        In Progress
+                        In progress
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'completed')}
-                        className={`px-2 py-0.5 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'completed'
-                          ? 'bg-emerald-500 text-white shadow-sm'
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'completed'
+                          ? 'bg-emerald-600 text-white shadow-sm'
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
@@ -728,18 +727,22 @@ export const StudyTracker = ({ selectedDate }) => {
 
                     <div className="flex items-center gap-1">
                       <button
+                        type="button"
                         onClick={() => handleEditTopic(top)}
-                        className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="icon-btn"
                         title="Edit Topic"
+                        aria-label="Edit Topic"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteTopic(top._id)}
-                        className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 cursor-pointer"
+                        className="icon-btn icon-btn-danger"
                         title="Delete Topic"
+                        aria-label="Delete Topic"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -754,7 +757,7 @@ export const StudyTracker = ({ selectedDate }) => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-primary tracking-tight">Today's Study Sessions</h2>
-          <span className="text-xs font-semibold text-secondary">{sessions.length} sessions</span>
+          <span className="text-xs font-semibold text-secondary">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>
         </div>
 
         {loading ? (
@@ -773,21 +776,33 @@ export const StudyTracker = ({ selectedDate }) => {
               <Card
                 key={sess._id}
                 hover
+                bottomMeta={
+                  sess.startTime && sess.endTime && (
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
+                      <Clock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
+                      {sess.startTime} – {sess.endTime}
+                    </span>
+                  )
+                }
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => handleEditSession(sess)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
+                      className="icon-btn"
                       title="Edit Session"
+                      aria-label="Edit Session"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteSession(sess._id)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title="Delete Session"
+                      aria-label="Delete Session"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -801,11 +816,6 @@ export const StudyTracker = ({ selectedDate }) => {
                       <span className="text-xs font-extrabold text-accent block">
                         {Math.floor(sess.durationMinutes / 60)}h {sess.durationMinutes % 60}m
                       </span>
-                      {sess.startTime && sess.endTime && (
-                        <span className="text-xs text-secondary font-medium block">
-                          {sess.startTime} - {sess.endTime}
-                        </span>
-                      )}
                     </div>
                   </div>
 
@@ -866,7 +876,7 @@ export const StudyTracker = ({ selectedDate }) => {
         isOpen={isSessionModalOpen}
         onClose={() => setIsSessionModalOpen(false)}
         title={editingSessionId ? t('study.updateSession', 'Update Study Session') : t('study.logSession', 'Log Study Session')}
-        subtitle={`${t('study.logSessionSubtitle', 'Record learning duration, subject milestones, and focus metrics')} • ${formatDisplayDate(sessionDate || activeDate)}`}
+        subtitle={`${t('study.logSessionSubtitle', 'Record learning duration, subject milestones, and focus metrics')} ${formatDisplayDate(sessionDate || activeDate)}`}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleCreateSession} className="space-y-3.5">
@@ -1071,7 +1081,7 @@ export const StudyTracker = ({ selectedDate }) => {
               {/* Takeaways Card */}
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-1.5 flex-1 flex flex-col justify-between">
                 <label className="block text-xs font-bold text-secondary">
-                  {t('study.takeaways', 'Key Takeaways & Summary')} ({t('common.optional', 'Optional')})
+                  {t('study.takeaways', 'Notes (optional)')}
                 </label>
                 <textarea
                   rows={3}
@@ -1295,10 +1305,11 @@ export const StudyTracker = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => handleRemoveSubtopicFromDraft(idx)}
-                          className="text-tertiary hover:text-rose-500 font-bold ml-2 p-0.5 rounded cursor-pointer transition-colors"
+                          className="icon-btn icon-btn-danger"
                           title="Remove"
+                          aria-label="Remove"
                         >
-                          <Trash2 className="w-3 h-3" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     ))

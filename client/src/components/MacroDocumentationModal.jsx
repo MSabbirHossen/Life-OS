@@ -182,7 +182,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     {['🍗 Chicken', '🐟 Salmon', '🥚 Eggs', '🌱 Tofu', '🥣 Greek Yogurt'].map((food) => (
                       <span
                         key={food}
-                        className="px-1.5 py-0.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 text-[11px] font-semibold hover:bg-purple-500/20 transition-colors"
+                        className="px-1.5 py-0.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 text-xs font-semibold hover:bg-purple-500/20 transition-colors"
                       >
                         {food}
                       </span>
@@ -221,7 +221,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     {['🍚 Rice', '🌾 Oats', '🥔 Sweet Potato', '🍌 Fruit', '🍞 Whole Grains'].map((food) => (
                       <span
                         key={food}
-                        className="px-1.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold hover:bg-emerald-500/20 transition-colors"
+                        className="px-1.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
                       >
                         {food}
                       </span>
@@ -260,7 +260,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     {['🥑 Avocado', '🫒 Olive Oil', '🥜 Almonds', '🌰 Chia Seeds', '🐟 Mackerel'].map((food) => (
                       <span
                         key={food}
-                        className="px-1.5 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-semibold hover:bg-amber-500/20 transition-colors"
+                        className="px-1.5 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-500/20 transition-colors"
                       >
                         {food}
                       </span>
@@ -329,7 +329,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="text-primary text-xs flex items-center gap-1">
                       <span>👨</span> Men's Formula
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+5 base</span>
+                    <span className="text-xs px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+5 base</span>
                   </div>
                   <div className="text-xs">10 × kg + 6.25 × cm - 5 × age + 5</div>
                 </div>
@@ -339,7 +339,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="text-primary text-xs flex items-center gap-1">
                       <span>👩</span> Women's Formula
                     </span>
-                    <span className="text-[11px] px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 font-mono">-161 base</span>
+                    <span className="text-xs px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 font-mono">-161 base</span>
                   </div>
                   <div className="text-xs">10 × kg + 6.25 × cm - 5 × age - 161</div>
                 </div>
@@ -369,7 +369,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span>🪑</span> Sedentary
                   </div>
                   <Badge variant="neutral" size="xs">× 1.20</Badge>
-                  <span className="text-secondary text-[11px] block pt-0.5">Desk job, minimal exercise</span>
+                  <span className="text-secondary text-xs block pt-0.5">Desk job, minimal exercise</span>
                 </div>
 
                 <div className="p-2.5 rounded-2xl bg-emerald-500/5 text-center space-y-0.5 hover:border-emerald-500/40 transition-colors">
@@ -377,7 +377,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span>🏃</span> Moderate
                   </div>
                   <Badge variant="success" size="xs">× 1.55</Badge>
-                  <span className="text-secondary text-[11px] block pt-0.5">3–5 training sessions/wk</span>
+                  <span className="text-secondary text-xs block pt-0.5">3–5 training sessions/wk</span>
                 </div>
 
                 <div className="p-2.5 rounded-2xl bg-indigo-500/5 text-center space-y-0.5 hover:border-indigo-500/40 transition-colors">
@@ -385,7 +385,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span>⚡</span> Athlete
                   </div>
                   <Badge variant="primary" size="xs">× 1.90</Badge>
-                  <span className="text-secondary text-[11px] block pt-0.5">High intensity 2x/day</span>
+                  <span className="text-secondary text-xs block pt-0.5">High intensity 2x/day</span>
                 </div>
               </div>
             </div>
@@ -411,7 +411,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
                       <span>🔥</span> Fat Loss
                     </span>
-                    <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono">-10% to -20%</span>
+                    <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono">-10% to -20%</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
                     Eat about 250–500 kcal less than you burn.
@@ -424,7 +424,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                       <span>⚖️</span> Maintain
                     </span>
-                    <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">±0% (TDEE)</span>
+                    <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">±0% (TDEE)</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
                     Eat about what you burn.
@@ -437,7 +437,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
                       <span>💪</span> Hypertrophy
                     </span>
-                    <span className="text-[11px] font-bold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+10% to +20%</span>
+                    <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+10% to +20%</span>
                   </div>
                   <p className="text-secondary text-xs leading-relaxed">
                     Eat about 250–500 kcal more than you burn, with enough protein.

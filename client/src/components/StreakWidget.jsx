@@ -96,9 +96,9 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
       <div
         className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
           isSecuredToday
-            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
+            ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
             : currentStreak > 0
-            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15'
+            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/15'
             : 'bg-subtle text-secondary border-theme hover:text-primary'
         }`}
       >

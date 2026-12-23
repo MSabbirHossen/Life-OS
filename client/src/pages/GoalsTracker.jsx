@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatNumber } from '../utils/hijri';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
@@ -228,8 +228,8 @@ export const GoalsTracker = () => {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile tone="indigo" title={t('growth.avgProgress', 'Average progress')} className="sm:col-span-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="indigo" title={t('growth.avgProgress', 'Average progress')} className="col-span-2">
           <Big className="text-[3rem]">{num(avgProgress)}%</Big>
           <Bar value={avgProgress / 100} height={12} label={t('growth.avgProgress', 'Average progress')} />
           <Meta>{t('growth.acrossGoals', 'Across {n} goals').replace('{n}', num(goals.length))}</Meta>
@@ -279,7 +279,7 @@ export const GoalsTracker = () => {
               Long-Term
             </button>
           </div>
-          <span className="text-xs font-semibold text-secondary">{filteredGoals.length} goals</span>
+          <span className="text-xs font-semibold text-secondary">{num(filteredGoals.length)} {filteredGoals.length === 1 ? 'goal' : 'goals'}</span>
         </div>
 
         {loading ? (
@@ -298,21 +298,33 @@ export const GoalsTracker = () => {
               <Card
                 key={goal._id}
                 hover
+                bottomMeta={
+                  goal.targetDate && (
+                    <span className="flex items-center gap-1.5 text-[13px] text-secondary font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
+                      {t('goals.targetDate')}: {formatLongDate(goal.targetDate.slice(0, 10), language, { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                  )
+                }
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => handleEditGoal(goal)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit')}
+                      aria-label={t('common.edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteGoal(goal._id)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete')}
+                      aria-label={t('common.delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -392,12 +404,6 @@ export const GoalsTracker = () => {
                     </div>
                   )}
 
-                  {goal.targetDate && (
-                    <div className="flex items-center gap-1.5 text-xs text-secondary font-medium pt-2 border-t border-subtle">
-                      <Calendar className="w-3.5 h-3.5 text-muted shrink-0" />
-                      <span>{t('goals.targetDate')}: {goal.targetDate}</span>
-                    </div>
-                  )}
                 </div>
               </Card>
             ))}

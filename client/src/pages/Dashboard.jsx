@@ -13,7 +13,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
-import { formatHijri, formatLongDate } from '../utils/hijri';
+import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -46,14 +46,6 @@ const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', 
 const isPrayed = (status) => status !== 'pending' && status !== 'missed';
 
 const formatMinutes = (mins) => `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
-
-const formatMoney = (amount, currency, lang) => {
-  try {
-    return new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
-  } catch {
-    return `${Math.round(amount)} ${currency}`;
-  }
-};
 
 // ---------------------------------------------------------------------------
 // Building blocks
@@ -376,10 +368,10 @@ export const Dashboard = ({ selectedDate }) => {
         <Tile title={t('spaces.money', 'Money')} link="/finance" linkLabel={t('today.open', 'Open')} {...blurProps('money')}>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-semibold text-muted">{t('today.spentToday', 'Spent today')}</span>
-            <Big>{formatMoney(summary.finance?.expensesToday || 0, currency, language)}</Big>
+            <Big>{formatMoney(summary.finance?.expensesToday || 0, currency, language, 0)}</Big>
           </div>
           <Meta>
-            {t('today.thisMonth', 'This month')}: {formatMoney(summary.finance?.expensesMonth || 0, currency, language)}
+            {t('today.thisMonth', 'This month')}: {formatMoney(summary.finance?.expensesMonth || 0, currency, language, 0)}
           </Meta>
         </Tile>
 

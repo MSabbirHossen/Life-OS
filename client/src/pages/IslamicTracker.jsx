@@ -573,7 +573,7 @@ export const IslamicTracker = ({ selectedDate }) => {
             <Meta>
               {totalQuranAyatsToday > 0
                 ? t('deen.ayatsSessions', '{a} ayats · {s} sessions').replace('{a}', num(totalQuranAyatsToday)).replace('{s}', num(quranLogs.length))
-                : t('deen.sessions', '{s} sessions today').replace('{s}', num(quranLogs.length))}
+                : t(quranLogs.length === 1 ? 'deen.sessionToday' : 'deen.sessions', '{s} sessions today').replace('{s}', num(quranLogs.length))}
             </Meta>
           </div>
           <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
@@ -591,7 +591,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               ? t('deen.fasting', 'Fasting today')
               : t('deen.notFasting', 'Not fasting today')}
           </p>
-          <Meta className="mt-auto">{t('deen.fastsKept', '{n} fasts kept in all').replace('{n}', num(fastSummary.totalCompleted))}</Meta>
+          <Meta className="mt-auto">{t(fastSummary.totalCompleted === 1 ? 'deen.fastKept' : 'deen.fastsKept', '{n} fasts kept in all').replace('{n}', num(fastSummary.totalCompleted))}</Meta>
         </Tile>
 
         {/* Adhkar */}
@@ -659,17 +659,17 @@ export const IslamicTracker = ({ selectedDate }) => {
           icon={BookOpen}
           badge={
             <Badge variant="purple" size="xs">
-              {totalQuranPagesToday}p today
+              {totalQuranPagesToday} {totalQuranPagesToday === 1 ? 'page' : 'pages'}
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateQuranModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateQuranModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {quranLogs.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
               <div className="w-12 h-12 rounded-[22px] bg-purple-500/10 text-purple-400 flex items-center justify-center mb-2.5">
                 <BookOpen className="w-6 h-6" />
               </div>
@@ -686,14 +686,14 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {quranLogs.map((q) => (
                 <div
                   key={q._id}
                   className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-xs font-bold text-primary block truncate">
+                    <span className="text-sm font-bold text-primary block break-words">
                       {q.surahName ? `Surah ${q.surahName}` : 'Recitation Session'}
                     </span>
                     <span className="text-[13px] text-secondary block truncate mt-0.5">
@@ -702,22 +702,26 @@ export const IslamicTracker = ({ selectedDate }) => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant="purple" size="xs">
-                      {q.pagesRead}p
+                      {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'}
                     </Badge>
                     <div className="flex items-center gap-0.5">
                       <button
+                        type="button"
                         onClick={() => handleEditQuran(q)}
-                        className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="icon-btn"
                         title="Edit Quran Log"
+                        aria-label="Edit Quran Log"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteQuran(q._id)}
-                        className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="icon-btn icon-btn-danger"
                         title="Delete Quran Log"
+                        aria-label="Delete Quran Log"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -739,13 +743,13 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateHadithModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateHadithModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {hadiths.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
               <div className="w-12 h-12 rounded-[22px] bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-2.5">
                 <Quote className="w-6 h-6" />
               </div>
@@ -762,7 +766,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {hadiths.map((h) => (
                 <div
                   key={h._id}
@@ -795,18 +799,22 @@ export const IslamicTracker = ({ selectedDate }) => {
 
                   <div className="flex items-center justify-end gap-1 pt-1 border-t border-theme/40">
                     <button
+                      type="button"
                       onClick={() => handleEditHadith(h)}
-                      className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit', 'Edit')}
+                      aria-label={t('common.edit', 'Edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteHadith(h._id)}
-                      className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete', 'Delete')}
+                      aria-label={t('common.delete', 'Delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -827,13 +835,13 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateVowModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateVowModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {vows.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
               <div className="w-12 h-12 rounded-[22px] bg-amber-500/10 text-amber-400 flex items-center justify-center mb-2.5">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -850,7 +858,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {vows.map((v) => (
                 <div
                   key={v._id}
@@ -861,11 +869,11 @@ export const IslamicTracker = ({ selectedDate }) => {
                       type="checkbox"
                       checked={v.status === 'Completed' || v.isCompleted}
                       onChange={() => handleToggleVow(v._id, v.status === 'Completed' || v.isCompleted)}
-                      className="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0"
+                      className="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <span
-                        className={`text-xs font-bold block truncate ${
+                        className={`text-sm font-bold block break-words ${
                           v.status === 'Completed' || v.isCompleted
                             ? 'line-through text-muted'
                             : 'text-primary'
@@ -883,18 +891,22 @@ export const IslamicTracker = ({ selectedDate }) => {
 
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleEditVow(v)}
-                      className="p-1 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit', 'Edit')}
+                      aria-label={t('common.edit', 'Edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteVow(v._id)}
-                      className="p-1 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete', 'Delete')}
+                      aria-label={t('common.delete', 'Delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>

@@ -33,7 +33,7 @@ export const Tile = ({
   const { isRTL } = useLanguage();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   return (
-    <section data-tile className={`relative rounded-[28px] p-5 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
+    <section data-tile className={`bento-tile relative rounded-[24px] sm:rounded-[28px] p-4 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
       {(title || link || action || onToggleBlur) && (
         <div className="flex items-center justify-between gap-3 min-h-8">
           {title && <h2 className="text-lg font-bold leading-tight">{title}</h2>}
@@ -76,7 +76,7 @@ export const Tile = ({
 };
 
 export const Big = ({ children, className = '' }) => (
-  <span className={`font-heading text-[2.25rem] leading-none font-extrabold tracking-tight ${className}`}>{children}</span>
+  <span className={`font-heading bento-big leading-none font-extrabold tracking-tight ${className}`}>{children}</span>
 );
 
 export const Meta = ({ children, className = '' }) => <span className={`text-sm opacity-80 ${className}`}>{children}</span>;
@@ -128,7 +128,7 @@ export const WeekBars = ({ values, labels, color = 'var(--color-accent)', highli
             }}
           />
         </div>
-        <span className="text-[11px] font-semibold opacity-70 truncate">{labels[i]}</span>
+        <span className="text-xs font-semibold opacity-70 truncate">{labels[i]}</span>
       </div>
     ))}
   </div>

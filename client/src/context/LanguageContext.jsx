@@ -26,6 +26,9 @@ export const LanguageProvider = ({ children }) => {
 
   const direction = currentLangObj.dir || 'ltr';
 
+  // Date helpers read the language from <html lang> while the pages render.
+  if (document.documentElement.lang !== language) document.documentElement.lang = language;
+
   // Apply direction and lang attributes to documentElement
   useEffect(() => {
     document.documentElement.lang = language;

@@ -164,8 +164,8 @@ export const Reports = ({ selectedDate }) => {
         {weekLoading && <span className="text-sm text-muted">{t('common.loading', 'Loading...')}</span>}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile tone="ink" title={t('today.salah', 'Salah')} className="sm:col-span-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="ink" title={t('today.salah', 'Salah')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big>{num(totalPrayers)} / {num(35)}</Big>
             <Meta className="pb-1">{t('insights.prayersWeek', 'prayers this week')}</Meta>
@@ -173,7 +173,7 @@ export const Reports = ({ selectedDate }) => {
           <WeekBars values={week.map((d) => d.prayers / 5)} labels={dayLabels} color="#3DBFA8" title={t('insights.prayersWeek', 'prayers this week')} />
         </Tile>
 
-        <Tile tone="indigo" title={t('insights.habits', 'Habits')} className="sm:col-span-2">
+        <Tile tone="indigo" title={t('insights.habits', 'Habits')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big>{habitDays ? `${num(habitRate)}%` : '—'}</Big>
             <Meta className="pb-1">{habitDays ? t('insights.habitsRate', 'of habits done on average') : t('today.noHabits', 'No habits yet')}</Meta>
@@ -181,7 +181,7 @@ export const Reports = ({ selectedDate }) => {
           <WeekBars values={week.map((d) => (d.habitsActive ? d.habitsDone / d.habitsActive : 0))} labels={dayLabels} title={t('insights.habits', 'Habits')} />
         </Tile>
 
-        <Tile title={t('today.focus', 'Focus & study')} className="sm:col-span-2">
+        <Tile title={t('today.focus', 'Focus & study')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big>{formatDuration(totalFocus, language)}</Big>
             <Meta className="pb-1 text-muted">
@@ -210,7 +210,7 @@ export const Reports = ({ selectedDate }) => {
         <h2 className="text-xl font-bold text-primary">{t('insights.reviews', 'Reviews')}</h2>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <Tile title={t('insights.allReviews', 'All reviews')}>
           <Big>{num(reviews.length)}</Big>
         </Tile>
@@ -248,11 +248,13 @@ export const Reports = ({ selectedDate }) => {
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => handleDeleteReview(rev._id)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete')}
+                      aria-label={t('common.delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }

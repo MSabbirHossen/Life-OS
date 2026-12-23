@@ -9,6 +9,7 @@ export const Card = ({
   icon: Icon,
   action,
   bottomAction,
+  bottomMeta,
   hover = false,
   badge,
   noPadding = false,
@@ -54,8 +55,8 @@ export const Card = ({
     >
       <div className="flex-1 min-w-0 flex flex-col">
         {(title || action || Icon || badge || allowBlur) && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 mb-4 shrink-0">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 mb-4 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 basis-[11rem]">
               {Icon && (
                 <div className="w-10 h-10 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center shrink-0">
                   <Icon className="w-4 h-4" />
@@ -70,11 +71,11 @@ export const Card = ({
                   )}
                   {badge && <span className="shrink-0">{badge}</span>}
                 </div>
-                {subtitle && <p className="text-sm text-muted mt-0.5 truncate">{subtitle}</p>}
+                {subtitle && <p className="text-sm text-muted mt-0.5 line-clamp-2">{subtitle}</p>}
               </div>
             </div>
             {(action || allowBlur) && (
-              <div className="shrink-0 flex items-center gap-1.5 sm:gap-2 justify-start sm:justify-end w-full sm:w-auto">
+              <div className="max-w-full flex items-center gap-1.5 sm:gap-2">
                 {action}
                 {allowBlur && (
                   <button
@@ -120,8 +121,9 @@ export const Card = ({
         </div>
       </div>
       {bottomAction && (
-        <div className="mt-auto pt-3 flex items-center justify-end z-10">
-          {bottomAction}
+        <div className="mt-auto pt-2 -mb-1.5 -me-1.5 flex items-center justify-between gap-3 z-10">
+          <div className="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">{bottomMeta}</div>
+          <div className="shrink-0">{bottomAction}</div>
         </div>
       )}
     </div>

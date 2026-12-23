@@ -31,7 +31,7 @@ export const More = () => {
 
   return (
     <div className="flex flex-col gap-5 max-w-xl mx-auto">
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight text-primary">{t('tabs.more', 'More')}</h1>
+      <h1 className="font-heading text-[2rem] leading-[1.05] font-extrabold tracking-tight text-primary">{t('tabs.more', 'More')}</h1>
 
       <div className="flex items-center gap-3.5">
         <div className="w-14 h-14 rounded-full bg-accent/15 text-accent flex items-center justify-center font-bold text-lg">
@@ -53,7 +53,7 @@ export const More = () => {
             <li key={space.id}>
               <Link
                 to={spacePath(space)}
-                className={`min-h-[112px] rounded-[22px] p-4 flex flex-col justify-between no-underline ${TILE_TONES[space.id]}`}
+                className={`h-full min-h-[124px] rounded-[22px] p-4 flex flex-col gap-3 no-underline ${TILE_TONES[space.id]}`}
               >
                 <Icon className="w-6 h-6" aria-hidden="true" />
                 <span className="flex flex-col gap-0.5">

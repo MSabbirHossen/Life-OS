@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { Card } from '../components/Card';
@@ -207,13 +208,19 @@ export const Settings = () => {
     }
   };
 
+  const saveButton = (
+    <Button type="submit" form="settings-form" variant="primary" size="md" icon={Save} loading={saving} className="font-bold px-5 shrink-0">
+      {t('settings.saveAllPreferences')}
+    </Button>
+  );
+
   return (
     <div className="space-y-5 animate-fade-in max-w-6xl mx-auto pb-8">
       <BentoHeader
         title={t('settings.title', 'Settings')}
         subtitle={t('settings.subtitle', 'Configure appearance, localization, units, data backups, and account settings.')}
         actions={
-          <button type="button" onClick={handleSaveSettings} disabled={saving} className={`${pill.base} ${pill.primary} disabled:opacity-60`}>
+          <button type="button" onClick={handleSaveSettings} disabled={saving} className={`${pill.base} ${pill.primary} disabled:opacity-60 max-lg:hidden`}>
             <Save className="w-4 h-4" />
             {t('settings.saveAllPreferences')}
           </button>
@@ -227,7 +234,7 @@ export const Settings = () => {
         </div>
       )}
 
-      <form onSubmit={handleSaveSettings} className="space-y-5">
+      <form id="settings-form" onSubmit={handleSaveSettings} className="settings-form space-y-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT COLUMN: Appearance, Language, Profile & Data (col-span-6) */}
           <div className="lg:col-span-6 space-y-5">
@@ -467,7 +474,7 @@ export const Settings = () => {
                         onChange={(e) => setCalorieGoal(e.target.value)}
                         className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         kcal
                       </span>
                     </div>
@@ -515,7 +522,7 @@ export const Settings = () => {
                         onChange={(e) => setWeightGoal(e.target.value)}
                         className="input-base !bg-surface text-sm font-extrabold pe-10 text-end"
                       />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         kg
                       </span>
                     </div>
@@ -565,7 +572,7 @@ export const Settings = () => {
                         onChange={(e) => setStudyMinutesGoal(e.target.value)}
                         className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-muted pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         mins
                       </span>
                     </div>
@@ -734,26 +741,26 @@ export const Settings = () => {
               </div>
             </Card>
 
-            {/* Bottom Save Preferences Bar */}
-            <div className="p-5 sm:p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="hidden lg:flex p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] items-center justify-between gap-4">
               <div>
-                <span className="font-heading text-lg font-bold block">Save changes</span>
+                <span className="font-heading text-lg font-bold block">{t('settings.saveChanges', 'Save changes')}</span>
                 <span className="text-sm text-[var(--tile-ink-muted)]">Saves your targets and currency to your account</span>
               </div>
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                icon={Save}
-                loading={saving}
-                className="font-bold px-5 shrink-0"
-              >
-                {t('settings.saveAllPreferences')}
-              </Button>
+              {saveButton}
             </div>
           </div>
         </div>
       </form>
+
+      {/* Phones: always in reach above the tab bar. On <body>, because the page's
+          own animation would stop it from staying put. */}
+      {createPortal(
+        <div className="settings-save lg:hidden p-2.5 ps-5 rounded-full bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] flex items-center justify-between gap-4">
+          <span className="font-heading text-base font-bold">{t('settings.saveChanges', 'Save changes')}</span>
+          {saveButton}
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

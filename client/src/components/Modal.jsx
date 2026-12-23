@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useBackHandler } from '../hooks/useBackHandler';
 
@@ -30,7 +31,8 @@ export const Modal = ({
 
   const normalizedMaxWidth = maxWidth.startsWith('max-w-') ? maxWidth : `max-w-${maxWidth}`;
 
-  return (
+  // Rendered on <body>: inside the page it would sit under the header and tab bar.
+  return createPortal(
     <div
       className="modal-overlay fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 md:p-6 bg-[#1D1A2E]/50 backdrop-blur-[2px] animate-in fade-in duration-150"
       onClick={onClose}
@@ -66,7 +68,8 @@ export const Modal = ({
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto px-5 sm:px-7 pb-5 sm:pb-7 overscroll-contain">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

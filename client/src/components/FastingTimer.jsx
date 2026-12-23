@@ -335,11 +335,11 @@ export const FastingTimer = ({
         className="p-3.5 sm:p-4 rounded-[22px] bg-surface flex flex-col justify-between gap-3.5 card-shadow transition-all duration-200 hover:shadow-md hover:border-theme-strong cursor-pointer relative"
       >
         {allowBlur && (
-          <div className="absolute top-3 right-3 z-20">
+          <div className="absolute top-2.5 end-2.5 z-20">
             <button
               type="button"
               onClick={handleToggleBlur}
-              className={`p-1 rounded-xl border transition-all duration-200 cursor-pointer ${
+              className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
                 isBlurred
                   ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 '
                   : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
@@ -386,14 +386,14 @@ export const FastingTimer = ({
                 <span className="text-xs font-extrabold text-primary">
                   {fastingState.isActive ? `${progressPercent}%` : t('fasting.off', 'Off')}
                 </span>
-                <span className="text-[11px] font-bold text-secondary">
+                <span className="text-xs font-bold text-secondary">
                   {fastingState.isActive ? `${hoursElapsed}h ${minutesElapsed}m` : selectedProtocolId}
                 </span>
               </div>
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className={`flex items-center gap-1.5 flex-wrap ${allowBlur ? 'pe-9' : ''}`}>
                 <Badge variant={fastingState.isActive ? 'purple' : 'neutral'} size="xs">
                   {fastingState.isActive ? (
                     <span className="flex items-center gap-1">
@@ -413,7 +413,7 @@ export const FastingTimer = ({
                   </Badge>
                 )}
                 <Badge variant="success" size="xs">
-                  {fastingStats.completedCount} {t('fasting.completedIF', 'Completed IF')}
+                  {fastingStats.completedCount} {t('fasting.completedIF', 'fasts done')}
                 </Badge>
                 {fastingStats.partialCount > 0 && (
                   <Badge variant="warning" size="xs">
@@ -421,7 +421,7 @@ export const FastingTimer = ({
                   </Badge>
                 )}
               </div>
-              <p className="text-xs font-bold text-primary leading-tight">
+              <p className="text-sm font-bold text-primary leading-tight">
                 {fastingState.isActive
                   ? `${hoursRemaining}h ${minutesRemaining}m ${t('fasting.toEatingWindow', 'to Eating Window')}`
                   : `${activeTargetHours}h ${t('fasting.fastingPhase', 'Fasting')} / ${eatingHours}h ${t('fasting.eatingWindow', 'Eating')}`}
@@ -456,7 +456,7 @@ export const FastingTimer = ({
           >
             <Button
               variant={fastingState.isActive ? 'danger' : 'primary'}
-              size="sm"
+              size="md"
               className="w-full justify-center shrink-0"
               icon={fastingState.isActive ? Square : Play}
               onClick={fastingState.isActive ? handleStop : handleStart}

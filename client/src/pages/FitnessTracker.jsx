@@ -715,7 +715,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     return bodyMetrics.map((m) => {
       const isImp = unitSystem === 'imperial';
       return {
-        date: m.date.slice(5),
+        date: formatLongDate(m.date, language, { day: 'numeric', month: 'short' }),
         fullDate: m.date,
         weight: m.weightKg !== undefined && m.weightKg !== null ? (isImp ? kgToLbs(m.weightKg) : m.weightKg) : null,
         waist: m.waistCm !== undefined && m.waistCm !== null ? (isImp ? cmToIn(m.waistCm) : m.waistCm) : null,
@@ -730,7 +730,7 @@ export const FitnessTracker = ({ selectedDate }) => {
         neck: m.neckCm !== undefined && m.neckCm !== null ? (isImp ? cmToIn(m.neckCm) : m.neckCm) : null,
       };
     });
-  }, [bodyMetrics, unitSystem]);
+  }, [bodyMetrics, unitSystem, language]);
 
   // Determine active metrics that actually have at least one valid data point across the dataset
   const activeMetrics = useMemo(() => {
@@ -759,13 +759,13 @@ export const FitnessTracker = ({ selectedDate }) => {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Tile tone="coral" title={t('body.burned', 'Burned today')} className="sm:col-span-2">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="coral" title={t('body.burned', 'Burned today')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big className="text-[3rem]">{num(totalCaloriesBurned)}</Big>
             <Meta className="pb-1">kcal</Meta>
           </div>
-          <Meta>{t('body.exercises', '{n} exercises logged').replace('{n}', num(workouts.length))}</Meta>
+          <Meta>{t(workouts.length === 1 ? 'body.exerciseOne' : 'body.exercises', '{n} exercises logged').replace('{n}', num(workouts.length))}</Meta>
         </Tile>
         <Tile tone="indigo" title={t('body.trainingTime', 'Training time')}>
           <Big>{formatDuration(totalWorkoutMinutes, language)}</Big>
@@ -814,21 +814,40 @@ export const FitnessTracker = ({ selectedDate }) => {
               <Card
                 key={w._id}
                 hover
+                bottomMeta={
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
+                    {w.trackingType === 'sets_reps' || w.sets > 0 ? (
+                      <>
+                        <Zap className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                        {w.sets} sets × {w.reps} reps{w.weight > 0 ? ` at ${w.weight} kg` : ''}
+                      </>
+                    ) : (
+                      <>
+                        <Activity className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
+                        {w.durationMinutes} minutes
+                      </>
+                    )}
+                  </span>
+                }
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => handleEditWorkout(w)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
+                      className="icon-btn"
                       title="Edit Workout"
+                      aria-label="Edit Workout"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteWorkout(w._id)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title="Delete Workout"
+                      aria-label="Delete Workout"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -845,19 +864,6 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   <h4 className="text-base font-bold text-primary tracking-tight">{w.name}</h4>
 
-                  {w.trackingType === 'sets_reps' || w.sets > 0 ? (
-                    <div className="flex items-center gap-2 text-xs font-bold text-primary bg-subtle p-2 rounded-2xl">
-                      <Zap className="w-3.5 h-3.5 text-accent" />
-                      <span>
-                        {w.sets} Sets × {w.reps} Reps {w.weight > 0 ? `@ ${w.weight} kg` : ''}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2 text-xs text-secondary font-semibold bg-subtle p-2 rounded-2xl">
-                      <Activity className="w-3.5 h-3.5 text-accent" />
-                      <span>Duration: {w.durationMinutes} minutes</span>
-                    </div>
-                  )}
 
                   {w.notes && (
                     <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2 rounded-2xl">
@@ -933,7 +939,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-surface'
                     }`}
                 >
-                  All Data ({activeMetrics.length})
+                  All ({activeMetrics.length})
                 </button>
                 {activeMetrics.map((key) => {
                   const cfg = METRIC_CONFIG[key];
@@ -958,10 +964,14 @@ export const FitnessTracker = ({ selectedDate }) => {
               {/* Multi-Line Recharts Plot */}
               <div className="h-64 sm:h-72 w-full mt-2">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <LineChart data={chartData} margin={{ top: 10, right: 10, left: selectedGraphMetric === 'all' ? 10 : -15, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#888888" opacity={0.12} />
-                    <XAxis dataKey="date" stroke="#888888" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#888888" fontSize={11} tickLine={false} domain={['dataMin - 2', 'dataMax + 2']} />
+                    <XAxis dataKey="date" stroke="#888888" fontSize={12} tickLine={false} />
+                    {/* Each measurement has its own scale, so a change in weight still
+                        shows next to height. The numbers appear for one at a time. */}
+                    {activeMetrics.map((key) => (
+                      <YAxis key={key} yAxisId={key} hide={selectedGraphMetric !== key} stroke="#888888" fontSize={12} tickLine={false} domain={['dataMin - 1', 'dataMax + 1']} />
+                    ))}
                     <Tooltip
                       content={({ active, payload, label }) => {
                         if (active && payload && payload.length) {
@@ -1014,6 +1024,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                           dot={{ r: 3.5, strokeWidth: 1 }}
                           activeDot={{ r: 6 }}
                           connectNulls
+                          yAxisId={key}
                         />
                       );
                     })}
@@ -1055,75 +1066,77 @@ export const FitnessTracker = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => handleEditMetric(m)}
-                          className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
+                          className="icon-btn"
                           title="Edit Measurement"
+                          aria-label="Edit Measurement"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteMetric(m._id)}
-                          className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                          className="icon-btn icon-btn-danger"
                           title="Delete Measurement"
+                          aria-label="Delete Measurement"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 text-[13px]">
                       {m.weightKg && (
-                        <span className="px-2 py-0.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-bold">
+                        <span className="px-2 py-0.5 rounded-xl bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 font-bold">
                           Weight: {unitSystem === 'metric' ? `${m.weightKg} kg` : `${kgToLbs(m.weightKg)} lbs`}
                         </span>
                       )}
                       {m.heightCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-cyan-500/10 text-cyan-800 dark:text-cyan-400 font-semibold">
                           Height: {unitSystem === 'metric' ? `${m.heightCm} cm` : `${cmToIn(m.heightCm)} in`}
                         </span>
                       )}
                       {m.waistCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-semibold">
                           Waist: {unitSystem === 'metric' ? `${m.waistCm} cm` : `${cmToIn(m.waistCm)} in`}
                         </span>
                       )}
                       {m.bodyFatPercent !== undefined && m.bodyFatPercent !== null && (
-                        <span className="px-2 py-0.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-400 font-semibold">
                           BF: {m.bodyFatPercent}%
                         </span>
                       )}
                       {m.chestCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-pink-500/10 text-pink-600 dark:text-pink-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-pink-500/10 text-pink-800 dark:text-pink-400 font-semibold">
                           Chest: {unitSystem === 'metric' ? `${m.chestCm} cm` : `${cmToIn(m.chestCm)} in`}
                         </span>
                       )}
                       {m.armCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-purple-500/10 text-purple-800 dark:text-purple-400 font-semibold">
                           Arms: {unitSystem === 'metric' ? `${m.armCm} cm` : `${cmToIn(m.armCm)} in`}
                         </span>
                       )}
                       {m.shouldersCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-blue-500/10 text-blue-800 dark:text-blue-400 font-semibold">
                           Shoulders: {unitSystem === 'metric' ? `${m.shouldersCm} cm` : `${cmToIn(m.shouldersCm)} in`}
                         </span>
                       )}
                       {m.hipsCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-teal-500/10 text-teal-800 dark:text-teal-400 font-semibold">
                           Hips: {unitSystem === 'metric' ? `${m.hipsCm} cm` : `${cmToIn(m.hipsCm)} in`}
                         </span>
                       )}
                       {m.thighsCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-orange-500/10 text-orange-800 dark:text-orange-400 font-semibold">
                           Thighs: {unitSystem === 'metric' ? `${m.thighsCm} cm` : `${cmToIn(m.thighsCm)} in`}
                         </span>
                       )}
                       {m.calvesCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-lime-500/10 text-lime-600 dark:text-lime-400 border border-lime-500/20 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-lime-500/10 text-lime-800 dark:text-lime-400 border border-lime-500/20 font-semibold">
                           Calves: {unitSystem === 'metric' ? `${m.calvesCm} cm` : `${cmToIn(m.calvesCm)} in`}
                         </span>
                       )}
                       {m.neckCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 font-semibold">
+                        <span className="px-2 py-0.5 rounded-xl bg-violet-500/10 text-violet-800 dark:text-violet-400 font-semibold">
                           Neck: {unitSystem === 'metric' ? `${m.neckCm} cm` : `${cmToIn(m.neckCm)} in`}
                         </span>
                       )}
@@ -1332,7 +1345,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                               {wt.name}
                             </span>
                             {wt.equipment && (
-                              <span className="text-[11px] px-1.5 py-0.2 rounded bg-subtle text-secondary">
+                              <span className="text-xs px-1.5 py-0.2 rounded bg-subtle text-secondary">
                                 {wt.equipment}
                               </span>
                             )}
@@ -1349,7 +1362,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             {wt.target || 'Exercise'}
                           </Badge>
                           {wt.source && (
-                            <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-subtle text-secondary font-medium">
+                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-subtle text-secondary font-medium">
                               {wt.source}
                             </span>
                           )}
@@ -1379,18 +1392,18 @@ export const FitnessTracker = ({ selectedDate }) => {
               {/* Exercise Numeric Parameters (Sets & Reps vs Duration) */}
               {wTrackingType === 'sets_reps' ? (
                 <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-1">
                     <span className="text-[13px] font-extrabold text-secondary flex items-center gap-1.5">
                       <Dumbbell className="w-3.5 h-3.5 text-accent" /> {t('fitness.setsAndReps')}
                     </span>
                     {(!wSets || !wReps) && (
-                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-                        <Info className="w-3 h-3" /> {t('fitness.missingSetsOrReps')}
+                      <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold flex items-start gap-1.5">
+                        <Info className="w-3.5 h-3.5 mt-px shrink-0" /> {t('fitness.missingSetsOrReps')}
                       </span>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     {/* Sets */}
                     <div className="p-2 rounded-2xl bg-surface">
                       <label className="block text-xs font-bold text-secondary mb-1">
@@ -1411,7 +1424,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={s}
                             onClick={() => setWSets(s)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wSets) === s
+                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${Number(wSets) === s
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1442,7 +1455,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={r}
                             onClick={() => setWReps(r)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wReps) === r
+                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${Number(wReps) === r
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1472,7 +1485,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                             type="button"
                             key={wtVal}
                             onClick={() => setWWeight(wtVal)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
+                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
                               ? 'bg-accent text-[var(--color-on-accent)] border-accent'
                               : 'bg-subtle text-secondary hover:text-primary border-theme'
                               }`}
@@ -1491,8 +1504,8 @@ export const FitnessTracker = ({ selectedDate }) => {
                       <Timer className="w-3.5 h-3.5 text-rose-500" /> {t('fitness.timeAndDuration')}
                     </span>
                     {!wDuration && (
-                      <span className="text-xs text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-                        <Info className="w-3 h-3" /> {t('fitness.missingDuration')}
+                      <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold flex items-start gap-1.5">
+                        <Info className="w-3.5 h-3.5 mt-px shrink-0" /> {t('fitness.missingDuration')}
                       </span>
                     )}
                   </div>
@@ -1502,7 +1515,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       <label className="block text-xs font-bold text-secondary">
                         {t('fitness.durationMinutes')}
                       </label>
-                      <span className="text-[11px] text-secondary font-semibold">{t('common.minutes')}</span>
+                      <span className="text-xs text-secondary font-semibold">{t('common.minutes')}</span>
                     </div>
                     <input
                       type="number"
@@ -1632,7 +1645,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   type="button"
                   onClick={() => handleToggleModalUnit('metric')}
                   className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'metric'
-                    ? 'bg-accent text-accent-contrast card-shadow'
+                    ? 'bg-accent text-[var(--color-on-accent)] card-shadow'
                     : 'text-secondary hover:text-primary'
                     }`}
                 >
@@ -1642,7 +1655,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   type="button"
                   onClick={() => handleToggleModalUnit('imperial')}
                   className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'imperial'
-                    ? 'bg-accent text-accent-contrast card-shadow'
+                    ? 'bg-accent text-[var(--color-on-accent)] card-shadow'
                     : 'text-secondary hover:text-primary'
                     }`}
                 >
@@ -1682,7 +1695,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     <label className="block text-xs font-bold text-secondary">
                       {t('fitness.weight', 'Weight')} ({unitSystem === 'metric' ? 'kg' : 'lbs'}) *
                     </label>
-                    <span className="text-[11px] text-accent font-bold">{t('fitness.primary', 'Primary')}</span>
+                    <span className="text-xs text-accent font-bold">{t('fitness.primary', 'Primary')}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <input
@@ -1815,7 +1828,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <div className="grid grid-cols-6 gap-1.5">
                   {/* Chest */}
                   <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.chest', 'Chest')}
                     </label>
                     <input
@@ -1830,7 +1843,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Waist */}
                   <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.waist', 'Waist')}
                     </label>
                     <input
@@ -1845,7 +1858,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Arms / Biceps */}
                   <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.arms', 'Arms')}
                     </label>
                     <input
@@ -1860,7 +1873,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Shoulders */}
                   <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.shoulders', 'Shoulders')}
                     </label>
                     <input
@@ -1875,7 +1888,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Neck */}
                   <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.neck', 'Neck')}
                     </label>
                     <input
@@ -1902,7 +1915,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <div className="grid grid-cols-3 gap-1.5">
                   {/* Hips */}
                   <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.hips', 'Hips')}
                     </label>
                     <input
@@ -1917,7 +1930,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Thighs */}
                   <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.thighs', 'Thighs')}
                     </label>
                     <input
@@ -1932,7 +1945,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
                   {/* Calves */}
                   <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-[11px] font-bold text-secondary mb-0.5">
+                    <label className="block text-xs font-bold text-secondary mb-0.5">
                       {t('fitness.calves', 'Calves')}
                     </label>
                     <input

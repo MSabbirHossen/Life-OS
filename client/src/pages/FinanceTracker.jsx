@@ -9,6 +9,7 @@ import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
+import { ShowMore } from '../components/ShowMore';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
@@ -246,12 +247,15 @@ const CurrencySelectorInput = ({
   );
 };
 
+const TX_LABELS = { income: 'Income', expense: 'Expense', transfer: 'Transfer' };
+
 export const FinanceTracker = ({ selectedDate }) => {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const num = (n) => formatNumber(n, language);
   const defaultCurrency = (user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
   const [customCurrencies, setCustomCurrencies] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(15);
   const availableCurrencies = Array.from(new Set([defaultCurrency, ...POPULAR_CURRENCIES, ...customCurrencies]));
   const displayCurrency = defaultCurrency || 'USD';
 
@@ -690,7 +694,7 @@ export const FinanceTracker = ({ selectedDate }) => {
     activeCurrencies.unshift(defaultCurrency);
   }
 
-  // Numbers for the top tiles (the selected currency only).
+  // Numbers for the top tiles, converted to the display currency.
   const activeDate = selectedDate || getFormattedDate();
   const money = (n) => formatMoney(n, displayCurrency, language);
   const totalIncome = summary.totalIncome || 0;
@@ -698,8 +702,9 @@ export const FinanceTracker = ({ selectedDate }) => {
   const accountCount = Object.keys(summary.methodBalances || {}).length;
   const expensesIn = (match) =>
     transactions
-      .filter((tx) => tx.type === 'expense' && (tx.currency || displayCurrency) === displayCurrency && match(tx.date || ''))
-      .reduce((sum, tx) => sum + (Number(tx.amount) || 0), 0);
+      .filter((tx) => tx.type === 'expense' && match(tx.date || ''))
+      .reduce((sum, tx) => sum + (Number(convertAmount(tx.amount, tx.currency || displayCurrency, displayCurrency)) || 0), 0);
+  const txMoney = (n, c) => formatMoney(n, c || displayCurrency, language);
   const spentToday = expensesIn((d) => d === activeDate);
   const spentMonth = expensesIn((d) => d.slice(0, 7) === activeDate.slice(0, 7));
   const blurProps = (id) => ({
@@ -742,9 +747,9 @@ export const FinanceTracker = ({ selectedDate }) => {
 
       {loadError && <LoadErrorNotice onRetry={() => fetchFinanceData(false)} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Net balance */}
-        <Tile tone="ink" title={t('money.net', 'Net balance')} className="sm:col-span-2 lg:row-span-2" {...blurProps('netWealth')}>
+        <Tile tone="ink" title={t('money.net', 'Net balance')} className="col-span-2 lg:row-span-2" {...blurProps('netWealth')}>
           <Big className="text-[3rem] break-all">{money(summary.netSavings)}</Big>
           {totalIncome > 0 ? (
             <>
@@ -794,7 +799,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             hover
             className="h-full flex flex-col justify-between"
             title="Balances by currency"
-            subtitle={`Live balances per currency · Valuations in ${displayCurrency}`}
+            subtitle={`Totals shown in ${displayCurrency}`}
             icon={Coins}
             allowBlur={true}
             isBlurred={isCardBlurred('multiCurrency')}
@@ -806,7 +811,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                 icon={ArrowRightLeft}
                 onClick={() => openTransferModal()}
               >
-                Exchange ⇄
+                Exchange
               </Button>
             }
           >
@@ -833,14 +838,10 @@ export const FinanceTracker = ({ selectedDate }) => {
                               {c}
                             </span>
                             {c === defaultCurrency ? (
-                              <span className="text-[11px] font-bold text-accent block">
+                              <span className="text-xs font-bold text-accent block">
                                 Default
                               </span>
-                            ) : (
-                              <span className="text-[11px] text-secondary font-medium block">
-                                Vault
-                              </span>
-                            )}
+                            ) : null}
                           </div>
                         </div>
 
@@ -849,7 +850,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                           className="text-[13px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
                           title={`Exchange ${c} to another currency`}
                         >
-                          Swap ⇄
+                          Swap
                         </button>
                       </div>
 
@@ -859,12 +860,11 @@ export const FinanceTracker = ({ selectedDate }) => {
                             bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
                           }`}
                         >
-                          {bal >= 0 ? '' : '-'}{sym} {Math.abs(bal).toFixed(2)}{' '}
-                          <span className="text-xs text-secondary font-semibold">{c}</span>
+                          <span dir="ltr">{formatMoney(bal, c, language)}</span>
                         </div>
                         {c !== displayCurrency && (
                           <div className="text-[13px] text-secondary mt-0.5 font-medium">
-                            ≈ {(balInTarget || 0).toFixed(2)} {displayCurrency}
+                            ≈ <span dir="ltr">{money(balInTarget || 0)}</span>
                           </div>
                         )}
                       </div>
@@ -875,9 +875,9 @@ export const FinanceTracker = ({ selectedDate }) => {
 
               {/* Summary Valuation Pill */}
               <div className="p-2.5 rounded-2xl bg-accent/5 border border-accent/15 text-[13px] text-secondary flex items-center justify-between">
-                <span className="font-medium">Total Multi-Currency Valuation:</span>
+                <span className="font-medium">Total</span>
                 <span className="font-extrabold text-primary">
-                  {(summary.netSavings || 0).toFixed(2)} {displayCurrency}
+                  <span dir="ltr">{money(summary.netSavings || 0)}</span>
                 </span>
               </div>
             </div>
@@ -890,7 +890,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             hover
             className="h-full flex flex-col justify-between"
             title="Accounts"
-            subtitle={`Live net balance in ${displayCurrency} equivalent`}
+            subtitle={`Balances in ${displayCurrency}`}
             icon={Layers}
             allowBlur={true}
             isBlurred={isCardBlurred('paymentMethods')}
@@ -921,20 +921,13 @@ export const FinanceTracker = ({ selectedDate }) => {
                           bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
                         }`}
                       >
-                        {bal.toFixed(2)} <span className="text-xs text-secondary font-medium">{displayCurrency}</span>
+                        <span dir="ltr">{money(bal)}</span>
                       </div>
                     </div>
                   );
                 })}
               </div>
 
-              {/* Status summary */}
-              <div className="p-2.5 rounded-2xl bg-subtle text-[13px] text-secondary flex items-center justify-between">
-                <span className="font-medium">Active Channels:</span>
-                <span className="font-bold text-secondary">
-                  {PAYMENT_METHODS.length} Recorded Accounts
-                </span>
-              </div>
             </div>
           </Card>
         </div>
@@ -990,7 +983,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           <>
             {/* Mobile View: High-Design Touch Cards (Visible on screens < 640px) */}
             <div className="block sm:hidden space-y-2.5 mt-2">
-              {filteredTransactions.map((tx) => {
+              {filteredTransactions.slice(0, visibleCount).map((tx) => {
                 const isTransfer = tx.type === 'transfer';
                 const isExchange = isTransfer && tx.toCurrency && tx.currency !== tx.toCurrency;
 
@@ -1018,7 +1011,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                           size="xs"
                           dot
                         >
-                          {isExchange ? 'Exchange' : tx.type}
+                          {isExchange ? 'Exchange' : TX_LABELS[tx.type] || tx.type}
                         </Badge>
                       </div>
 
@@ -1031,8 +1024,8 @@ export const FinanceTracker = ({ selectedDate }) => {
                               : 'text-[var(--color-danger)]'
                         }`}
                       >
-                        {tx.type === 'income' && `+${tx.amount.toFixed(2)} ${tx.currency || displayCurrency}`}
-                        {tx.type === 'expense' && `-${tx.amount.toFixed(2)} ${tx.currency || displayCurrency}`}
+                        {tx.type === 'income' && <span dir="ltr">+{txMoney(tx.amount, tx.currency)}</span>}
+                        {tx.type === 'expense' && <span dir="ltr">-{txMoney(tx.amount, tx.currency)}</span>}
                         {isTransfer &&
                           (isExchange ? (
                             <div className="leading-tight">
@@ -1047,46 +1040,34 @@ export const FinanceTracker = ({ selectedDate }) => {
                       </div>
                     </div>
 
-                    {/* Middle Row: Title & Payment Method / Route */}
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="font-bold text-xs text-primary break-words flex-1">
-                        {tx.title || tx.category}
-                      </div>
-                      <div className="text-xs text-secondary font-semibold shrink-0 bg-surface px-2 py-0.5 rounded-lg border border-theme">
-                        {isTransfer && tx.toPaymentMethod ? (
-                          <span>{tx.paymentMethod} ➔ {tx.toPaymentMethod}</span>
-                        ) : (
-                          tx.paymentMethod || 'Debit Card'
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Transfer Details Breakdown */}
-                    {isTransfer && tx.toPaymentMethod && (
-                      <div className="text-xs text-secondary">
-                        {tx.paymentMethod} ({tx.currency}) → {tx.toPaymentMethod} ({tx.toCurrency || tx.currency})
-                      </div>
-                    )}
+                    <div className="font-bold text-sm text-primary break-words">{tx.title || tx.category}</div>
 
                     {/* Notes & Action Buttons */}
-                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-theme/60">
-                      <div className="text-[13px] text-secondary truncate flex-1">
-                        {tx.notes || <span className="opacity-40 italic">No notes</span>}
+                    <div className="flex items-center justify-between gap-2 -mb-1 -me-1">
+                      <div className="flex items-center gap-2 min-w-0 flex-1 text-[13px] text-secondary">
+                        <span className="text-xs font-semibold shrink-0 bg-surface px-2 py-0.5 rounded-lg">
+                          {isTransfer && tx.toPaymentMethod ? `${tx.paymentMethod} → ${tx.toPaymentMethod}` : tx.paymentMethod || 'Debit Card'}
+                        </span>
+                        <span className="truncate">{tx.notes}</span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
+                          type="button"
                           onClick={() => handleEditTransaction(tx)}
-                          className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                          className="icon-btn"
                           title="Edit Transaction"
+                          aria-label="Edit Transaction"
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDeleteTransaction(tx._id)}
-                          className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                          className="icon-btn icon-btn-danger"
                           title="Delete Transaction"
+                          aria-label="Delete Transaction"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
@@ -1110,7 +1091,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-subtle font-medium">
-                  {filteredTransactions.map((tx) => {
+                  {filteredTransactions.slice(0, visibleCount).map((tx) => {
                     const isTransfer = tx.type === 'transfer';
                     const isExchange = isTransfer && tx.toCurrency && tx.currency !== tx.toCurrency;
 
@@ -1143,7 +1124,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                             size="xs"
                             dot
                           >
-                            {isExchange ? 'Exchange' : tx.type}
+                            {isExchange ? 'Exchange' : TX_LABELS[tx.type] || tx.type}
                           </Badge>
                         </td>
                         <td className="py-3 px-3 text-secondary whitespace-nowrap font-medium">
@@ -1164,8 +1145,8 @@ export const FinanceTracker = ({ selectedDate }) => {
                               : 'text-[var(--color-danger)]'
                             }`}
                         >
-                          {tx.type === 'income' && `+${tx.amount.toFixed(2)} ${tx.currency || displayCurrency}`}
-                          {tx.type === 'expense' && `-${tx.amount.toFixed(2)} ${tx.currency || displayCurrency}`}
+                          {tx.type === 'income' && <span dir="ltr">+{txMoney(tx.amount, tx.currency)}</span>}
+                          {tx.type === 'expense' && <span dir="ltr">-{txMoney(tx.amount, tx.currency)}</span>}
                           {isTransfer && (
                             isExchange ? (
                               <div className="flex flex-col items-end leading-tight">
@@ -1182,18 +1163,22 @@ export const FinanceTracker = ({ selectedDate }) => {
                         <td className="py-3 px-3 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end gap-1">
                             <button
+                              type="button"
                               onClick={() => handleEditTransaction(tx)}
-                              className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                              className="icon-btn"
                               title="Edit Transaction"
+                              aria-label="Edit Transaction"
                             >
-                              <Edit2 className="w-4 h-4" />
+                              <Edit2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleDeleteTransaction(tx._id)}
-                              className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                              className="icon-btn icon-btn-danger"
                               title="Delete Transaction"
+                              aria-label="Delete Transaction"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                           </div>
                         </td>
@@ -1203,6 +1188,7 @@ export const FinanceTracker = ({ selectedDate }) => {
                 </tbody>
               </table>
             </div>
+            <ShowMore total={filteredTransactions.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 15)} />
           </>
         )}
       </Card>

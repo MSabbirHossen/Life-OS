@@ -57,6 +57,9 @@ export const formatMoney = (amount, currency, lang, digits = 2) => {
     return new Intl.NumberFormat(lang, {
       style: 'currency',
       currency,
+      // "$" and "৳" instead of "US$" and "BDT"; the rest keep their longer
+      // form, since many currencies share a sign.
+      currencyDisplay: ['USD', 'BDT'].includes(currency) ? 'narrowSymbol' : 'symbol',
       minimumFractionDigits: 0,
       maximumFractionDigits: digits,
     }).format(Number(amount) || 0);

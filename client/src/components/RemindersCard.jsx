@@ -78,7 +78,7 @@ export const RemindersCard = () => {
                 onClick={() => change(r.id, { on: !on })}
                 className="shrink-0 h-11 flex items-center cursor-pointer"
               >
-                <span className={`w-12 h-7 p-1 rounded-full flex transition-colors ${on ? 'bg-accent justify-end' : 'bg-[var(--color-border)] justify-start'}`}>
+                <span className={`w-12 h-7 p-1 rounded-full flex transition-colors ${on ? 'bg-accent justify-end' : 'bg-[var(--color-text-muted)] justify-start'}`}>
                   <span className="w-5 h-5 rounded-full bg-surface" />
                 </span>
               </button>

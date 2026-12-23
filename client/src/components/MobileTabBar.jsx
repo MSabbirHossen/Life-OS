@@ -63,7 +63,7 @@ export const MobileTabBar = ({ onOpenLog }) => {
                 >
                   <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
                 </span>
-                <span className={`text-[11px] leading-none truncate max-w-full ${isActive ? 'font-bold' : 'font-semibold'}`}>
+                <span className={`text-xs leading-none truncate max-w-full ${isActive ? 'font-bold' : 'font-semibold'}`}>
                   {tab.label}
                 </span>
               </NavLink>

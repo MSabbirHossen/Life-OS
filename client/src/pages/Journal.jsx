@@ -9,6 +9,7 @@ import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
+import { ShowMore } from '../components/ShowMore';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
@@ -23,7 +24,6 @@ import {
   RefreshCw,
   Trash2,
   Edit2,
-  Tag,
   Calendar,
   Heart,
   PenLine,
@@ -43,6 +43,7 @@ export const Journal = ({ selectedDate }) => {
   const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const [entries, setEntries] = useState([]);
+  const [visibleCount, setVisibleCount] = useState(10);
   const [loading, setLoading] = useState(true);
 
   const [prompt, setPrompt] = useState(null);
@@ -283,9 +284,9 @@ export const Journal = ({ selectedDate }) => {
 
       {loadError && <LoadErrorNotice onRetry={() => fetchEntries()} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Prompt of the day */}
-        <Tile tone="indigo" title={t('journal.prompt', 'Today’s prompt')} className="sm:col-span-2 lg:row-span-2">
+        <Tile tone="indigo" title={t('journal.prompt', 'Today’s prompt')} className="col-span-2 lg:row-span-2">
           {prompt?.category && <Meta className="font-semibold">{prompt.category}</Meta>}
           <p className="font-heading text-2xl sm:text-[1.75rem] font-bold leading-snug tracking-tight text-wrap-balance">
             “{prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
@@ -363,25 +364,34 @@ export const Journal = ({ selectedDate }) => {
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            {entries.map((entry) => (
+            {entries.slice(0, visibleCount).map((entry) => (
               <Card
                 key={entry._id}
                 hover
+                bottomMeta={entry.autoTags?.map((tag, i) => (
+                  <Badge key={i} variant="primary" size="xs">
+                    {tag}
+                  </Badge>
+                ))}
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => openEditModal(entry)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit')}
+                      aria-label={t('common.edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(entry._id)}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete')}
+                      aria-label={t('common.delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -432,22 +442,12 @@ export const Journal = ({ selectedDate }) => {
                     </div>
                   )}
 
-                  {/* Auto Tags */}
-                  {entry.autoTags && entry.autoTags.length > 0 && (
-                    <div className="flex items-center gap-1.5 pt-2 border-t border-subtle flex-wrap">
-                      <Tag className="w-3.5 h-3.5 text-secondary" />
-                      {entry.autoTags.map((tag, i) => (
-                        <Badge key={i} variant="primary" size="xs">
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
                 </div>
               </Card>
             ))}
           </div>
         )}
+        {!loading && <ShowMore total={entries.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 10)} />}
       </div>
 
       {/* Create / Edit Modal */}
@@ -608,10 +608,11 @@ export const Journal = ({ selectedDate }) => {
                         <button
                           type="button"
                           onClick={() => removeGratitudeItem(idx)}
-                          className="p-1.5 text-secondary hover:text-rose-600 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer shrink-0"
+                          className="icon-btn icon-btn-danger"
                           title={t('common.delete')}
+                          aria-label={t('common.delete')}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       )}
                     </div>

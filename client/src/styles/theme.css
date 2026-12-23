@@ -12,8 +12,8 @@
   --color-surface: #FFFFFF;
   --color-accent: #4B3FD1;
   --color-success: #0F7A6B;
-  --color-warning: #B8640F;
-  --color-danger: #C2412D;
+  --color-warning: #A35609;
+  --color-danger: #B53925;
 
   /* Tailwind's colour scales retinted to the Soft Bento palette, so every
      emerald/amber/rose/indigo… class in the app uses the new colours. */
@@ -21,12 +21,12 @@
   --color-teal-50: #EEF8F5; --color-teal-100: #DDF0EC; --color-teal-200: #B9E2D9; --color-teal-300: #8FD0C2; --color-teal-400: #4CC4AE; --color-teal-500: #1E9E88; --color-teal-600: #0F7A6B; --color-teal-700: #0B5A4F; --color-teal-800: #094A41; --color-teal-900: #073B34; --color-teal-950: #042621;
   --color-green-50: #EEF8F5; --color-green-100: #DDF0EC; --color-green-200: #B9E2D9; --color-green-300: #8FD0C2; --color-green-400: #4CC4AE; --color-green-500: #1E9E88; --color-green-600: #0F7A6B; --color-green-700: #0B5A4F; --color-green-800: #094A41; --color-green-900: #073B34; --color-green-950: #042621;
   --color-lime-50: #EEF8F5; --color-lime-100: #DDF0EC; --color-lime-200: #B9E2D9; --color-lime-300: #8FD0C2; --color-lime-400: #4CC4AE; --color-lime-500: #1E9E88; --color-lime-600: #0F7A6B; --color-lime-700: #0B5A4F; --color-lime-800: #094A41; --color-lime-900: #073B34; --color-lime-950: #042621;
-  --color-amber-50: #FFF7EC; --color-amber-100: #FFF1DC; --color-amber-200: #F9DDB0; --color-amber-300: #F4C27E; --color-amber-400: #F0A85A; --color-amber-500: #D98325; --color-amber-600: #B8640F; --color-amber-700: #8F4C0B; --color-amber-800: #6E3A0A; --color-amber-900: #532C08; --color-amber-950: #331A04;
-  --color-orange-50: #FFF7EC; --color-orange-100: #FFF1DC; --color-orange-200: #F9DDB0; --color-orange-300: #F4C27E; --color-orange-400: #F0A85A; --color-orange-500: #D98325; --color-orange-600: #B8640F; --color-orange-700: #8F4C0B; --color-orange-800: #6E3A0A; --color-orange-900: #532C08; --color-orange-950: #331A04;
-  --color-yellow-50: #FFF7EC; --color-yellow-100: #FFF1DC; --color-yellow-200: #F9DDB0; --color-yellow-300: #F4C27E; --color-yellow-400: #F0A85A; --color-yellow-500: #D98325; --color-yellow-600: #B8640F; --color-yellow-700: #8F4C0B; --color-yellow-800: #6E3A0A; --color-yellow-900: #532C08; --color-yellow-950: #331A04;
-  --color-rose-50: #FFF4F1; --color-rose-100: #FDE8E3; --color-rose-200: #F9CDC3; --color-rose-300: #F4AA99; --color-rose-400: #F2876F; --color-rose-500: #E0614A; --color-rose-600: #C2412D; --color-rose-700: #9C3222; --color-rose-800: #7A271B; --color-rose-900: #5C1E15; --color-rose-950: #3A110B;
-  --color-red-50: #FFF4F1; --color-red-100: #FDE8E3; --color-red-200: #F9CDC3; --color-red-300: #F4AA99; --color-red-400: #F2876F; --color-red-500: #E0614A; --color-red-600: #C2412D; --color-red-700: #9C3222; --color-red-800: #7A271B; --color-red-900: #5C1E15; --color-red-950: #3A110B;
-  --color-pink-50: #FFF4F1; --color-pink-100: #FDE8E3; --color-pink-200: #F9CDC3; --color-pink-300: #F4AA99; --color-pink-400: #F2876F; --color-pink-500: #E0614A; --color-pink-600: #C2412D; --color-pink-700: #9C3222; --color-pink-800: #7A271B; --color-pink-900: #5C1E15; --color-pink-950: #3A110B;
+  --color-amber-50: #FFF7EC; --color-amber-100: #FFF1DC; --color-amber-200: #F9DDB0; --color-amber-300: #F4C27E; --color-amber-400: #F0A85A; --color-amber-500: #D98325; --color-amber-600: #A35609; --color-amber-700: #8F4C0B; --color-amber-800: #6E3A0A; --color-amber-900: #532C08; --color-amber-950: #331A04;
+  --color-orange-50: #FFF7EC; --color-orange-100: #FFF1DC; --color-orange-200: #F9DDB0; --color-orange-300: #F4C27E; --color-orange-400: #F0A85A; --color-orange-500: #D98325; --color-orange-600: #A35609; --color-orange-700: #8F4C0B; --color-orange-800: #6E3A0A; --color-orange-900: #532C08; --color-orange-950: #331A04;
+  --color-yellow-50: #FFF7EC; --color-yellow-100: #FFF1DC; --color-yellow-200: #F9DDB0; --color-yellow-300: #F4C27E; --color-yellow-400: #F0A85A; --color-yellow-500: #D98325; --color-yellow-600: #A35609; --color-yellow-700: #8F4C0B; --color-yellow-800: #6E3A0A; --color-yellow-900: #532C08; --color-yellow-950: #331A04;
+  --color-rose-50: #FFF4F1; --color-rose-100: #FDE8E3; --color-rose-200: #F9CDC3; --color-rose-300: #F4AA99; --color-rose-400: #F2876F; --color-rose-500: #E0614A; --color-rose-600: #B53925; --color-rose-700: #9C3222; --color-rose-800: #7A271B; --color-rose-900: #5C1E15; --color-rose-950: #3A110B;
+  --color-red-50: #FFF4F1; --color-red-100: #FDE8E3; --color-red-200: #F9CDC3; --color-red-300: #F4AA99; --color-red-400: #F2876F; --color-red-500: #E0614A; --color-red-600: #B53925; --color-red-700: #9C3222; --color-red-800: #7A271B; --color-red-900: #5C1E15; --color-red-950: #3A110B;
+  --color-pink-50: #FFF4F1; --color-pink-100: #FDE8E3; --color-pink-200: #F9CDC3; --color-pink-300: #F4AA99; --color-pink-400: #F2876F; --color-pink-500: #E0614A; --color-pink-600: #B53925; --color-pink-700: #9C3222; --color-pink-800: #7A271B; --color-pink-900: #5C1E15; --color-pink-950: #3A110B;
   --color-indigo-50: #F4F2FE; --color-indigo-100: #EEEBFD; --color-indigo-200: #D9D3FA; --color-indigo-300: #C9C2FB; --color-indigo-400: #A79EF8; --color-indigo-500: #7B6FF0; --color-indigo-600: #4B3FD1; --color-indigo-700: #3529A8; --color-indigo-800: #2B2380; --color-indigo-900: #211B61; --color-indigo-950: #15112B;
   --color-blue-50: #F4F2FE; --color-blue-100: #EEEBFD; --color-blue-200: #D9D3FA; --color-blue-300: #C9C2FB; --color-blue-400: #A79EF8; --color-blue-500: #7B6FF0; --color-blue-600: #4B3FD1; --color-blue-700: #3529A8; --color-blue-800: #2B2380; --color-blue-900: #211B61; --color-blue-950: #15112B;
   --color-purple-50: #F7F3FE; --color-purple-100: #F1ECFD; --color-purple-200: #E0D5FA; --color-purple-300: #CBB8F7; --color-purple-400: #B4A3F7; --color-purple-500: #9A7FEE; --color-purple-600: #7C5CE0; --color-purple-700: #6343BF; --color-purple-800: #4D3496; --color-purple-900: #3A2870; --color-purple-950: #241848;
@@ -83,10 +83,10 @@
   --color-success: #0F7A6B;
   --color-success-bg: #DDF0EC;
   --color-success-border: #A9DACF;
-  --color-warning: #B8640F;
+  --color-warning: #A35609;
   --color-warning-bg: #FFF1DC;
   --color-warning-border: #F7D49A;
-  --color-danger: #C2412D;
+  --color-danger: #B53925;
   --color-danger-bg: #FDE8E3;
   --color-danger-border: #F4C3B8;
   --color-purple: #7C5CE0;
@@ -121,9 +121,10 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark; /* native date/time icons and menus */
   /* Soft Bento — dark. Ink ground, the same indigo accent, lifted. */
   --color-bg: #121020;
-  --color-bg-subtle: #1A1729;
+  --color-bg-subtle: #29253C;
   --color-surface: #1E1B2E;
   --color-surface-hover: #272339;
   --color-surface-active: #2E2A44;
@@ -267,7 +268,59 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--color-border-hover);
 }
 
+/* Fingers need room: on phones no button is shorter than 36px. In the base
+   layer, so any utility class still wins. */
+@layer base {
+  @media (max-width: 640px) {
+    :where(button:not([role='switch'])) {
+      min-height: 2.25rem;
+    }
+    :where([role='dialog'] :is(select, input:not([type='checkbox'], [type='radio'], [type='range']))) {
+      min-height: 2.5rem;
+    }
+    :where([role='dialog'] :is([type='checkbox'], [type='radio'])) {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+}
+
 @layer components {
+/* Round edit / delete buttons on list entries */
+.icon-btn {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.icon-btn:hover {
+  background-color: var(--color-accent-light);
+  color: var(--color-accent);
+}
+.icon-btn-danger:hover {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* Big numbers shrink when their tile is narrow (two tiles side by side) */
+.bento-tile {
+  container-type: inline-size;
+}
+.bento-big {
+  font-size: 2.25rem;
+}
+@container (max-width: 200px) {
+  .bento-big {
+    font-size: 1.625rem;
+  }
+}
+
 /* Standardized Form Input / Select / Textarea */
 .input-base {
   width: 100%;
@@ -847,6 +900,16 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   padding-bottom: calc(var(--safe-bottom) + 0.5rem);
 }
 
+/* On phones a sheet sits on the bottom edge and pads itself instead. */
+@media (max-width: 639.98px) {
+  .native-layout .modal-overlay {
+    padding-bottom: 0;
+  }
+  .native-layout .modal-overlay > [role='dialog'] {
+    padding-bottom: var(--safe-bottom);
+  }
+}
+
 .native-layout .swal2-container {
   padding-top: calc(var(--safe-top) + 0.625em) !important;
   padding-bottom: calc(var(--safe-bottom) + 0.625em) !important;
@@ -869,6 +932,38 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 
 .quick-log-sheet {
   padding-bottom: max(1.5rem, calc(var(--safe-bottom) + 1rem));
+}
+
+/* Settings is long: on phones its save bar stays above the tab bar. */
+@media (max-width: 1023.98px) {
+  .settings-save {
+    position: fixed;
+    inset-inline: 0.75rem;
+    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 1.25rem);
+    z-index: 20;
+    box-shadow: var(--shadow-hover);
+  }
+  .settings-form {
+    padding-bottom: 5.5rem;
+  }
+  .native-layout.keyboard-open .settings-save {
+    bottom: 0.75rem;
+  }
+}
+
+/* Forms in a sheet: Cancel / Save stay in reach while the fields scroll. */
+@media (max-width: 640px) {
+  [role='dialog'] form > .border-t:last-child {
+    position: sticky;
+    bottom: -1.25rem; /* over the sheet's own bottom padding */
+    z-index: 10;
+    margin-inline: -1.25rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--color-surface);
+  }
+  [role='dialog'] form > .border-t:last-child > button {
+    flex: 1;
+  }
 }
 
 /* The tab bar shows below lg on the web too, so leave room for it. */

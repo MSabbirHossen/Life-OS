@@ -1,7 +1,8 @@
 import React, { useRef } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
+import { formatLongDate } from '../utils/hijri';
 
 const shiftDate = (value, days) => {
   let date;
@@ -18,10 +19,19 @@ const shiftDate = (value, days) => {
 // The day every tracker shows: previous / next day, a date picker, and a way
 // back to today.
 export const DateControl = ({ selectedDate, setSelectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, language } = useLanguage();
   const dateInputRef = useRef(null);
   const currentDate = selectedDate || getFormattedDate();
   const isToday = currentDate === getFormattedDate();
+
+  // The year only matters when it isn't this one.
+  const sameYear = currentDate.slice(0, 4) === getFormattedDate().slice(0, 4);
+  const label = formatLongDate(currentDate, language, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
 
   const openPicker = () => {
     try {
@@ -40,7 +50,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={() => setSelectedDate(shiftDate(currentDate, -1))}
-        className="w-9 h-9 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
+        className="w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
         aria-label={t('common.prevDay', 'Previous Day')}
         title={t('common.prevDay', 'Previous Day')}
       >
@@ -50,11 +60,11 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={openPicker}
-        className="relative flex items-center gap-2 h-9 px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
+        className="relative flex items-center gap-2 h-10 px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
         title={t('common.selectDate', 'Select Date')}
       >
         <Calendar className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-        <span className="text-primary font-semibold text-sm whitespace-nowrap">{formatDisplayDate(currentDate)}</span>
+        <span className="text-primary font-semibold text-sm whitespace-nowrap">{label}</span>
         <input
           ref={dateInputRef}
           type="date"
@@ -69,7 +79,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={() => setSelectedDate(shiftDate(currentDate, 1))}
-        className="w-9 h-9 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
+        className="w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
         aria-label={t('common.nextDay', 'Next Day')}
         title={t('common.nextDay', 'Next Day')}
       >
@@ -80,7 +90,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
         <button
           type="button"
           onClick={() => setSelectedDate(getFormattedDate())}
-          className="h-9 px-3 text-xs font-bold text-accent hover:bg-[var(--color-accent-light)] rounded-xl transition-colors cursor-pointer shrink-0"
+          className="h-10 px-3 text-xs font-bold text-accent hover:bg-[var(--color-accent-light)] rounded-xl transition-colors cursor-pointer shrink-0"
         >
           {t('common.today', 'Today')}
         </button>

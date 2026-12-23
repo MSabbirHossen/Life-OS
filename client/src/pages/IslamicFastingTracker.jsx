@@ -618,7 +618,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               </h3>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              Click any category to quickly record or schedule your fast
+              Tap a category to record or plan a fast
             </p>
           </div>
         </div>
@@ -664,7 +664,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                     {cat.desc}
                   </span>
                   {cat.virtue && (
-                    <span className={`inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded border mt-0.5 ${theme.pill}`}>
+                    <span className={`inline-block text-xs font-semibold px-1.5 py-0.5 rounded border mt-0.5 ${theme.pill}`}>
                       {cat.virtue}
                     </span>
                   )}
@@ -812,18 +812,20 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                       <button
                         type="button"
                         onClick={() => handleEditFast(fast)}
-                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="icon-btn"
                         title="Edit fast"
+                        aria-label="Edit fast"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
                         type="button"
                         onClick={() => handleDeleteFast(fast._id)}
-                        className="p-1.5 rounded-xl text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="icon-btn icon-btn-danger"
                         title="Delete fast log"
+                        aria-label="Delete fast log"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>

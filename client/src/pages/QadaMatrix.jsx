@@ -503,9 +503,9 @@ export const QadaMatrix = ({ selectedDate }) => {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Today's five prayers: pick a status for each */}
-        <Tile tone="ink" title={t('deen.todaySalah', 'Today’s salah')} className="sm:col-span-2 lg:col-span-4">
+        <Tile tone="ink" title={t('deen.todaySalah', 'Today’s salah')} className="col-span-2 lg:col-span-4">
           <div className="flex items-end gap-3">
             <Big className="text-[3rem]">{num(prayedToday)} / {num(5)}</Big>
             <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
@@ -515,12 +515,12 @@ export const QadaMatrix = ({ selectedDate }) => {
               const currentStatus = salahLogs.find((l) => (l.prayerName || l.salah) === prayerName)?.status || 'unlogged';
               const Icon = PRAYER_META[prayerName].icon;
               return (
-                <div key={prayerName} className="rounded-[20px] bg-white/[.07] p-3.5 flex flex-col gap-3" role="group" aria-label={t(`dashboard.salah${prayerName}`, prayerName)}>
+                <div key={prayerName} className="rounded-[20px] bg-white/[.07] p-3 sm:p-3.5 flex flex-col gap-3" role="group" aria-label={t(`dashboard.salah${prayerName}`, prayerName)}>
                   <div className="flex items-center gap-2">
                     <Icon className="w-4 h-4 opacity-80" aria-hidden="true" />
                     <span className="font-bold text-base">{t(`dashboard.salah${prayerName}`, prayerName)}</span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
                     {SALAH_STATUSES.map((st) => {
                       const isSelected = currentStatus === st.value;
                       return (
@@ -529,7 +529,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                           type="button"
                           onClick={() => handleUpdateSalah(prayerName, st.value)}
                           aria-pressed={isSelected}
-                          className={`h-9 px-3 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                          className={`h-10 sm:h-9 px-0 sm:px-3 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                             isSelected ? STATUS_SELECTED[st.value] : 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/20 hover:text-white'
                           }`}
                         >
@@ -545,7 +545,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         </Tile>
 
         {/* Lifetime qada */}
-        <Tile tone="coral" title={t('deen.qadaLeftTitle', 'Left to make up')} className="sm:col-span-2">
+        <Tile tone="coral" title={t('deen.qadaLeftTitle', 'Left to make up')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
             <Big className="text-[3rem]">{num(totalRemainingAll)}</Big>
             <Meta className="pb-1">{t('deen.qadaPrayers', 'prayers')}</Meta>
@@ -584,10 +584,10 @@ export const QadaMatrix = ({ selectedDate }) => {
                 <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
                   Missed prayers
                 </h2>
-                <Badge variant="success" size="xs">Live Matrix</Badge>
+                
               </div>
               <p className="text-xs text-secondary">
-                Track, log, and fulfill each prayer individually without horizontal scrolling
+                What you owe for each prayer, and what you have made up
               </p>
             </div>
           </div>
@@ -598,7 +598,7 @@ export const QadaMatrix = ({ selectedDate }) => {
             className="self-start sm:self-auto gap-1.5 text-xs font-semibold"
           >
             <Calculator className="w-3.5 h-3.5" />
-            Lifetime Calculator
+            Qada calculator
           </Button>
         </div>
 
@@ -644,20 +644,8 @@ export const QadaMatrix = ({ selectedDate }) => {
                       }
                       size="xs"
                     >
-                      {record.totalOwed === 0 ? '0 Owed' : isCompleted ? 'Completed' : `${percent}% Done`}
+                      {record.totalOwed === 0 ? 'None owed' : isCompleted ? 'Completed' : `${percent}% done`}
                     </Badge>
-                  </div>
-                }
-                bottomAction={
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(record)}
-                      className="p-1 rounded-xl bg-subtle text-secondary hover:text-accent hover:bg-accent/10 transition-all cursor-pointer"
-                      title={`Edit ${prayer} baseline or dates`}
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
                   </div>
                 }
                 className="overflow-hidden"
@@ -665,7 +653,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                 {/* 3 Metric Badges: Owed, Made Up, Remaining */}
                 <div className="grid grid-cols-3 gap-1.5 my-0.5 text-center">
                   <div className="bg-subtle rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[11px] font-extrabold text-secondary truncate">
+                    <span className="text-xs font-extrabold text-secondary truncate">
                       Owed
                     </span>
                     <span className="text-xs sm:text-sm font-extrabold text-primary mt-0.5 truncate">
@@ -674,7 +662,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                   </div>
 
                   <div className="bg-emerald-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[11px] font-extrabold text-emerald-950 dark:text-emerald-300 truncate">
+                    <span className="text-xs font-extrabold text-emerald-950 dark:text-emerald-300 truncate">
                       Made Up
                     </span>
                     <span className="text-xs sm:text-sm font-extrabold text-emerald-950 dark:text-emerald-300 mt-0.5 truncate">
@@ -683,7 +671,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                   </div>
 
                   <div className="bg-rose-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-[11px] font-extrabold text-rose-950 dark:text-rose-300 truncate">
+                    <span className="text-xs font-extrabold text-rose-950 dark:text-rose-300 truncate">
                       Remaining
                     </span>
                     <span className="text-xs sm:text-sm font-extrabold text-rose-950 dark:text-rose-300 mt-0.5 truncate">
@@ -693,6 +681,7 @@ export const QadaMatrix = ({ selectedDate }) => {
                 </div>
 
                 {/* Progress bar */}
+                {record.totalOwed > 0 && (
                 <div className="mt-2.5 space-y-1">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-xs font-semibold text-secondary">Progress</span>
@@ -705,30 +694,40 @@ export const QadaMatrix = ({ selectedDate }) => {
                     />
                   </div>
                 </div>
+                )}
 
-                {/* Quick Make-Up Actions with right padding to clear bottomAction */}
-                <div className="mt-2.5 pt-2 border-t border-subtle flex items-center justify-between gap-2 pr-10">
-                  <span className="text-[13px] font-bold text-secondary">Quick Log</span>
+                {/* Log a made-up prayer, step back, or edit the totals */}
+                <div className="mt-2.5 pt-2 border-t border-subtle flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleStep(prayer, -1)}
                       disabled={record.totalCompleted <= 0}
-                      className="p-1.5 rounded-xl bg-subtle text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-                      title="Step back 1 completed prayer"
+                      className="icon-btn bg-subtle disabled:opacity-30 disabled:cursor-not-allowed"
+                      title="Remove one made-up prayer"
+                      aria-label="Remove one made-up prayer"
                     >
-                      <Minus className="w-3 h-3" />
+                      <Minus className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleStep(prayer, 1)}
-                      className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95"
+                      className="h-9 px-4 rounded-full bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95"
                       title={`Add 1 completed ${prayer}`}
                     >
                       <Plus className="w-3 h-3 stroke-[3]" />
-                      <span>1 Make-up</span>
+                      <span>Made one up</span>
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEdit(record)}
+                    className="icon-btn"
+                    title={`Edit ${prayer} totals or dates`}
+                    aria-label={`Edit ${prayer} totals or dates`}
+                  >
+                    <Edit2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
                 </div>
               </Card>
             );
@@ -800,18 +799,20 @@ export const QadaMatrix = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => handleEditVow(vow)}
-                      className="p-1.5 text-secondary hover:text-accent hover:bg-accent/10 rounded-xl transition-colors cursor-pointer"
+                      className="icon-btn"
                       title="Edit vow"
+                      aria-label="Edit vow"
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteVow(vow._id)}
-                      className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title="Delete vow"
+                      aria-label="Delete vow"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
