@@ -21,6 +21,10 @@
       "backgroundColor": "#0F172A",
       "showSpinner": false
     },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_lifeos",
+      "iconColor": "#4B3FD1"
+    },
     "Keyboard": {
       "resizeOnFullScreen": true
     }

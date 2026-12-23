@@ -3,9 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Keyboard } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { SystemBars } from '@capacitor/core';
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
+import { askOnce, pathForReminder, syncReminders } from '../utils/reminders';
 
 const ignore = () => {};
 
@@ -15,6 +18,7 @@ export const NativeShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { effectiveTheme } = useTheme();
+  const { t } = useLanguage();
 
   // The app has rendered: remove the launch splash.
   useEffect(() => {
@@ -37,6 +41,29 @@ export const NativeShell = () => {
       else if (action === 'home') navigate('/dashboard', { replace: true });
       else CapacitorApp.minimizeApp().catch(ignore);
     })
+      .then((h) => {
+        handle = h;
+        if (cancelled) h.remove();
+      })
+      .catch(ignore);
+    return () => {
+      cancelled = true;
+      handle?.remove();
+    };
+  }, [navigate]);
+
+  // Reminders: ask once, then keep the phone's schedule and its language current.
+  useEffect(() => {
+    askOnce(LocalNotifications, localStorage)
+      .then(() => syncReminders(LocalNotifications, localStorage, t))
+      .catch((err) => console.error('[Reminders]:', err?.code, err?.message));
+  }, [t]);
+
+  // A tapped reminder opens the page it is about.
+  useEffect(() => {
+    let handle;
+    let cancelled = false;
+    LocalNotifications.addListener('localNotificationActionPerformed', (event) => navigate(pathForReminder(event)))
       .then((h) => {
         handle = h;
         if (cancelled) h.remove();

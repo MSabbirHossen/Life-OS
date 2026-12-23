@@ -4,6 +4,8 @@ import { pill } from '../components/bentoStyles';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { RemindersCard } from '../components/RemindersCard';
+import { isNativeApp } from '../utils/platform';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -328,6 +330,8 @@ export const Settings = () => {
                 })}
               </div>
             </Card>
+
+            {isNativeApp && <RemindersCard />}
 
             {/* 3. User Profile Card */}
             <Card
