@@ -20,7 +20,7 @@ const localDate = (date, time) => {
 };
 const dayOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const buildEventNotifications = (events, now, language, t, exact) => {
+export const buildEventNotifications = (events, now, language, t, exact, limit = LIMIT) => {
   const today = dayOf(now);
   return occurrencesBetween(events.filter((e) => Number.isInteger(e.reminderMinutes)), today, addDays(today, DAYS_AHEAD))
     .map((o) => {
@@ -30,7 +30,7 @@ export const buildEventNotifications = (events, now, language, t, exact) => {
     })
     .filter((o) => o.at > now)
     .sort((a, b) => a.at - b.at)
-    .slice(0, LIMIT)
+    .slice(0, limit)
     .map(({ event, start, at }, i) => {
       const day = dayOf(at) === start
         ? ''
@@ -48,25 +48,33 @@ export const buildEventNotifications = (events, now, language, t, exact) => {
     });
 };
 
-const replaceAll = async (plugin, events, language, t) => {
+const replaceAll = async (plugin, events, language, t, limit) => {
   const { notifications: pending } = await plugin.getPending();
   const old = pending.filter((n) => n.id >= FIRST_ID && n.id < FIRST_ID + LIMIT).map((n) => ({ id: n.id }));
   if (old.length) await plugin.cancel({ notifications: old });
   if ((await plugin.checkPermissions()).display !== 'granted') return false;
   const exact = (await plugin.checkExactNotificationSetting()).exact_alarm === 'granted';
-  const notifications = buildEventNotifications(events, new Date(), language, t, exact);
+  const notifications = buildEventNotifications(events, new Date(), language, t, exact, limit);
   if (!notifications.length) return true;
   await plugin.createChannel({ id: CHANNEL_ID, name: t('calendar.title'), importance: 4 });
   await plugin.schedule({ notifications });
   return true;
 };
 
+// Keeps only the first `limit` event reminders (they are numbered in order of
+// time), when the events cannot be loaded but the phone's room for them shrank.
+export const trimEventReminders = async (plugin, limit = LIMIT) => {
+  const { notifications: pending } = await plugin.getPending();
+  const over = pending.filter((n) => n.id >= FIRST_ID + limit && n.id < FIRST_ID + LIMIT).map((n) => ({ id: n.id }));
+  if (over.length) await plugin.cancel({ notifications: over });
+};
+
 let queue = Promise.resolve();
 
 // Makes the phone's event reminders match `events`. Runs one at a time.
-// Resolves to false when notifications are not allowed.
-export const syncEventReminders = (plugin, events, language, t) => {
-  const run = queue.then(() => replaceAll(plugin, events, language, t));
+// Resolves to false when notifications are not allowed. `limit` may not exceed LIMIT.
+export const syncEventReminders = (plugin, events, language, t, limit) => {
+  const run = queue.then(() => replaceAll(plugin, events, language, t, limit));
   queue = run.catch(() => {});
   return run;
 };

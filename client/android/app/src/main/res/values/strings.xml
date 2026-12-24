@@ -4,4 +4,8 @@
     <string name="title_activity_main">Life OS</string>
     <string name="package_name">com.msabbirhossen.lifeos</string>
     <string name="custom_url_scheme">com.msabbirhossen.lifeos</string>
+    <string name="widget_description">Hijri date, prayer times and reminders</string>
+    <string name="clock_name">Prayer clock</string>
+    <string name="clock_description">Time left until the next prayer</string>
+    <string name="widget_setup">Open Life OS to set up this widget</string>
 </resources>

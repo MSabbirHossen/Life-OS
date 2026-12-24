@@ -16,7 +16,7 @@ import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planD
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED } from '../utils/eventReminders';
 import { formatDay } from '../utils/eventTime';
-import { formatHijri, formatNumber } from '../utils/hijri';
+import { formatHijri, formatHijriMonths, formatNumber, hijriDay } from '../utils/hijri';
 
 const VIEWS = ['month', 'week', 'day'];
 const VIEW_KEY = 'lifeos_calendar_view';
@@ -137,15 +137,25 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
     view === 'day'
       ? formatDay(date, language, { ...FULL_DAY, weekday: 'short' })
       : formatDay(date, language, { month: 'long', year: 'numeric' });
+  const inMonth = grid.filter((d) => d.startsWith(month));
+  const hijriHeading =
+    view === 'day'
+      ? formatHijri(date, language)
+      : view === 'week'
+        ? formatHijriMonths(week[0], week[6], language)
+        : formatHijriMonths(inMonth[0], inMonth[inMonth.length - 1], language);
   const Back = isRTL ? ChevronRight : ChevronLeft;
   const Forward = isRTL ? ChevronLeft : ChevronRight;
   const navButton = 'w-10 sm:w-11 h-11 rounded-xl flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle cursor-pointer transition-colors';
 
   const dayHeader = (day) => (
-    <h2 className="text-lg font-bold text-primary leading-tight">
-      {day === today ? `${t('common.today')}, ` : ''}
-      {formatDay(day, language, day === today ? { day: 'numeric', month: 'long' } : FULL_DAY)}
-    </h2>
+    <div className="min-w-0">
+      <h2 className="text-lg font-bold text-primary leading-tight">
+        {day === today ? `${t('common.today')}, ` : ''}
+        {formatDay(day, language, day === today ? { day: 'numeric', month: 'long' } : FULL_DAY)}
+      </h2>
+      <p className="text-sm text-muted">{formatHijri(day, language)}</p>
+    </div>
   );
 
   return (
@@ -153,7 +163,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
       <div className="flex items-center sm:items-end justify-between gap-4">
         <div className="flex flex-col gap-1.5 min-w-0">
           <h1 className="text-[2rem] sm:text-[2.75rem] leading-[1.05] font-extrabold tracking-tight text-primary text-wrap-balance">{heading}</h1>
-          <p className="text-base text-muted">{formatHijri(date, language)}</p>
+          <p className="text-base text-muted">{hijriHeading}</p>
         </div>
         <button
           type="button"
@@ -249,13 +259,14 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
                 type="button"
                 onClick={() => setSelectedDate(day)}
                 aria-pressed={day === date}
-                aria-label={formatDay(day, language, FULL_DAY)}
-                className={`min-w-0 h-[4.25rem] rounded-2xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors ${
+                aria-label={`${formatDay(day, language, FULL_DAY)}, ${formatHijri(day, language)}`}
+                className={`min-w-0 h-[5.25rem] rounded-2xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors ${
                   day === date ? 'bg-accent text-[var(--color-on-accent)]' : day === today ? 'bg-subtle text-accent' : 'text-primary hover:bg-subtle'
                 }`}
               >
                 <span className="text-xs font-semibold truncate max-w-full">{formatDay(day, language, { weekday: 'short' })}</span>
                 <span className="text-lg leading-tight font-bold">{formatNumber(Number(day.slice(8)), language)}</span>
+                <span className="text-xs leading-none font-medium opacity-80">{hijriDay(day, language)?.label}</span>
                 <span className="flex gap-0.5 h-1.5" aria-hidden="true">
                   {onDay(occurrences, day).slice(0, 3).map((o) => (
                     <span key={o.key} className="w-1.5 h-1.5 rounded-full" style={{ background: day === date ? 'currentColor' : colorOf(o.event) }} />

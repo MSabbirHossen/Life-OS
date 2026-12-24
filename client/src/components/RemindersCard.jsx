@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { Bell } from 'lucide-react';
 import { Card } from './Card';
 import { Button } from './Button';
 import { useLanguage } from '../context/LanguageContext';
-import { REMINDERS, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
+import { deviceNotifications } from '../utils/notifications';
+import { isNativeApp } from '../utils/platform';
+import { REMINDERS, REMINDERS_CHANGED, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
 
-// Android app only: choose which reminders the phone sends, and when.
+// Choose which reminders this device sends, and when. Only when `canNotify`.
 export const RemindersCard = () => {
   const { t } = useLanguage();
   const [settings, setSettings] = useState(() => loadReminders(localStorage));
@@ -15,7 +16,7 @@ export const RemindersCard = () => {
 
   const sync = useCallback(async () => {
     try {
-      setAllowed(await syncReminders(LocalNotifications, localStorage, t));
+      setAllowed(await syncReminders(deviceNotifications, localStorage, t));
       setFailed(false);
     } catch (err) {
       console.error('[Reminders]:', err?.code, err?.message);
@@ -35,11 +36,12 @@ export const RemindersCard = () => {
     const next = { ...settings, [id]: { ...settings[id], ...patch } };
     setSettings(next);
     saveReminders(localStorage, next);
+    window.dispatchEvent(new Event(REMINDERS_CHANGED)); // The widget lists them.
     sync();
   };
 
   const allow = async () => {
-    await LocalNotifications.requestPermissions().catch(() => {});
+    await deviceNotifications.requestPermissions().catch(() => {});
     sync();
   };
 
@@ -47,13 +49,14 @@ export const RemindersCard = () => {
     <Card title={t('reminders.title')} subtitle={t('reminders.subtitle')} icon={Bell}>
       {!allowed && (
         <div role="alert" className="mb-3 p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
-          <p className="text-sm font-semibold">{t('reminders.blocked')}</p>
+          <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
           <Button type="button" variant="secondary" size="sm" onClick={allow}>{t('reminders.allow')}</Button>
         </div>
       )}
       {failed && (
         <p role="alert" className="mb-3 text-sm font-semibold text-[var(--tone-coral-fg)]">{t('reminders.failed')}</p>
       )}
+      {!isNativeApp && <p className="mb-3 text-[13px] text-muted">{t('reminders.webHint')}</p>}
       <ul className="space-y-2">
         {REMINDERS.map((r) => {
           const { on, time } = settings[r.id];

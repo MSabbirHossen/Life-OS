@@ -8,10 +8,12 @@ import { GuestBanner } from './components/GuestBanner';
 import { getFormattedDate } from './utils/dateHelpers';
 import { LoadingScreen } from './components/LoadingScreen';
 import { NativeShell } from './components/NativeShell';
+import { NotificationSync } from './components/NotificationSync';
 import { MobileTabBar } from './components/MobileTabBar';
 import { PageToolbar } from './components/PageToolbar';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { OfflineBanner } from './components/OfflineBanner';
+import { canNotify } from './utils/notifications';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 import { useMorphNavigation } from './hooks/useMorphNavigation';
 
@@ -27,6 +29,7 @@ const PAGE_LOADERS = {
   CalorieTracker: () => import('./pages/CalorieTracker'),
   FinanceTracker: () => import('./pages/FinanceTracker'),
   IslamicTracker: () => import('./pages/IslamicTracker'),
+  Reflect: () => import('./pages/Reflect'),
   IslamicFastingTracker: () => import('./pages/IslamicFastingTracker'),
   QadaMatrix: () => import('./pages/QadaMatrix'),
   HabitsTracker: () => import('./pages/HabitsTracker'),
@@ -50,6 +53,7 @@ const FitnessTracker = lazyPage('FitnessTracker');
 const CalorieTracker = lazyPage('CalorieTracker');
 const FinanceTracker = lazyPage('FinanceTracker');
 const IslamicTracker = lazyPage('IslamicTracker');
+const Reflect = lazyPage('Reflect');
 const IslamicFastingTracker = lazyPage('IslamicFastingTracker');
 const QadaMatrix = lazyPage('QadaMatrix');
 const HabitsTracker = lazyPage('HabitsTracker');
@@ -160,6 +164,7 @@ export function App() {
         <LanguageProvider>
           <Router>
             {isNativeApp && <NativeShell />}
+            {canNotify && <NotificationSync />}
             <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 {/* Auth Routes */}
@@ -186,6 +191,7 @@ export function App() {
                   <Route path="/calories" element={<CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/finance" element={<FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/reflect" element={<Reflect />} />
                   <Route path="/islamic-fasting" element={<IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/qada-matrix" element={<QadaMatrix selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/habits" element={<HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

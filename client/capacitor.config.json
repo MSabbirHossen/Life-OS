@@ -26,6 +26,7 @@
       "iconColor": "#4B3FD1"
     },
     "Keyboard": {
+      "resize": "none",
       "resizeOnFullScreen": true
     }
   }

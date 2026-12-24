@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
+import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { AdhkarCounter } from '../components/AdhkarCounter';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -565,6 +566,8 @@ export const IslamicTracker = ({ selectedDate }) => {
             })}
           </ul>
         </Tile>
+
+        <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
 
         {/* Quran */}
         <Tile tone="indigo" title={t('deen.quran', 'Quran')}>

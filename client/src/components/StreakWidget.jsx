@@ -81,7 +81,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
     return (
       <div className={`flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-subtle/50 text-xs text-secondary ${className}`}>
         <Logo size="xs" loading={true} />
-        <span>{t('streakWidget.loading', 'Loading streak...')}</span>
+        <span className={compact ? 'hidden sm:inline' : ''}>{t('streakWidget.loading', 'Loading streak...')}</span>
       </div>
     );
   }
