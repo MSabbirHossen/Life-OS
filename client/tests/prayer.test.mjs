@@ -1,0 +1,160 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { hijriDay, formatHijriMonths } from '../src/utils/hijri.js';
+import { CITIES } from '../src/config/cities.js';
+import { METHODS, PRAYER_KEY, TIMES, dateIn, defaultMethod, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
+import { buildPrayerNotifications } from '../src/utils/prayerNotifications.js';
+import { buildWidgetData, eventReminders } from '../src/utils/widgetData.js';
+import { syncPhone } from '../src/utils/phoneSync.js';
+import { notificationsFor } from '../src/utils/phoneNotifications.js';
+import { REMINDERS, loadReminders, pathForReminder } from '../src/utils/reminders.js';
+import { getTranslation } from '../src/i18n/index.js';
+
+const t = (key) => getTranslation('en', key);
+const store = (data = {}) => {
+  const map = new Map(Object.entries(data));
+  return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) };
+};
+const settings = (patch) => loadPrayerSettings(store({ [PRAYER_KEY]: JSON.stringify(patch) }), 'Asia/Riyadh');
+const clock = (at, timeZone) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone }).format(at);
+const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+
+test('Hijri days and months for the calendar', () => {
+  assert.deepEqual(hijriDay('2026-12-23', 'en'), { label: '14', monthName: 'Rajab', isFirst: false });
+  assert.equal(hijriDay('2026-12-10', 'en').isFirst, true);
+  assert.equal(formatHijriMonths('2026-12-01', '2026-12-31', 'en'), 'Jumada II – Rajab 1448');
+  assert.equal(formatHijriMonths('2026-12-20', '2026-12-26', 'en'), 'Rajab 1448');
+  assert.match(formatHijriMonths('2026-06-01', '2026-06-30', 'en'), /^Dhuʻl-Hijjah 1447 – Muharram 1448$/);
+});
+
+test('every city has prayer times in order, within its own day, in every method', () => {
+  for (const city of CITIES) {
+    for (const method of METHODS) {
+      for (const date of ['2026-06-21', '2026-12-21']) {
+        const times = prayerTimesOn(date, settings({ city: city.id, method }));
+        const list = TIMES.map((id) => times[id].getTime());
+        assert.ok(list.every(Number.isFinite), `${city.id} ${method}`);
+        assert.deepEqual([...list].sort((a, b) => a - b), list, `${city.id} ${method} ${date}`);
+        assert.equal(dateIn(times.dhuhr, city.timeZone), date);
+        const noon = minutes(clock(times.dhuhr, city.timeZone));
+        assert.ok(noon > 11 * 60 && noon < 14 * 60, `${city.id}: Dhuhr at ${noon} minutes`);
+      }
+    }
+  }
+});
+
+test('Umm al-Qura: Isha is 90 minutes after Maghrib, two hours in Ramadan', () => {
+  const gap = (date) => {
+    const { maghrib, isha } = prayerTimesOn(date, settings({ city: 'riyadh' }));
+    return (isha - maghrib) / 60000;
+  };
+  assert.equal(gap('2026-12-24'), 90);
+  assert.equal(gap('2027-02-18'), 120);
+});
+
+test('countries use their usual method, and Hanafi Asr is later', () => {
+  assert.equal(defaultMethod(CITIES.find((c) => c.id === 'dhaka')), 'Karachi');
+  const dhaka = (asr) => prayerTimesOn('2026-12-24', settings({ city: 'dhaka', asr })).asr;
+  assert.deepEqual(dhaka(''), dhaka('hanafi'));
+  assert.ok(dhaka('hanafi') > dhaka('standard'));
+});
+
+test('settings suggest a city by time zone but never notify by themselves', () => {
+  const fresh = loadPrayerSettings(store(), 'Asia/Riyadh');
+  assert.equal(fresh.city, 'riyadh');
+  assert.equal(fresh.notify, false);
+  assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, '');
+  assert.equal(loadPrayerSettings(store({ [PRAYER_KEY]: '{broken' }), 'Asia/Dhaka').city, 'dhaka');
+});
+
+test('the next prayer after Isha is tomorrow\'s Fajr', () => {
+  const s = settings({ city: 'riyadh' });
+  const { isha } = prayerTimesOn('2026-12-24', s);
+  const next = nextPrayer(new Date(isha.getTime() + 1000), s);
+  assert.equal(next.id, 'fajr');
+  assert.equal(next.date, '2026-12-25');
+  assert.equal(nextPrayer(new Date(), settings({ city: '' }).city ? { ...s, city: '' } : s), null);
+});
+
+test('notifications come at the chosen time, skip muted prayers and open the prayer page', () => {
+  const s = settings({ city: 'riyadh', notify: true, before: 10, muted: ['dhuhr'] });
+  const now = new Date('2026-12-24T00:00:00+03:00');
+  const list = buildPrayerNotifications(s, now, 'en', t, true, 2);
+  assert.equal(list.length, 8);
+  assert.equal(new Set(list.map((n) => n.id)).size, 8);
+  assert.equal(prayerTimesOn('2026-12-24', s).fajr - list[0].schedule.at, 600000);
+  assert.match(list[0].body, /^Fajr is at \d+:\d\d\sAM in Riyadh\.$/);
+  assert.match(list[7].body, /Open Life OS/);
+  assert.equal(pathForReminder({ notification: list[0] }), '/islamic');
+  assert.deepEqual(buildPrayerNotifications({ ...s, notify: false }, now, 'en', t, true), []);
+});
+
+const EVENT = {
+  title: 'Class', allDay: false, startDate: '2026-12-01', endDate: '2026-12-01', startTime: '09:00', endTime: '10:00',
+  repeat: 'daily', repeatDays: [], repeatUntil: '', skipDates: [], reminderMinutes: 0,
+};
+
+test('the widget gets Hijri dates, prayers and upcoming reminders in order', () => {
+  const events = eventReminders([EVENT, { ...EVENT, title: 'Quiet', reminderMinutes: null }], '2026-12-24', 'en', t);
+  assert.ok(events.every((e) => e.title === 'Class'));
+  const data = buildWidgetData({ prayer: settings({ city: 'riyadh' }), daily: loadReminders(store()), events, today: '2026-12-24', language: 'en', rtl: false, t });
+  const today = data.days.find((d) => d.date === '2026-12-24');
+  assert.equal(today.hijri, 'Rajab 15, 1448');
+  assert.equal(today.prayers.length, 5);
+  assert.equal(data.reminders[0].title, 'Class');
+  assert.equal(data.reminders[1].title, 'Daily reminder');
+  for (const label of Object.values(data.labels)) assert.doesNotMatch(label, /^\w+\.\w+$/);
+});
+
+const phonePlugin = () => {
+  const pending = new Map();
+  const seen = { most: 0 };
+  return {
+    pending,
+    seen,
+    checkPermissions: async () => ({ display: 'granted' }),
+    getPending: async () => ({ notifications: [...pending.values()] }),
+    cancel: async ({ notifications }) => notifications.forEach((n) => pending.delete(n.id)),
+    schedule: async ({ notifications }) => {
+      notifications.forEach((n) => pending.set(n.id, n));
+      seen.most = Math.max(seen.most, pending.size);
+    },
+  };
+};
+
+test('iOS never holds more than its limit of 64, also when prayers are switched on offline', async () => {
+  const plugin = phonePlugin();
+  REMINDERS.forEach((r) => plugin.pending.set(r.number, { id: r.number }));
+  const storage = store({ [PRAYER_KEY]: JSON.stringify({ city: 'riyadh' }) });
+  const widgets = [];
+  const errors = [];
+  const today = dateIn(new Date(), 'Asia/Riyadh');
+  const sync = (events) => syncPhone({
+    plugin: notificationsFor(plugin, 'ios'), platform: 'ios', storage, events, today, language: 'en', rtl: false, t,
+    updateWidget: async (d) => widgets.push(d), onError: (_, err) => errors.push(err),
+  });
+  const prayers = () => [...plugin.pending.keys()].filter((id) => id >= 30000).length;
+
+  await sync([EVENT]);
+  assert.equal(plugin.pending.size, 62);
+  assert.equal(prayers(), 0);
+
+  storage.setItem(PRAYER_KEY, JSON.stringify({ city: 'riyadh', notify: true }));
+  await sync(null);
+  assert.ok(prayers() >= 25);
+  assert.ok(widgets[1].reminders.some((r) => r.title === 'Class'), 'offline keeps the events in the widget');
+
+  await sync([EVENT]);
+  await sync([]);
+  assert.ok(!widgets[3].reminders.some((r) => r.title === 'Class'), 'signing out clears the events');
+  assert.ok(plugin.seen.most <= 64, `${plugin.seen.most} at once`);
+  assert.deepEqual(errors, []);
+});
+
+test('every language has every prayer text', () => {
+  const keys = (o, p) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [`${p}.${k}`] : keys(v, `${p}.${k}`)));
+  return import('../src/i18n/index.js').then(({ translations }) => {
+    const en = keys(translations.en.prayer, 'prayer');
+    for (const lang of ['bn', 'ar']) assert.deepEqual(keys(translations[lang].prayer, 'prayer'), en);
+  });
+});

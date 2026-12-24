@@ -3,6 +3,7 @@
 // imports and can be unit-tested with node --test.
 
 export const STORAGE_KEY = 'lifeos_reminders';
+export const REMINDERS_CHANGED = 'lifeos-reminders-changed';
 const ASKED_KEY = 'lifeos_reminders_asked';
 const CHANNEL_ID = 'reminders';
 

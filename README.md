@@ -14,7 +14,7 @@ Life OS integrates 10 core personal management modules into a single, unified wo
 4. **Finance Tracker:** Expense and income tracker supporting custom categories, payment methods, multi-currency display, and monthly summary metrics.
 5. **Habits Tracker:** Daily habit check-offs, read-time streak computation handling timezone edges, and rolling 12-week activity heatmaps.
 6. **Calorie & Fitness Tracker:** Autocomplete and auto-calculation engine for food calories/macros and exercise logs, body metrics tracking, and net energy balance.
-7. **Islamic Tracker:** Interactive 5 Salah status grid (`onTime`, `jamaah`, `late`, `missed`, `qada`), spiritual vow tracker, Quran progress log, and Morning/Evening Adhkar counters.
+7. **Islamic Tracker:** Interactive 5 Salah status grid (`onTime`, `jamaah`, `late`, `missed`, `qada`), spiritual vow tracker, Quran progress log, and Morning/Evening Adhkar counters. Prayer times for the chosen city, Hijri dates in the calendar, and prayer notifications and a home screen widget in the phone apps.
 8. **Study Tracker:** Subject-wise study session logging with extensible subject autocomplete.
 9. **Goals Tracker:** Short and long-term goal management linked directly to habit completion progress percentages.
 10. **Reports & Data Export:** Weekly reflection reviews and one-click **"Export all my data (JSON)"** full backup export for complete user data ownership.

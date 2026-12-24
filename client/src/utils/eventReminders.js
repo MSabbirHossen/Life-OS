@@ -61,6 +61,14 @@ const replaceAll = async (plugin, events, language, t, limit) => {
   return true;
 };
 
+// Keeps only the first `limit` event reminders (they are numbered in order of
+// time), when the events cannot be loaded but the phone's room for them shrank.
+export const trimEventReminders = async (plugin, limit = LIMIT) => {
+  const { notifications: pending } = await plugin.getPending();
+  const over = pending.filter((n) => n.id >= FIRST_ID + limit && n.id < FIRST_ID + LIMIT).map((n) => ({ id: n.id }));
+  if (over.length) await plugin.cancel({ notifications: over });
+};
+
 let queue = Promise.resolve();
 
 // Makes the phone's event reminders match `events`. Runs one at a time.

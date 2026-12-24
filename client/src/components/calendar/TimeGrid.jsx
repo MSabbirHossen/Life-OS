@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { layoutDay, onDay, toTime } from '../../utils/calendar';
 import { formatDay, formatHour } from '../../utils/eventTime';
-import { formatNumber } from '../../utils/hijri';
+import { formatHijri, formatNumber, hijriDay } from '../../utils/hijri';
 import { timeLabel } from './DayList';
 import { colorOf } from './eventStyles';
 
@@ -47,13 +47,14 @@ export const TimeGrid = ({ days, today, occurrences, onOpen, onAdd, onSelectDay 
               type="button"
               onClick={() => onSelectDay(day)}
               aria-current={day === today ? 'date' : undefined}
-              aria-label={formatDay(day, language, { weekday: 'long', day: 'numeric', month: 'long' })}
+              aria-label={`${formatDay(day, language, { weekday: 'long', day: 'numeric', month: 'long' })}, ${formatHijri(day, language)}`}
               className="flex flex-col items-center gap-0.5 rounded-xl py-1 cursor-pointer hover:bg-subtle"
             >
               <span className="text-[13px] font-semibold text-muted">{formatDay(day, language, { weekday: 'short' })}</span>
               <span className={`w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold ${day === today ? 'bg-accent text-[var(--color-on-accent)]' : 'text-primary'}`}>
                 {formatNumber(Number(day.slice(8)), language)}
               </span>
+              <span className="text-xs font-medium text-muted">{hijriDay(day, language)?.label}</span>
             </button>
           ))}
         </div>

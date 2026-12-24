@@ -13,6 +13,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
+import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { PlanTile } from '../components/calendar/PlanTile';
 import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
@@ -356,6 +357,8 @@ export const Dashboard = ({ selectedDate }) => {
           </div>
           <p className="text-[13px] text-[var(--tile-ink-muted)]">{t('today.salahHint', 'Tap a prayer to change its status.')}</p>
         </Tile>
+
+        <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
 
         {/* Streak */}
         <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>

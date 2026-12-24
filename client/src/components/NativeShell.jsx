@@ -11,10 +11,13 @@ import api from '../utils/api';
 import { showWarningToast } from '../utils/alerts';
 import { addDays } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
-import { CALENDAR_CHANGED, DAYS_AHEAD, syncEventReminders } from '../utils/eventReminders';
+import { CALENDAR_CHANGED, DAYS_AHEAD } from '../utils/eventReminders';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
-import { eventLimit, phoneNotifications } from '../utils/notifications';
-import { askOnce, pathForReminder, syncReminders } from '../utils/reminders';
+import { phoneNotifications, platform } from '../utils/notifications';
+import { syncPhone } from '../utils/phoneSync';
+import { PRAYER_CHANGED } from '../utils/prayerTimes';
+import { REMINDERS_CHANGED, askOnce, pathForReminder, syncReminders } from '../utils/reminders';
+import { updateWidget } from '../utils/widget';
 
 const ignore = () => {};
 
@@ -24,7 +27,7 @@ export const NativeShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { effectiveTheme } = useTheme();
-  const { t, language } = useLanguage();
+  const { t, language, isRTL } = useLanguage();
   const { user, loading } = useAuth();
   const userId = user?._id || user?.id || null;
 
@@ -67,34 +70,52 @@ export const NativeShell = () => {
       .catch((err) => console.error('[Reminders]:', err?.code, err?.message));
   }, [t]);
 
-  // Calendar reminders: match the phone to the calendar on opening, on return
-  // (events may have been added on the web) and after every change here.
+  // Calendar reminders, prayer notifications and the widget: match the phone to
+  // the app on opening, on return (events may have been added on the web) and
+  // after every change here.
   useEffect(() => {
     if (loading) return undefined;
-    const sync = async ({ detail } = {}) => {
-      try {
-        let events = [];
-        if (userId) {
+    let events = null;
+    const sync = async (reload, remind = false) => {
+      if (reload) {
+        try {
           const today = getFormattedDate();
-          events = (await api.get(`/calendar/events?from=${today}&to=${addDays(today, DAYS_AHEAD)}`)).data;
+          events = userId ? (await api.get(`/calendar/events?from=${today}&to=${addDays(today, DAYS_AHEAD)}`)).data : [];
+        } catch (err) {
+          // Offline: the reminders already on the phone stay.
+          console.error('[Calendar reminders]:', err?.code, err?.message);
         }
-        if (detail?.remind) await phoneNotifications.requestPermissions();
-        const allowed = await syncEventReminders(phoneNotifications, events, language, t, eventLimit);
-        if (detail?.remind && !allowed) showWarningToast(t('reminders.blocked'));
-      } catch (err) {
-        // Offline: the reminders already on the phone stay.
-        console.error('[Calendar reminders]:', err?.code, err?.message);
       }
+      if (remind) await phoneNotifications.requestPermissions().catch(ignore);
+      const allowed = await syncPhone({
+        plugin: phoneNotifications,
+        platform,
+        storage: localStorage,
+        events,
+        today: getFormattedDate(),
+        language,
+        rtl: isRTL,
+        t,
+        updateWidget,
+        onError: (part, err) => console.error(`[Phone sync: ${part}]:`, err?.code, err?.message),
+      });
+      if (remind && !allowed) showWarningToast(t('reminders.blocked'));
     };
-    const onVisible = () => document.visibilityState === 'visible' && sync();
-    sync();
-    window.addEventListener(CALENDAR_CHANGED, sync);
+    const onEvents = ({ detail }) => sync(true, detail?.remind);
+    const onSettings = () => sync(false);
+    const onVisible = () => document.visibilityState === 'visible' && sync(true);
+    sync(true);
+    window.addEventListener(CALENDAR_CHANGED, onEvents);
+    window.addEventListener(PRAYER_CHANGED, onSettings);
+    window.addEventListener(REMINDERS_CHANGED, onSettings);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
-      window.removeEventListener(CALENDAR_CHANGED, sync);
+      window.removeEventListener(CALENDAR_CHANGED, onEvents);
+      window.removeEventListener(PRAYER_CHANGED, onSettings);
+      window.removeEventListener(REMINDERS_CHANGED, onSettings);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [userId, loading, language, t]);
+  }, [userId, loading, language, isRTL, t]);
 
   // A tapped reminder opens the page it is about.
   useEffect(() => {

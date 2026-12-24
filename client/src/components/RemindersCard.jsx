@@ -4,7 +4,7 @@ import { Card } from './Card';
 import { Button } from './Button';
 import { useLanguage } from '../context/LanguageContext';
 import { phoneNotifications } from '../utils/notifications';
-import { REMINDERS, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
+import { REMINDERS, REMINDERS_CHANGED, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
 
 // Phone apps only: choose which reminders the phone sends, and when.
 export const RemindersCard = () => {
@@ -35,6 +35,7 @@ export const RemindersCard = () => {
     const next = { ...settings, [id]: { ...settings[id], ...patch } };
     setSettings(next);
     saveReminders(localStorage, next);
+    window.dispatchEvent(new Event(REMINDERS_CHANGED)); // The widget lists them.
     sync();
   };
 

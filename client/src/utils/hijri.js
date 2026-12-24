@@ -8,6 +8,39 @@ const HIJRI_MONTHS = {
   ar: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
 };
 
+const numericHijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+
+// { day, month (1 is Muharram), year } in the Umm al-Qura calendar, or null
+// where the browser lacks it.
+export const hijriParts = (dateStr) => {
+  if (!numericHijri.resolvedOptions().calendar.startsWith('islamic')) return null;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const parts = numericHijri.formatToParts(new Date(y, m - 1, d));
+  const get = (type) => parseInt(parts.find((p) => p.type === type)?.value, 10);
+  const result = { day: get('day'), month: get('month'), year: get('year') };
+  return Object.values(result).every(Number.isInteger) ? result : null;
+};
+
+const monthName = (month, lang) => (HIJRI_MONTHS[lang] || HIJRI_MONTHS.en)[month - 1];
+
+// The Hijri day for a calendar cell: { label: "14", monthName: "Rajab", isFirst }.
+export const hijriDay = (dateStr, lang) => {
+  const h = hijriParts(dateStr);
+  if (!h) return null;
+  return { label: h.day.toLocaleString(lang), monthName: monthName(h.month, lang), isFirst: h.day === 1 };
+};
+
+// The Hijri months from one date to another, e.g. "Jumada II – Rajab 1448".
+export const formatHijriMonths = (from, to, lang) => {
+  const a = hijriParts(from);
+  const b = hijriParts(to);
+  if (!a || !b) return '';
+  const year = (y) => y.toLocaleString(lang, { useGrouping: false });
+  const end = `${monthName(b.month, lang)} ${year(b.year)}`;
+  if (a.month === b.month && a.year === b.year) return end;
+  return `${monthName(a.month, lang)}${a.year === b.year ? '' : ` ${year(a.year)}`} – ${end}`;
+};
+
 // Hijri date (Umm al-Qura) without the era, or '' where the browser lacks the
 // Islamic calendar.
 export const formatHijri = (dateStr, lang) => {

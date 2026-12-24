@@ -48,8 +48,16 @@ Hidden on iOS until it is set up; email sign-in is always shown.
    </array>
    ```
 
+## Widget
+
+The `LifeWidget` target shows the Hijri date, prayer times and reminders on the Home and Lock Screen. The app
+sends it 30 days of ready-made texts through the app group `group.com.msabbirhossen.lifeos`.
+For a real iPhone, choose the same team for the App and LifeWidget targets; Xcode then registers the app group.
+
 ## Differences from Android
 
 - Reminders: iOS keeps at most 64 waiting notifications, so the next 50 calendar reminders are scheduled (100 on Android).
+  With prayer notifications on, that is 6 days of prayers and 22 calendar reminders (14 days and 100 on Android).
+  Opening the app schedules the following days.
 - Going back: swipe from the left edge.
 - The session token is kept in the Keychain.

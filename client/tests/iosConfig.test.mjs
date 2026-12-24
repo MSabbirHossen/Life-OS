@@ -14,7 +14,15 @@ const t = (key) => key;
 test('app identity matches the approved values', () => {
   assert.match(plist, /<key>CFBundleDisplayName<\/key>\s*<string>Life OS<\/string>/);
   const ids = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
-  assert.deepEqual(ids, ['com.msabbirhossen.lifeos', 'com.msabbirhossen.lifeos']);
+  const [app, widget] = ['com.msabbirhossen.lifeos', 'com.msabbirhossen.lifeos.widget'];
+  assert.deepEqual(ids, [app, app, widget, widget]);
+});
+
+test('the app and its widget share data through the same app group', () => {
+  const group = 'group.com.msabbirhossen.lifeos';
+  for (const file of ['App/App.entitlements', 'LifeWidget/LifeWidget.entitlements', 'App/WidgetPlugin.swift', 'LifeWidget/LifeWidget.swift']) {
+    assert.ok(readFileSync(url(file), 'utf8').includes(group), file);
+  }
 });
 
 test('insecure connections stay off', () => {

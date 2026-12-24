@@ -56,6 +56,13 @@ test('the app requests only the Internet permission itself', () => {
   assert.deepEqual(permissions, ['android.permission.INTERNET']);
 });
 
+test('the widget is registered and other apps cannot call it', () => {
+  const receiver = manifest.match(/<receiver[\s\S]*?<\/receiver>/)?.[0];
+  assert.match(receiver, /android:name="\.LifeWidget"/);
+  assert.match(receiver, /android:exported="false"/);
+  assert.match(receiver, /@xml\/life_widget_info/);
+});
+
 test('signing material is ignored by Git', () => {
   for (const pattern of ['*.jks', '*.keystore', 'keystore.properties', 'local.properties']) {
     assert.ok(gitignore.split('\n').includes(pattern), `${pattern} must be in android/.gitignore`);
