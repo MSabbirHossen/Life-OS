@@ -1,6 +1,7 @@
 // Intermittent Fasting (IF) Tracking & Cross-Device Sync Service
 // Synchronizes active timer state and cumulative statistics with the backend database
 import api from './api';
+import tokenStore from './authToken';
 
 const STATS_STORAGE_KEY = 'lifeos_fasting_stats';
 const STATE_STORAGE_KEY = 'lifeos_fasting_state';
@@ -81,7 +82,7 @@ export const saveFastingState = (state) => {
 
 // Check if user is logged in
 const isAuthenticated = () => {
-  return Boolean(localStorage.getItem('lifeos_token'));
+  return tokenStore.hasToken();
 };
 
 /**

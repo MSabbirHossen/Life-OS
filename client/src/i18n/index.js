@@ -1,6 +1,6 @@
-import { en } from './en';
-import { bn } from './bn';
-import { ar } from './ar';
+import { en } from './en.js';
+import { bn } from './bn.js';
+import { ar } from './ar.js';
 
 export const translations = {
   en,

@@ -1,10 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
-import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
-import { Button } from '../components/Button';
-import { Badge } from '../components/Badge';
 import { FastingTimer } from '../components/FastingTimer';
 import { GuidedReflectionModal } from '../components/GuidedReflectionModal';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -12,235 +9,196 @@ import { Logo } from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { showSuccessToast, notifyError, notifyGuestAction } from '../utils/alerts';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
-import {
-  Clock,
-  Utensils,
-  Compass,
-  CheckSquare,
-  Plus,
-  Flame,
-  Wallet,
-  Sparkles,
-  Shuffle,
-  BookOpen,
-  ArrowRight,
-  Target,
-  RefreshCw,
-  Dumbbell,
-  Moon,
-  Sun,
-  Activity,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  EyeOff,
-} from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis } from 'recharts';
+import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
+import { Tile, Big, Meta } from '../components/Bento';
+import { PrayerTimesTile } from '../components/PrayerTimesTile';
+import { PlanTile } from '../components/calendar/PlanTile';
+import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
-const CHART_COLORS = ['#007EA7', '#00A8E8', '#003459', '#10B981', '#F59E0B', '#32CCFF'];
+// ---------------------------------------------------------------------------
+// Constants
+// ---------------------------------------------------------------------------
 
-const SALAH_STATUS_CONFIG = {
-  onTime: { label: 'On Time', icon: '🟢', class: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40 font-bold' },
-  jamaah: { label: "Jama'ah", icon: '🕌', class: 'bg-[#007EA7]/15 text-[#003459] dark:text-[#76DDFF] border-[#007EA7]/40 font-bold' },
-  late: { label: 'Late', icon: '🟡', class: 'bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-500/40 font-bold' },
-  missed: { label: 'Missed', icon: '🔴', class: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/40 font-bold' },
-  qada: { label: 'Qada', icon: '🟣', class: 'bg-purple-500/15 text-purple-900 dark:text-purple-300 border-purple-500/40 font-bold' },
-  pending: { label: 'Pending', icon: '⚪', class: 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-300 dark:border-zinc-700 font-bold' },
+const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+const SALAH_CYCLE = ['pending', 'onTime', 'jamaah', 'late', 'missed', 'qada'];
+const EMPTY_SALAH = { Fajr: 'pending', Dhuhr: 'pending', Asr: 'pending', Maghrib: 'pending', Isha: 'pending' };
+
+// Status → label key, English fallback, and how the prayer button looks.
+const SALAH_STATUS = {
+  pending: { key: 'today.status.pending', fallback: 'Tap when prayed', tone: 'idle' },
+  onTime: { key: 'today.status.onTime', fallback: 'On time', tone: 'done' },
+  jamaah: { key: 'today.status.jamaah', fallback: "Jama'ah", tone: 'done' },
+  late: { key: 'today.status.late', fallback: 'Late', tone: 'late' },
+  missed: { key: 'today.status.missed', fallback: 'Missed', tone: 'missed' },
+  qada: { key: 'today.status.qada', fallback: 'Qada', tone: 'late' },
 };
 
-const SALAH_CYCLE = ['pending', 'onTime', 'jamaah', 'late', 'missed', 'qada'];
+const SALAH_TONES = {
+  idle: 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/15',
+  done: 'bg-[#0F7A6B] text-white',
+  late: 'bg-[#F0A85A] text-[#3A1E05]',
+  missed: 'bg-[#F2876F] text-[#3A0F05]',
+};
+
+// Time-category bar colours (light enough on both themes).
+const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', '#0E7C9E', '#9792B0'];
+
+const isPrayed = (status) => status !== 'pending' && status !== 'missed';
+
+const formatMinutes = (mins) => `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
+
+// ---------------------------------------------------------------------------
+// Building blocks
+// ---------------------------------------------------------------------------
+
+const Ring = ({ radius, value, color, track }) => {
+  const c = 2 * Math.PI * radius;
+  const pct = Math.max(0, Math.min(1, value));
+  return (
+    <>
+      <circle cx="100" cy="100" r={radius} fill="none" stroke={track} strokeWidth="16" />
+      {pct > 0 && (
+      <circle
+        cx="100"
+        cy="100"
+        r={radius}
+        fill="none"
+        stroke={color}
+        strokeWidth="16"
+        strokeLinecap="round"
+        strokeDasharray={`${(c * pct).toFixed(1)} ${c.toFixed(1)}`}
+        transform="rotate(-90 100 100)"
+        style={{ transition: 'stroke-dasharray .6s cubic-bezier(.16,1,.3,1)' }}
+      />
+      )}
+    </>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
 
 export const Dashboard = ({ selectedDate }) => {
-  const navigate = useNavigate();
   const { user } = useAuth();
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
   const activeDate = selectedDate || getFormattedDate();
+  const summaryKey = `/dashboard/summary?date=${activeDate}`;
 
-  const [data, setData] = useState(() => {
-    const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
-    return cached?.data || null;
-  });
-  const [todayFast, setTodayFast] = useState(() => {
-    const cached = getLocalCache(`/islamic/fasts?date=${activeDate}`);
-    return cached?.data?.[0] || null;
-  });
-  const [fastingSummary, setFastingSummary] = useState(() => {
-    const cached = getLocalCache('/islamic/fasts/summary');
-    return cached?.data || null;
-  });
-  const [salahMap, setSalahMap] = useState(() => {
-    const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
-    if (cached?.data?.summary?.salah?.prayerMap) {
-      return cached.data.summary.salah.prayerMap;
-    }
-    return {
-      Fajr: 'pending',
-      Dhuhr: 'pending',
-      Asr: 'pending',
-      Maghrib: 'pending',
-      Isha: 'pending',
-    };
-  });
-  const [loading, setLoading] = useState(() => {
-    const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
-    return !cached;
-  });
+  const [data, setData] = useState(() => getLocalCache(summaryKey)?.data || null);
+  const [todayFast, setTodayFast] = useState(() => getLocalCache(`/islamic/fasts?date=${activeDate}`)?.data?.[0] || null);
+  const [fastingSummary, setFastingSummary] = useState(() => getLocalCache('/islamic/fasts/summary')?.data || null);
+  const [salahMap, setSalahMap] = useState(() => getLocalCache(summaryKey)?.data?.summary?.salah?.prayerMap || EMPTY_SALAH);
+  const [loading, setLoading] = useState(() => !getLocalCache(summaryKey));
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [isReflectionModalOpen, setIsReflectionModalOpen] = useState(false);
 
-  // Blur / Privacy Mode State
-  const [isPageBlurred, setIsPageBlurred] = useState(() => {
-    return localStorage.getItem('lifeos_blur_dashboard') === 'true';
-  });
-  const [blurredCards, setBlurredCards] = useState({});
-
+  // Privacy blur: one switch for the page, plus per-tile overrides.
+  const [isPageBlurred, setIsPageBlurred] = useState(() => localStorage.getItem('lifeos_blur_dashboard') === 'true');
+  const [blurredTiles, setBlurredTiles] = useState({});
   const togglePageBlur = () => {
-    const newState = !isPageBlurred;
-    setIsPageBlurred(newState);
-    localStorage.setItem('lifeos_blur_dashboard', String(newState));
-    setBlurredCards({});
+    const next = !isPageBlurred;
+    setIsPageBlurred(next);
+    localStorage.setItem('lifeos_blur_dashboard', String(next));
+    setBlurredTiles({});
   };
+  const isBlurred = (id) => blurredTiles[id] ?? isPageBlurred;
+  const toggleTileBlur = (id) => setBlurredTiles((prev) => ({ ...prev, [id]: !(prev[id] ?? isPageBlurred) }));
+  const blurProps = (id) => ({
+    blurred: isBlurred(id),
+    onToggleBlur: () => toggleTileBlur(id),
+    blurLabel: isBlurred(id) ? t('today.show', 'Show') : t('today.hide', 'Hide'),
+  });
 
-  const isCardBlurred = (cardId) => {
-    if (blurredCards[cardId] !== undefined) {
-      return blurredCards[cardId];
-    }
-    return isPageBlurred;
-  };
+  const fetchDashboardData = useCallback(
+    async (isSilent = false) => {
+      const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
+      if (!cached && !isSilent) setLoading(true);
+      else setRefreshing(true);
 
-  const toggleCardBlur = (cardId) => {
-    setBlurredCards((prev) => ({
-      ...prev,
-      [cardId]: !(prev[cardId] !== undefined ? prev[cardId] : isPageBlurred),
-    }));
-  };
+      try {
+        const [res, fastRes, fastSummaryRes] = await Promise.all([
+          api.get(`/dashboard/summary?date=${activeDate}`),
+          api.get(`/islamic/fasts?date=${activeDate}`).catch(() => ({ data: [] })),
+          api.get('/islamic/fasts/summary').catch(() => ({ data: null })),
+        ]);
+        setLocalCache(`/dashboard/summary?date=${activeDate}`, res.data);
+        if (fastRes.data) setLocalCache(`/islamic/fasts?date=${activeDate}`, fastRes.data);
+        if (fastSummaryRes.data) setLocalCache('/islamic/fasts/summary', fastSummaryRes.data);
 
-  const fetchDashboardData = useCallback(async (isSilent = false) => {
-    const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
-    if (!cached && !isSilent) {
-      setLoading(true);
-    } else {
-      setRefreshing(true);
-    }
-
-    try {
-      const [res, fastRes, fastSummaryRes] = await Promise.all([
-        api.get(`/dashboard/summary?date=${activeDate}`),
-        api.get(`/islamic/fasts?date=${activeDate}`).catch(() => ({ data: [] })),
-        api.get('/islamic/fasts/summary').catch(() => ({ data: null })),
-      ]);
-      setLocalCache(`/dashboard/summary?date=${activeDate}`, res.data);
-      if (fastRes.data) setLocalCache(`/islamic/fasts?date=${activeDate}`, fastRes.data);
-      if (fastSummaryRes.data) setLocalCache('/islamic/fasts/summary', fastSummaryRes.data);
-
-      setData(res.data);
-      if (res.data?.summary?.salah?.prayerMap) {
-        setSalahMap(res.data.summary.salah.prayerMap);
-      } else {
-        setSalahMap({
-          Fajr: 'pending',
-          Dhuhr: 'pending',
-          Asr: 'pending',
-          Maghrib: 'pending',
-          Isha: 'pending',
-        });
+        setData(res.data);
+        setSalahMap(res.data?.summary?.salah?.prayerMap || EMPTY_SALAH);
+        setTodayFast(fastRes.data?.[0] || null);
+        setFastingSummary(fastSummaryRes.data || null);
+        setLoadError(false);
+      } catch (err) {
+        console.error('Failed to fetch dashboard summary', err);
+        setLoadError(isLoadFailure(err));
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
       }
-      setTodayFast(fastRes.data?.[0] || null);
-      setFastingSummary(fastSummaryRes.data || null);
-    } catch (err) {
-      console.error('Failed to fetch dashboard summary', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [activeDate]);
+    },
+    [activeDate]
+  );
 
   useEffect(() => {
     fetchDashboardData();
-
-    // Auto-refresh when window regains focus
-    const handleFocus = () => {
-      fetchDashboardData(true);
-    };
-
+    const handleFocus = () => fetchDashboardData(true);
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
   }, [fetchDashboardData]);
 
-  // Fast 1-click optimistic Salah toggle
+  // One tap moves a prayer to its next status (optimistic).
   const handleCycleSalah = async (prayerName) => {
-    const currentStatus = salahMap[prayerName] || 'pending';
-    const currentIndex = SALAH_CYCLE.indexOf(currentStatus);
-    const nextStatus = SALAH_CYCLE[(currentIndex + 1) % SALAH_CYCLE.length];
-
-    setSalahMap((prev) => ({ ...prev, [prayerName]: nextStatus }));
+    const current = salahMap[prayerName] || 'pending';
+    const next = SALAH_CYCLE[(SALAH_CYCLE.indexOf(current) + 1) % SALAH_CYCLE.length];
+    const nextLabel = SALAH_STATUS[next].fallback;
+    setSalahMap((prev) => ({ ...prev, [prayerName]: next }));
 
     if (!user) {
       notifyStreakUpdate();
-      notifyGuestAction(`${prayerName} prayer`, `set to ${SALAH_STATUS_CONFIG[nextStatus]?.label || nextStatus}`);
+      notifyGuestAction(`${prayerName} prayer`, `set to ${nextLabel}`);
       return;
     }
-
     try {
-      await api.post('/islamic/salah', {
-        date: activeDate,
-        prayerName,
-        salah: prayerName,
-        status: nextStatus,
-      });
+      await api.post('/islamic/salah', { date: activeDate, prayerName, salah: prayerName, status: next });
       notifyStreakUpdate();
-      showSuccessToast(
-        `${prayerName} set to ${SALAH_STATUS_CONFIG[nextStatus]?.label || nextStatus}`,
-        'Prayer Log'
-      );
-      fetchDashboardData(true);
+      showSuccessToast(`${prayerName} set to ${nextLabel}`, 'Prayer Log');
     } catch (err) {
       console.error('Failed to update prayer status', err);
       notifyError(err, 'Failed to update prayer status');
+    } finally {
       fetchDashboardData(true);
     }
   };
 
   const handleToggleFastToday = async (newStatus, defaultType = 'nafl') => {
     if (!user) {
-      if (newStatus === 'none') {
-        setTodayFast(null);
-      } else {
-        setTodayFast({
-          _id: `guest-fast-${Date.now()}`,
-          date: activeDate,
-          type: defaultType,
-          status: newStatus,
-        });
-      }
+      setTodayFast(newStatus === 'none' ? null : { _id: `guest-fast-${Date.now()}`, date: activeDate, type: defaultType, status: newStatus });
       notifyStreakUpdate();
       notifyGuestAction('Fasting status', `set to ${newStatus}`);
       return;
     }
-
     try {
       if (newStatus === 'none') {
         await api.post('/islamic/fasts', { date: activeDate, status: 'none' });
         setTodayFast(null);
         showSuccessToast('Fasting status cleared for today', 'Fasting Log');
       } else {
-        const type = todayFast?.type || defaultType;
         const res = await api.post('/islamic/fasts', {
           date: activeDate,
-          type,
+          type: todayFast?.type || defaultType,
           status: newStatus,
           suhoorTime: todayFast?.suhoorTime || '',
           iftarTime: todayFast?.iftarTime || '',
           notes: todayFast?.notes || '',
         });
         setTodayFast(res.data);
-        showSuccessToast(
-          newStatus === 'completed' ? 'Fast logged as Completed! MashaAllah' : `Fast status set to ${newStatus}`,
-          'Fasting Log'
-        );
+        showSuccessToast(newStatus === 'completed' ? 'Fast completed. MashaAllah' : `Fast status set to ${newStatus}`, 'Fasting Log');
       }
       const sumRes = await api.get('/islamic/fasts/summary').catch(() => ({ data: null }));
       if (sumRes.data) setFastingSummary(sumRes.data);
@@ -250,714 +208,308 @@ export const Dashboard = ({ selectedDate }) => {
     }
   };
 
-
   if (loading) {
-    return <LoadingScreen fullScreen={false} message={t('common.loading', 'Loading Dashboard...')} />;
+    return <LoadingScreen fullScreen={false} message={t('common.loading', 'Loading...')} />;
   }
 
+  // ---- Derived numbers ----------------------------------------------------
   const summary = data?.summary || {};
-  const calorieIntake = summary.calories?.intake ?? summary.calories?.consumed ?? summary.calories?.totalIntake ?? 0;
-  const calorieBurned = summary.fitness?.totalCaloriesBurned ?? summary.fitness?.caloriesBurned ?? summary.calories?.burned ?? 0;
-  const netCalories = summary.calories?.netCalories ?? summary.calories?.net ?? (calorieIntake - calorieBurned);
-  const calorieGoal = summary.calories?.goal ?? 2000;
-  const remainingCalories = summary.calories?.remainingCalories ?? Math.max(0, calorieGoal - netCalories);
-  const isDeficit = summary.calories?.isDeficit ?? (netCalories <= calorieGoal);
+  const salahDone = PRAYERS.filter((p) => isPrayed(salahMap[p] || 'pending')).length;
+  const habitsActive = summary.habits?.activeCount || 0;
+  const habitsDone = summary.habits?.completedTodayCount || 0;
+  const studyMinutes = summary.study?.totalMinutes || 0;
+  const timeMinutes = summary.time?.totalMinutes || 0;
+  const calorieIntake = summary.calories?.intake ?? summary.calories?.consumed ?? 0;
+  const calorieBurned = summary.fitness?.caloriesBurned ?? summary.calories?.burned ?? 0;
+  const calorieGoal = summary.calories?.goal ?? data?.userGoals?.dailyCalorieGoal ?? 2000;
+  const netCalories = summary.calories?.net ?? calorieIntake - calorieBurned;
+  const streak = summary.streak?.currentStreak || 0;
+  const currency = (summary.finance?.currency || user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
 
-  // Time Chart Data
-  const timeChartData = Object.entries(summary.time?.byCategory || {}).map(([name, value]) => ({
-    name,
-    value,
-  }));
+  const num = (n) => Number(n || 0).toLocaleString(language);
 
-  const currentCurrency = summary.finance?.currency || (user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
+  // "You're X% there": prayers, plus habits when there are any.
+  const parts = [salahDone / 5];
+  if (habitsActive > 0) parts.push(habitsDone / habitsActive);
+  const dayScore = Math.round((parts.reduce((a, b) => a + b, 0) / parts.length) * 100);
+
+  const isToday = activeDate === getFormattedDate();
+  const weekday = formatLongDate(activeDate, language, { weekday: 'long' });
+  const headline = (dayScore > 0
+    ? t('today.headline', '{day}, you’re {score}% there.')
+    : t('today.headlineStart', '{day}. Let’s begin.')
+  ).replace('{day}', weekday).replace('{score}', num(dayScore));
+  const longDate = formatLongDate(activeDate, language, isToday ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+  const hijri = formatHijri(activeDate, language);
+
+  const timeCategories = Object.entries(summary.time?.byCategory || {})
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  const rings = [
+    { id: 'deen', label: t('spaces.deen', 'Deen'), value: salahDone / 5, text: `${num(salahDone)} / ${num(5)} ${t('today.prayers', 'prayers')}`, color: '#0F7A6B', track: 'var(--tone-teal-bg)', r: 84 },
+    {
+      id: 'growth',
+      label: t('spaces.growth', 'Growth'),
+      value: habitsActive ? habitsDone / habitsActive : 0,
+      text: habitsActive ? `${num(habitsDone)} / ${num(habitsActive)} ${t('today.habits', 'habits')}` : t('today.noHabits', 'No habits yet'),
+      color: 'var(--color-accent)',
+      track: 'var(--tone-indigo-bg)',
+      r: 62,
+    },
+    {
+      id: 'body',
+      label: t('spaces.body', 'Body'),
+      value: calorieGoal ? calorieIntake / calorieGoal : 0,
+      text: `${calorieIntake.toLocaleString(language)} / ${calorieGoal.toLocaleString(language)} kcal`,
+      color: '#D4562A',
+      track: 'var(--tone-coral-bg)',
+      r: 40,
+    },
+  ];
+
+  const fastStatus = todayFast?.status;
+  const fastLabel =
+    fastStatus === 'completed'
+      ? t('islamic.fastCompletedToday', 'Today\'s fast is completed')
+      : fastStatus === 'fasting'
+      ? t('islamic.fastingInProgress', 'Fasting today')
+      : t('islamic.notFastingToday', 'Not marked as fasting today');
+
+  const pillButton = 'h-11 px-4 rounded-2xl text-sm font-bold cursor-pointer transition-colors';
 
   return (
-    <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      {/* Top Cockpit Header */}
-      <PageHeader
-        category={t('categories.overview', 'Command Center')}
-        title={t('dashboard.title', 'Personal Life Management Cockpit')}
-        description={`${t('dashboard.subtitle', 'Live synthesis and metrics for')} ${formatDisplayDate(activeDate)}`}
-        action={
-          <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-            <Button
-              variant={isPageBlurred ? 'primary' : 'outline'}
-              size="sm"
-              icon={isPageBlurred ? EyeOff : Eye}
-              onClick={togglePageBlur}
-              className={`transition-all duration-200 cursor-pointer ${
-                isPageBlurred
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white border-amber-600 shadow-xs'
-                  : 'hover:border-theme-strong'
-              }`}
-              title={isPageBlurred ? 'Unblur all content on page' : 'Blur all content on page for privacy'}
-            >
-              {isPageBlurred ? 'Unblur View' : 'Blur View'}
-            </Button>
-            <button
-              onClick={() => fetchDashboardData(false)}
-              className="p-2 rounded-xl text-secondary hover:text-primary hover:bg-subtle border border-theme transition-all cursor-pointer shrink-0 flex items-center justify-center min-w-[36px] min-h-[36px]"
-              title="Refresh Dashboard Data"
-            >
-              {refreshing ? (
-                <Logo size="xs" loading={true} />
-              ) : (
-                <RefreshCw className="w-4 h-4" />
-              )}
-            </button>
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={CheckSquare}
-              onClick={() => navigate('/habits')}
-              className="flex-1 sm:flex-initial justify-center"
-            >
-              {t('nav.habits', 'Habits Tracker')}
-            </Button>
-            <Button
-              variant="gradient"
-              size="sm"
-              icon={BookOpen}
-              onClick={() => setIsReflectionModalOpen(true)}
-              className="flex-1 sm:flex-initial justify-center"
-            >
-              {t('reflection.guidedReflection', 'Guided Reflection')}
-            </Button>
-          </div>
-        }
-      />
-
-      {/* 5-Prayer Salah Interactive Pills Strip */}
-      <div
-        onClick={(e) => {
-          if (!e.target.closest('button')) navigate('/islamic');
-        }}
-        className="p-3.5 sm:p-5 rounded-2xl bg-surface border border-theme card-shadow transition-all duration-200 hover:shadow-md hover:border-theme-strong hover:-translate-y-0.5 cursor-pointer relative"
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2 pb-2.5 border-b border-theme/60">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/islamic')}>
-            <Compass className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span className="text-xs sm:text-sm font-extrabold text-primary uppercase tracking-wider hover:text-accent transition-colors">
-              {t('dashboard.salahTitle', "Today's 5 Daily Prayers (Salah)")}
-            </span>
-            <Badge variant="success" size="xs">
-              {Object.values(salahMap).filter((s) => s !== 'pending' && s !== 'missed').length} / 5 {t('goals.completed', 'Done')}
-            </Badge>
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap text-xs">
-            <button
-              onClick={() => navigate('/islamic-fasting')}
-              className="px-2 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 font-bold flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
-            >
-              <Moon className="w-3 h-3" /> {t('nav.islamicFasting', 'Fasting (Sawm)')}
-            </button>
-            <button
-              onClick={() => navigate('/qada-matrix')}
-              className="px-2 py-1 rounded-lg bg-accent/10 text-accent hover:bg-accent/20 font-bold flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
-            >
-              {t('nav.qada', 'Salah & Qada Matrix')}
-            </button>
-            <button
-              onClick={() => navigate('/islamic')}
-              className="px-2 py-1 rounded-lg bg-subtle text-secondary hover:text-primary hover:bg-surface font-bold flex items-center gap-1 transition-colors cursor-pointer text-[11px]"
-            >
-              {t('nav.islamic', 'Islamic & Deen')} <ArrowRight className="w-3 h-3" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleCardBlur('salah');
-              }}
-              className={`p-1 rounded-lg border transition-all duration-200 cursor-pointer ${
-                isCardBlurred('salah')
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
-                  : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
-              }`}
-              title={isCardBlurred('salah') ? 'Show Salah strip' : 'Hide Salah strip'}
-            >
-              {isCardBlurred('salah') ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            </button>
-          </div>
+    <div className="flex flex-col gap-6 animate-fade-in">
+      {/* Headline */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-1.5 min-w-0">
+          <h1 className="text-[2rem] sm:text-[2.75rem] leading-[1.05] font-extrabold tracking-tight text-primary text-wrap-balance">
+            {headline}
+          </h1>
+          <p className="text-base text-muted">
+            {[longDate, hijri, streak > 0 ? t('today.streakLine', '{n}-day streak').replace('{n}', num(streak)) : null].filter(Boolean).join(' · ')}
+          </p>
         </div>
-
-        <div className="relative">
-          <div className={`transition-all duration-200 ${isCardBlurred('salah') ? 'filter blur-md select-none opacity-30 pointer-events-none' : ''}`}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-2.5">
-              {['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map((prayer, idx) => {
-                const status = salahMap[prayer] || 'pending';
-                const config = SALAH_STATUS_CONFIG[status] || SALAH_STATUS_CONFIG.pending;
-                const prayerNameTranslated = t(`dashboard.salah${prayer}`, prayer);
-                const isLastOnMobile = idx === 4; // Isha
-                return (
-                  <button
-                    key={prayer}
-                    type="button"
-                    onClick={() => handleCycleSalah(prayer)}
-                    className={`p-2.5 sm:p-3 rounded-xl border flex items-center justify-between transition-all cursor-pointer hover:scale-[1.02] active:scale-95 ${
-                      isLastOnMobile ? 'col-span-2 sm:col-span-1 md:col-span-1' : ''
-                    } ${config.class}`}
-                    title={`Click to cycle status: ${prayer}`}
-                  >
-                    <div className="flex items-center gap-1.5 sm:gap-2">
-                      <span className="text-xs sm:text-sm font-extrabold text-primary">{prayerNameTranslated}</span>
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-bold flex items-center gap-1">
-                      {config.icon} {config.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          {isCardBlurred('salah') && (
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleCardBlur('salah');
-              }}
-              className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-surface/20 backdrop-blur-[2px] rounded-xl hover:bg-surface/30 transition-all group/blur"
-              title="Click to reveal"
-            >
-              <span className="px-3 py-1.5 rounded-xl bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-md flex items-center gap-1.5 group-hover/blur:text-primary group-hover/blur:scale-105 transition-all">
-                <Eye className="w-3.5 h-3.5 text-accent" /> Click to reveal
-              </span>
-            </div>
-          )}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={togglePageBlur}
+            aria-pressed={isPageBlurred}
+            className={`h-11 px-4 rounded-full text-sm font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              isPageBlurred ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : 'bg-surface card-shadow text-secondary hover:text-primary'
+            }`}
+          >
+            {isPageBlurred ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+            {isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}
+          </button>
+          <button
+            type="button"
+            onClick={() => fetchDashboardData(false)}
+            className="w-11 h-11 rounded-full bg-surface card-shadow text-secondary hover:text-primary flex items-center justify-center cursor-pointer"
+            aria-label={t('today.refresh', 'Refresh')}
+            title={t('today.refresh', 'Refresh')}
+          >
+            {refreshing ? <Logo size="xs" loading /> : <RefreshCw className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 
-      {/* Row 1: Bento Stat Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        <StatCard
-          title={t('dashboard.focusMinutes', 'Time Logged')}
-          value={`${Math.floor((summary.time?.totalMinutes || 0) / 60)}h ${(summary.time?.totalMinutes || 0) % 60}m`}
-          subtitle={`${summary.time?.count || 0} blocks recorded`}
-          icon={Clock}
-          color="indigo"
-          onClick={() => navigate('/time-tracker')}
-          allowBlur={true}
-          isBlurred={isCardBlurred('timeLogged')}
-          onToggleBlur={() => toggleCardBlur('timeLogged')}
-        />
-        <StatCard
-          title={t('calories.budgetRemaining', 'Net Calorie Balance')}
-          value={`${netCalories} kcal`}
-          subtitle={`${isDeficit ? 'Caloric Deficit' : 'Caloric Surplus'} (${remainingCalories} rem)`}
-          icon={Utensils}
-          color={isDeficit ? 'emerald' : 'rose'}
-          onClick={() => navigate('/calories')}
-          allowBlur={true}
-          isBlurred={isCardBlurred('netCalories')}
-          onToggleBlur={() => toggleCardBlur('netCalories')}
-        />
-        <StatCard
-          title={t('dashboard.burnedToday', 'Calories Burned')}
-          value={`${calorieBurned} kcal`}
-          subtitle={`${summary.fitness?.workoutsCount || 0} workout sessions`}
-          icon={Dumbbell}
-          color="amber"
-          onClick={() => navigate('/fitness')}
-          allowBlur={true}
-          isBlurred={isCardBlurred('caloriesBurned')}
-          onToggleBlur={() => toggleCardBlur('caloriesBurned')}
-        />
-        <StatCard
-          title={t('dashboard.habitsCompleted', 'Habits Completed')}
-          value={`${summary.habits?.completedTodayCount || 0} / ${summary.habits?.activeCount || 0}`}
-          subtitle={t('habits.streak', 'Daily discipline streak')}
-          icon={Flame}
-          color="purple"
-          onClick={() => navigate('/habits')}
-          allowBlur={true}
-          isBlurred={isCardBlurred('habitsCompleted')}
-          onToggleBlur={() => toggleCardBlur('habitsCompleted')}
-        />
-      </div>
+      {loadError && <LoadErrorNotice onRetry={() => fetchDashboardData(true)} />}
 
-      {/* Row 2: Main Asymmetrical Bento Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        {/* Left 8-Cols: Calorie Engine, Fasting, & Time Timeline */}
-        <div className="lg:col-span-8 space-y-4 sm:space-y-5">
-          {/* Calorie Intake vs Expenditure Net Balance Engine Card */}
-          <Card
-            hover
-            onClick={() => navigate('/calories')}
-            title={t('dashboard.energyEngineTitle')}
-            subtitle={t('dashboard.liveEnergySynthesis')}
-            icon={Activity}
-            allowBlur={true}
-            isBlurred={isCardBlurred('calorieEngine')}
-            onToggleBlur={() => toggleCardBlur('calorieEngine')}
-            badge={
-              <Badge variant={isDeficit ? 'success' : 'danger'} size="xs">
-                {isDeficit ? 'Deficit Target' : 'Surplus Warning'}
-              </Badge>
-            }
-            action={
-              <Button variant="ghost" size="xs" onClick={() => navigate('/calories')} title={t('nav.calories')}>
-                <span className="hidden xl:inline">{t('nav.calories')}</span>
-                <span className="xl:hidden">{t('common.viewAll', 'View')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-              </Button>
-            }
-          >
-            <div className="space-y-3 pt-0.5">
-              {/* Dual-Bar Metrics Meter */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/10 border border-amber-500/25">
-                  <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-950 dark:text-amber-300 uppercase tracking-wider block">
-                    {t('dashboard.caloriesToday')}
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black text-primary mt-0.5 block">
-                    {calorieIntake} <span className="text-xs font-semibold text-secondary">kcal</span>
-                  </span>
-                </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Rings */}
+        <Tile title={t('today.rings', 'Today’s rings')} className="lg:row-span-2" {...blurProps('rings')}>
+          <svg viewBox="0 0 200 200" className="w-full max-w-[220px] self-center" role="img" aria-label={rings.map((r) => `${r.label}: ${r.text}`).join(', ')}>
+            {rings.map((r) => (
+              <Ring key={r.id} radius={r.r} value={r.value} color={r.color} track={r.track} />
+            ))}
+          </svg>
+          <ul className="flex flex-col gap-2.5 mt-auto">
+            {rings.map((r) => (
+              <li key={r.id} className="flex items-center gap-2.5 text-[15px]">
+                <span className="w-3 h-3 rounded-full shrink-0" style={{ background: r.color }} aria-hidden="true" />
+                <span className="font-bold flex-1">{r.label}</span>
+                <span className="text-muted text-sm">{r.text}</span>
+              </li>
+            ))}
+          </ul>
+        </Tile>
 
-                <div className="p-2.5 sm:p-3 rounded-xl bg-rose-500/10 border border-rose-500/25">
-                  <span className="text-[10px] sm:text-[11px] font-extrabold text-rose-950 dark:text-rose-300 uppercase tracking-wider block">
-                    {t('dashboard.burnedToday')}
-                  </span>
-                  <span className="text-xl sm:text-2xl font-black text-primary mt-0.5 block">
-                    {calorieBurned} <span className="text-xs font-semibold text-secondary">kcal</span>
-                  </span>
-                </div>
-
-                <div className={`p-2.5 sm:p-3 rounded-xl border ${isDeficit ? 'bg-emerald-500/10 border-emerald-500/25' : 'bg-purple-500/10 border-purple-500/25'}`}>
-                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider block text-secondary">
-                    {t('calories.energyBalance')}
-                  </span>
-                  <span className={`text-xl sm:text-2xl font-black mt-0.5 block ${isDeficit ? 'text-emerald-900 dark:text-emerald-300' : 'text-purple-950 dark:text-purple-300'}`}>
-                    {netCalories} <span className="text-xs font-semibold text-secondary">/ {calorieGoal} kcal</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Visual Multi-Segment Bar Meter */}
-              <div className="space-y-1.5 pt-1">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-secondary">{t('dashboard.caloriesToday')} ({calorieIntake}) - {t('dashboard.burnedToday')} ({calorieBurned})</span>
-                  <span className={isDeficit ? 'text-emerald-800 dark:text-emerald-300 font-bold' : 'text-rose-800 dark:text-rose-300 font-bold'}>
-                    {remainingCalories > 0 ? `${remainingCalories} kcal Remaining` : `${Math.abs(remainingCalories)} kcal Over Target`}
-                  </span>
-                </div>
-                <div className="w-full h-3.5 bg-subtle rounded-full overflow-hidden border border-theme flex">
-                  <div
-                    className="h-full bg-amber-500 transition-all duration-500"
-                    style={{ width: `${Math.min(100, Math.round((calorieIntake / calorieGoal) * 100))}%` }}
-                    title={`Intake: ${calorieIntake} kcal`}
-                  />
-                  {calorieBurned > 0 && (
-                    <div
-                      className="h-full bg-rose-500 transition-all duration-500 opacity-90 -ml-2"
-                      style={{ width: `${Math.min(50, Math.round((calorieBurned / calorieGoal) * 100))}%` }}
-                      title={`Burned: ${calorieBurned} kcal`}
-                    />
-                  )}
-                </div>
-              </div>
-            </div>
-          </Card>
-
-          {/* 16:8 Fasting & Finance 2-Col Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
-            {/* 16:8 Fasting Component */}
-            <FastingTimer
-              compact={true}
-              allowBlur={true}
-              isBlurred={isCardBlurred('fastingTimer')}
-              onToggleBlur={() => toggleCardBlur('fastingTimer')}
-            />
-
-            {/* Financial Summary */}
-            <Card
-              hover
-              onClick={() => navigate('/finance')}
-              title={t('dashboard.financeSnapshot')}
-              subtitle={t('dashboard.expensesCashflow')}
-              icon={Wallet}
-              allowBlur={true}
-              isBlurred={isCardBlurred('financeSnapshot')}
-              onToggleBlur={() => toggleCardBlur('financeSnapshot')}
-              action={
-                <Button variant="ghost" size="xs" onClick={() => navigate('/finance')} title={t('nav.finance')}>
-                  <span className="hidden xl:inline">{t('nav.finance')}</span>
-                  <span className="xl:hidden">{t('common.viewAll', 'View')}</span>
-                  <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-                </Button>
-              }
-            >
-              <div className="space-y-2.5 pt-0.5">
-                <div className="p-2.5 sm:p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between">
-                  <span className="text-xs font-bold text-secondary">{t('finance.todaysExpenses', "Today's Expenses")}</span>
-                  <span className="text-base sm:text-lg font-black text-[var(--color-danger)]">
-                    {(summary.finance?.expensesToday || 0).toFixed(2)} {currentCurrency}
-                  </span>
-                </div>
-                <div className="p-2.5 sm:p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between">
-                  <span className="text-xs font-bold text-secondary">{t('finance.monthToDate', 'Month to Date')}</span>
-                  <span className="text-sm sm:text-base font-extrabold text-primary">
-                    {(summary.finance?.expensesMonth || 0).toFixed(2)} {currentCurrency}
-                  </span>
-                </div>
-              </div>
-            </Card>
-          </div>
-
-          {/* Time Distribution Donut */}
-          <Card
-            hover
-            onClick={() => navigate('/time-tracker')}
-            title={t('dashboard.timeAllocation', "Today's Time Allocation")}
-            subtitle={t('dashboard.timeBlocksSummary', 'Logged blocks categorized across deep work, study, deen, & rest')}
-            icon={Clock}
-            allowBlur={true}
-            isBlurred={isCardBlurred('timeAllocation')}
-            onToggleBlur={() => toggleCardBlur('timeAllocation')}
-            action={
-              <Button variant="ghost" size="xs" onClick={() => navigate('/time-tracker')} title={t('nav.focus')}>
-                <span className="hidden xl:inline">{t('nav.focus')}</span>
-                <span className="xl:hidden">{t('common.viewAll', 'View')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-              </Button>
-            }
-          >
-            {timeChartData.length === 0 ? (
-              <div className="h-36 sm:h-40 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-xl border border-dashed border-theme mt-1.5">
-                <Clock className="w-7 h-7 text-muted mb-1.5 stroke-1" />
-                {t('time.noLogs', 'No time logs recorded for today')}
-              </div>
-            ) : (
-              <div className="h-48 sm:h-52 w-full mt-1">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={timeChartData}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={55}
-                      outerRadius={80}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      {timeChartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(val) => [`${val} mins`, 'Duration']}
-                      contentStyle={{
-                        backgroundColor: 'var(--color-surface)',
-                        borderColor: 'var(--color-border)',
-                        borderRadius: '12px',
-                        boxShadow: 'var(--shadow-hover)',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                      }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Right 4-Cols: Daily Reflection, Wisdom & Shortcuts */}
-        <div className="lg:col-span-4 space-y-4 sm:space-y-5">
-          {/* Guided Reflection Card with Shuffle Generator */}
-          <Card
-            hover
-            onClick={() => navigate('/journal')}
-            title={t('reflection.guidedReflection', 'Guided Self-Reflection')}
-            subtitle={t('dashboard.promptOfDay', 'Prompt of the Day')}
-            icon={BookOpen}
-            allowBlur={true}
-            isBlurred={isCardBlurred('guidedReflection')}
-            onToggleBlur={() => toggleCardBlur('guidedReflection')}
-            action={
-              <Button variant="ghost" size="xs" onClick={() => navigate('/journal')} title={t('nav.reflection')}>
-                <span className="hidden xl:inline">{t('nav.reflection')}</span>
-                <span className="xl:hidden">{t('common.viewAll', 'View')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-              </Button>
-            }
-          >
-            <div className="space-y-3.5 mt-1">
-              <Badge variant="purple" size="xs">
-                <Sparkles className="w-3 h-3 mr-1" /> {summary.prompt?.category || 'Self-Growth'}
-              </Badge>
-              <p className="text-sm font-extrabold text-primary italic leading-relaxed">
-                "{summary.prompt?.question || 'What is one key win you achieved today, and what habits made it possible?'}"
-              </p>
-
-              {summary.journal && summary.journal.promptAnswer ? (
-                <div className="p-3.5 bg-subtle rounded-xl text-xs text-primary border border-theme font-medium">
-                  {summary.journal.promptAnswer}
-                </div>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="w-full mt-1"
-                  icon={Plus}
-                  onClick={() => setIsReflectionModalOpen(true)}
+        {/* Salah */}
+        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('subnav.qada', 'Qada')} className="sm:col-span-2" {...blurProps('salah')}>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            {PRAYERS.map((prayer) => {
+              const status = salahMap[prayer] || 'pending';
+              const cfg = SALAH_STATUS[status] || SALAH_STATUS.pending;
+              return (
+                <button
+                  key={prayer}
+                  type="button"
+                  onClick={() => handleCycleSalah(prayer)}
+                  className={`min-h-16 rounded-[18px] px-3.5 py-3 flex flex-col items-start justify-center gap-0.5 text-start cursor-pointer transition-colors ${SALAH_TONES[cfg.tone]}`}
+                  aria-label={`${t(`dashboard.salah${prayer}`, prayer)}: ${t(cfg.key, cfg.fallback)}`}
                 >
-                  {t('reflection.saveReflection', 'Save Daily Reflection')}
-                </Button>
-              )}
+                  <span className="font-bold text-base">{t(`dashboard.salah${prayer}`, prayer)}</span>
+                  <span className="text-[13px] opacity-90">{t(cfg.key, cfg.fallback)}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[13px] text-[var(--tile-ink-muted)]">{t('today.salahHint', 'Tap a prayer to change its status.')}</p>
+        </Tile>
+
+        <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
+
+        {/* Streak */}
+        <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
+          <Big className="text-[3rem]">{t('today.days', '{n} days').replace('{n}', num(streak))}</Big>
+          <Meta>
+            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
+          </Meta>
+        </Tile>
+
+        {/* Money */}
+        <Tile title={t('spaces.money', 'Money')} link="/finance" linkLabel={t('today.open', 'Open')} {...blurProps('money')}>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-muted">{t('today.spentToday', 'Spent today')}</span>
+            <Big>{formatMoney(summary.finance?.expensesToday || 0, currency, language, 0)}</Big>
+          </div>
+          <Meta>
+            {t('today.thisMonth', 'This month')}: {formatMoney(summary.finance?.expensesMonth || 0, currency, language, 0)}
+          </Meta>
+        </Tile>
+
+        {/* Calendar */}
+        <PlanTile date={activeDate} {...blurProps('plan')} />
+
+        {/* Reflection */}
+        <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
+          <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
+            {summary.prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
+          </p>
+          {summary.journal?.promptAnswer ? (
+            <p className="text-[15px] leading-relaxed bg-surface text-primary rounded-2xl p-4">{summary.journal.promptAnswer}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsReflectionModalOpen(true)}
+              className={`${pillButton} self-start inline-flex items-center gap-2 bg-accent text-[var(--color-on-accent)] hover:opacity-90`}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('today.writeReflection', 'Write an answer')}
+            </button>
+          )}
+        </Tile>
+
+        {/* Focus & study */}
+        <Tile title={t('today.focus', 'Focus & study')} link="/time-tracker" linkLabel={t('spaces.growth', 'Growth')} className="sm:col-span-2" {...blurProps('focus')}>
+          <div className="flex flex-wrap gap-x-10 gap-y-3">
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-semibold text-muted">{t('today.timeLogged', 'Time logged')}</span>
+              <Big>{formatMinutes(timeMinutes)}</Big>
             </div>
-          </Card>
-
-          {/* Islamic Fasting (Sawm / Siyam) Card */}
-          <Card
-            hover
-            onClick={() => navigate('/islamic-fasting')}
-            title={t('islamic.fastingSawmTitle', 'Islamic Fasting (Sawm)')}
-            subtitle={t('islamic.fastingSawmSubtitle', 'Sunnah & Obligatory Fasts')}
-            icon={Moon}
-            allowBlur={true}
-            isBlurred={isCardBlurred('islamicFasting')}
-            onToggleBlur={() => toggleCardBlur('islamicFasting')}
-            badge={
-              <Badge
-                variant={
-                  todayFast?.status === 'completed'
-                    ? 'success'
-                    : todayFast?.status === 'fasting'
-                    ? 'warning'
-                    : 'neutral'
-                }
-                size="xs"
-              >
-                {todayFast?.status === 'completed'
-                  ? `Completed ✨`
-                  : todayFast?.status === 'fasting'
-                  ? `Fasting Today 🌙`
-                  : `Not Fasting`}
-              </Badge>
-            }
-            action={
-              <Button variant="ghost" size="xs" onClick={() => navigate('/islamic-fasting')} title={t('nav.islamicFasting')}>
-                <span>{t('common.viewAll', 'View All')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-              </Button>
-            }
-          >
-            <div className="space-y-3 pt-1">
-              {/* Today's Status Banner */}
-              <div
-                className={`p-3.5 rounded-xl border flex flex-col gap-2.5 ${
-                  todayFast?.status === 'completed'
-                    ? 'bg-emerald-500/10 border-emerald-500/25'
-                    : todayFast?.status === 'fasting'
-                    ? 'bg-amber-500/10 border-amber-500/25'
-                    : 'bg-subtle/70 border-theme'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-                    {todayFast?.status === 'completed' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    ) : todayFast?.status === 'fasting' ? (
-                      <span className="relative flex h-2.5 w-2.5 mr-1">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
-                      </span>
-                    ) : (
-                      <Moon className="w-4 h-4 text-secondary" />
-                    )}
-                    {todayFast?.status === 'completed'
-                      ? t('islamic.fastCompletedToday', 'Fast Completed Today (Alhamdulillah)')
-                      : todayFast?.status === 'fasting'
-                      ? t('islamic.fastingInProgress', 'Fasting in Progress Today')
-                      : t('islamic.notFastingToday', 'Not Marked as Fasting Today')}
-                  </span>
-                  {todayFast?.type && (
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-surface border border-theme text-secondary">
-                      {todayFast.type.replace(/_/g, ' ')}
-                    </span>
-                  )}
-                </div>
-
-                {/* 1-Click Toggle Action Buttons */}
-                <div className="flex items-center gap-2 pt-1">
-                  {!todayFast || todayFast.status === 'none' || todayFast.status === 'broken' ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                           e.stopPropagation();
-                          handleToggleFastToday('fasting', 'nafl');
-                        }}
-                        className="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 border border-amber-500/30 transition-all cursor-pointer text-center"
-                      >
-                        🌙 Fast Today
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleFastToday('completed', 'nafl');
-                        }}
-                        className="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 transition-all cursor-pointer text-center"
-                      >
-                        ✓ Completed
-                      </button>
-                    </>
-                  ) : todayFast.status === 'fasting' ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleFastToday('completed');
-                        }}
-                        className="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-all cursor-pointer text-center shadow-xs"
-                      >
-                        ✨ Complete Fast (Iftar)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleFastToday('none');
-                        }}
-                        className="py-1.5 px-2.5 rounded-lg text-xs font-medium text-secondary hover:text-primary hover:bg-subtle border border-theme transition-all cursor-pointer"
-                      >
-                        Reset
-                      </button>
-                    </>
-                  ) : (
-                    <div className="flex items-center justify-between w-full">
-                      <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                        {todayFast.suhoorTime && todayFast.iftarTime
-                          ? `Suhoor: ${todayFast.suhoorTime} • Iftar: ${todayFast.iftarTime}`
-                          : 'May Allah accept your fasting and worship'}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleToggleFastToday('none');
-                        }}
-                        className="text-[11px] text-secondary hover:text-rose-500 underline cursor-pointer"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                  )}
-                </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-semibold text-muted">{t('today.study', 'Study')}</span>
+              <Big>{formatMinutes(studyMinutes)}</Big>
+            </div>
+          </div>
+          {timeCategories.length > 0 ? (
+            <>
+              <div className="flex h-3.5 rounded-full overflow-hidden bg-subtle" aria-hidden="true">
+                {timeCategories.map(([name, mins], i) => (
+                  <span key={name} style={{ width: `${(mins / timeMinutes) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />
+                ))}
               </div>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
+                {timeCategories.map(([name, mins], i) => (
+                  <li key={name} className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-[4px]" style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} aria-hidden="true" />
+                    <span className="font-semibold">{name}</span>
+                    <span className="text-muted">{formatMinutes(mins)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <Meta>{t('time.noLogs', 'No time logged today')}</Meta>
+          )}
+        </Tile>
 
-              {/* Fasting Quick Mini-Stats */}
-              <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                <div className="p-2 rounded-xl bg-subtle border border-theme">
-                  <span className="text-[10px] text-secondary font-bold block uppercase">{t('islamic.totalFasts', 'Total')}</span>
-                  <span className="text-base font-black text-primary">{fastingSummary?.totalCompleted || 0}</span>
-                </div>
-                <div className="p-2 rounded-xl bg-subtle border border-theme">
-                  <span className="text-[10px] text-secondary font-bold block uppercase">{t('islamic.sunnahFasts', 'Sunnah')}</span>
-                  <span className="text-base font-black text-emerald-600 dark:text-emerald-400">{fastingSummary?.sunnahCount || 0}</span>
-                </div>
-                <div className="p-2 rounded-xl bg-subtle border border-theme">
-                  <span className="text-[10px] text-secondary font-bold block uppercase">{t('islamic.ramadanFasts', 'Ramadan')}</span>
-                  <span className="text-base font-black text-amber-600 dark:text-amber-400">{fastingSummary?.ramadanCount || 0}</span>
-                </div>
+        {/* Body */}
+        <Tile title={t('spaces.body', 'Body')} link="/calories" linkLabel={t('today.open', 'Open')} {...blurProps('body')}>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-muted">{t('today.netKcal', 'Net kcal')}</span>
+            <Big>{netCalories.toLocaleString(language)}</Big>
+          </div>
+          <dl className="flex flex-col gap-2 text-sm">
+            {[
+              [t('today.eaten', 'Eaten'), `${calorieIntake.toLocaleString(language)} kcal`],
+              [t('today.burned', 'Burned'), `${calorieBurned.toLocaleString(language)} kcal`],
+              [t('today.workouts', 'Workouts'), num(summary.fitness?.workoutsCount)],
+            ].map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-3 border-b border-subtle pb-2 last:border-0 last:pb-0">
+                <dt className="text-muted">{k}</dt>
+                <dd className="font-bold">{v}</dd>
               </div>
-            </div>
-          </Card>
+            ))}
+          </dl>
+        </Tile>
 
-          {/* Spiritual Wisdom & Anchor */}
-          <Card
-            hover
-            onClick={() => navigate('/islamic')}
-            title={t('dashboard.spiritualAnchor', 'Spiritual Anchor')}
-            subtitle={t('dashboard.dailyIslamicWisdom', 'Daily Islamic Wisdom')}
-            icon={Compass}
-            allowBlur={true}
-            isBlurred={isCardBlurred('spiritualWisdom')}
-            onToggleBlur={() => toggleCardBlur('spiritualWisdom')}
-            action={
-              <Button variant="ghost" size="xs" onClick={() => navigate('/islamic')} title={t('nav.islamic')}>
-                <span className="hidden xl:inline">{t('nav.islamic')}</span>
-                <span className="xl:hidden">{t('common.viewAll', 'View')}</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-              </Button>
-            }
-          >
-            <div className="p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-2xl space-y-2 mt-1">
-              <p className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5" /> Hadith of the Day
-              </p>
-              <p className="text-xs text-primary font-medium italic leading-relaxed">
-                "The most beloved of deeds to Allah are those that are most consistent, even if they are small."
-              </p>
-              <span className="text-[10px] text-secondary font-semibold block pt-1">
-                — Sahih Al-Bukhari & Muslim
-              </span>
-            </div>
-          </Card>
+        {/* Islamic fasting */}
+        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} {...blurProps('fasting')}>
+          <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
+          {todayFast?.suhoorTime && todayFast?.iftarTime && (
+            <Meta>
+              {t('today.suhoor', 'Suhoor')} {todayFast.suhoorTime} · {t('today.iftar', 'Iftar')} {todayFast.iftarTime}
+            </Meta>
+          )}
+          <div className="flex flex-wrap gap-2">
+            {!fastStatus || fastStatus === 'none' || fastStatus === 'broken' ? (
+              <>
+                <button type="button" onClick={() => handleToggleFastToday('fasting', 'nafl')} className={`${pillButton} bg-[#0F7A6B] text-white hover:bg-[#0B5A4F]`}>
+                  {t('today.fastToday', 'Fasting today')}
+                </button>
+                <button type="button" onClick={() => handleToggleFastToday('completed', 'nafl')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
+                  {t('today.fastDone', 'Completed')}
+                </button>
+              </>
+            ) : fastStatus === 'fasting' ? (
+              <>
+                <button type="button" onClick={() => handleToggleFastToday('completed')} className={`${pillButton} bg-[#0F7A6B] text-white hover:bg-[#0B5A4F]`}>
+                  {t('today.completeFast', 'Complete (iftar)')}
+                </button>
+                <button type="button" onClick={() => handleToggleFastToday('none')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
+                  {t('today.reset', 'Reset')}
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => handleToggleFastToday('none')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
+                {t('today.reset', 'Reset')}
+              </button>
+            )}
+          </div>
+          <Meta>
+            {t('today.fastTotals', '{total} fasts · {sunnah} sunnah · {ramadan} Ramadan')
+              .replace('{total}', num(fastingSummary?.totalCompleted))
+              .replace('{sunnah}', num(fastingSummary?.sunnahCount))
+              .replace('{ramadan}', num(fastingSummary?.ramadanCount))}
+          </Meta>
+        </Tile>
 
-          {/* Quick Actions Card */}
-          <Card
-            hover
-            title={t('dashboard.quickActions')}
-            icon={Sparkles}
-            allowBlur={true}
-            isBlurred={isCardBlurred('quickActions')}
-            onToggleBlur={() => toggleCardBlur('quickActions')}
-          >
-            <div className="space-y-2 mt-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full justify-start"
-                icon={Moon}
-                onClick={() => navigate('/islamic-fasting')}
-              >
-                {t('nav.islamicFasting', 'Fasting (Sawm)')}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full justify-start"
-                icon={Plus}
-                onClick={() => navigate('/calories')}
-              >
-                {t('dashboard.logMealWater')}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full justify-start"
-                icon={Dumbbell}
-                onClick={() => navigate('/fitness')}
-              >
-                {t('dashboard.logWorkout')}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full justify-start"
-                icon={Compass}
-                onClick={() => navigate('/qada-matrix')}
-              >
-                {t('dashboard.openQadaMatrix')}
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="w-full justify-start"
-                icon={Wallet}
-                onClick={() => navigate('/finance')}
-              >
-                {t('dashboard.transferExpense')}
-              </Button>
-            </div>
-          </Card>
+        {/* Intermittent fasting timer (keeps its own card) */}
+        <div className="sm:col-span-2 min-w-0 [&>*]:h-full [&>*]:rounded-[28px]">
+          <FastingTimer compact allowBlur isBlurred={isBlurred('fastingTimer')} onToggleBlur={() => toggleTileBlur('fastingTimer')} />
         </div>
+
+        {/* Hadith */}
+        <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2 lg:col-span-4">
+          <blockquote className="font-heading text-xl font-bold leading-snug text-wrap-balance m-0">
+            “{t('today.hadithText', 'The most beloved of deeds to Allah are those that are most consistent, even if they are small.')}”
+          </blockquote>
+          <Meta>{t('today.hadithSource', 'Sahih al-Bukhari and Muslim')}</Meta>
+        </Tile>
       </div>
 
-      {/* Guided Reflection Modal */}
       <GuidedReflectionModal
         isOpen={isReflectionModalOpen}
         onClose={() => setIsReflectionModalOpen(false)}

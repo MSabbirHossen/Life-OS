@@ -1,5 +1,4 @@
 import { Journal } from '../models/Journal.js';
-import { JournalPrompt } from '../models/JournalPrompt.js';
 import { DEFAULT_JOURNAL_PROMPTS } from '../config/journalPrompts.js';
 
 // Keyword dictionary for deterministic auto-tagging
@@ -25,45 +24,11 @@ const generateAutoTags = (text) => {
   return Array.from(matchedTags);
 };
 
-// @desc    Get a weighted random guided reflection prompt
+// @desc    Get a random journal question
 // @route   GET /api/journal/prompt
 // @access  Private
-export const getJournalPrompt = async (req, res) => {
-  try {
-    let prompts = await JournalPrompt.find().sort({ lastServedAt: 1 });
-
-    // Seed default prompts if none exist
-    if (!prompts || prompts.length === 0) {
-      try {
-        await JournalPrompt.insertMany(DEFAULT_JOURNAL_PROMPTS, { ordered: false });
-      } catch (insertErr) {
-        console.warn('Journal prompt initial seed notice:', insertErr.message);
-      }
-      prompts = await JournalPrompt.find().sort({ lastServedAt: 1 });
-    }
-
-    if (!prompts || prompts.length === 0) {
-      const fallback = DEFAULT_JOURNAL_PROMPTS[Math.floor(Math.random() * DEFAULT_JOURNAL_PROMPTS.length)];
-      return res.json(fallback);
-    }
-
-    // Pick randomly from the bottom 50% (least recently served)
-    const poolSize = Math.max(1, Math.ceil(prompts.length / 2));
-    const pool = prompts.slice(0, poolSize);
-    const selectedPrompt = pool[Math.floor(Math.random() * pool.length)] || prompts[0];
-
-    // Update lastServedAt
-    if (selectedPrompt && selectedPrompt._id) {
-      selectedPrompt.lastServedAt = new Date();
-      await selectedPrompt.save().catch((e) => console.warn('Prompt lastServedAt update notice:', e.message));
-    }
-
-    res.json(selectedPrompt);
-  } catch (error) {
-    console.error('getJournalPrompt error:', error);
-    const fallback = DEFAULT_JOURNAL_PROMPTS[Math.floor(Math.random() * DEFAULT_JOURNAL_PROMPTS.length)];
-    res.json(fallback);
-  }
+export const getJournalPrompt = (req, res) => {
+  res.json(DEFAULT_JOURNAL_PROMPTS[Math.floor(Math.random() * DEFAULT_JOURNAL_PROMPTS.length)]);
 };
 
 // @desc    Get journal entries for current user (with date filtering)

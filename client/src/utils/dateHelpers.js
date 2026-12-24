@@ -8,14 +8,16 @@ export const getFormattedDate = (date = new Date()) => {
 };
 
 // Formats a date string into readable format (e.g. "Tue, Sep 29, 2026")
+// in the app's language, which LanguageContext keeps on <html lang>.
 export const formatDisplayDate = (dateString) => {
+  const locale = (typeof document !== 'undefined' && document.documentElement.lang) || 'en-US';
   if (!dateString) return '';
   if (typeof dateString === 'string' && dateString.includes('-')) {
     const parts = dateString.split('-').map(Number);
     if (parts.length === 3 && !parts.some(isNaN)) {
       const [year, month, day] = parts;
       const date = new Date(year, month - 1, day);
-      return date.toLocaleDateString('en-US', {
+      return date.toLocaleDateString(locale, {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -24,7 +26,7 @@ export const formatDisplayDate = (dateString) => {
     }
   }
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

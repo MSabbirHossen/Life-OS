@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { PageHeader } from '../components/PageHeader';
+import { createPortal } from 'react-dom';
+import { BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
+import { PrayerSettingsCard } from '../components/PrayerSettingsCard';
+import { RemindersCard } from '../components/RemindersCard';
+import { VerseSettingsCard } from '../components/VerseSettingsCard';
+import { canNotify } from '../utils/notifications';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -20,7 +26,6 @@ import {
   Save,
   CheckCircle2,
   Lock,
-  Sparkles,
   Code2,
   ExternalLink,
   Coins,
@@ -30,6 +35,7 @@ import {
   Scale,
   BookOpen,
   Wallet,
+  Palette,
 } from 'lucide-react';
 
 const CURRENCY_OPTIONS = [
@@ -140,7 +146,7 @@ export const Settings = () => {
     localStorage.setItem('lifeos_currency', resolvedCurrency);
 
     if (!user) {
-      notifyGuestAction('Settings', 'saved locally for preview');
+      notifyGuestAction('Settings', 'saved');
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
       return;
@@ -164,7 +170,7 @@ export const Settings = () => {
         await api.put('/auth/profile', payload);
       }
 
-      notifyUpdated('Profile Settings');
+      notifyUpdated('Settings');
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
@@ -204,87 +210,80 @@ export const Settings = () => {
     }
   };
 
+  const saveButton = (
+    <Button type="submit" form="settings-form" variant="primary" size="md" icon={Save} loading={saving} className="font-bold px-5 shrink-0">
+      {t('settings.saveAllPreferences')}
+    </Button>
+  );
+
   return (
     <div className="space-y-5 animate-fade-in max-w-6xl mx-auto pb-8">
-      {/* Top Header with Compact Direct Save Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 pb-1 border-b border-subtle">
-        <PageHeader
-          category={t('categories.system', 'System & Preferences')}
-          title={t('settings.title', 'System Preferences & Settings')}
-          description={t('settings.subtitle', 'Configure appearance, localization, units, data backups, and account settings.')}
-          className="mb-0"
-        />
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-          <Button
-            type="button"
-            onClick={handleSaveSettings}
-            variant="gradient"
-            size="md"
-            icon={Save}
-            loading={saving}
-            className="shadow-md shadow-indigo-500/20 font-bold px-4"
-          >
+      <BentoHeader
+        title={t('settings.title', 'Settings')}
+        subtitle={t('settings.subtitle', 'Configure appearance, localization, units, data backups, and account settings.')}
+        actions={
+          <button type="button" onClick={handleSaveSettings} disabled={saving} className={`${pill.base} ${pill.primary} disabled:opacity-60 max-lg:hidden`}>
+            <Save className="w-4 h-4" />
             {t('settings.saveAllPreferences')}
-          </Button>
-        </div>
-      </div>
+          </button>
+        }
+      />
 
       {saveSuccess && (
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-400 animate-fade-in">
+        <div role="status" className="px-4 py-3 rounded-2xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center gap-2 text-sm font-semibold animate-fade-in">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           {t('settings.savedSuccessfully')}
         </div>
       )}
 
-      <form onSubmit={handleSaveSettings} className="space-y-5">
+      <form id="settings-form" onSubmit={handleSaveSettings} className="settings-form space-y-5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT COLUMN: Appearance, Language, Profile & Data (col-span-6) */}
           <div className="lg:col-span-6 space-y-5">
             {/* 1. Theme Appearance (Compact Segmented) */}
             <Card
-              hover
               title={t('settings.themeAppearance')}
               subtitle={t('settings.themeAppearanceSubtitle')}
-              icon={Sparkles}
+              icon={Palette}
               headerClassName="pb-2.5"
             >
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setTheme('light')}
-                  className={`py-2.5 px-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-2 font-bold text-xs ${
+                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
                     theme === 'light'
-                      ? 'bg-accent/15 border-accent text-accent shadow-xs'
-                      : 'bg-subtle border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)]'
+                      ? 'bg-accent text-[var(--color-on-accent)]'
+                      : 'bg-subtle text-secondary hover:text-primary'
                   }`}
                 >
-                  <Sun className="w-4 h-4 text-amber-500" />
+                  <Sun className="w-4 h-4" />
                   <span>{t('settings.lightTheme')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setTheme('dark')}
-                  className={`py-2.5 px-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-2 font-bold text-xs ${
+                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
                     theme === 'dark'
-                      ? 'bg-accent/15 border-accent text-accent shadow-xs'
-                      : 'bg-subtle border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)]'
+                      ? 'bg-accent text-[var(--color-on-accent)]'
+                      : 'bg-subtle text-secondary hover:text-primary'
                   }`}
                 >
-                  <Moon className="w-4 h-4 text-indigo-400" />
+                  <Moon className="w-4 h-4" />
                   <span>{t('settings.darkTheme')}</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setTheme('system')}
-                  className={`py-2.5 px-3 rounded-xl border transition-all cursor-pointer flex items-center justify-center gap-2 font-bold text-xs ${
+                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
                     theme === 'system'
-                      ? 'bg-accent/15 border-accent text-accent shadow-xs'
-                      : 'bg-subtle border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)]'
+                      ? 'bg-accent text-[var(--color-on-accent)]'
+                      : 'bg-subtle text-secondary hover:text-primary'
                   }`}
                 >
-                  <Monitor className="w-4 h-4 text-secondary" />
+                  <Monitor className="w-4 h-4" />
                   <span>{t('settings.systemDefault')}</span>
                 </button>
               </div>
@@ -292,7 +291,6 @@ export const Settings = () => {
 
             {/* 2. Language & Localization (Compact Grid) */}
             <Card
-              hover
               title={t('settings.language')}
               subtitle={t('settings.switchLanguageSubtitle')}
               icon={Globe}
@@ -306,34 +304,34 @@ export const Settings = () => {
                       key={lang.code}
                       type="button"
                       onClick={() => setLanguage(lang.code)}
-                      className={`p-2.5 rounded-xl border transition-all duration-150 cursor-pointer flex items-center justify-between gap-2 text-left group ${
+                      className={`p-3 rounded-2xl transition-colors duration-150 cursor-pointer flex items-center justify-between gap-2 text-start ${
                         isSelected
-                          ? 'bg-accent/10 border-accent text-accent ring-1 ring-accent/30 shadow-xs'
-                          : 'bg-subtle hover:bg-surface border-theme hover:border-theme-strong text-secondary hover:text-primary'
+                          ? 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]'
+                          : 'bg-subtle text-secondary hover:text-primary'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <div
-                          className={`w-7 h-7 rounded-lg border flex items-center justify-center font-black text-[10px] shrink-0 ${
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0 ${
                             isSelected
-                              ? 'bg-accent text-white border-accent'
-                              : `${lang.badgeBg} ${lang.badgeText} border-theme`
+                              ? 'bg-accent text-[var(--color-on-accent)]'
+                              : 'bg-surface text-primary'
                           }`}
                         >
                           {lang.badgeCode}
                         </div>
                         <div className="min-w-0">
-                          <span className={`text-xs font-bold block truncate text-primary ${lang.fontClass || ''}`}>
+                          <span className={`text-sm font-bold block truncate text-primary ${lang.fontClass || ''}`}>
                             {lang.nativeLabel}
                           </span>
-                          <span className="text-[10px] text-secondary block truncate">
+                          <span className="text-xs text-secondary block truncate">
                             {lang.label}
                           </span>
                         </div>
                       </div>
                       {isSelected && (
-                        <div className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shrink-0">
-                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        <div className="w-5 h-5 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3 stroke-[3]" />
                         </div>
                       )}
                     </button>
@@ -342,9 +340,14 @@ export const Settings = () => {
               </div>
             </Card>
 
+            <PrayerSettingsCard />
+
+            {canNotify && <VerseSettingsCard />}
+
+            {canNotify && <RemindersCard />}
+
             {/* 3. User Profile Card */}
             <Card
-              hover
               title={t('settings.userProfile')}
               subtitle={t('settings.userProfileSubtitle')}
               icon={User}
@@ -352,7 +355,7 @@ export const Settings = () => {
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                  <label className="block text-[13px] font-semibold text-secondary mb-1">
                     {t('settings.fullName')}
                   </label>
                   <input
@@ -360,24 +363,24 @@ export const Settings = () => {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="input-base text-xs font-semibold py-2"
+                    className="input-base font-semibold"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider">
+                    <label className="block text-[13px] font-semibold text-secondary">
                       {t('settings.emailAddress')}
                     </label>
-                    <span className="text-[10px] font-bold text-muted flex items-center gap-1">
-                      <Lock className="w-2.5 h-2.5" /> Read-only
+                    <span className="text-xs font-bold text-muted flex items-center gap-1">
+                      <Lock className="w-3 h-3" /> Read-only
                     </span>
                   </div>
                   <input
                     type="email"
                     disabled
                     value={email}
-                    className="input-base text-xs font-semibold py-2 opacity-60 cursor-not-allowed bg-subtle"
+                    className="input-base font-semibold opacity-60 cursor-not-allowed"
                   />
                 </div>
               </div>
@@ -385,16 +388,15 @@ export const Settings = () => {
 
             {/* 4. Data Ownership & Backup Card */}
             <Card
-              hover
               title={t('settings.dataOwnershipBackup')}
               subtitle={t('settings.dataOwnershipSubtitle')}
               icon={Download}
               headerClassName="pb-2.5"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-subtle border border-theme">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
                 <div>
-                  <span className="text-xs font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
-                  <p className="text-[11px] text-secondary mt-0.5 max-w-sm">
+                  <span className="text-sm font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
+                  <p className="text-[13px] text-secondary mt-0.5 max-w-sm">
                     {t('settings.fullDatabaseBackupDesc')}
                   </p>
                 </div>
@@ -414,23 +416,22 @@ export const Settings = () => {
 
             {/* 5. Creator & Developer Info Card */}
             <Card
-              hover
               title={t('settings.aboutTheCreator')}
               subtitle={t('settings.aboutTheCreatorSubtitle')}
               icon={Code2}
               headerClassName="pb-2.5"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-subtle border border-theme">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-xs shadow-xs shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
                     MS
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-black text-primary">MS Hossen</span>
+                      <span className="text-sm font-extrabold text-primary">MS Hossen</span>
                       <Badge variant="purple" size="xs">{t('settings.partTimeCoder')}</Badge>
                     </div>
-                    <p className="text-[11px] text-secondary mt-0.5">
+                    <p className="text-[13px] text-secondary mt-0.5">
                       {t('settings.creatorBio')}
                     </p>
                   </div>
@@ -448,7 +449,6 @@ export const Settings = () => {
           <div className="lg:col-span-6 space-y-5">
             {/* 1. Daily Target Goals Card */}
             <Card
-              hover
               title={t('settings.dailyTargetsBaselines')}
               subtitle={t('settings.dailyTargetsSubtitle')}
               icon={Target}
@@ -456,21 +456,21 @@ export const Settings = () => {
             >
               <div className="space-y-3">
                 {/* 1.1 Calorie Target */}
-                <div className="p-3 rounded-xl bg-surface border border-theme hover:border-amber-500/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Flame className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                      <h4 className="text-sm font-bold">
                         {t('settings.calorieBudget')}
                       </h4>
-                      <span className="text-[10px] text-secondary">Daily intake baseline</span>
+                      <span className="text-[13px] opacity-80">Calories per day</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-28">
+                    <div className="relative w-32">
                       <input
                         type="number"
                         min="0"
@@ -478,9 +478,9 @@ export const Settings = () => {
                         step="1"
                         value={calorieGoal}
                         onChange={(e) => setCalorieGoal(e.target.value)}
-                        className="input-base text-xs font-extrabold py-1.5 pr-10 text-right"
+                        className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-secondary pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         kcal
                       </span>
                     </div>
@@ -490,10 +490,10 @@ export const Settings = () => {
                           key={preset}
                           type="button"
                           onClick={() => setCalorieGoal(preset)}
-                          className={`text-[10px] font-bold px-1.5 py-1 rounded-md border transition-all cursor-pointer ${
+                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
                             Number(calorieGoal) === preset
-                              ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30'
-                              : 'bg-subtle border-theme text-secondary hover:text-primary'
+                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
+                              : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
                           {preset}
@@ -504,21 +504,21 @@ export const Settings = () => {
                 </div>
 
                 {/* 1.2 Target Weight */}
-                <div className="p-3 rounded-xl bg-surface border border-theme hover:border-emerald-500/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-[22px] bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Scale className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                      <h4 className="text-sm font-bold">
                         {t('settings.targetWeight')}
                       </h4>
-                      <span className="text-[10px] text-secondary">Body goal reference</span>
+                      <span className="text-[13px] opacity-80">Your goal weight</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-28">
+                    <div className="relative w-32">
                       <input
                         type="number"
                         step="0.1"
@@ -526,9 +526,9 @@ export const Settings = () => {
                         max="500"
                         value={weightGoal}
                         onChange={(e) => setWeightGoal(e.target.value)}
-                        className="input-base text-xs font-extrabold py-1.5 pr-8 text-right"
+                        className="input-base !bg-surface text-sm font-extrabold pe-10 text-end"
                       />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-secondary pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         kg
                       </span>
                     </div>
@@ -538,10 +538,10 @@ export const Settings = () => {
                           key={preset}
                           type="button"
                           onClick={() => setWeightGoal(preset)}
-                          className={`text-[10px] font-bold px-1.5 py-1 rounded-md border transition-all cursor-pointer ${
+                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
                             Number(weightGoal) === preset
-                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                              : 'bg-subtle border-theme text-secondary hover:text-primary'
+                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
+                              : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
                           {preset}
@@ -552,23 +552,23 @@ export const Settings = () => {
                 </div>
 
                 {/* 1.3 Daily Study Target */}
-                <div className="p-3 rounded-xl bg-surface border border-theme hover:border-indigo-500/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-[22px] bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-accent flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <BookOpen className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-primary uppercase tracking-wider">
+                      <h4 className="text-sm font-bold">
                         {t('settings.dailyStudyTarget')}
                       </h4>
-                      <span className="text-[10px] text-secondary font-medium">
+                      <span className="text-[13px] opacity-80">
                         {Math.floor(Number(studyMinutesGoal || 0) / 60)}h {Number(studyMinutesGoal || 0) % 60}m daily
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-28">
+                    <div className="relative w-32">
                       <input
                         type="number"
                         min="0"
@@ -576,9 +576,9 @@ export const Settings = () => {
                         step="1"
                         value={studyMinutesGoal}
                         onChange={(e) => setStudyMinutesGoal(e.target.value)}
-                        className="input-base text-xs font-extrabold py-1.5 pr-10 text-right"
+                        className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
-                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-black text-secondary pointer-events-none">
+                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         mins
                       </span>
                     </div>
@@ -588,10 +588,10 @@ export const Settings = () => {
                           key={preset}
                           type="button"
                           onClick={() => setStudyMinutesGoal(preset)}
-                          className={`text-[10px] font-bold px-1.5 py-1 rounded-md border transition-all cursor-pointer ${
+                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
                             Number(studyMinutesGoal) === preset
-                              ? 'bg-indigo-500/15 text-accent border-indigo-500/30'
-                              : 'bg-subtle border-theme text-secondary hover:text-primary'
+                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
+                              : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
                           {preset === 60 ? '1h' : preset === 120 ? '2h' : '3h'}
@@ -605,7 +605,6 @@ export const Settings = () => {
 
             {/* 2. Default Currency & Financial Preferences Card */}
             <Card
-              hover
               title={t('settings.defaultCurrency')}
               subtitle={t('settings.defaultCurrencySubtitle')}
               icon={Coins}
@@ -613,36 +612,36 @@ export const Settings = () => {
             >
               <div className="space-y-3.5">
                 {/* Live Financial Formatting Preview Banner */}
-                <div className="p-3 rounded-xl bg-gradient-to-r from-indigo-500/[0.08] via-purple-500/[0.05] to-emerald-500/[0.05] border border-theme flex items-center justify-between gap-3">
+                <div className="p-4 rounded-[22px] bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-accent/15 border border-accent/30 flex items-center justify-center text-accent shrink-0">
+                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Wallet className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="text-[10px] font-extrabold text-secondary uppercase tracking-wider block">
+                      <span className="text-[13px] font-semibold opacity-80 block">
                         {t('settings.financialFormattingPreview')}
                       </span>
-                      <div className="flex items-baseline gap-2 mt-0.5">
-                        <span className="text-base font-black text-primary">
-                          2,500.00 <span className="text-accent">{effectiveCurrency}</span>
+                      <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
+                        <span className="font-heading text-xl font-extrabold">
+                          2,500.00 <span>{effectiveCurrency}</span>
                         </span>
-                        <span className="text-[10px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+                        <span className="text-xs font-bold text-[var(--tone-coral-fg)] bg-[var(--tone-coral-bg)] px-2 py-0.5 rounded-full">
                           {t('settings.expenseSample')} -150.00 {effectiveCurrency}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface border border-theme text-primary shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-surface/70 shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
                     {effectiveCurrency}
                   </span>
                 </div>
 
                 {/* Quick Currency Selection 4x2 Grid */}
                 <div>
-                  <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1.5">
-                    Popular Regional Currencies
+                  <label className="block text-[13px] font-semibold text-secondary mb-1.5">
+                    Common currencies
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {CURRENCY_OPTIONS.slice(0, 8).map((curr) => {
@@ -655,10 +654,10 @@ export const Settings = () => {
                             setCurrency(curr.code);
                             setIsCustom(false);
                           }}
-                          className={`relative p-2.5 rounded-xl border text-left transition-all duration-150 cursor-pointer flex flex-col justify-between select-none ${
+                          className={`relative p-3 rounded-2xl text-start transition-colors duration-150 cursor-pointer flex flex-col justify-between select-none ${
                             isSelected
-                              ? 'bg-accent/15 border-accent shadow-xs ring-1 ring-accent/30'
-                              : 'bg-surface hover:bg-subtle border-theme hover:border-[var(--color-border-hover)]'
+                              ? 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]'
+                              : 'bg-subtle hover:bg-[var(--color-surface-active)]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-1 mb-1">
@@ -666,21 +665,21 @@ export const Settings = () => {
                               <span className="text-sm leading-none" role="img" aria-label={curr.name}>
                                 {curr.flag}
                               </span>
-                              <span className={`text-xs font-black ${isSelected ? 'text-accent' : 'text-primary'}`}>
+                              <span className={`text-sm font-extrabold ${isSelected ? '' : 'text-primary'}`}>
                                 {curr.code}
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold text-secondary">
+                            <span className="text-xs font-bold text-secondary">
                               {curr.symbol}
                             </span>
                           </div>
 
-                          <span className="text-[10px] text-secondary font-medium block truncate">
+                          <span className="text-xs text-secondary font-medium block truncate">
                             {curr.name}
                           </span>
 
                           {isSelected && (
-                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center shadow-xs">
+                            <div className="absolute -top-1 -end-1 w-5 h-5 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center">
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                             </div>
                           )}
@@ -691,10 +690,10 @@ export const Settings = () => {
                 </div>
 
                 {/* Dropdown / Custom Currency */}
-                <div className="p-3 rounded-xl bg-subtle border border-theme space-y-2">
+                <div className="p-3 rounded-2xl bg-subtle space-y-2">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1 flex items-center gap-1">
+                      <label className="block text-[13px] font-semibold text-secondary mb-1 flex items-center gap-1">
                         <Globe className="w-3 h-3 text-accent" />
                         {t('settings.allGlobalCurrencies')}
                       </label>
@@ -708,7 +707,7 @@ export const Settings = () => {
                             setCurrency(e.target.value);
                           }
                         }}
-                        className="select-base text-xs font-semibold py-1.5"
+                        className="select-base !bg-surface font-semibold"
                       >
                         {CURRENCY_OPTIONS.map((c) => (
                           <option key={c.code} value={c.code}>
@@ -721,7 +720,7 @@ export const Settings = () => {
 
                     {isCustom ? (
                       <div className="animate-fade-in">
-                        <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                        <label className="block text-[13px] font-semibold text-secondary mb-1">
                           {t('settings.customCurrencyCode')}
                         </label>
                         <input
@@ -730,16 +729,16 @@ export const Settings = () => {
                           placeholder="e.g. CHF, SGD, NZD"
                           value={customCurrency}
                           onChange={(e) => setCustomCurrency(e.target.value.toUpperCase())}
-                          className="input-base text-xs font-mono uppercase font-bold py-1.5"
+                          className="input-base !bg-surface font-mono uppercase font-bold"
                         />
                       </div>
                     ) : (
                       <div className="flex flex-col justify-center">
-                        <span className="text-[11px] font-bold text-secondary">
-                          Active Unit Display:
+                        <span className="text-[13px] font-bold text-secondary">
+                          Shown as:
                         </span>
-                        <span className="text-[11px] text-muted mt-0.5">
-                          Balances & ledgers format in <strong className="text-primary">{effectiveCurrency}</strong>.
+                        <span className="text-[13px] text-muted mt-0.5">
+                          Amounts are shown in <strong className="text-primary">{effectiveCurrency}</strong>.
                         </span>
                       </div>
                     )}
@@ -748,26 +747,26 @@ export const Settings = () => {
               </div>
             </Card>
 
-            {/* Bottom Save Preferences Bar */}
-            <div className="p-4 rounded-2xl bg-surface border border-theme card-shadow flex items-center justify-between gap-4">
+            <div className="hidden lg:flex p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold text-primary block">Save Your Configuration</span>
-                <span className="text-[11px] text-secondary">Syncs all theme, baseline, and regional units</span>
+                <span className="font-heading text-lg font-bold block">{t('settings.saveChanges', 'Save changes')}</span>
+                <span className="text-sm text-[var(--tile-ink-muted)]">Saves your targets and currency to your account</span>
               </div>
-              <Button
-                type="submit"
-                variant="gradient"
-                size="md"
-                icon={Save}
-                loading={saving}
-                className="shadow-md shadow-indigo-500/20 font-bold px-5 shrink-0"
-              >
-                {t('settings.saveAllPreferences')}
-              </Button>
+              {saveButton}
             </div>
           </div>
         </div>
       </form>
+
+      {/* Phones: always in reach above the tab bar. On <body>, because the page's
+          own animation would stop it from staying put. */}
+      {createPortal(
+        <div className="settings-save lg:hidden p-2.5 ps-5 rounded-full bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] flex items-center justify-between gap-4">
+          <span className="font-heading text-base font-bold">{t('settings.saveChanges', 'Save changes')}</span>
+          {saveButton}
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

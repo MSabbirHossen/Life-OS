@@ -1,11 +1,16 @@
 import axios from 'axios';
+import { Capacitor } from '@capacitor/core';
 import { showLoginRequiredToast } from './alerts';
+import { resolveApiBaseUrl } from './apiConfig';
+import tokenStore from './authToken';
 
-// Determine base API URL: In local development, always route through local Vite proxy (/api -> localhost:5000)
-// In production builds, use VITE_API_URL (e.g. deployed serverless/backend)
-const baseURL = import.meta.env.DEV
-  ? '/api'
-  : (import.meta.env.VITE_API_URL || '/api');
+// Web dev: Vite proxy (/api -> localhost:5000). Web production: VITE_API_URL or same-origin /api.
+// Native app: the HTTPS production API (see apiConfig.js).
+const baseURL = resolveApiBaseUrl({
+  isDev: import.meta.env.DEV,
+  isNative: Capacitor.isNativePlatform(),
+  env: import.meta.env,
+});
 
 const api = axios.create({
   baseURL,
@@ -108,7 +113,7 @@ api.getCached = async (url, config = {}) => {
 // Request Interceptor: Attach JWT token if present in localStorage
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('lifeos_token');
+    const token = tokenStore.getToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -137,11 +142,11 @@ api.interceptors.response.use(
         url.includes('/auth/register') ||
         url.includes('/auth/google');
 
-      const hadToken = !!localStorage.getItem('lifeos_token');
+      const hadToken = tokenStore.hasToken();
 
       // If user had a token that is now invalid/expired, reset credentials
       if (hadToken && !isAuthAttempt) {
-        localStorage.removeItem('lifeos_token');
+        tokenStore.clearToken();
         localStorage.removeItem('lifeos_user');
         clearApiCache();
         if (typeof window !== 'undefined') {

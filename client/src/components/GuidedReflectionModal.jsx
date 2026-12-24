@@ -2,43 +2,43 @@ import React, { useState, useEffect } from 'react';
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { Badge } from './Badge';
-import { Sparkles, Shuffle, Smile, Zap, Heart, CheckCircle2, Save, BookOpen } from 'lucide-react';
+import { Shuffle, Save } from 'lucide-react';
 import api from '../utils/api';
 import { notifyCreated, notifyError, notifyGuestAction } from '../utils/alerts';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 
 const GUIDED_QUESTIONS = [
-  { question: "What is one small victory you achieved today that you are proud of?", category: "Gratitude" },
-  { question: "What was the most challenging decision you made today and what did it teach you?", category: "Growth" },
-  { question: "What are three specific things you are genuinely grateful for right now?", category: "Gratitude" },
-  { question: "How did you bring focus and heartfelt presence to your prayers and worship today?", category: "Deen" },
-  { question: "What is one disciplined habit or action that propelled your progress today?", category: "Productivity" },
-  { question: "Who did you connect with or help today, and how did it impact you?", category: "Relationships" },
-  { question: "What is one thing you can do tomorrow to make your life 1% easier or better?", category: "Growth" },
-  { question: "What primary intention (Niyyah) do you want to anchor tomorrow around?", category: "Deen" },
-  { question: "If you could redo one moment from today with more calm, what would it be?", category: "Mindset" },
-  { question: "What drained your energy today, and how can you protect your boundaries tomorrow?", category: "Mindset" },
-  { question: "What did you learn today about your own strengths or blind spots?", category: "Growth" },
-  { question: "How did you handle unexpected disruptions or stress today?", category: "Discipline" },
-  { question: "What is a blessing in your life that you frequently take for granted?", category: "Gratitude" },
-  { question: "Which core value did your actions reflect most clearly today?", category: "Mindset" },
-  { question: "What physical sensation or emotion did you notice most in your body today?", category: "Mindset" },
-  { question: "What is one piece of knowledge, skill, or wisdom you acquired today?", category: "Growth" },
-  { question: "In what way did you invest in your long-term health or fitness today?", category: "Productivity" },
-  { question: "How did you practice patience or forgiveness with someone today?", category: "Relationships" },
-  { question: "What is a Quranic verse or Hadith that resonated with your heart today?", category: "Deen" },
-  { question: "What is the single most important task you must complete first tomorrow?", category: "Productivity" },
-  { question: "Where did you step out of your comfort zone today?", category: "Growth" },
-  { question: "How did you manage your digital distractions and screen time today?", category: "Discipline" },
-  { question: "What made you smile or laugh today?", category: "Gratitude" },
-  { question: "What is one self-limiting belief you noticed yourself having today, and how can you reframe it?", category: "Mindset" },
-  { question: "How did your financial decisions today align with your long-term life vision?", category: "Discipline" },
-  { question: "What did you do today simply for the joy and satisfaction of doing it?", category: "Gratitude" },
-  { question: "What is one conversation you had today that gave you clarity?", category: "Relationships" },
-  { question: "How did you show kindness to yourself during a difficult moment today?", category: "Mindset" },
-  { question: "What standard or habit did you hold yourself to even when you did not feel like it?", category: "Discipline" },
-  { question: "If today was a chapter in your autobiography, what would its title be?", category: "Growth" },
+  { question: "What went well today?", category: "Gratitude" },
+  { question: "What was the hardest decision you made today?", category: "Growth" },
+  { question: "Name three things you are thankful for.", category: "Gratitude" },
+  { question: "How was your salah today?", category: "Deen" },
+  { question: "What did you finish today?", category: "Productivity" },
+  { question: "Who did you spend time with today?", category: "Relationships" },
+  { question: "What would make tomorrow easier?", category: "Growth" },
+  { question: "What is your main intention for tomorrow?", category: "Deen" },
+  { question: "What would you do differently today?", category: "Mindset" },
+  { question: "What tired you out today?", category: "Mindset" },
+  { question: "What did you learn about yourself today?", category: "Growth" },
+  { question: "What did not go to plan today?", category: "Discipline" },
+  { question: "What do you often forget to be thankful for?", category: "Gratitude" },
+  { question: "What are you worried about?", category: "Mindset" },
+  { question: "How did you feel today, and why?", category: "Mindset" },
+  { question: "What did you learn today?", category: "Growth" },
+  { question: "What did you do for your health today?", category: "Productivity" },
+  { question: "When were you patient today?", category: "Relationships" },
+  { question: "Which ayah or hadith did you think about today?", category: "Deen" },
+  { question: "What do you need to do first tomorrow?", category: "Productivity" },
+  { question: "What did you try for the first time?", category: "Growth" },
+  { question: "How much time did you spend on your phone?", category: "Discipline" },
+  { question: "What made you laugh today?", category: "Gratitude" },
+  { question: "What have you been putting off?", category: "Mindset" },
+  { question: "What did you spend money on today? Was it worth it?", category: "Discipline" },
+  { question: "What did you enjoy today?", category: "Gratitude" },
+  { question: "What conversation do you remember from today?", category: "Relationships" },
+  { question: "Did you get enough rest?", category: "Mindset" },
+  { question: "What did you do today even though you did not feel like it?", category: "Discipline" },
+  { question: "What do you want to remember about today?", category: "Growth" },
 ];
 
 export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuccess }) => {
@@ -47,8 +47,8 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
 
   const MOODS = [
     { label: t('reflection.moodGreat'), emoji: '😊', value: 'great', color: 'border-emerald-500 bg-emerald-500/10 text-emerald-500' },
-    { label: t('reflection.moodEnergized'), emoji: '⚡', value: 'energized', color: 'border-amber-500 bg-amber-500/10 text-amber-500' },
-    { label: t('reflection.moodPeaceful'), emoji: '🧘', value: 'peaceful', color: 'border-indigo-500 bg-indigo-500/10 text-indigo-500' },
+    { label: t('reflection.moodEnergized'), emoji: '😄', value: 'energized', color: 'border-amber-500 bg-amber-500/10 text-amber-500' },
+    { label: t('reflection.moodPeaceful'), emoji: '😌', value: 'peaceful', color: 'border-indigo-500 bg-indigo-500/10 text-indigo-500' },
     { label: t('reflection.moodNeutral'), emoji: '😐', value: 'neutral', color: 'border-zinc-500 bg-zinc-500/10 text-zinc-500' },
     { label: t('reflection.moodTired'), emoji: '🥱', value: 'tired', color: 'border-purple-500 bg-purple-500/10 text-purple-500' },
     { label: t('reflection.moodLow'), emoji: '😔', value: 'low', color: 'border-rose-500 bg-rose-500/10 text-rose-500' },
@@ -99,7 +99,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
-      notifyGuestAction('Guided reflection', 'logged');
+      notifyGuestAction('Journal entry', 'added');
       if (onSaveSuccess) onSaveSuccess();
       onClose();
       return;
@@ -118,7 +118,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
         gratitude,
         nextDayNotes,
       });
-      notifyCreated('Growth reflection');
+      notifyCreated('Journal entry');
       if (onSaveSuccess) onSaveSuccess();
       onClose();
     } catch (err) {
@@ -130,18 +130,18 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t('reflection.guidedReflection', 'Guided Self-Reflection')} maxWidth="2xl">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('reflection.guidedReflection', 'Answer a question')} maxWidth="2xl">
       <form onSubmit={handleSubmit} className="space-y-5 pb-1">
         {/* Random Prompt Box */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-indigo-500/5 border border-indigo-500/25 shadow-xs relative transition-all">
+        <div className="p-4 sm:p-5 rounded-[22px] bg-[var(--tone-indigo-bg)] relative transition-all">
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <Badge variant="purple" size="xs">
-              <Sparkles className="w-3 h-3 mr-1 text-purple-500" /> {currentPrompt.category} {t('reflection.prompt')}
+              {t('reflection.guidedPrompt')}
             </Badge>
             <button
               type="button"
               onClick={handleShuffle}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold text-secondary hover:text-primary bg-surface/60 hover:bg-surface border border-theme/60 transition-all cursor-pointer active:scale-95 shadow-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold text-secondary hover:text-primary bg-surface/60 hover:bg-surface border border-theme/60 transition-all cursor-pointer active:scale-95 "
               title={t('reflection.shufflePrompt')}
             >
               <Shuffle className="w-3.5 h-3.5 text-accent" /> {t('reflection.shufflePrompt')}
@@ -149,7 +149,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
           </div>
           
           <h3 className="text-sm sm:text-base font-bold text-primary leading-relaxed">
-            "{currentPrompt.question}"
+            {currentPrompt.question}
           </h3>
           
           <textarea
@@ -164,10 +164,10 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
         {/* Mood Selector Strip */}
         <div>
           <div className="flex items-center justify-between mb-2">
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider">
+            <label className="block text-xs font-bold text-secondary">
               {t('reflection.mood')}
             </label>
-            <span className="text-[11px] font-medium text-secondary capitalize">
+            <span className="text-[13px] font-medium text-secondary capitalize">
               {t('reflection.selected')} <span className="font-bold text-primary">{MOODS.find((m) => m.value === mood)?.label || mood}</span>
             </span>
           </div>
@@ -179,9 +179,9 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
                   key={m.value}
                   type="button"
                   onClick={() => setMood(m.value)}
-                  className={`py-2.5 px-2 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2.5 px-2 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     isSelected
-                      ? `${m.color} border-2 shadow-xs ring-2 ring-accent/20`
+                      ? `${m.color} border-2 ring-2 ring-accent/20`
                       : 'border-theme bg-subtle/40 text-secondary hover:bg-subtle hover:text-primary hover:border-theme/80'
                   }`}
                 >
@@ -198,8 +198,8 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
         {/* 2-Col Grid: Highlights & Gratitude */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <span>✨</span> {t('reflection.wins')}
+            <label className="block text-xs font-bold text-secondary mb-1.5 flex items-center gap-1.5">
+              {t('reflection.wins')}
             </label>
             <textarea
               value={highlights}
@@ -210,8 +210,8 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-              <span>🙏</span> {t('reflection.gratitude')}
+            <label className="block text-xs font-bold text-secondary mb-1.5 flex items-center gap-1.5">
+              {t('reflection.gratitude')}
             </label>
             <textarea
               value={gratitude}
@@ -225,8 +225,8 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
 
         {/* Next Day Notes */}
         <div>
-          <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-            <span>🎯</span> {t('reflection.tomorrowPlan')}
+          <label className="block text-xs font-bold text-secondary mb-1.5 flex items-center gap-1.5">
+            {t('reflection.tomorrowPlan')}
           </label>
           <input
             type="text"
@@ -243,7 +243,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
             {t('common.cancel')}
           </Button>
           <Button
-            variant="gradient"
+            variant="primary"
             size="md"
             type="submit"
             icon={Save}

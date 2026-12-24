@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -18,8 +19,6 @@ import {
   Trash2,
   Edit2,
   Calendar,
-  Layers,
-  Sparkles,
   CheckCircle2,
   TrendingUp,
   Flame,
@@ -31,7 +30,8 @@ import {
 const CATEGORIES = ['Health', 'Career', 'Learning', 'Spiritual', 'Financial', 'Personal'];
 
 export const GoalsTracker = () => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const [goals, setGoals] = useState([]);
   const [availableHabits, setAvailableHabits] = useState([]);
@@ -217,51 +217,42 @@ export const GoalsTracker = () => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('nav.goals', 'Vision & Long-Term Targets')}
-        title={t('goals.title', 'Goals & Milestones')}
-        description={t('goals.subtitle', 'Set high-impact Objectives & Key Results (OKRs) and track progress milestones.')}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={() => setIsModalOpen(true)}>
-            {t('goals.addGoal', 'New Goal')}
-          </Button>
+      <BentoHeader
+        title={t('growth.goalsTitle', 'Goals')}
+        subtitle={t('growth.goalsSubtitle', 'What you are working towards.')}
+        actions={
+          <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('goals.addGoal', 'New goal')}
+          </button>
         }
       />
 
-      {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <StatCard
-          title="Active Goals"
-          value={goals.length}
-          subtitle="Target objectives"
-          icon={Target}
-          color="indigo"
-        />
-        <StatCard
-          title="Average Progress"
-          value={`${avgProgress}%`}
-          subtitle="Overall completion rate"
-          icon={TrendingUp}
-          color="emerald"
-        />
-        <StatCard
-          title="Achieved Milestones"
-          value={achievedCount}
-          subtitle="100% completed goals"
-          icon={CheckCircle2}
-          color="purple"
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="indigo" title={t('growth.avgProgress', 'Average progress')} className="col-span-2">
+          <Big className="text-[3rem]">{num(avgProgress)}%</Big>
+          <Bar value={avgProgress / 100} height={12} label={t('growth.avgProgress', 'Average progress')} />
+          <Meta>{t('growth.acrossGoals', 'Across {n} goals').replace('{n}', num(goals.length))}</Meta>
+        </Tile>
+        <Tile title={t('growth.activeGoals', 'Active goals')}>
+          <Big>{num(goals.length - achievedCount)}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.inProgress', 'Still in progress')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('growth.achieved', 'Achieved')}>
+          <Big>{num(achievedCount)}</Big>
+          <Meta className="mt-auto">{t('growth.achievedHint', 'Goals at 100%')}</Meta>
+        </Tile>
       </div>
 
       {/* Goals Filter Tabs & Grid */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-          <div className="flex bg-subtle p-1 rounded-xl border border-theme">
+          <div className="flex bg-surface card-shadow p-1 rounded-full">
             <button
               onClick={() => setFilterType('all')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'all'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -269,9 +260,9 @@ export const GoalsTracker = () => {
             </button>
             <button
               onClick={() => setFilterType('short_term')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'short_term'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
@@ -279,20 +270,20 @@ export const GoalsTracker = () => {
             </button>
             <button
               onClick={() => setFilterType('long_term')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+              className={`h-9 px-4 text-[13px] font-semibold rounded-full transition-colors cursor-pointer ${
                 filterType === 'long_term'
-                  ? 'bg-surface text-primary card-shadow'
+                  ? 'bg-accent text-[var(--color-on-accent)]'
                   : 'text-secondary hover:text-primary'
               }`}
             >
               Long-Term
             </button>
           </div>
-          <span className="text-xs font-semibold text-secondary">{filteredGoals.length} goals</span>
+          <span className="text-xs font-semibold text-secondary">{num(filteredGoals.length)} {filteredGoals.length === 1 ? 'goal' : 'goals'}</span>
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading goals & milestones..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : filteredGoals.length === 0 ? (
           <EmptyState
             icon={Target}
@@ -307,21 +298,33 @@ export const GoalsTracker = () => {
               <Card
                 key={goal._id}
                 hover
+                bottomMeta={
+                  goal.targetDate && (
+                    <span className="flex items-center gap-1.5 text-[13px] text-secondary font-medium">
+                      <Calendar className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
+                      {t('goals.targetDate')}: {formatLongDate(goal.targetDate.slice(0, 10), language, { day: 'numeric', month: 'short', year: 'numeric' })}
+                    </span>
+                  )
+                }
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => handleEditGoal(goal)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit')}
+                      aria-label={t('common.edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteGoal(goal._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete')}
+                      aria-label={t('common.delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -353,14 +356,14 @@ export const GoalsTracker = () => {
                       </span>
                       <span className="text-accent font-extrabold">{goal.progressPercent || 0}%</span>
                     </div>
-                    <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden border border-theme">
+                    <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500"
+                        className="h-full bg-accent rounded-full transition-all duration-500"
                         style={{ width: `${goal.progressPercent || 0}%` }}
                       />
                     </div>
                     {goal.targetCompletions && (
-                      <div className="flex items-center justify-between text-[11px] text-secondary font-medium">
+                      <div className="flex items-center justify-between text-[13px] text-secondary font-medium">
                         <span>{t('goals.habitConsistency')}</span>
                         <span>{goal.totalCompletedCount || 0} / {goal.targetCompletions || 30} {t('common.days')}</span>
                       </div>
@@ -370,7 +373,7 @@ export const GoalsTracker = () => {
                   {/* Linked Habits Status */}
                   {goal.linkedHabitIds && goal.linkedHabitIds.length > 0 && (
                     <div className="pt-2 border-t border-subtle space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-bold">
+                      <div className="flex items-center justify-between text-[13px] font-bold">
                         <span className="text-secondary flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                           {t('goals.todaysLinkedHabits')}
@@ -386,7 +389,7 @@ export const GoalsTracker = () => {
                           return (
                             <span
                               key={hId}
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-xl text-xs font-bold border ${
                                 isDoneToday
                                   ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                                   : 'bg-subtle text-secondary border-theme'
@@ -401,12 +404,6 @@ export const GoalsTracker = () => {
                     </div>
                   )}
 
-                  {goal.targetDate && (
-                    <div className="flex items-center gap-1.5 text-xs text-secondary font-medium pt-2 border-t border-subtle">
-                      <Calendar className="w-3.5 h-3.5 text-muted shrink-0" />
-                      <span>{t('goals.targetDate')}: {goal.targetDate}</span>
-                    </div>
-                  )}
                 </div>
               </Card>
             ))}
@@ -419,7 +416,7 @@ export const GoalsTracker = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editingGoalId ? `${t('common.edit')} ${t('goals.title')}` : t('goals.addGoal')}
-        subtitle={editingGoalId ? 'Update targets and linked habits' : 'Set clear targets and link daily habits to auto-track progress'}
+        subtitle={editingGoalId ? 'Change the goal or its habits' : 'Linked habits update its progress'}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleCreateGoal} className="space-y-4 pb-1">
@@ -427,13 +424,13 @@ export const GoalsTracker = () => {
             {/* Left Column: Core Goal Details */}
             <div className="md:col-span-6 space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
-                  {t('goals.goalTitle', 'Goal Title')}
+                <label className="block text-xs font-bold text-secondary mb-1.5">
+                  {t('goals.goalTitle', 'Goal')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Reach 70kg target weight, Master React & Node.js"
+                  placeholder="e.g. Reach 70 kg"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="input-base text-xs"
@@ -442,7 +439,7 @@ export const GoalsTracker = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('goals.horizonType')}
                   </label>
                   <select
@@ -456,7 +453,7 @@ export const GoalsTracker = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('common.category')}
                   </label>
                   <select
@@ -482,7 +479,7 @@ export const GoalsTracker = () => {
                 />
 
                 <div>
-                  <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('goals.targetDays')}
                   </label>
                   <input
@@ -498,12 +495,12 @@ export const GoalsTracker = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1">
+                <label className="block text-xs font-bold text-secondary mb-1">
                   {t('common.notes')} ({t('common.optional')})
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Why this goal matters and strategic approach..."
+                  placeholder="Anything to remember"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="textarea-base text-xs min-h-[60px]"
@@ -512,13 +509,13 @@ export const GoalsTracker = () => {
             </div>
 
             {/* Right Column: Connected Habits */}
-            <div className="md:col-span-6 space-y-3 p-3.5 rounded-2xl bg-subtle/40 border border-theme flex flex-col justify-between">
+            <div className="md:col-span-6 space-y-3 p-3.5 rounded-[22px] bg-subtle/40 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-xs font-bold text-secondary uppercase tracking-wider flex items-center gap-1.5">
+                  <label className="text-xs font-bold text-secondary flex items-center gap-1.5">
                     <Link2 className="w-3.5 h-3.5 text-accent" /> {t('goals.linkHabits')}
                   </label>
-                  <span className="text-[11px] text-muted font-bold">
+                  <span className="text-[13px] text-muted font-bold">
                     {linkedHabits.length} {t('goals.linkedHabitsCount')}
                   </span>
                 </div>
@@ -533,7 +530,7 @@ export const GoalsTracker = () => {
                       <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none z-10" />
                       <input
                         type="text"
-                        placeholder="Search habits to connect..."
+                        placeholder="Search habits"
                         value={habitSearch}
                         onChange={(e) => setHabitSearch(e.target.value)}
                         className="input-base input-with-icon-left py-1.5 text-xs"
@@ -550,9 +547,9 @@ export const GoalsTracker = () => {
                             <div
                               key={habit._id}
                               onClick={() => handleToggleHabitSelection(habit._id)}
-                              className={`flex items-center justify-between p-2 rounded-xl border transition-all cursor-pointer select-none text-xs ${
+                              className={`flex items-center justify-between p-2 rounded-2xl border transition-all cursor-pointer select-none text-xs ${
                                 isSelected
-                                  ? 'bg-accent/10 border-accent text-primary font-bold shadow-xs'
+                                  ? 'bg-accent/10 border-accent text-primary font-bold '
                                   : 'bg-surface border-theme text-secondary hover:text-primary hover:border-theme'
                               }`}
                             >
@@ -565,11 +562,11 @@ export const GoalsTracker = () => {
                                 />
                                 <div className="truncate">
                                   <span className="truncate block font-semibold">{habit.name}</span>
-                                  <span className="text-[10px] text-secondary font-normal">{habit.category}</span>
+                                  <span className="text-xs text-secondary font-normal">{habit.category}</span>
                                 </div>
                               </div>
                               {(habit.streak || habit.currentStreak) > 0 && (
-                                <span className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-amber-500 shrink-0">
+                                <span className="inline-flex items-center gap-0.5 text-xs font-extrabold text-amber-500 shrink-0">
                                   <Flame className="w-2.5 h-2.5 fill-amber-500/20" />
                                   {habit.streak || habit.currentStreak}d
                                 </span>

@@ -1,5 +1,5 @@
 import { Journal } from '../models/Journal.js';
-import { JournalPrompt } from '../models/JournalPrompt.js';
+import { DEFAULT_JOURNAL_PROMPTS } from '../config/journalPrompts.js';
 import { TimeLog } from '../models/TimeLog.js';
 import { StudySession } from '../models/StudySession.js';
 import { Meal } from '../models/Meal.js';
@@ -13,6 +13,7 @@ import { WaterLog } from '../models/WaterLog.js';
 import { QuranLog } from '../models/QuranLog.js';
 import { AdhkarLog } from '../models/AdhkarLog.js';
 import { HadithLog } from '../models/HadithLog.js';
+import { convertCurrency } from '../utils/currency.js';
 
 // Helper: calculate absolute integer calendar day difference using UTC to avoid DST/timezone jitter
 const parseYMD = (str) => {
@@ -42,7 +43,6 @@ export const getDashboardSummary = async (req, res) => {
 
     const [
       journal,
-      prompts,
       timeLogs,
       studies,
       meals,
@@ -70,7 +70,6 @@ export const getDashboardSummary = async (req, res) => {
       pastHadithLogs,
     ] = await Promise.all([
       Journal.findOne({ userId, date }).lean(),
-      JournalPrompt.find().sort({ lastServedAt: 1 }).limit(1).lean(),
       TimeLog.find({ userId, date }).lean(),
       StudySession.find({ userId, date }).lean(),
       Meal.find({ userId, date }).lean(),
@@ -125,18 +124,20 @@ export const getDashboardSummary = async (req, res) => {
     });
     const salahCompletedCount = salahLogs.filter((s) => s.status && s.status !== 'missed' && s.status !== 'pending').length;
 
-    // Finance calculation
+    // Finance calculation, in the user's own currency
+    const userCurrency = (req.user.currency || 'USD').toUpperCase();
+    const toUserCurrency = (t) => convertCurrency(t.amount, t.currency || userCurrency, userCurrency);
     const expensesToday = transactionsToday
       .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     const expensesMonth = transactionsMonth
       .filter((t) => t.type === 'expense')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     const incomeToday = transactionsToday
       .filter((t) => t.type === 'income')
-      .reduce((sum, t) => sum + t.amount, 0);
+      .reduce((sum, t) => sum + toUserCurrency(t), 0);
 
     // Habit completion count
     const habitsCompletedToday = habitLogs.filter((h) => h.completed).length;
@@ -196,11 +197,9 @@ export const getDashboardSummary = async (req, res) => {
       }
     }
 
-    // Fallback prompt if database is empty
-    const fallbackPrompt = {
-      category: 'Self-Growth',
-      question: 'What is one intentional choice you made today that your future self will thank you for?',
-    };
+    // One question per calendar day
+    const dayNumber = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) || 0;
+    const prompt = DEFAULT_JOURNAL_PROMPTS[dayNumber % DEFAULT_JOURNAL_PROMPTS.length];
 
     res.json({
       date,
@@ -212,7 +211,7 @@ export const getDashboardSummary = async (req, res) => {
       },
       summary: {
         journal: journal || null,
-        prompt: prompts[0] || fallbackPrompt,
+        prompt,
         streak: {
           currentStreak: globalStreak,
           isSecuredToday,

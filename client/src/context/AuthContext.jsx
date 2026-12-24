@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import api from '../utils/api';
 import { fetchFastingData } from '../utils/fastingService';
+import tokenStore from '../utils/authToken';
 
 const AuthContext = createContext();
 
@@ -8,7 +9,7 @@ export const AuthProvider = ({ children }) => {
   // Initialize user immediately from localStorage only if BOTH token and user profile exist
   const [user, setUser] = useState(() => {
     try {
-      const token = localStorage.getItem('lifeos_token');
+      const token = tokenStore.getToken();
       const savedUser = localStorage.getItem('lifeos_user');
       if (!token || !savedUser) {
         return null;
@@ -21,14 +22,14 @@ export const AuthProvider = ({ children }) => {
 
   // Only show full loading spinner if token exists but cached user object has not been loaded yet
   const [loading, setLoading] = useState(() => {
-    const token = localStorage.getItem('lifeos_token');
+    const token = tokenStore.getToken();
     const cachedUser = localStorage.getItem('lifeos_user');
     return Boolean(token && !cachedUser);
   });
 
   useEffect(() => {
     const handleSessionExpired = () => {
-      localStorage.removeItem('lifeos_token');
+      tokenStore.clearToken();
       localStorage.removeItem('lifeos_user');
       setUser(null);
     };
@@ -39,7 +40,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      const token = localStorage.getItem('lifeos_token');
+      const token = tokenStore.getToken();
       if (!token) {
         setUser(null);
         setLoading(false);
@@ -55,7 +56,7 @@ export const AuthProvider = ({ children }) => {
         setUser(userData);
         localStorage.setItem('lifeos_user', JSON.stringify(userData));
         if (res.data?.token) {
-          localStorage.setItem('lifeos_token', res.data.token);
+          tokenStore.setToken(res.data.token);
         }
         if (userData.currency) {
           localStorage.setItem('lifeos_currency', userData.currency);
@@ -65,7 +66,7 @@ export const AuthProvider = ({ children }) => {
         // If the backend returns 401 or 403, the session/token is invalid or expired
         if (err.response && (err.response.status === 401 || err.response.status === 403)) {
           console.warn('Session expired or unauthorized, clearing local auth credentials');
-          localStorage.removeItem('lifeos_token');
+          tokenStore.clearToken();
           localStorage.removeItem('lifeos_user');
           setUser(null);
         } else {
@@ -88,7 +89,7 @@ export const AuthProvider = ({ children }) => {
     } else if (userData.currency) {
       localStorage.setItem('lifeos_currency', userData.currency);
     }
-    localStorage.setItem('lifeos_token', token);
+    await tokenStore.setToken(token);
     localStorage.setItem('lifeos_user', JSON.stringify(userData));
     setUser(userData);
     fetchFastingData();
@@ -104,7 +105,7 @@ export const AuthProvider = ({ children }) => {
     } else if (userData.currency) {
       localStorage.setItem('lifeos_currency', userData.currency);
     }
-    localStorage.setItem('lifeos_token', token);
+    await tokenStore.setToken(token);
     localStorage.setItem('lifeos_user', JSON.stringify(userData));
     setUser(userData);
     fetchFastingData();
@@ -126,7 +127,7 @@ export const AuthProvider = ({ children }) => {
     } else if (userData.currency) {
       localStorage.setItem('lifeos_currency', userData.currency);
     }
-    localStorage.setItem('lifeos_token', token);
+    await tokenStore.setToken(token);
     localStorage.setItem('lifeos_user', JSON.stringify(userData));
     setUser(userData);
     fetchFastingData();
@@ -134,7 +135,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    localStorage.removeItem('lifeos_token');
+    tokenStore.clearToken();
     localStorage.removeItem('lifeos_user');
     setUser(null);
   };

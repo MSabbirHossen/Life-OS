@@ -27,6 +27,7 @@ import goalsRoutes from './routes/goalsRoutes.js';
 import reportsRoutes from './routes/reportsRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import fastingRoutes from './routes/fastingRoutes.js';
+import calendarRoutes from './routes/calendarRoutes.js';
 
 // Life OS Backend Engine
 const app = express();
@@ -55,7 +56,12 @@ const defaultAllowedOrigins = [
   'http://127.0.0.1:3000',
 ];
 
-const allAllowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...configuredOrigins]));
+// Origins of the Capacitor mobile app's WebView: Android (androidScheme https) and iOS.
+const nativeAppOrigins = ['https://localhost', 'capacitor://localhost'];
+
+const allAllowedOrigins = Array.from(
+  new Set([...defaultAllowedOrigins, ...nativeAppOrigins, ...configuredOrigins])
+);
 
 app.use(
   cors({
@@ -158,6 +164,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', authRoutes);
 app.use('/api/journal', journalRoutes);
 app.use('/api/time-tracker', timeTrackerRoutes);
+app.use('/api/calendar', calendarRoutes);
 app.use('/api/finance', financeRoutes);
 app.use('/api/habits', habitsRoutes);
 app.use('/api/health-module', healthRoutes);
