@@ -1,4 +1,4 @@
-// Calorie Budget & Macronutrient Calculation Engine
+// Calorie budget and macro calculations.
 // Based on the clinically validated Mifflin-St Jeor Equation & USDA AMDR guidelines
 
 const STORAGE_KEY = 'lifeos_macro_settings';

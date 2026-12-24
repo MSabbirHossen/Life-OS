@@ -1,8 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { Badge } from '../components/Badge';
@@ -14,29 +12,37 @@ import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { AdhkarCounter } from '../components/AdhkarCounter';
-import { useNavigate } from 'react-router-dom';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 import {
-  Compass,
   CheckCircle2,
   BookOpen,
   Plus,
   Trash2,
   Edit2,
-  Sparkles,
   Sun,
   Moon,
   ShieldCheck,
-  RotateCcw,
   Quote,
-  ArrowRight,
-  Clock,
-  Calendar,
-  Layers,
 } from 'lucide-react';
 
+const DAILY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+// How each salah status shows on the Deen tiles.
+const SALAH_LOOK = {
+  pending: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
+  unlogged: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
+  onTime: { key: 'today.status.onTime', fallback: 'On time', color: '#3DBFA8' },
+  jamaah: { key: 'today.status.jamaah', fallback: "Jama'ah", color: '#3DBFA8' },
+  late: { key: 'today.status.late', fallback: 'Late', color: '#F0A85A' },
+  qada: { key: 'today.status.qada', fallback: 'Qada', color: '#F0A85A' },
+  missed: { key: 'today.status.missed', fallback: 'Missed', color: '#F2876F' },
+};
+
 export const IslamicTracker = ({ selectedDate }) => {
-  const navigate = useNavigate();
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -210,10 +216,10 @@ export const IslamicTracker = ({ selectedDate }) => {
       };
       if (editingHadithId) {
         setHadiths((prev) => prev.map((h) => (h._id === editingHadithId ? mockHadith : h)));
-        notifyGuestAction('Hadith bookmark', 'updated');
+        notifyGuestAction('Hadith', 'updated');
       } else {
         setHadiths((prev) => [mockHadith, ...prev]);
-        notifyGuestAction('Hadith bookmark', 'saved');
+        notifyGuestAction('Hadith', 'saved');
       }
       setIsHadithModalOpen(false);
       setEditingHadithId(null);
@@ -234,12 +240,12 @@ export const IslamicTracker = ({ selectedDate }) => {
             prev.map((h) => (h._id === editingHadithId ? res.data : h))
           );
         }
-        notifyUpdated('Hadith bookmark');
+        notifyUpdated('Hadith');
       } else {
         const res = await api.post('/islamic/hadith', payload);
         setIsHadithModalOpen(false);
         if (res.data) setHadiths((prev) => [res.data, ...prev]);
-        notifyCreated('Hadith bookmark');
+        notifyCreated('Hadith');
       }
       setHadithText('');
       setHadithNarrator('');
@@ -255,19 +261,19 @@ export const IslamicTracker = ({ selectedDate }) => {
 
   const handleDeleteHadith = async (hadithId) => {
     if (!hadithId) return;
-    const confirmed = await confirmDelete('Hadith bookmark');
+    const confirmed = await confirmDelete('Hadith');
     if (!confirmed) return;
 
     setHadiths((prev) => prev.filter((h) => h._id !== hadithId));
 
     if (!user) {
-      notifyGuestAction('Hadith bookmark', 'deleted');
+      notifyGuestAction('Hadith', 'deleted');
       return;
     }
 
     try {
       await api.delete(`/islamic/hadith/${hadithId}`);
-      notifyDeleted('Hadith bookmark');
+      notifyDeleted('Hadith');
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete Hadith', err);
@@ -316,7 +322,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         isCompleted: newCompleted,
       });
       showSuccessToast(
-        newCompleted ? 'Vow fulfilled! Al-Hamdulillah' : 'Vow marked pending',
+        newCompleted ? 'Vow fulfilled. Alhamdulillah' : 'Vow marked pending',
         'Vow Status'
       );
       fetchData(false);
@@ -522,254 +528,121 @@ export const IslamicTracker = ({ selectedDate }) => {
   const totalQuranAyatsToday = quranLogs.reduce((sum, q) => sum + (Number(q.ayatsRead) || 0), 0);
 
   if (loading) {
-    return <LoadingScreen fullScreen={false} message="Loading Islamic & Deen Hub..." />;
+    return <LoadingScreen fullScreen={false} />;
   }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      {/* Refined Spiritual Hub Page Header */}
-      <PageHeader
-        category={t('categories.spiritual', 'Spiritual Hub')}
-        title={t('islamic.title', 'Islamic & Deen Hub')}
-        description={`${t('islamic.subtitle', 'Daily Adhkar, Tasbih counter, Quran recitation goals, prophetic hadith studies, and vows.')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Compass}
-              onClick={() => navigate('/qada-matrix')}
-            >
-              Salah & Qada
-            </Button>
-            <Button
-              variant="secondary"
-              size="md"
-              icon={Moon}
-              onClick={() => navigate('/islamic-fasting')}
-            >
-              Fasting
-            </Button>
-            <Button
-              variant="gradient"
-              size="md"
-              icon={Plus}
-              onClick={() => setIsQuranModalOpen(true)}
-            >
-              {t('islamic.quranProgress', 'Log Quran')}
-            </Button>
-          </div>
+      <BentoHeader
+        title={t('deen.title', 'Your Deen today')}
+        subtitle={[formatLongDate(activeDate, language), formatHijri(activeDate, language)].filter(Boolean).join(' · ')}
+        actions={
+          <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('deen.logQuran', 'Log Quran')}
+          </button>
         }
       />
 
-      {/* Top Bento KPI Overview / Quick Jump Hub */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        <StatCard
-          title={t('islamic.completedToday', 'Salah Today')}
-          value={`${completedSalahToday} / 5 Done`}
-          subtitle={completedSalahToday === 5 ? 'All 5 prayers completed ✨' : `${5 - completedSalahToday} remaining · Matrix →`}
-          icon={CheckCircle2}
-          color="emerald"
-          onClick={() => navigate('/qada-matrix')}
-        />
-        <StatCard
-          title={t('islamic.fastingStatus', 'Fasting (Sawm)')}
-          value={
-            todayFast?.status === 'completed'
-              ? 'Completed ✨'
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Salah */}
+        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('deen.logSalah', 'Log salah')} className="sm:col-span-2">
+          <div className="flex items-end gap-3">
+            <Big className="text-[3rem]">{num(completedSalahToday)} / {num(5)}</Big>
+            <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
+          </div>
+          <ul className="grid grid-cols-5 gap-2">
+            {DAILY_PRAYERS.map((p) => {
+              const status = salahLogs.find((l) => (l.prayerName || l.salah) === p)?.status || 'pending';
+              const cfg = SALAH_LOOK[status] || SALAH_LOOK.pending;
+              return (
+                <li key={p} className="flex flex-col gap-1.5 min-w-0">
+                  <span className="h-2.5 rounded-full" style={{ background: cfg.color }} aria-hidden="true" />
+                  <span className="text-[13px] font-bold truncate">{t(`dashboard.salah${p}`, p)}</span>
+                  <span className="text-xs text-[var(--tile-ink-muted)] truncate sr-only sm:not-sr-only">{t(cfg.key, cfg.fallback)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Tile>
+
+        {/* Quran */}
+        <Tile tone="indigo" title={t('deen.quran', 'Quran')}>
+          <div className="flex flex-col gap-1">
+            <Big>{t('deen.pages', '{n} pages').replace('{n}', num(totalQuranPagesToday))}</Big>
+            <Meta>
+              {totalQuranAyatsToday > 0
+                ? t('deen.ayatsSessions', '{a} ayats · {s} sessions').replace('{a}', num(totalQuranAyatsToday)).replace('{s}', num(quranLogs.length))
+                : t(quranLogs.length === 1 ? 'deen.sessionToday' : 'deen.sessions', '{s} sessions today').replace('{s}', num(quranLogs.length))}
+            </Meta>
+          </div>
+          <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('deen.addReading', 'Add reading')}
+          </button>
+        </Tile>
+
+        {/* Fasting */}
+        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')}>
+          <p className="font-heading text-xl font-bold leading-snug">
+            {todayFast?.status === 'completed'
+              ? t('deen.fastDone', 'Fast completed')
               : todayFast?.status === 'fasting'
-              ? 'Fasting Today 🌙'
-              : 'Not Fasting'
-          }
-          subtitle={`${fastSummary.totalCompleted || 0} Total Fasts Kept · Fasting Suite →`}
-          icon={Moon}
-          color="amber"
-          onClick={() => navigate('/islamic-fasting')}
-        />
-        <StatCard
-          title={t('islamic.totalQadaMadeUp', 'Qada Recovery')}
-          value={`${totalQadaMadeUp} Made Up`}
-          subtitle={totalQadaOwed > 0 ? `${totalQadaRemaining} remaining · Manage Debt →` : 'Manage Lifetime Debt →'}
-          icon={RotateCcw}
-          color="indigo"
-          onClick={() => navigate('/qada-matrix')}
-        />
-        <StatCard
-          title={t('islamic.quranProgress', 'Quran Reading')}
-          value={`${totalQuranPagesToday} Pages Today`}
-          subtitle={totalQuranAyatsToday > 0 ? `${totalQuranAyatsToday} ayats · ${quranLogs.length} logs` : `${quranLogs.length} recitation sessions`}
-          icon={BookOpen}
-          color="purple"
-          onClick={openCreateQuranModal}
-        />
-      </div>
+              ? t('deen.fasting', 'Fasting today')
+              : t('deen.notFasting', 'Not fasting today')}
+          </p>
+          <Meta className="mt-auto">{t(fastSummary.totalCompleted === 1 ? 'deen.fastKept' : 'deen.fastsKept', '{n} fasts kept in all').replace('{n}', num(fastSummary.totalCompleted))}</Meta>
+        </Tile>
 
-      {/* ========================================================================= */}
-      {/* SECTION 1: DAILY ADHKAR & DIGITAL TASBIH COUNTER                         */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7">
-        {/* Left 5-Cols: Daily Morning & Evening Adhkar */}
-        <div className="lg:col-span-5 flex flex-col">
-          <Card
-            hover
-            className="flex-1 flex flex-col"
-            title={t('islamic.dailyAdhkar', 'Daily Adhkar & Remembrance')}
-            subtitle={t('islamic.dailyAdhkarSubtitle', 'Morning & evening prophetic dhikr routines.')}
-            icon={Sparkles}
-            badge={
-              <Badge
-                variant={
-                  adhkarLog.morningCompleted && adhkarLog.eveningCompleted
-                    ? 'success'
-                    : adhkarLog.morningCompleted || adhkarLog.eveningCompleted
-                    ? 'amber'
-                    : 'neutral'
-                }
-                size="xs"
-              >
-                {(adhkarLog.morningCompleted ? 1 : 0) + (adhkarLog.eveningCompleted ? 1 : 0)}/2 Completed
-              </Badge>
-            }
-          >
-            <div className="flex flex-col flex-1 space-y-3.5 pt-1">
-              {/* Daily Progress Completion Bar */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-secondary">
-                  <span>Daily Routine Completion</span>
-                  <span className="text-primary font-bold">
-                    {Math.round(((adhkarLog.morningCompleted ? 1 : 0) + (adhkarLog.eveningCompleted ? 1 : 0)) * 50)}%
-                  </span>
-                </div>
-                <div className="h-2 w-full bg-subtle rounded-full overflow-hidden flex gap-1 p-0.5 border border-theme/40">
-                  <div
-                    className={`h-full flex-1 rounded-full transition-all duration-300 ${
-                      adhkarLog.morningCompleted
-                        ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
-                        : 'bg-transparent'
-                    }`}
-                  />
-                  <div
-                    className={`h-full flex-1 rounded-full transition-all duration-300 ${
-                      adhkarLog.eveningCompleted
-                        ? 'bg-emerald-500 shadow-xs shadow-emerald-500/50'
-                        : 'bg-transparent'
-                    }`}
-                  />
-                </div>
-              </div>
-
-              {/* Morning Adhkar Card */}
-              <div
-                onClick={() => handleToggleAdhkar('morning')}
-                className={`p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between group ${
-                  adhkarLog.morningCompleted
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-sm shadow-emerald-500/5'
-                    : 'bg-subtle/70 border-theme text-secondary hover:text-primary hover:bg-surface hover:border-theme-strong'
+        {/* Adhkar */}
+        <Tile title={t('deen.adhkar', 'Adhkar')}>
+          <div className="grid grid-cols-2 gap-2.5">
+            {[
+              { id: 'morning', icon: Sun, done: adhkarLog.morningCompleted, label: t('deen.morning', 'Morning') },
+              { id: 'evening', icon: Moon, done: adhkarLog.eveningCompleted, label: t('deen.evening', 'Evening') },
+            ].map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => handleToggleAdhkar(a.id)}
+                aria-pressed={a.done}
+                className={`min-h-20 rounded-[18px] p-3.5 flex flex-col items-start justify-between gap-2 text-start cursor-pointer transition-colors ${
+                  a.done ? 'bg-[#0F7A6B] text-white' : 'bg-subtle text-primary hover:bg-[var(--tone-teal-bg)]'
                 }`}
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                    adhkarLog.morningCompleted
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                      : 'bg-amber-500/15 text-amber-500'
-                  }`}>
-                    <Sun className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-extrabold text-sm block text-primary tracking-tight">
-                      {t('islamic.morningAdhkar', 'Morning Adhkar')}
-                    </span>
-                    <span className="text-[11px] text-secondary font-medium">
-                      {t('islamic.afterFajr', 'After Fajr until Sunrise')}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                      adhkarLog.morningCompleted
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-surface border border-theme text-secondary'
-                    }`}
-                  >
-                    {adhkarLog.morningCompleted ? 'Completed' : 'Pending'}
-                  </span>
-                  <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${
-                    adhkarLog.morningCompleted
-                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                      : 'border-theme bg-surface text-transparent group-hover:border-emerald-500/50'
-                  }`}>
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                </div>
-              </div>
+                {a.done ? <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> : <a.icon className="w-5 h-5" aria-hidden="true" />}
+                <span className="text-sm font-bold">{a.label}</span>
+              </button>
+            ))}
+          </div>
+          <Meta className="mt-auto">{t('deen.adhkarHint', 'Tap when you finish each set.')}</Meta>
+        </Tile>
 
-              {/* Evening Adhkar Card */}
-              <div
-                onClick={() => handleToggleAdhkar('evening')}
-                className={`p-3.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between group ${
-                  adhkarLog.eveningCompleted
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-600 dark:text-emerald-400 shadow-sm shadow-emerald-500/5'
-                    : 'bg-subtle/70 border-theme text-secondary hover:text-primary hover:bg-surface hover:border-theme-strong'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${
-                    adhkarLog.eveningCompleted
-                      ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                      : 'bg-indigo-500/15 text-indigo-400'
-                  }`}>
-                    <Moon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="font-extrabold text-sm block text-primary tracking-tight">
-                      {t('islamic.eveningAdhkar', 'Evening Adhkar')}
-                    </span>
-                    <span className="text-[11px] text-secondary font-medium">
-                      {t('islamic.afterAsr', 'After Asr / Maghrib')}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
-                      adhkarLog.eveningCompleted
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-surface border border-theme text-secondary'
-                    }`}
-                  >
-                    {adhkarLog.eveningCompleted ? 'Completed' : 'Pending'}
-                  </span>
-                  <div className={`w-6 h-6 rounded-lg border flex items-center justify-center transition-all ${
-                    adhkarLog.eveningCompleted
-                      ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
-                      : 'border-theme bg-surface text-transparent group-hover:border-emerald-500/50'
-                  }`}>
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                </div>
+        {/* Qada */}
+        <Tile tone="coral" title={t('subnav.qada', 'Qada')} link="/qada-matrix" linkLabel={t('today.open', 'Open')}>
+          {totalQadaOwed > 0 ? (
+            <>
+              <div className="flex flex-col gap-1">
+                <Big>{num(totalQadaRemaining)}</Big>
+                <Meta>{t('deen.qadaLeft', 'prayers left to make up')}</Meta>
               </div>
+              <Bar
+                value={totalQadaMadeUp / totalQadaOwed}
+                color="#D4562A"
+                label={t('deen.qadaProgress', 'Qada progress')}
+              />
+              <Meta>{t('deen.qadaMadeUp', '{n} made up so far').replace('{n}', num(totalQadaMadeUp))}</Meta>
+            </>
+          ) : (
+            <>
+              <p className="font-heading text-xl font-bold leading-snug">{t('deen.qadaNone', 'No missed prayers recorded')}</p>
+              <Meta className="mt-auto">{t('deen.qadaSetup', 'Use the calculator on the Qada page to add past prayers.')}</Meta>
+            </>
+          )}
+        </Tile>
 
-              {/* Consistency Wisdom Prompt Card */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-subtle/40 to-teal-500/5 border border-emerald-500/20 text-xs text-secondary font-medium flex items-start gap-2.5 mt-auto">
-                <div className="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0 mt-0.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </div>
-                <div>
-                  <p className="italic text-primary font-medium leading-relaxed">
-                    "Keep your tongue moist with the remembrance of Allah."
-                  </p>
-                  <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                    — Sunan at-Tirmidhi (1375)
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Right 7-Cols: Digital Tasbih & Adhkar Interactive Counter */}
-        <div className="lg:col-span-7 flex flex-col">
+        {/* Tasbih counter keeps its own card */}
+        <div className="sm:col-span-2 min-w-0 flex flex-col [&>*]:flex-1">
           <AdhkarCounter />
         </div>
       </div>
@@ -782,26 +655,26 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.quranProgress', 'Quran Reading Goal')}
-          subtitle={t('islamic.quranProgressSubtitle', 'Recitation logs for today')}
+          subtitle={t('islamic.quranProgressSubtitle', 'What you read today')}
           icon={BookOpen}
           badge={
             <Badge variant="purple" size="xs">
-              {totalQuranPagesToday}p today
+              {totalQuranPagesToday} {totalQuranPagesToday === 1 ? 'page' : 'pages'}
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateQuranModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateQuranModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {quranLogs.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center mb-2.5 shadow-xs">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+              <div className="w-12 h-12 rounded-[22px] bg-purple-500/10 text-purple-400 flex items-center justify-center mb-2.5">
                 <BookOpen className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                No Quran recitation logged for this date.
+                No Quran reading logged for this date.
               </p>
               <Button
                 variant="ghost"
@@ -809,42 +682,46 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateQuranModal}
               >
-                + Log First Recitation
+                Log reading
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {quranLogs.map((q) => (
                 <div
                   key={q._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-xs font-bold text-primary block truncate">
-                      {q.surahName ? `Surah ${q.surahName}` : 'Recitation Session'}
+                    <span className="text-sm font-bold text-primary block break-words">
+                      {q.surahName ? `Surah ${q.surahName}` : 'Quran reading'}
                     </span>
-                    <span className="text-[11px] text-secondary block truncate mt-0.5">
+                    <span className="text-[13px] text-secondary block truncate mt-0.5">
                       {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'} {q.ayatsRead ? `· ${q.ayatsRead} ayats` : ''}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <Badge variant="purple" size="xs">
-                      {q.pagesRead}p
+                      {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'}
                     </Badge>
                     <div className="flex items-center gap-0.5">
                       <button
+                        type="button"
                         onClick={() => handleEditQuran(q)}
-                        className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="icon-btn"
                         title="Edit Quran Log"
+                        aria-label="Edit Quran Log"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteQuran(q._id)}
-                        className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                        className="icon-btn icon-btn-danger"
                         title="Delete Quran Log"
+                        aria-label="Delete Quran Log"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -858,7 +735,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.hadithReflections', 'Hadith Study & Reflections')}
-          subtitle={t('islamic.hadithReflectionsSubtitle', 'Record & reflect on wisdom')}
+          subtitle={t('islamic.hadithReflectionsSubtitle', 'Hadith you have saved')}
           icon={Quote}
           badge={
             <Badge variant="primary" size="xs">
@@ -866,18 +743,18 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateHadithModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateHadithModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {hadiths.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center mb-2.5 shadow-xs">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+              <div className="w-12 h-12 rounded-[22px] bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-2.5">
                 <Quote className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                {t('islamic.noHadithRecorded', 'No Hadiths recorded yet')}
+                {t('islamic.noHadithRecorded', 'No hadith saved yet')}
               </p>
               <Button
                 variant="ghost"
@@ -885,20 +762,20 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateHadithModal}
               >
-                + {t('islamic.logFirstHadith', 'Log First Hadith')}
+                + {t('islamic.logFirstHadith', 'Add a hadith')}
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {hadiths.map((h) => (
                 <div
                   key={h._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex flex-col justify-between space-y-2 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex flex-col justify-between space-y-2 hover:border-theme-strong transition-all"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-1 mb-1">
                       {h.narrator ? (
-                        <span className="text-[10px] font-bold text-accent truncate">
+                        <span className="text-xs font-bold text-accent truncate">
                           {h.narrator}
                         </span>
                       ) : (
@@ -914,7 +791,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                       "{h.text}"
                     </p>
                     {h.reflection && (
-                      <p className="text-[11px] text-secondary mt-1 bg-surface p-1.5 rounded-lg border border-theme/60 line-clamp-1">
+                      <p className="text-[13px] text-secondary mt-1 bg-surface p-1.5 rounded-xl border border-theme/60 line-clamp-1">
                         {h.reflection}
                       </p>
                     )}
@@ -922,18 +799,22 @@ export const IslamicTracker = ({ selectedDate }) => {
 
                   <div className="flex items-center justify-end gap-1 pt-1 border-t border-theme/40">
                     <button
+                      type="button"
                       onClick={() => handleEditHadith(h)}
-                      className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit', 'Edit')}
+                      aria-label={t('common.edit', 'Edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteHadith(h._id)}
-                      className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete', 'Delete')}
+                      aria-label={t('common.delete', 'Delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -946,7 +827,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.spiritualVows', 'Spiritual Vows & Commitments')}
-          subtitle={t('islamic.spiritualVowsSubtitle', 'Active promises and obligations')}
+          subtitle={t('islamic.spiritualVowsSubtitle', 'Promises you have made')}
           icon={ShieldCheck}
           badge={
             <Badge variant="amber" size="xs">
@@ -954,18 +835,18 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Badge>
           }
           action={
-            <Button variant="ghost" size="xs" onClick={openCreateVowModal}>
+            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateVowModal}>
               + {t('common.add', 'Add')}
             </Button>
           }
         >
           {vows.length === 0 ? (
-            <div className="py-8 text-center flex flex-col items-center justify-center min-h-[190px]">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mb-2.5 shadow-xs">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+              <div className="w-12 h-12 rounded-[22px] bg-amber-500/10 text-amber-400 flex items-center justify-center mb-2.5">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                {t('islamic.noVowsRecorded', 'No spiritual vows recorded')}
+                {t('islamic.noVowsRecorded', 'No vows yet')}
               </p>
               <Button
                 variant="ghost"
@@ -973,26 +854,26 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateVowModal}
               >
-                + {t('islamic.createVow', 'Create Vow')}
+                + {t('islamic.createVow', 'Add vow')}
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
               {vows.map((v) => (
                 <div
                   key={v._id}
-                  className="p-3 rounded-xl bg-subtle border border-theme flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
+                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
                 >
                   <div className="flex items-center gap-2.5 min-w-0 flex-1">
                     <input
                       type="checkbox"
                       checked={v.status === 'Completed' || v.isCompleted}
                       onChange={() => handleToggleVow(v._id, v.status === 'Completed' || v.isCompleted)}
-                      className="w-4 h-4 accent-emerald-500 rounded cursor-pointer shrink-0"
+                      className="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0"
                     />
                     <div className="min-w-0 flex-1">
                       <span
-                        className={`text-xs font-bold block truncate ${
+                        className={`text-sm font-bold block break-words ${
                           v.status === 'Completed' || v.isCompleted
                             ? 'line-through text-muted'
                             : 'text-primary'
@@ -1001,7 +882,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                         {v.title || v.description}
                       </span>
                       {v.targetDate && (
-                        <span className="text-[10px] text-secondary block truncate mt-0.5">
+                        <span className="text-xs text-secondary block truncate mt-0.5">
                           {t('common.target', 'Target')}: {formatDisplayDate(v.targetDate)}
                         </span>
                       )}
@@ -1010,18 +891,22 @@ export const IslamicTracker = ({ selectedDate }) => {
 
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleEditVow(v)}
-                      className="p-1 rounded-lg text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                      className="icon-btn"
                       title={t('common.edit', 'Edit')}
+                      aria-label={t('common.edit', 'Edit')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDeleteVow(v._id)}
-                      className="p-1 rounded-lg text-secondary hover:text-rose-600 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      className="icon-btn icon-btn-danger"
                       title={t('common.delete', 'Delete')}
+                      aria-label={t('common.delete', 'Delete')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -1040,11 +925,11 @@ export const IslamicTracker = ({ selectedDate }) => {
         isOpen={isHadithModalOpen}
         onClose={() => setIsHadithModalOpen(false)}
         title={editingHadithId ? t('islamic.editHadith', 'Edit Hadith & Reflection') : t('islamic.logHadith', 'Log Hadith & Reflection')}
-        subtitle={editingHadithId ? t('islamic.editHadithSubtitle', 'Update prophetic wisdom and personal reflections') : t('islamic.logHadithSubtitle', 'Record wisdom from the Sunnah')}
+        subtitle={editingHadithId ? t('islamic.editHadithSubtitle', 'Change the text or your notes') : t('islamic.logHadithSubtitle', 'Save a hadith you want to remember')}
       >
         <form onSubmit={handleCreateHadith} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.hadithText', 'Hadith Text')}
             </label>
             <textarea
@@ -1059,7 +944,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.narrator', 'Narrator (Optional)')}
               </label>
               <input
@@ -1072,7 +957,7 @@ export const IslamicTracker = ({ selectedDate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.bookReference', 'Book / Reference (Optional)')}
               </label>
               <input
@@ -1086,12 +971,12 @@ export const IslamicTracker = ({ selectedDate }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
-              {t('islamic.personalReflection', 'Personal Reflection & Application')}
+            <label className="block text-xs font-bold text-secondary mb-1.5">
+              {t('islamic.personalReflection', 'Your notes')}
             </label>
             <textarea
               rows={2}
-              placeholder="How can you apply this principle in your daily routines?"
+              placeholder="What do you want to remember from it?"
               value={hadithReflection}
               onChange={(e) => setHadithReflection(e.target.value)}
               className="textarea-base"
@@ -1113,18 +998,18 @@ export const IslamicTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isVowModalOpen}
         onClose={() => setIsVowModalOpen(false)}
-        title={t('islamic.recordVow', 'Record Spiritual Vow')}
-        subtitle={t('islamic.vowSubtitle', 'Personal commitment or intention')}
+        title={t('islamic.recordVow', 'Add a vow')}
+        subtitle={t('islamic.vowSubtitle', 'Something you have promised to do')}
       >
         <form onSubmit={handleCreateVow} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
-              {t('islamic.vowDesc', 'Vow Description / Resolution')}
+            <label className="block text-xs font-bold text-secondary mb-1.5">
+              {t('islamic.vowDesc', 'Your vow')}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Fast every Monday, Read Surah Al-Kahf every Friday"
+              placeholder="e.g. Read Surah Al-Kahf every Friday"
               value={vowDescription}
               onChange={(e) => setVowDescription(e.target.value)}
               className="input-base"
@@ -1132,7 +1017,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           </div>
 
           <DateInput
-            label={t('islamic.vowTargetDate', 'Target Completion Date')}
+            label={t('islamic.vowTargetDate', 'Finish by')}
             value={vowTargetDate}
             onChange={setVowTargetDate}
           />
@@ -1152,16 +1037,16 @@ export const IslamicTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isQuranModalOpen}
         onClose={() => setIsQuranModalOpen(false)}
-        title={editingQuranId ? t('islamic.editQuran', 'Edit Quran Recitation') : t('islamic.logQuran', 'Log Quran Recitation')}
+        title={editingQuranId ? t('islamic.editQuran', 'Edit reading') : t('islamic.logQuran', 'Log Quran reading')}
         subtitle={
           editingQuranId
-            ? t('islamic.editQuranSubtitle', 'Update recitation pages and surah')
-            : `${t('islamic.logQuranSubtitle', 'Record recitation for')} ${formatDisplayDate(activeDate)}`
+            ? t('islamic.editQuranSubtitle', 'Change the pages or surah')
+            : `${t('islamic.logQuranSubtitle', 'For')} ${formatDisplayDate(activeDate)}`
         }
       >
         <form onSubmit={handleLogQuran} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-bold text-secondary mb-1.5">
               {t('islamic.surahName', 'Surah Name (Optional)')}
             </label>
             <input
@@ -1175,7 +1060,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.pagesRead', 'Pages Read')}
               </label>
               <input
@@ -1191,7 +1076,7 @@ export const IslamicTracker = ({ selectedDate }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-secondary mb-1.5">
                 {t('islamic.ayatsRead', 'Ayats Read (Optional)')}
               </label>
               <input
@@ -1210,8 +1095,8 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Button>
             <Button type="submit" variant="primary">
               {editingQuranId
-                ? t('islamic.updateRecitation', 'Update Recitation')
-                : t('islamic.saveRecitation', 'Save Recitation')}
+                ? t('islamic.updateRecitation', 'Update')
+                : t('islamic.saveRecitation', 'Save')}
             </Button>
           </div>
         </form>

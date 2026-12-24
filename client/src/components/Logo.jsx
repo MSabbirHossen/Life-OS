@@ -6,7 +6,7 @@ import React from 'react';
  * @param {Object} props
  * @param {'xs'|'sm'|'md'|'lg'|'xl'|'2xl'|number} [props.size='md'] - Predefined or custom pixel size
  * @param {'default'|'glow'|'minimal'|'monochrome'} [props.variant='default']
- * @param {boolean} [props.animated=false] - Enables subtle ambient breathing
+ * @param {boolean} [props.animated=false] - Gently pulses the mark
  * @param {boolean} [props.loading=false] - Enables active loading state with rotating halo & energy pulses
  * @param {boolean} [props.showText=false] - Displays brand name alongside the logo
  * @param {string} [props.subtitle] - Optional subtitle text when showText is true
@@ -46,20 +46,10 @@ export const Logo = ({
         className="relative flex items-center justify-center shrink-0"
         style={{ width: pixelSize, height: pixelSize }}
       >
-        {/* Active Loading Outer Rotating Halo & Ambient Glow */}
-        {(loading || variant === 'glow') && (
-          <div
-            className={`absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#003459] via-[#007EA7] to-[#00A8E8] opacity-40 blur-lg ${
-              loading ? 'animate-pulse' : ''
-            }`}
-            aria-hidden="true"
-          />
-        )}
-
         {/* Loading Spinner Aura Ring */}
         {loading && (
           <div
-            className="absolute -inset-1.5 rounded-2xl border-2 border-[#007EA7]/20 border-t-[#00A8E8] border-r-[#007EA7] animate-spin"
+            className="absolute -inset-1.5 rounded-[22px] border-2 border-[#4B3FD1]/20 border-t-[#7B6FF0] border-r-[#4B3FD1] animate-spin"
             style={{ animationDuration: '1.2s' }}
             aria-hidden="true"
           />
@@ -71,31 +61,31 @@ export const Logo = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className={`w-full h-full relative z-10 transition-transform duration-300 ${
-            animated || loading ? 'animate-[pulse_3s_ease-in-out_infinite]' : ''
+            ''
           }`}
         >
           <defs>
             {/* Core Brand Gradient: Deep Space Blue -> Cerulean -> Fresh Sky */}
             <linearGradient id={coreGradId} x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#003459" />
-              <stop offset="50%" stopColor="#007EA7" />
-              <stop offset="100%" stopColor="#00A8E8" />
+              <stop offset="0%" stopColor="#2B2380" />
+              <stop offset="50%" stopColor="#4B3FD1" />
+              <stop offset="100%" stopColor="#7B6FF0" />
             </linearGradient>
 
-            {/* Glowing Accent Gradient */}
+            {/* Accent gradient */}
             <linearGradient id={accentGradId} x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#00A8E8" />
-              <stop offset="100%" stopColor="#32CCFF" />
+              <stop offset="0%" stopColor="#7B6FF0" />
+              <stop offset="100%" stopColor="#A79EF8" />
             </linearGradient>
 
             {/* Orbit Ring Gradient */}
             <linearGradient id={ringGradId} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#003459" stopOpacity="0.5" />
-              <stop offset="50%" stopColor="#007EA7" stopOpacity="0.35" />
-              <stop offset="100%" stopColor="#00A8E8" stopOpacity="0.5" />
+              <stop offset="0%" stopColor="#2B2380" stopOpacity="0.5" />
+              <stop offset="50%" stopColor="#4B3FD1" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#7B6FF0" stopOpacity="0.5" />
             </linearGradient>
 
-            {/* Glow Filter */}
+            {/* Blur filter */}
             <filter id={glowFilterId} x="4" y="4" width="56" height="56" filterUnits="userSpaceOnUse">
               <feGaussianBlur stdDeviation="3" result="blur" />
               <feComposite in="SourceGraphic" in2="blur" operator="over" />
@@ -115,7 +105,7 @@ export const Logo = ({
             />
           )}
 
-          {/* Ambient Orbital Ring Track (The "O") */}
+          {/* Ring that forms the "O" */}
           <circle
             cx="32"
             cy="32"
@@ -123,7 +113,7 @@ export const Logo = ({
             stroke={`url(#${ringGradId})`}
             strokeWidth="3.5"
             strokeDasharray="6 4"
-            className={loading ? 'animate-[spin_6s_linear_infinite] origin-center' : ''}
+            
           />
 
           {/* Stylized 'L' & Nucleus Geometry */}
@@ -140,13 +130,12 @@ export const Logo = ({
               cy="21"
               r="4.5"
               fill={`url(#${accentGradId})`}
-              className={loading ? 'animate-ping origin-center' : ''}
-              style={{ animationDuration: '2s' }}
+              
             />
 
             {/* Central Sparkle / Nucleus Core */}
             <circle cx="32" cy="32" r="3" fill="#FFFFFF" />
-            <circle cx="32" cy="32" r="5" fill="#00A8E8" fillOpacity="0.5" />
+            <circle cx="32" cy="32" r="5" fill="#7B6FF0" fillOpacity="0.5" />
           </g>
         </svg>
       </div>
@@ -155,12 +144,12 @@ export const Logo = ({
       {showText && (
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5 leading-none">
-            <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#00A8E8] dark:from-[#32CCFF] dark:via-[#76DDFF] dark:to-[#BEEFFF] bg-clip-text text-transparent">
+            <span className="font-extrabold text-base tracking-tight bg-accent dark:from-[#A79EF8] dark:via-[#C9C2FB] dark:to-[#BEEFFF] bg-clip-text text-transparent">
               Life OS
             </span>
           </div>
           {subtitle && (
-            <span className="text-[10px] text-secondary font-semibold uppercase tracking-wider mt-0.5">
+            <span className="text-xs text-secondary font-semibold mt-0.5">
               {subtitle}
             </span>
           )}

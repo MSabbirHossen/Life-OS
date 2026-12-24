@@ -1,47 +1,46 @@
 import React from 'react';
 import { Logo } from './Logo';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
- * Premium Life OS Loading Screen & Page Loader
+ * Loading screen, full-screen or inside a page.
  * 
  * @param {Object} props
  * @param {boolean} [props.fullScreen=true] - When true, takes up entire viewport; when false, fills parent container
- * @param {string} [props.message='Loading Life OS...'] - Primary message text
- * @param {string} [props.subMessage] - Secondary hint or motivational text
+ * @param {string} [props.message] - Defaults to a translated "Loading..."
+ * @param {string} [props.subMessage] - Secondary hint
  * @param {'sm'|'md'|'lg'|'xl'} [props.size='lg'] - Logo size
  * @param {string} [props.className=''] - Extra classes
  */
 export const LoadingScreen = ({
   fullScreen = true,
-  message = 'Loading Life OS...',
+  message,
   subMessage,
   size = 'lg',
   className = '',
 }) => {
+  const { t } = useLanguage();
   const containerClasses = fullScreen
-    ? 'fixed inset-0 z-50 min-h-screen bg-bg/95 backdrop-blur-md flex items-center justify-center'
+    ? 'fixed inset-0 z-50 min-h-screen bg-[var(--color-bg)] flex items-center justify-center'
     : 'w-full py-16 flex items-center justify-center';
 
   return (
     <div className={`${containerClasses} ${className}`} role="status" aria-live="polite">
-      {/* Background ambient lighting */}
-      <div className="absolute w-72 h-72 rounded-full bg-[#007EA7]/10 blur-3xl pointer-events-none" />
-      <div className="absolute w-60 h-60 rounded-full bg-[#003459]/10 blur-3xl pointer-events-none translate-x-12 translate-y-12" />
 
-      <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
-        {/* Animated Brand Logo with Loading Halo & Pulse */}
+      <div className="loader-reveal relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
+        {/* Logo */}
         <div className="mb-6 relative">
           <Logo size={size} loading={true} animated={true} />
         </div>
 
         {/* Primary Loading Message */}
-        <h3 className="text-sm sm:text-base font-bold text-primary tracking-tight mb-1 flex items-center gap-1.5">
-          <span>{message}</span>
+        <h3 className="font-heading text-base sm:text-lg font-bold text-primary tracking-tight mb-1 flex items-center gap-1.5">
+          <span>{message || t('common.loading', 'Loading...')}</span>
         </h3>
 
-        {/* Shimmering Progress Bar */}
-        <div className="w-36 h-1 bg-subtle rounded-full overflow-hidden my-2.5 border border-theme/40 relative">
-          <div className="h-full bg-gradient-to-r from-[#003459] via-[#007EA7] to-[#00A8E8] rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
+        {/* Progress bar */}
+        <div className="w-36 h-1.5 bg-[var(--color-border)] rounded-full overflow-hidden my-2.5 relative">
+          <div className="h-full bg-accent rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
                style={{
                  animation: 'indeterminateProgress 1.4s ease-in-out infinite'
                }}
@@ -50,7 +49,7 @@ export const LoadingScreen = ({
 
         {/* Sub-message or Hint */}
         {subMessage && (
-          <p className="text-xs text-secondary font-medium mt-1 animate-pulse">
+          <p className="text-sm text-muted mt-1">
             {subMessage}
           </p>
         )}
@@ -68,7 +67,7 @@ export const LoadingScreen = ({
             transform: translateX(200%) scaleX(0.4);
           }
         }
-      `}</style>
+`}</style>
     </div>
   );
 };

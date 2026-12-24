@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -13,7 +14,7 @@ import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import {
   Utensils,
   Plus,
@@ -23,16 +24,10 @@ import {
   Droplets,
   Flame,
   PieChart as PieChartIcon,
-  Sparkles,
   Search,
-  Timer,
-  Trophy,
   Calculator,
   BookOpen,
-  AlertCircle,
-  Info,
   CheckCircle2,
-  ArrowRight,
   X,
   Zap,
   Dumbbell,
@@ -50,13 +45,6 @@ import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-const MEAL_TYPE_CONFIG = {
-  Breakfast: { label: 'Breakfast', icon: '🌅' },
-  Lunch: { label: 'Lunch', icon: '☀️' },
-  Dinner: { label: 'Dinner', icon: '🌙' },
-  Snack: { label: 'Snack', icon: '🍎' },
-};
-
 const POPULAR_STAPLES = [
   {
     name: 'Chicken Breast',
@@ -67,8 +55,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 31,
     carbsPer100g: 0,
     fatPer100g: 3.6,
-    source: 'USDA Verified',
-    icon: '🍗',
+    source: 'USDA',
   },
   {
     name: 'Boiled Egg',
@@ -79,8 +66,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 6.3,
     carbsPerPiece: 0.4,
     fatPerPiece: 4.8,
-    source: 'USDA Verified',
-    icon: '🥚',
+    source: 'USDA',
   },
   {
     name: 'Brown Rice',
@@ -91,8 +77,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 2.6,
     carbsPer100g: 24,
     fatPer100g: 0.9,
-    source: 'USDA Verified',
-    icon: '🍚',
+    source: 'USDA',
   },
   {
     name: 'Banana',
@@ -103,8 +88,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 1.3,
     carbsPerPiece: 27,
     fatPerPiece: 0.3,
-    source: 'USDA Verified',
-    icon: '🍌',
+    source: 'USDA',
   },
   {
     name: 'Oatmeal',
@@ -115,8 +99,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 16.9,
     carbsPer100g: 66.3,
     fatPer100g: 6.9,
-    source: 'USDA Verified',
-    icon: '🥣',
+    source: 'USDA',
   },
   {
     name: 'Avocado',
@@ -127,8 +110,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 3,
     carbsPerPiece: 12,
     fatPerPiece: 22,
-    source: 'USDA Verified',
-    icon: '🥑',
+    source: 'USDA',
   },
 ];
 
@@ -136,7 +118,8 @@ const UNITS = ['piece', 'gram', 'ml', 'cup', 'bowl', 'tablespoon', 'teaspoon'];
 const MACRO_COLORS = ['#6366F1', '#10B981', '#F59E0B']; // Protein (Indigo), Carbs (Emerald), Fat (Amber)
 
 export const CalorieTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -526,14 +509,14 @@ export const CalorieTracker = ({ selectedDate }) => {
     }));
 
     if (!user) {
-      notifyGuestAction('Hydration log', delta > 0 ? '+1 Glass added (+250 ml)' : '-1 Glass removed (-250 ml)');
+      notifyGuestAction('Water', delta > 0 ? 'added' : 'removed');
       return;
     }
 
     try {
       await api.post('/water', { date: activeDate, increment: delta });
       showSuccessToast(
-        delta > 0 ? '+1 Glass added (+250 ml)' : '-1 Glass removed (-250 ml)',
+        delta > 0 ? 'Glass added' : 'Glass removed',
         'Hydration Log'
       );
       fetchData(false);
@@ -571,10 +554,10 @@ export const CalorieTracker = ({ selectedDate }) => {
   };
 
 
-  const caloriePercentage = Math.min(
-    100,
-    Math.round(((summary.caloriesConsumed || 0) / (summary.dailyCalorieGoal || 2000)) * 100)
-  );
+  const consumed = summary.caloriesConsumed || 0;
+  const goal = summary.dailyCalorieGoal || 2000;
+  const isOver = consumed > goal;
+  const proteinTarget = currentMacroTargets?.targetGrams?.protein || 0;
 
   const macroData = [
     { name: 'Protein', value: summary.totalProtein || 0 },
@@ -584,148 +567,90 @@ export const CalorieTracker = ({ selectedDate }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
-      <PageHeader
-        category={t('categories.nutrition', 'Nutrition & Macros')}
-        title={t('calories.title', 'Calorie & Meal Tracker')}
-        description={`${t('calories.subtitle', 'Manage caloric intake, macronutrient ratios, and dietary goals with precision')} (${formatDisplayDate(activeDate)})`}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={() => openCreateModal('Breakfast')}>
+      <BentoHeader
+        title={t('body.nutritionTitle', 'Nutrition')}
+        subtitle={formatLongDate(activeDate, language)}
+        actions={
+          <button type="button" onClick={() => openCreateModal('Breakfast')} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
             {t('calories.logMeal', 'Log Meal')}
-          </Button>
+          </button>
         }
       />
 
-      {/* Top Stat Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
-        <StatCard
-          title={t('dashboard.caloriesToday', 'Calories Consumed')}
-          value={`${summary.caloriesConsumed || 0} kcal`}
-          subtitle={`Goal: ${summary.dailyCalorieGoal || 2000} kcal`}
-          icon={Flame}
-          color="amber"
-        />
-        <StatCard
-          title={t('calories.budgetRemaining', 'Remaining Budget')}
-          value={`${summary.remainingCalories || 0} kcal`}
-          subtitle="Energy balance"
-          icon={Utensils}
-          color="indigo"
-        />
-        <StatCard
-          title={t('calories.protein', 'Total Protein')}
-          value={`${summary.totalProtein || 0}g`}
-          subtitle="Muscle recovery"
-          icon={Sparkles}
-          color="purple"
-        />
-        <StatCard
-          title={t('dashboard.waterToday', 'Water Hydration')}
-          value={`${summary.waterGlasses || 0} Glasses`}
-          subtitle={`${summary.waterMl || 0} ml consumed`}
-          icon={Droplets}
-          color="cyan"
-        />
-        <StatCard
-          title={t('fasting.title', 'IF Completed Fasts')}
-          value={`${fastingStats.completedCount} Done`}
-          subtitle={`${fastingStats.streak}d streak · ${fastingStats.partialCount} partial · ${fastingStats.earlyEndedCount} <20%`}
-          icon={Trophy}
-          color="emerald"
-        />
-      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Calories against goal */}
+        <Tile tone="indigo" title={t('body.calories', 'Calories')} className="col-span-2 lg:row-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{num(consumed)}</Big>
+            <Meta className="pb-1">/ {num(goal)} kcal</Meta>
+          </div>
+          <Bar value={consumed / goal} color={isOver ? '#D4562A' : 'var(--color-accent)'} height={14} label={t('body.calories', 'Calories')} />
+          <p className="font-heading text-xl font-bold leading-snug">
+            {isOver
+              ? t('body.over', '{n} kcal over your goal').replace('{n}', num(consumed - goal))
+              : t('body.remaining', '{n} kcal left today').replace('{n}', num(goal - consumed))}
+          </p>
+          <div className="flex flex-wrap gap-2 mt-auto">
+            <button type="button" onClick={() => setShowCalculatorModal(true)} className={`${pill.base} ${pill.surface}`}>
+              <Calculator className="w-4 h-4" aria-hidden="true" />
+              {t('body.setBudget', 'Set my budget')}
+            </button>
+            <button type="button" onClick={() => setShowDocsModal(true)} className={`${pill.base} ${pill.surface}`}>
+              <BookOpen className="w-4 h-4" aria-hidden="true" />
+              {t('body.howItWorks', 'How it works')}
+            </button>
+          </div>
+        </Tile>
 
-      {/* Calorie Goal Progress & Hydration Quick Bar */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
-        {/* Calorie Progress Card */}
-        <Card
-          hover
-          title="Daily Calorie Budget"
-          subtitle="Intake progress against goal"
-          icon={Flame}
-          className="lg:col-span-2"
-          badge={
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <Button
-                variant="ghost"
-                size="xs"
-                icon={BookOpen}
-                onClick={() => setShowDocsModal(true)}
-                className="text-secondary hover:text-primary text-[11px] cursor-pointer"
-                title="Read Calorie & Macro Science Documentation"
-              >
-                Science Docs
-              </Button>
-              <Button
-                variant="outline"
-                size="xs"
-                icon={Calculator}
-                onClick={() => setShowCalculatorModal(true)}
-                className="font-bold text-[11px] cursor-pointer"
-                title="Calculate Personal Body Calorie Budget (Mifflin-St Jeor)"
-              >
-                Calculate Body Budget
-              </Button>
+        {/* Protein */}
+        <Tile tone="coral" title={t('body.protein', 'Protein')}>
+          <Big>{num(summary.totalProtein)}g</Big>
+          <Bar value={proteinTarget ? (summary.totalProtein || 0) / proteinTarget : 0} color="#D4562A" label={t('body.protein', 'Protein')} />
+          <Meta>{t('body.ofTarget', 'of {n}g target').replace('{n}', num(proteinTarget))}</Meta>
+        </Tile>
+
+        {/* Intermittent fasting record */}
+        <Tile title={t('body.ifFasts', 'IF fasts')}>
+          <Big>{num(fastingStats.completedCount)}</Big>
+          <Meta className="mt-auto text-muted">
+            {t('body.ifHint', '{s}-day streak · {p} partial').replace('{s}', num(fastingStats.streak)).replace('{p}', num(fastingStats.partialCount))}
+          </Meta>
+        </Tile>
+
+        {/* Water */}
+        <Tile tone="teal" title={t('body.water', 'Water')} className="col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-1">
+              <Big>{(summary.waterGlasses === 1 ? t('body.glassOne', '{n} glass') : t('body.glasses', '{n} glasses')).replace('{n}', num(summary.waterGlasses))}</Big>
+              <Meta>{num(summary.waterMl)} ml</Meta>
             </div>
-          }
-        >
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span className="text-secondary">Progress: {caloriePercentage}%</span>
-              <span className="text-primary">{summary.caloriesConsumed || 0} / {summary.dailyCalorieGoal || 2000} kcal</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handleWaterAction(-1)}
+                disabled={!summary.waterGlasses || summary.waterGlasses <= 0}
+                className={`${pill.base} ${pill.surface} w-11 px-0 disabled:opacity-40 disabled:cursor-not-allowed`}
+                aria-label={t('body.removeGlass', 'Remove a glass')}
+                title={t('body.removeGlass', 'Remove a glass')}
+              >
+                <Minus className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => handleWaterAction(1)} className={`${pill.base} ${pill.teal}`}>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                {t('body.addGlass', 'Glass')}
+              </button>
             </div>
-            <div className="w-full h-3.5 bg-subtle rounded-full overflow-hidden border border-theme p-0.5">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${(summary.caloriesConsumed || 0) > (summary.dailyCalorieGoal || 2000)
-                  ? 'bg-rose-500'
-                  : 'bg-gradient-to-r from-indigo-500 to-purple-600'
-                  }`}
-                style={{ width: `${caloriePercentage}%` }}
+          </div>
+          <div className="flex gap-1.5 flex-wrap" aria-hidden="true">
+            {Array.from({ length: Math.max(8, summary.waterGlasses || 0) }).map((_, idx) => (
+              <span
+                key={idx}
+                className={`w-4 h-7 rounded-lg transition-colors ${idx < (summary.waterGlasses || 0) ? 'bg-[#0F7A6B]' : 'bg-[color-mix(in_srgb,currentColor_16%,transparent)]'}`}
               />
-            </div>
+            ))}
           </div>
-        </Card>
-
-        {/* Water Hydration Interactive Tracker */}
-        <Card hover title="Hydration Counter" subtitle="Track every glass of water" icon={Droplets}>
-          <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-2xl font-extrabold text-primary tracking-tight">
-                  {summary.waterGlasses || 0} <span className="text-xs font-medium text-secondary">Glasses</span>
-                </div>
-                <span className="text-xs text-secondary font-medium">{summary.waterMl || 0} ml logged</span>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => handleWaterAction(-1)}
-                  disabled={!summary.waterGlasses || summary.waterGlasses <= 0}
-                  className="p-2 rounded-xl bg-subtle text-secondary hover:text-primary hover:bg-surface border border-theme transition-all duration-150 cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                  title="Remove 1 Glass"
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <Button variant="primary" size="sm" icon={Plus} onClick={() => handleWaterAction(1)}>
-                  +1 Glass
-                </Button>
-              </div>
-            </div>
-
-            {/* Visual Glass Dots */}
-            <div className="flex gap-1.5 flex-wrap pt-1">
-              {Array.from({ length: Math.max(8, summary.waterGlasses || 0) }).map((_, idx) => (
-                <span
-                  key={idx}
-                  className={`w-3.5 h-6 rounded-md border transition-all duration-200 ${idx < (summary.waterGlasses || 0)
-                    ? 'bg-cyan-500 border-cyan-400 shadow-sm shadow-cyan-500/25 scale-105'
-                    : 'bg-subtle border-theme opacity-40'
-                    }`}
-                />
-              ))}
-            </div>
-          </div>
-        </Card>
+        </Tile>
       </div>
 
       {/* Macronutrient Budget & Intake Breakdown (Taken vs Yet to Take) */}
@@ -741,12 +666,13 @@ export const CalorieTracker = ({ selectedDate }) => {
 
       {/* Macronutrient Chart & Meal Log Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
-        {/* Macro Distribution Donut */}
-        <Card hover title="Macronutrient Split" subtitle="Protein, Carbs, and Fat breakdown" icon={PieChartIcon}>
+        {/* Macro donut. Phones skip it: the macro cards above say the same. */}
+        <div className="hidden lg:block">
+        <Card hover title="Macros" subtitle="Protein, carbs and fat" icon={PieChartIcon}>
           {macroData.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-xl border border-dashed border-theme mt-2">
+            <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
               <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
-              No macronutrients recorded today.
+              No protein, carbs or fat logged today.
             </div>
           ) : (
             <div className="h-52 w-full mt-2">
@@ -774,27 +700,28 @@ export const CalorieTracker = ({ selectedDate }) => {
                       fontSize: '12px',
                     }}
                   />
-                  <Legend />
+                  <Legend formatter={(val) => <span className="text-[13px] font-semibold text-primary">{val}</span>} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           )}
         </Card>
+        </div>
 
         {/* Meals List */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-primary tracking-tight">Today's Meals</h2>
-            <span className="text-xs font-semibold text-secondary">{meals.length} meals logged</span>
+            <span className="text-xs font-semibold text-secondary">{meals.length} {meals.length === 1 ? 'meal' : 'meals'}</span>
           </div>
 
           {loading ? (
-            <LoadingScreen fullScreen={false} message="Loading meals..." size="md" />
+            <LoadingScreen fullScreen={false} size="md" />
           ) : meals.length === 0 ? (
             <EmptyState
               icon={Utensils}
               title="No meals logged today"
-              description="Log your breakfast, lunch, dinner or snack with accurate unit calculations."
+              description="Add a meal to see your calories and macros."
               actionText="Log Meal"
               onAction={() => openCreateModal('Breakfast')}
             />
@@ -807,18 +734,22 @@ export const CalorieTracker = ({ selectedDate }) => {
                   bottomAction={
                     <div className="flex items-center gap-1.5">
                       <button
+                        type="button"
                         onClick={() => handleEditMeal(meal)}
-                        className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
+                        className="icon-btn"
                         title="Edit Meal"
+                        aria-label="Edit Meal"
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                       <button
+                        type="button"
                         onClick={() => handleDeleteMeal(meal._id)}
-                        className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
+                        className="icon-btn icon-btn-danger"
                         title="Delete Meal"
+                        aria-label="Delete Meal"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
                   }
@@ -838,13 +769,13 @@ export const CalorieTracker = ({ selectedDate }) => {
                       {meal.items?.map((item, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-subtle border border-theme"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[13px] p-2.5 rounded-2xl bg-subtle"
                         >
                           <span className="font-bold text-primary">
                             {item.quantity} {item.unit} {item.name}
                           </span>
                           <span className="text-secondary font-semibold">
-                            {item.calories} kcal · {item.protein}g P · {item.carbs}g C · {item.fat}g F
+                            {item.calories} kcal · protein {item.protein}g · carbs {item.carbs}g · fat {item.fat}g
                           </span>
                         </div>
                       ))}
@@ -869,12 +800,11 @@ export const CalorieTracker = ({ selectedDate }) => {
           {/* Top Row: Meal Type Selection Pills & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-8">
-              <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1.5">
+              <label className="block text-[13px] font-bold text-secondary mb-1.5">
                 {t('calories.mealType')}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {MEAL_TYPES.map((mType) => {
-                  const conf = MEAL_TYPE_CONFIG[mType] || { icon: '🍽️', label: mType };
                   const isSelected = formMealType === mType;
                   const localizedLabel =
                     mType === 'Breakfast' ? t('calories.breakfast') :
@@ -886,12 +816,11 @@ export const CalorieTracker = ({ selectedDate }) => {
                       type="button"
                       key={mType}
                       onClick={() => setFormMealType(mType)}
-                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-bold transition-all duration-200 cursor-pointer ${isSelected
-                        ? 'bg-accent/15 border-accent text-accent shadow-xs ring-1 ring-accent/30'
+                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer ${isSelected
+                        ? 'bg-accent/15 border-accent text-accent ring-1 ring-accent/30'
                         : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
                         }`}
                     >
-                      <span className="text-sm">{conf.icon}</span>
                       <span className="truncate">{localizedLabel}</span>
                     </button>
                   );
@@ -916,11 +845,11 @@ export const CalorieTracker = ({ selectedDate }) => {
               {/* Autocomplete Food Search Input & Quick Staples */}
               <div className="space-y-1.5 relative">
                 <div className="flex items-center justify-between">
-                  <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider">
+                  <label className="block text-[13px] font-bold text-secondary">
                     {t('calories.foodSearch')}
                   </label>
                   {selectedFoodItem && (
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" />
                       {selectedFoodItem.source || 'Database'}
                     </span>
@@ -969,8 +898,8 @@ export const CalorieTracker = ({ selectedDate }) => {
 
                 {/* Frequently Added Food / Quick Staples Chips */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
-                  <span className="text-[10px] font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-1">
-                    <Sparkles className="w-2.5 h-2.5 text-accent" /> {t('calories.staples')}
+                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-1">
+                    {t('calories.staples')}
                   </span>
                   {frequentFoods.map((staple) => {
                     const isCurrent =
@@ -981,16 +910,15 @@ export const CalorieTracker = ({ selectedDate }) => {
                         type="button"
                         key={staple._id || staple.name}
                         onClick={() => handleSelectFoodItem(staple)}
-                        className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent/15 border-accent text-accent shadow-xs font-bold'
+                        className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${isCurrent
+                          ? 'bg-accent/15 border-accent text-accent font-bold'
                           : 'bg-subtle/70 hover:bg-subtle border-theme text-secondary hover:text-primary'
                           }`}
                         title={staple.source ? `${staple.name} • ${staple.source}` : staple.name}
                       >
-                        <span>{staple.icon || '🍽️'}</span>
                         <span>{staple.name}</span>
                         {staple.timesUsed > 1 && (
-                          <span className="text-[9px] px-1 py-0.2 rounded-full bg-accent/20 text-accent font-bold">
+                          <span className="text-xs px-1 py-0.2 rounded-full bg-accent/20 text-accent font-bold">
                             {staple.timesUsed}x
                           </span>
                         )}
@@ -1001,7 +929,7 @@ export const CalorieTracker = ({ selectedDate }) => {
 
                 {/* Suggestions Dropdown */}
                 {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-theme rounded-2xl card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
+                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-[22px] card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
                     {suggestions.map((food, idx) => (
                       <div
                         key={food._id || idx}
@@ -1012,17 +940,17 @@ export const CalorieTracker = ({ selectedDate }) => {
                           <div className="flex items-center gap-1.5">
                             <span className="font-bold text-primary group-hover:text-accent transition-colors">{food.name}</span>
                             {food.category && (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-subtle text-secondary border border-theme">
+                              <span className="text-xs px-1.5 py-0.2 rounded bg-subtle text-secondary">
                                 {food.category}
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-secondary font-medium">
+                          <span className="text-xs text-secondary font-medium">
                             {food.caloriesPerUnit} kcal / {food.unitType === 'gram' ? '100g' : food.unitType === 'ml' ? '100ml' : food.unitType || 'piece'} · <strong className="text-purple-600 dark:text-purple-400">{food.proteinPerUnit}g P</strong> · <strong className="text-emerald-600 dark:text-emerald-400">{food.carbsPerUnit}g C</strong> · <strong className="text-amber-600 dark:text-amber-400">{food.fatPerUnit}g F</strong>
                           </span>
                         </div>
                         {food.source && (
-                          <span className="text-[9px] px-2 py-0.5 rounded-full bg-surface border border-theme text-secondary shrink-0 font-medium">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-subtle text-secondary shrink-0 font-medium">
                             {food.source}
                           </span>
                         )}
@@ -1038,7 +966,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                         className="p-2 bg-accent/5 hover:bg-accent/10 cursor-pointer flex items-center justify-between text-xs text-accent font-bold transition-colors"
                       >
                         <span className="flex items-center gap-1.5 text-xs">
-                          <Sparkles className="w-3.5 h-3.5" />
+                          <Plus className="w-3.5 h-3.5" />
                           {t('calories.setCustomNutrition')} "{itemName}"
                         </span>
                         <Badge variant="primary" size="xs">{t('calories.customItemBadge')}</Badge>
@@ -1049,10 +977,10 @@ export const CalorieTracker = ({ selectedDate }) => {
               </div>
 
               {/* Portion Size & Unit Selection */}
-              <div className="p-3 bg-subtle/40 rounded-2xl border border-theme space-y-2">
+              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-[13px] font-bold text-secondary mb-1">
                       {t('calories.quantity')} {isPerHundred ? `(in ${unit}s)` : `(${unit}s)`}
                     </label>
                     <input
@@ -1068,7 +996,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-secondary uppercase tracking-wider mb-1">
+                    <label className="block text-[13px] font-bold text-secondary mb-1">
                       {t('calories.measurementUnit')}
                     </label>
                     <select
@@ -1087,7 +1015,7 @@ export const CalorieTracker = ({ selectedDate }) => {
 
                 {/* Quick Portion Stepper Chips */}
                 <div className="flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
-                  <span className="text-[10px] font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
+                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
                     <Scale className="w-2.5 h-2.5 text-secondary" /> {t('calories.quickPortion')}
                   </span>
                   {quickPortions.map((qVal) => {
@@ -1097,8 +1025,8 @@ export const CalorieTracker = ({ selectedDate }) => {
                         type="button"
                         key={qVal}
                         onClick={() => setQuantity(qVal)}
-                        className={`px-2 py-0.5 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent border-accent text-white shadow-xs'
+                        className={`px-2 py-0.5 rounded-xl text-[13px] font-bold border transition-all cursor-pointer ${isCurrent
+                          ? 'bg-accent border-accent text-white '
                           : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
                           }`}
                       >
@@ -1110,14 +1038,14 @@ export const CalorieTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            {/* Right Column: Nutritional Baseline & Calculated Portion HUD */}
+            {/* Right column: nutrition per unit and for this portion */}
             <div className="space-y-3 flex flex-col justify-between">
               {/* Unit Baseline Values (Micro Macro Cards) */}
-              <div className="p-3 bg-subtle/40 rounded-2xl border border-theme space-y-2">
+              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
                 <div className="flex items-center justify-between flex-wrap gap-1">
                   <div className="flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-[10px] font-extrabold text-secondary uppercase tracking-wider">
+                    <span className="text-xs font-extrabold text-secondary">
                       {t('calories.nutritionalBaseline')} {isPerHundred ? `(per 100 ${unit})` : `(per 1 ${unit})`}
                     </span>
                   </div>
@@ -1125,10 +1053,10 @@ export const CalorieTracker = ({ selectedDate }) => {
                     <button
                       type="button"
                       onClick={() => setCalPerUnit(atwaterCalculatedCalories)}
-                      className="text-[10px] text-accent hover:underline font-bold flex items-center gap-0.5 cursor-pointer bg-accent/10 px-1.5 py-0.5 rounded-md border border-accent/20"
-                      title="Auto-calculate calories"
+                      className="text-xs text-accent hover:underline font-bold flex items-center gap-0.5 cursor-pointer bg-accent/10 px-1.5 py-0.5 rounded-lg border border-accent/20"
+                      title="Work out calories"
                     >
-                      <Sparkles className="w-2.5 h-2.5" />
+                      <Calculator className="w-3 h-3" />
                       {atwaterCalculatedCalories} kcal
                     </button>
                   )}
@@ -1136,8 +1064,8 @@ export const CalorieTracker = ({ selectedDate }) => {
 
                 <div className="grid grid-cols-4 gap-1.5">
                   {/* Calories */}
-                  <div className="p-2 rounded-xl bg-surface border-amber-500/20 shadow-xs flex flex-col justify-between">
-                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                  <div className="p-2 rounded-2xl bg-surface border-amber-500/20 flex flex-col justify-between">
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                       <Flame className="w-2.5 h-2.5" /> Cal
                     </span>
                     <input
@@ -1145,13 +1073,13 @@ export const CalorieTracker = ({ selectedDate }) => {
                       value={calPerUnit}
                       onChange={(e) => setCalPerUnit(e.target.value)}
                       placeholder={atwaterCalculatedCalories ? `${atwaterCalculatedCalories}` : '100'}
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-1.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-amber-500 mt-1"
+                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-amber-500 mt-1"
                     />
                   </div>
 
                   {/* Protein */}
-                  <div className="p-2 rounded-xl bg-surface border-indigo-500/20 shadow-xs flex flex-col justify-between">
-                    <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
+                  <div className="p-2 rounded-2xl bg-surface border-indigo-500/20 flex flex-col justify-between">
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
                       <Dumbbell className="w-2.5 h-2.5" /> Prot
                     </span>
                     <input
@@ -1160,13 +1088,13 @@ export const CalorieTracker = ({ selectedDate }) => {
                       value={proteinPerUnit}
                       onChange={(e) => setProteinPerUnit(e.target.value)}
                       placeholder="5"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-1.5 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:border-indigo-500 mt-1"
+                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:border-indigo-500 mt-1"
                     />
                   </div>
 
                   {/* Carbs */}
-                  <div className="p-2 rounded-xl bg-surface border-emerald-500/20 shadow-xs flex flex-col justify-between">
-                    <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                  <div className="p-2 rounded-2xl bg-surface border-emerald-500/20 flex flex-col justify-between">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
                       <Zap className="w-2.5 h-2.5" /> Carb
                     </span>
                     <input
@@ -1175,13 +1103,13 @@ export const CalorieTracker = ({ selectedDate }) => {
                       value={carbsPerUnit}
                       onChange={(e) => setCarbsPerUnit(e.target.value)}
                       placeholder="10"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-1.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-500 mt-1"
+                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-500 mt-1"
                     />
                   </div>
 
                   {/* Fat */}
-                  <div className="p-2 rounded-xl bg-surface border-amber-500/20 shadow-xs flex flex-col justify-between">
-                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
+                  <div className="p-2 rounded-2xl bg-surface border-amber-500/20 flex flex-col justify-between">
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
                       <Droplets className="w-2.5 h-2.5" /> Fat
                     </span>
                     <input
@@ -1190,45 +1118,45 @@ export const CalorieTracker = ({ selectedDate }) => {
                       value={fatPerUnit}
                       onChange={(e) => setFatPerUnit(e.target.value)}
                       placeholder="2"
-                      className="w-full bg-subtle/60 border border-theme rounded-lg px-1.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 focus:outline-none focus:border-amber-500 mt-1"
+                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 focus:outline-none focus:border-amber-500 mt-1"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Live Calculated Portion HUD */}
-              <div className="p-3 bg-gradient-to-br from-surface to-subtle rounded-2xl border border-theme shadow-xs space-y-2">
+              {/* Totals for this portion */}
+              <div className="p-3 bg-subtle rounded-[22px] border border-theme space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
                     <Scale className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">
+                    <span className="text-xs font-bold text-secondary">
                       {t('calories.calculatedPortion')}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-accent/10 text-accent font-extrabold border border-accent/20">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-accent/10 text-accent font-extrabold border border-accent/20">
                       {quantity || (isPerHundred ? 100 : 1)} {unit}
                     </span>
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-xl font-black text-primary tracking-tight">
+                    <span className="text-xl font-extrabold text-primary tracking-tight">
                       {liveItemCalories}
                     </span>
-                    <span className="text-[11px] font-bold text-secondary">{t('common.calories')}</span>
+                    <span className="text-[13px] font-bold text-secondary">{t('common.calories')}</span>
                   </div>
                 </div>
 
                 {/* Macro Badges 3-col */}
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="p-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">{t('calories.protein')}</span>
-                    <span className="text-xs font-black text-indigo-700 dark:text-indigo-300">{liveItemProtein}g</span>
+                  <div className="p-1.5 rounded-2xl bg-indigo-500/10 flex flex-col items-center justify-center">
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">{t('calories.protein')}</span>
+                    <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">{liveItemProtein}g</span>
                   </div>
-                  <div className="p-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 uppercase">{t('calories.carbs')}</span>
-                    <span className="text-xs font-black text-emerald-700 dark:text-emerald-300">{liveItemCarbs}g</span>
+                  <div className="p-1.5 rounded-2xl bg-emerald-500/10 flex flex-col items-center justify-center">
+                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">{t('calories.carbs')}</span>
+                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">{liveItemCarbs}g</span>
                   </div>
-                  <div className="p-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 flex flex-col items-center justify-center">
-                    <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400 uppercase">{t('calories.fat')}</span>
-                    <span className="text-xs font-black text-amber-700 dark:text-amber-300">{liveItemFat}g</span>
+                  <div className="p-1.5 rounded-2xl bg-amber-500/10 flex flex-col items-center justify-center">
+                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">{t('calories.fat')}</span>
+                    <span className="text-xs font-extrabold text-amber-700 dark:text-amber-300">{liveItemFat}g</span>
                   </div>
                 </div>
 
@@ -1249,7 +1177,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                         className="h-full bg-amber-500 transition-all duration-300"
                       />
                     </div>
-                    <div className="flex items-center justify-between text-[9px] font-bold text-secondary px-0.5">
+                    <div className="flex items-center justify-between text-xs font-bold text-secondary px-0.5">
                       <span className="text-indigo-600 dark:text-indigo-400">
                         {portionMacroSplit.proteinPct}% {t('calories.protein')}
                       </span>

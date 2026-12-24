@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { PageHeader } from '../components/PageHeader';
+import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
+import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { StatCard } from '../components/StatCard';
 import { Button } from '../components/Button';
 import { Modal } from '../components/Modal';
 import { EmptyState } from '../components/EmptyState';
@@ -20,16 +21,30 @@ import {
   Edit2,
   AlertTriangle,
   Layers,
-  Sparkles,
   Zap,
   Play,
   Link,
   Unlink,
   LayoutList,
   LayoutGrid,
+  Timer,
 } from 'lucide-react';
 
 const CATEGORIES = ['Work', 'Study', 'Fitness', 'Islamic', 'Personal Task', 'Social', 'Sleep', 'Time Waste', 'Other'];
+
+// Bar colours for the Focus tile.
+const CATEGORY_HEX = {
+  Work: '#7B6FF0',
+  Study: '#B79CFF',
+  Fitness: '#3DBFA8',
+  Islamic: '#5CC8E0',
+  'Personal Task': '#8FB3FF',
+  Personal: '#8FB3FF',
+  Social: '#F0A85A',
+  Sleep: '#F2876F',
+  'Time Waste': '#E8735A',
+  Other: '#9792B0',
+};
 
 const CATEGORY_COLORS = {
   Work: 'indigo',
@@ -45,7 +60,8 @@ const CATEGORY_COLORS = {
 };
 
 export const TimeTracker = ({ selectedDate }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, language } = useLanguage();
+  const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const currentDate = selectedDate || getFormattedDate();
 
@@ -318,146 +334,140 @@ export const TimeTracker = ({ selectedDate }) => {
     }
   };
 
+  const totalMins = summary.totalMinutes || 0;
+  const usedCategories = Object.entries(summary.byCategory || {})
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const productiveMins = (summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0);
+  const healthMins = (summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0);
+
   const filteredSuggestions = activitiesList.filter(
     (act) => act.toLowerCase().includes(title.toLowerCase()) && act.toLowerCase() !== title.toLowerCase()
   );
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in">
-      <PageHeader
-        category={t('categories.time', 'Time Distribution')}
-        title={t('time.title', 'Time Tracker')}
-        description={`${t('time.subtitle', 'Track focused work sessions, manage distraction-free intervals, and analyze daily output.')} (${formatDisplayDate(currentDate)})`}
-        action={
-          <Button variant="gradient" size="md" icon={Plus} onClick={openCreateModal}>
-            {t('time.startTimer', 'Log Time Block')}
-          </Button>
+      <BentoHeader
+        title={t('growth.focusTitle', 'Focus')}
+        subtitle={formatLongDate(currentDate, language)}
+        actions={
+          <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            {t('time.startTimer', 'Log time')}
+          </button>
         }
       />
 
-      {/* Top Stat Summary Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
-        <StatCard
-          title={t('time.totalFocusTime', 'Total Time Logged')}
-          value={`${Math.floor((summary.totalMinutes || 0) / 60)}h ${(summary.totalMinutes || 0) % 60}m`}
-          subtitle={`${logs.length} time blocks recorded`}
-          icon={Clock}
-          color="indigo"
-        />
-        <StatCard
-          title={t('time.topCategory', 'Top Category')}
-          value={
-            Object.entries(summary.byCategory || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || 'None'
-          }
-          subtitle={t('time.highestLoggedFocus', 'Highest logged time focus')}
-          icon={Layers}
-          color="purple"
-        />
-        <StatCard
-          title={t('time.productiveHours', 'Productive Hours')}
-          value={`${Math.floor(((summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0)) / 60)}h ${((summary.byCategory?.Work || 0) + (summary.byCategory?.Study || 0)) % 60}m`}
-          subtitle={t('time.workStudyTime', 'Work & study time combined')}
-          icon={Sparkles}
-          color="emerald"
-        />
-        <StatCard
-          title={t('time.healthAndDeen', 'Health & Deen Time')}
-          value={`${Math.floor(((summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0)) / 60)}h ${((summary.byCategory?.Fitness || 0) + (summary.byCategory?.Islamic || 0)) % 60}m`}
-          subtitle={t('time.fitnessDeenTime', 'Fitness & Islamic time combined')}
-          icon={Clock}
-          color="cyan"
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Tile tone="ink" title={t('today.timeLogged', 'Time logged')} className="col-span-2 lg:row-span-2">
+          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+            <Big className="text-[3rem]">{formatDuration(totalMins, language)}</Big>
+            <Meta className="pb-1">{t(logs.length === 1 ? 'growth.blockOne' : 'growth.blocks', '{n} blocks').replace('{n}', num(logs.length))}</Meta>
+          </div>
+          {usedCategories.length > 0 ? (
+            <>
+              <div className="flex h-3.5 rounded-full overflow-hidden bg-white/10" aria-hidden="true">
+                {usedCategories.map(([name, mins]) => (
+                  <span key={name} style={{ width: `${(mins / totalMins) * 100}%`, background: CATEGORY_HEX[name] || CATEGORY_HEX.Other }} />
+                ))}
+              </div>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                {usedCategories.map(([name, mins]) => (
+                  <li key={name} className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-[4px] shrink-0" style={{ background: CATEGORY_HEX[name] || CATEGORY_HEX.Other }} aria-hidden="true" />
+                    <span className="font-semibold truncate">{name}</span>
+                    <span className="text-[var(--tile-ink-muted)] ms-auto">{formatDuration(mins, language)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <Meta className="text-[var(--tile-ink-muted)]">{t('time.noLogs', 'No time logged today')}</Meta>
+          )}
+        </Tile>
+        <Tile tone="indigo" title={t('growth.productive', 'Work & study')}>
+          <Big>{formatDuration(productiveMins, language)}</Big>
+          <Meta className="mt-auto">{t('growth.productiveHint', 'Productive hours today')}</Meta>
+        </Tile>
+        <Tile tone="teal" title={t('growth.healthDeen', 'Health & Deen')}>
+          <Big>{formatDuration(healthMins, language)}</Big>
+          <Meta className="mt-auto">{t('growth.healthDeenHint', 'Fitness and Islamic time')}</Meta>
+        </Tile>
+        <Tile tone="coral" title={t('growth.gaps', 'Untracked gaps')}>
+          <Big>{formatDuration(timeBlockAnalysis.totalGapMinutes || 0, language)}</Big>
+          <Meta className="mt-auto">{t('growth.gapsHint', '{n} gaps between blocks').replace('{n}', num(timeBlockAnalysis.totalGaps || 0))}</Meta>
+        </Tile>
+        <Tile title={t('growth.topCategory', 'Top category')}>
+          <Big className="text-[1.75rem]">{usedCategories[0]?.[0] || '—'}</Big>
+          <Meta className="mt-auto text-muted">{t('growth.topCategoryHint', 'Where most time went')}</Meta>
+        </Tile>
       </div>
 
-      {/* Category Breakdown Chips */}
-      <Card title={t('time.categoryBreakdown', 'Category Distribution')} subtitle={t('time.timeAllocationCategory', 'Time allocation breakdown across categories')}>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-2 sm:gap-2.5 mt-1">
-          {CATEGORIES.map((cat) => {
-            const mins = summary.byCategory?.[cat] || 0;
-            const hours = Math.floor(mins / 60);
-            const remainderMins = mins % 60;
-            return (
-              <div
-                key={cat}
-                className="p-2 sm:p-2.5 rounded-xl bg-subtle border border-theme flex flex-col justify-between"
-              >
-                <Badge variant={CATEGORY_COLORS[cat] || 'neutral'} size="xs">
-                  {cat}
-                </Badge>
-                <div className="mt-1 text-xs sm:text-sm font-black text-primary tracking-tight">
-                  {hours > 0 ? `${hours}h ${remainderMins}m` : `${mins}m`}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </Card>
-
-      {/* Time Logs Timeline & Rope Connection */}
+      {/* Time entries */}
       <div className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1 border-b border-theme/60">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
-                {t('time.todaysLogs', "Today's Time Blocks")}
+                {t('time.todaysLogs', 'Today\'s time')}
               </h2>
-              <span className="text-xs font-bold text-secondary px-2 py-0.5 rounded-full bg-subtle border border-theme">
-                {logs.length} blocks
+              <span className="text-xs font-bold text-secondary px-2 py-0.5 rounded-full bg-subtle">
+                {logs.length} {logs.length === 1 ? 'block' : 'blocks'}
               </span>
             </div>
             {logs.length > 1 && (
-              <div className="flex items-center gap-2 text-[11px] font-semibold text-secondary mt-1 flex-wrap">
+              <div className="flex items-center gap-2 text-[13px] font-semibold text-secondary mt-1 flex-wrap">
                 <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                  <Link className="w-3 h-3" /> {timeBlockAnalysis.conjugatedCount} Conjugated
+                  <Link className="w-3 h-3" /> {timeBlockAnalysis.conjugatedCount} back to back
                 </span>
                 <span>•</span>
                 <span className={`flex items-center gap-1 ${timeBlockAnalysis.totalGaps > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-secondary'}`}>
                   {timeBlockAnalysis.totalGaps > 0 ? <Unlink className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                  {timeBlockAnalysis.totalGaps} Untracked {timeBlockAnalysis.totalGaps === 1 ? 'Gap' : 'Gaps'}
-                  {timeBlockAnalysis.totalGapMinutes > 0 && ` (${Math.floor(timeBlockAnalysis.totalGapMinutes / 60)}h ${timeBlockAnalysis.totalGapMinutes % 60}m)`}
+                  {timeBlockAnalysis.totalGaps} untracked {timeBlockAnalysis.totalGaps === 1 ? 'gap' : 'gaps'}
+                  {timeBlockAnalysis.totalGapMinutes > 0 &&` (${Math.floor(timeBlockAnalysis.totalGapMinutes / 60)}h ${timeBlockAnalysis.totalGapMinutes % 60}m)`}
                 </span>
               </div>
             )}
           </div>
 
           {logs.length > 0 && (
-            <div className="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-theme shrink-0 self-start sm:self-auto">
+            <div className="flex items-center gap-1 bg-subtle p-1 rounded-2xl shrink-0 self-start sm:self-auto">
               <button
                 type="button"
                 onClick={() => setViewMode('timeline')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${viewMode === 'timeline'
-                    ? 'bg-surface text-primary border border-theme shadow-xs'
+                className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${viewMode === 'timeline'
+                    ? 'bg-surface text-primary border border-theme '
                     : 'text-secondary hover:text-primary'
                   }`}
               >
-                <LayoutList className="w-3.5 h-3.5" /> Timeline Flow
+                <LayoutList className="w-3.5 h-3.5" /> Timeline
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${viewMode === 'grid'
-                    ? 'bg-surface text-primary border border-theme shadow-xs'
+                className={`px-2.5 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${viewMode === 'grid'
+                    ? 'bg-surface text-primary border border-theme '
                     : 'text-secondary hover:text-primary'
                   }`}
               >
-                <LayoutGrid className="w-3.5 h-3.5" /> Grid View
+                <LayoutGrid className="w-3.5 h-3.5" /> Grid
               </button>
             </div>
           )}
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading time blocks..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : logs.length === 0 ? (
           <EmptyState
             icon={Clock}
-            title={t('time.noTimeLogsToday', 'No time blocks recorded today')}
-            description={t('time.noTimeLogsDesc', 'Start scheduling or logging your activities to visualize your daily time distribution.')}
-            actionText={t('time.startTimer', 'Log Time Block')}
+            title={t('time.noTimeLogsToday', 'No time logged today')}
+            description={t('time.noTimeLogsDesc', 'Add what you did and when, and it will show here.')}
+            actionText={t('time.startTimer', 'Log time')}
             onAction={openCreateModal}
           />
         ) : viewMode === 'timeline' ? (
-          /* Continuous Timeline Flow with Rope Connections */
+          /* Timeline */
           <div className="max-w-2xl mx-auto space-y-0 py-1">
             {timeBlockAnalysis.items.map((item, index) => {
               const { log, isConjugated, hasGap, isOverlap, gapMinutes, gapStartTime, gapEndTime } = item;
@@ -468,21 +478,31 @@ export const TimeTracker = ({ selectedDate }) => {
                   {/* Time Block Card */}
                   <Card
                     hover
+                    bottomMeta={
+                      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
+                        <Clock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
+                        {log.startTime} – {log.endTime}
+                      </span>
+                    }
                     bottomAction={
                       <div className="flex items-center gap-1.5">
                         <button
+                          type="button"
                           onClick={() => openEditModal(log)}
-                          className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
-                          title={t('time.editLog', 'Edit Time Block')}
+                          className="icon-btn"
+                          title={t('time.editLog', 'Edit entry')}
+                          aria-label={t('time.editLog', 'Edit entry')}
                         >
-                          <Edit2 className="w-3.5 h-3.5" />
+                          <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
+                          type="button"
                           onClick={() => handleDelete(log._id)}
-                          className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
-                          title={t('time.deleteLog', 'Delete Time Block')}
+                          className="icon-btn icon-btn-danger"
+                          title={t('time.deleteLog', 'Delete entry')}
+                          aria-label={t('time.deleteLog', 'Delete entry')}
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
                     }
@@ -501,75 +521,49 @@ export const TimeTracker = ({ selectedDate }) => {
                         {log.title || log.activity}
                       </h4>
 
-                      <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
-                        <Clock className="w-3.5 h-3.5 text-muted shrink-0" />
-                        <span>{log.startTime} — {log.endTime}</span>
-                      </div>
 
                       {log.notes && (
-                        <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                        <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                           {log.notes}
                         </p>
                       )}
 
                       {log.isOverlap && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps with another block')}
+                        <div className="flex items-center gap-1.5 text-[13px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-xl">
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps another entry')}
                         </div>
                       )}
                     </div>
                   </Card>
 
-                  {/* Inter-Task Connector: Rope (Conjugated) OR Broken Rope (Untracked Gap) */}
+                  {/* Between two entries */}
                   {!isLast && (
                     <>
                       {isConjugated && (
-                        /* Conjugated Tasks -> Continuous Rope Bridge */
-                        <div className="flex flex-col items-center justify-center my-0.5 py-1">
-                          {/* Upper Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-[#007EA7] to-emerald-500 rounded-full shadow-xs relative flex items-center justify-center">
-                            <div className="w-0.5 h-full bg-white/40 rounded-full" />
-                          </div>
-                          {/* Connected Link Knot Pill */}
-                          <div className="my-0.5 px-2.5 py-0.5 rounded-full bg-surface border border-emerald-500/40 text-[10px] font-black text-emerald-600 dark:text-emerald-400 flex items-center gap-1 shadow-xs">
-                            <Link className="w-2.5 h-2.5 stroke-[2.5]" />
-                            <span>Conjugated · No Gap</span>
-                          </div>
-                          {/* Lower Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-emerald-500 to-[#007EA7] rounded-full shadow-xs relative flex items-center justify-center">
-                            <div className="w-0.5 h-full bg-white/40 rounded-full" />
-                          </div>
-                        </div>
+                        /* Back-to-back entries */
+                        <p className="my-1 text-center text-xs font-medium text-secondary">No gap</p>
                       )}
 
                       {hasGap && (
-                        /* Untracked Time Gap -> Broken Severed Rope Alert */
+                        /* Untracked time between entries */
                         <div className="my-2 relative">
-                          {/* Top Severed Rope Strand */}
-                          <div className="flex flex-col items-center">
-                            <div className="w-1.5 h-4 bg-gradient-to-b from-slate-400 to-rose-500 rounded-t-full relative flex items-center justify-center">
-                              <div className="w-0.5 h-full bg-white/30 rounded-full" />
-                            </div>
-                            <div className="w-3 h-0.5 bg-rose-500 my-0.5 rounded-full" />
-                          </div>
-
-                          {/* Broken Gap Warning Card */}
-                          <div className="p-3 sm:p-3.5 rounded-2xl bg-rose-500/10 dark:bg-rose-500/15 border-2 border-dashed border-rose-500/40 my-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+                          {/* Untracked time */}
+                          <div className="p-3 sm:p-3.5 rounded-[22px] bg-rose-500/10 dark:bg-rose-500/15  my-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
+                              <div className="w-8 h-8 rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
                                 <Unlink className="w-4 h-4 stroke-[2.5]" />
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="text-xs font-black text-rose-600 dark:text-rose-400 uppercase tracking-wide">
-                                    Broken Rope · Untracked Gap
+                                  <span className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
+                                    Untracked time
                                   </span>
-                                  <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 font-extrabold">
+                                  <span className="text-xs px-1.5 py-0.5 rounded-lg bg-rose-500/20 text-rose-700 dark:text-rose-300 font-extrabold">
                                     {Math.floor(gapMinutes / 60) > 0 ? `${Math.floor(gapMinutes / 60)}h ${gapMinutes % 60}m` : `${gapMinutes}m`} gap
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-secondary font-medium mt-0.5">
-                                  Untracked time from <strong className="text-primary">{gapStartTime}</strong> to <strong className="text-primary">{gapEndTime}</strong>
+                                <p className="text-[13px] text-secondary font-medium mt-0.5">
+                                  From <strong className="text-primary">{gapStartTime}</strong> to <strong className="text-primary">{gapEndTime}</strong>
                                 </p>
                               </div>
                             </div>
@@ -577,19 +571,11 @@ export const TimeTracker = ({ selectedDate }) => {
                             <button
                               type="button"
                               onClick={() => openCreateModalWithRange(gapStartTime, gapEndTime)}
-                              className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 w-full sm:w-auto justify-center"
+                              className="px-3 py-1.5 rounded-2xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 w-full sm:w-auto justify-center"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Track {Math.floor(gapMinutes / 60) > 0 ? `${Math.floor(gapMinutes / 60)}h ${gapMinutes % 60}m` : `${gapMinutes}m`} Gap</span>
                             </button>
-                          </div>
-
-                          {/* Bottom Severed Rope Strand */}
-                          <div className="flex flex-col items-center">
-                            <div className="w-3 h-0.5 bg-rose-500 my-0.5 rounded-full" />
-                            <div className="w-1.5 h-4 bg-gradient-to-b from-rose-500 to-slate-400 rounded-b-full relative flex items-center justify-center">
-                              <div className="w-0.5 h-full bg-white/30 rounded-full" />
-                            </div>
                           </div>
                         </div>
                       )}
@@ -597,7 +583,7 @@ export const TimeTracker = ({ selectedDate }) => {
                       {isOverlap && (
                         /* Overlap Indicator */
                         <div className="my-2 flex flex-col items-center">
-                          <div className="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 shadow-xs">
+                          <div className="px-2.5 py-1 rounded-2xl bg-amber-500/15 text-[13px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                             <span>Overlaps by {Math.abs(gapMinutes)}m ({gapStartTime} &gt; {gapEndTime})</span>
                           </div>
@@ -616,21 +602,31 @@ export const TimeTracker = ({ selectedDate }) => {
               <Card
                 key={log._id}
                 hover
+                bottomMeta={
+                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
+                    <Clock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
+                    {log.startTime} – {log.endTime}
+                  </span>
+                }
                 bottomAction={
                   <div className="flex items-center gap-1.5">
                     <button
+                      type="button"
                       onClick={() => openEditModal(log)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-accent hover:border-accent/40 hover:bg-accent/10 shadow-xs transition-all cursor-pointer"
-                      title={t('time.editLog', 'Edit Time Block')}
+                      className="icon-btn"
+                      title={t('time.editLog', 'Edit entry')}
+                      aria-label={t('time.editLog', 'Edit entry')}
                     >
-                      <Edit2 className="w-3.5 h-3.5" />
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => handleDelete(log._id)}
-                      className="p-1.5 rounded-lg bg-surface border border-theme text-secondary hover:text-rose-600 hover:border-rose-500/40 hover:bg-rose-500/10 shadow-xs transition-all cursor-pointer"
-                      title={t('time.deleteLog', 'Delete Time Block')}
+                      className="icon-btn icon-btn-danger"
+                      title={t('time.deleteLog', 'Delete entry')}
+                      aria-label={t('time.deleteLog', 'Delete entry')}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 }
@@ -649,20 +645,16 @@ export const TimeTracker = ({ selectedDate }) => {
                     {log.title || log.activity}
                   </h4>
 
-                  <div className="flex items-center gap-2 text-xs font-semibold text-secondary">
-                    <Clock className="w-3.5 h-3.5 text-muted shrink-0" />
-                    <span>{log.startTime} — {log.endTime}</span>
-                  </div>
 
                   {log.notes && (
-                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-xl border border-theme">
+                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
                       {log.notes}
                     </p>
                   )}
 
                   {log.isOverlap && (
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-lg">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps with another block')}
+                    <div className="flex items-center gap-1.5 text-[13px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-xl">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps another entry')}
                     </div>
                   )}
                 </div>
@@ -679,9 +671,9 @@ export const TimeTracker = ({ selectedDate }) => {
         title={
           editingLog
             ? `${t('common.edit', 'Edit')} ${t('time.title', 'Time Block')}`
-            : t('time.addTimeTracker', 'Add Time & Focus Tracker')
+            : t('time.addTimeTracker', 'Log time')
         }
-        subtitle={`${t('time.scheduleTaskFor', 'Schedule task for')} ${formatDisplayDate(formDate)}`}
+        subtitle={`${t('time.scheduleTaskFor', 'For')} ${formatDisplayDate(formDate)}`}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -690,35 +682,35 @@ export const TimeTracker = ({ selectedDate }) => {
             {/* Left Column (6 Cols): Task Name, Category & Date */}
             <div className="md:col-span-6 flex flex-col justify-between space-y-3">
               {/* Task Details Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-accent" /> {t('time.taskDetails', 'Task & Category')}
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-accent" /> {t('time.taskDetails', 'What you did')}
                   </span>
-                  <span className="text-[10px] text-accent font-bold px-1.5 py-0.5 rounded-md bg-accent/10">
+                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
                   </span>
                 </div>
 
                 {/* Task Name */}
                 <div className="relative">
-                  <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1">
-                    {t('time.taskName', 'Task / Project Name')} *
+                  <label className="block text-xs font-bold text-secondary mb-1">
+                    {t('time.taskName', 'Task')} *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={t('time.taskPlaceholder', 'e.g. Frontend Architecture, Quran Recitation, Gym Workout...')}
+                    placeholder={t('time.taskPlaceholder', 'e.g. Quran, gym, homework')}
                     value={title}
                     onChange={(e) => {
                       setTitle(e.target.value);
                       setShowSuggestions(true);
                     }}
                     onFocus={() => setShowSuggestions(true)}
-                    className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
+                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
                   />
                   {showSuggestions && filteredSuggestions.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full mt-1 bg-surface border border-theme rounded-xl card-shadow z-30 max-h-40 overflow-y-auto">
+                    <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-2xl card-shadow z-30 max-h-40 overflow-y-auto">
                       {filteredSuggestions.map((sugg, idx) => (
                         <div
                           key={idx}
@@ -728,7 +720,7 @@ export const TimeTracker = ({ selectedDate }) => {
                           }}
                           className="p-2 hover:bg-subtle cursor-pointer text-xs font-semibold text-primary flex items-center gap-2 transition-colors"
                         >
-                          <Sparkles className="w-3 h-3 text-accent" />
+                          <Clock className="w-3 h-3 text-muted" />
                           <span>{sugg}</span>
                         </div>
                       ))}
@@ -738,7 +730,7 @@ export const TimeTracker = ({ selectedDate }) => {
 
                 {/* Category Quick Pills */}
                 <div>
-                  <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold text-secondary mb-1.5">
                     {t('common.category', 'Category')}
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -749,8 +741,8 @@ export const TimeTracker = ({ selectedDate }) => {
                           key={c}
                           type="button"
                           onClick={() => setCategory(c)}
-                          className={`px-2.5 py-1 text-[11px] font-bold rounded-lg border transition-all cursor-pointer ${isSelected
-                            ? 'bg-accent text-accent-contrast border-accent shadow-xs'
+                          className={`px-2.5 py-1 text-[13px] font-bold rounded-xl border transition-all cursor-pointer ${isSelected
+                            ? 'bg-accent text-[var(--color-on-accent)] border-accent '
                             : 'bg-surface/80 border-theme text-secondary hover:text-primary hover:bg-subtle'
                             }`}
                         >
@@ -773,26 +765,26 @@ export const TimeTracker = ({ selectedDate }) => {
               </div>
             </div>
 
-            {/* Right Column (6 Cols): Timing, Duration HUD & Notes */}
+            {/* Right column: times, duration and notes */}
             <div className="md:col-span-6 flex flex-col justify-between space-y-3">
               {/* Timing & Duration Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-2.5">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[11px] font-extrabold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('time.timeAndDuration', 'Timing & Duration')}
+                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('time.timeAndDuration', 'Time')}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10px] font-bold text-secondary uppercase tracking-wider">
-                        {t('time.startTime', 'Start Time')}
+                      <label className="text-xs font-bold text-secondary">
+                        {t('time.startTime', 'Start')}
                       </label>
                       <button
                         type="button"
                         onClick={handleSetStartTimeToNow}
-                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
                       >
                         <Play className="w-2.5 h-2.5" /> Now
                       </button>
@@ -801,20 +793,20 @@ export const TimeTracker = ({ selectedDate }) => {
                       type="time"
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                       required
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
-                      <label className="text-[10px] font-bold text-secondary uppercase tracking-wider">
-                        {t('time.endTime', 'End Time')}
+                      <label className="text-xs font-bold text-secondary">
+                        {t('time.endTime', 'End')}
                       </label>
                       <button
                         type="button"
                         onClick={handleSetEndTimeToNow}
-                        className="inline-flex items-center gap-0.5 text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
                       >
                         <Zap className="w-2.5 h-2.5" /> Set to Now
                       </button>
@@ -823,18 +815,18 @@ export const TimeTracker = ({ selectedDate }) => {
                       type="time"
                       value={endTime}
                       onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full bg-surface border border-theme rounded-xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
+                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
                       required
                     />
                   </div>
                 </div>
 
                 {/* Duration Live Calculation Card */}
-                <div className="p-2.5 rounded-xl bg-surface border border-theme shadow-xs flex items-center justify-between">
+                <div className="p-2.5 rounded-2xl bg-subtle flex items-center justify-between">
                   <div className="flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-accent shrink-0" />
-                    <span className="text-[10px] font-bold text-secondary uppercase tracking-wider">
-                      {t('time.computedDuration', 'Calculated Duration')}
+                    <Timer className="w-3.5 h-3.5 text-accent shrink-0" />
+                    <span className="text-xs font-bold text-secondary">
+                      {t('time.computedDuration', 'Total')}
                     </span>
                   </div>
                   <span className="text-xs font-extrabold text-accent">
@@ -844,16 +836,16 @@ export const TimeTracker = ({ selectedDate }) => {
               </div>
 
               {/* Notes Card */}
-              <div className="p-3 bg-subtle/30 rounded-2xl border border-theme space-y-1.5 flex-1 flex flex-col justify-between">
-                <label className="block text-[10px] font-bold text-secondary uppercase tracking-wider">
+              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-1.5 flex-1 flex flex-col justify-between">
+                <label className="block text-xs font-bold text-secondary">
                   {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
                 </label>
                 <textarea
                   rows={2}
-                  placeholder={t('time.notesPlaceholder', 'e.g. Covered Chapter 3, deep focus session with zero distractions')}
+                  placeholder={t('time.notesPlaceholder', 'e.g. Finished chapter 3')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-surface border border-theme rounded-xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
+                  className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
                 />
               </div>
             </div>

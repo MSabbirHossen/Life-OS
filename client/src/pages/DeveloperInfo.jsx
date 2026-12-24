@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { PageHeader } from '../components/PageHeader';
+import { BentoHeader } from '../components/Bento';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { useLanguage } from '../context/LanguageContext';
 import {
-  Sparkles,
   ExternalLink,
   Code2,
   Heart,
@@ -27,10 +26,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'WhatsApp',
     handle: '+8801773511874',
-    subHandle: 'Direct Chat',
-    category: 'Direct Chat',
-    role: 'Instant Messaging & Voice',
-    description: 'Direct WhatsApp connection for quick project inquiries, instant messaging, and consultations.',
+    category: 'Chat',
+    role: 'Chat',
+    description: 'Fastest way to reach me.',
     link: 'https://wa.me/+8801773511874',
     color: '#25D366',
     bgBadge: 'bg-[#25D366]/10 text-[#25D366] border-[#25D366]/25',
@@ -44,10 +42,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'Telegram',
     handle: 'sabb1rhossen',
-    subHandle: 'Direct Chat',
-    category: 'Direct Chat',
-    role: 'Instant Messaging & Community',
-    description: 'Connect directly on Telegram for real-time discussions, dev updates, and community chats.',
+    category: 'Chat',
+    role: 'Chat',
+    description: 'Message me on Telegram.',
     link: 'https://t.me/sabb1rhossen',
     color: '#229ED9',
     bgBadge: 'bg-[#229ED9]/10 text-[#229ED9] border-[#229ED9]/25',
@@ -62,10 +59,9 @@ export const SOCIAL_LINKS = [
     name: 'Email',
     handle: 'mshossen724@gmail.com',
     email: 'mshossen724@gmail.com',
-    subHandle: 'Official Mail',
-    category: 'Direct Chat',
-    role: 'Official & Business Mail',
-    description: 'Direct email channel for business proposals, technical consulting, and formal collaboration.',
+    category: 'Chat',
+    role: 'Email',
+    description: 'For work enquiries.',
     link: 'mailto:mshossen724@gmail.com',
     isEmail: true,
     color: '#EA4335',
@@ -82,10 +78,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'Portfolio',
     handle: 'msabbirhossen.github.io',
-    subHandle: 'Personal Showcase',
-    category: 'Platforms',
-    role: 'Live Projects & Bio',
-    description: 'Explore live web apps, system design architectures, and personal engineering journey.',
+    category: 'Profiles',
+    role: 'Website',
+    description: 'Projects I have built.',
     link: 'https://msabbirhossen.github.io/',
     color: '#8B5CF6',
     bgBadge: 'bg-purple-500/10 text-purple-500 border-purple-500/25',
@@ -95,10 +90,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'LinkedIn',
     handle: '@sabb1rhossen',
-    subHandle: 'Professional Network',
-    category: 'Platforms',
-    role: 'Professional Network & Career',
-    description: 'Connect for collaborations, technical discussions, and professional networking.',
+    category: 'Profiles',
+    role: 'Work profile',
+    description: 'My work history.',
     link: 'https://www.linkedin.com/in/sabb1rhossen/',
     secondaryLink: 'https://www.linkedin.com/in/sabb1rhossen/',
     color: '#0A66C2',
@@ -113,10 +107,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'YouTube',
     handle: '@sabb1rhossen',
-    subHandle: 'Growth Documentations',
-    category: 'Platforms',
-    role: 'Tech Content & Code Teardowns',
-    description: 'Programming walkthroughs, modern stack architectures, and real-world dev projects.',
+    category: 'Profiles',
+    role: 'Videos',
+    description: 'Programming videos.',
     link: 'https://www.youtube.com/@sabb1rhossen',
     color: '#FF0000',
     bgBadge: 'bg-[#FF0000]/10 text-[#FF0000] border-[#FF0000]/25',
@@ -130,10 +123,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'GitHub',
     handle: '@MSabbirHossen',
-    subHandle: 'Source Repositories',
-    category: 'Platforms',
-    role: 'Open Source & Codebases',
-    description: 'Explore active repositories, stars, and full-stack personal systems codebases.',
+    category: 'Profiles',
+    role: 'Code',
+    description: 'My public code, including Life OS.',
     link: 'https://github.com/MSabbirHossen',
     color: '#6366F1',
     bgBadge: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/25',
@@ -151,10 +143,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'Facebook',
     handle: '@sabb1rhossen',
-    subHandle: 'Community & Discussion',
-    category: 'Platforms',
-    role: 'Community Updates & Insights',
-    description: 'Community interactions, quick programming notes, and project launch updates.',
+    category: 'Profiles',
+    role: 'Updates',
+    description: 'Short posts and project news.',
     link: 'https://www.facebook.com/sabb1rhossen/',
     color: '#1877F2',
     bgBadge: 'bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/25',
@@ -168,10 +159,9 @@ export const SOCIAL_LINKS = [
   {
     name: 'Instagram',
     handle: '@parttimecoder',
-    subHandle: 'Visual Stories & Work',
-    category: 'Platforms',
-    role: 'Creative Highlights & BTS',
-    description: 'Behind the scenes, developer workspace snapshots, and daily tech reflections.',
+    category: 'Profiles',
+    role: 'Photos',
+    description: 'Photos from my work and day.',
     link: 'https://www.instagram.com/parttimecoder/',
     color: '#E4405F',
     bgBadge: 'bg-[#E4405F]/10 text-[#E4405F] border-[#E4405F]/25',
@@ -186,30 +176,30 @@ export const SOCIAL_LINKS = [
   // Organizations & Ventures
   {
     name: 'Exploratory Training Academy',
-    subHandle: 'Educational Institute',
-    category: 'Ventures',
-    role: 'Tech Training & Mentorship',
-    description: 'Empowering students and aspiring software engineers with hands-on training, real projects, and modern technical skills.',
+    subHandle: 'Teaching',
+    category: 'Work',
+    role: 'Teaching',
+    description: 'Programming classes for students.',
     link: null,
     isUpcoming: true,
-    statusText: 'soon to be added.',
+    statusText: 'Coming soon',
     color: '#0284C7',
     bgBadge: 'bg-sky-500/10 text-sky-500 border-sky-500/25',
-    actionLabel: 'soon to be added.',
+    actionLabel: 'Coming soon',
     icon: <GraduationCap className="w-5 h-5" />,
   },
   {
     name: 'Part-time Coder',
-    subHandle: 'Tech Company',
-    category: 'Ventures',
-    role: 'Software Studio & Products',
-    description: 'Engineering scalable software systems, personal productivity suites, and bespoke digital solutions.',
+    subHandle: 'Freelance',
+    category: 'Work',
+    role: 'Freelance',
+    description: 'Websites and apps built to order.',
     link: null,
     isUpcoming: true,
-    statusText: 'soon to be added.',
+    statusText: 'Coming soon',
     color: '#4F46E5',
     bgBadge: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/25',
-    actionLabel: 'soon to be added.',
+    actionLabel: 'Coming soon',
     icon: <Building2 className="w-5 h-5" />,
   },
 ];
@@ -259,15 +249,15 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
   if (isCompact) {
     return (
-      <div className="p-4 rounded-2xl bg-surface border border-theme card-shadow space-y-4">
+      <div className="p-4 rounded-[22px] bg-surface card-shadow space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shadow-indigo-500/25">
+            <div className="w-10 h-10 rounded-[22px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm">
               MS
             </div>
             <div>
               <h4 className="text-sm font-extrabold text-primary">MS Hossen</h4>
-              <p className="text-xs text-secondary font-medium">Part-Time Coder • Life OS Creator</p>
+              <p className="text-xs text-secondary font-medium">Made Life OS</p>
             </div>
           </div>
           <Badge variant="purple" size="xs" dot>
@@ -282,7 +272,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               href={s.link || '#'}
               target={s.link ? '_blank' : undefined}
               rel="noopener noreferrer"
-              className={`p-2 rounded-xl bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-all flex items-center gap-1.5 text-xs font-semibold ${!s.link ? 'opacity-60 cursor-default' : 'cursor-pointer'
+              className={`p-2 rounded-2xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-all flex items-center gap-1.5 text-xs font-semibold ${!s.link ? 'opacity-60 cursor-default' : 'cursor-pointer'
                 }`}
               title={s.name}
             >
@@ -297,11 +287,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in max-w-6xl mx-auto">
-      <PageHeader
-        category={t('developer.category', 'Creator & Community')}
+      <BentoHeader
         title={t('developer.title', 'Developer & Creator Portfolio')}
-        description={t('developer.subtitle', 'Architecture, engineering details, and portfolio connection.')}
-        action={
+        subtitle={t('developer.subtitle', 'Architecture, engineering details, and portfolio connection.')}
+        actions={
           <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
             <Button
               variant="secondary"
@@ -325,7 +314,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="gradient" size="md" icon={ExternalLink}>
+              <Button variant="primary" size="md" icon={ExternalLink}>
                 LinkedIn
               </Button>
             </a>
@@ -334,45 +323,45 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       />
 
       {/* Hero Developer Showcase Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#003459]/10 via-[#007EA7]/10 to-surface border border-[#007EA7]/25 p-6 sm:p-8 card-shadow">
+      <div className="relative overflow-hidden rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-6 sm:p-8">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="relative shrink-0">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-tr from-[#003459] via-[#007EA7] to-[#00A8E8] p-0.5 shadow-lg shadow-[#007EA7]/25 flex items-center justify-center">
-                <div className="w-full h-full bg-surface rounded-[22px] flex items-center justify-center text-primary font-black text-2xl sm:text-3xl tracking-tight">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[28px] bg-white/10 flex items-center justify-center">
+                <div className="w-full h-full rounded-[28px] flex items-center justify-center font-heading text-[#C9C2FB] font-extrabold text-2xl sm:text-3xl tracking-tight">
                   MS
                 </div>
               </div>
               <span
-                className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-surface flex items-center justify-center animate-pulse"
-                title="Active Developer"
+                className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-[#4CC4AE] border-2 border-[var(--tile-ink-bg)]"
+                aria-hidden="true"
               />
             </div>
 
             <div className="space-y-2">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-2xl sm:text-3xl font-black text-primary tracking-tight">
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">
                   MS Hossen
                 </h2>
-                <Badge variant="purple" size="sm" dot>
-                  Part-Time Coder
-                </Badge>
-                <Badge variant="success" size="sm">
-                  Available for Hire & Collabs
-                </Badge>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(143,132,245,0.22)] text-[#C9C2FB]">
+                  Part-time coder
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(76,196,174,0.2)] text-[#8FE0D0]">
+                  Open to freelance work
+                </span>
               </div>
-              <p className="text-sm font-semibold text-accent">
-                Full-Stack Software Engineer • Creator & Maintainer of Life OS
+              <p className="text-sm font-semibold text-[#C9C2FB]">
+                Full-stack developer · Maker of Life OS
               </p>
-              <p className="text-xs text-secondary leading-relaxed max-w-2xl font-medium">
-                Designing cohesive, human-centered operating systems that bring structure to personal growth, daily discipline, spirituality, health, and finance. Crafted with Next.js, React, Node.js, and modern aesthetic design.
+              <p className="text-sm text-[var(--tile-ink-muted)] leading-relaxed max-w-2xl">
+                I build Life OS to keep salah, habits, health, study and money in one app. It's written in React and Node.js.
               </p>
 
               {/* Direct Quick Contact Badges */}
               <div className="flex items-center gap-2 pt-1 flex-wrap text-xs font-semibold">
                 <a
                   href="mailto:mshossen724@gmail.com"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-accent transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#EA4335]" />
                   <span>mshossen724@gmail.com</span>
@@ -381,7 +370,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://wa.me/+8801773511874"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-[#25D366] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
                   <span>WhatsApp: +8801773511874</span>
@@ -390,7 +379,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://t.me/sabb1rhossen"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-[#229ED9] transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
                   <Send className="w-3.5 h-3.5 text-[#229ED9]" />
                   <span>Telegram: @sabb1rhossen</span>
@@ -399,9 +388,9 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   href="https://msabbirhossen.github.io/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-subtle hover:bg-surface border border-theme text-primary hover:text-purple-400 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full bg-white/10 hover:bg-white/15 transition-colors"
                 >
-                  <Globe className="w-3.5 h-3.5 text-purple-400" />
+                  <Globe className="w-3.5 h-3.5 text-[#C9C2FB]" />
                   <span>msabbirhossen.github.io</span>
                 </a>
               </div>
@@ -415,7 +404,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none"
             >
-              <Button variant="secondary" size="sm" icon={Globe} className="w-full">
+              <Button variant="primary" size="sm" icon={Globe} className="w-full">
                 Visit Portfolio
               </Button>
             </a>
@@ -425,22 +414,22 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               rel="noopener noreferrer"
               className="flex-1 sm:flex-none"
             >
-              <Button variant="ghost" size="sm" icon={Star} className="w-full">
+              <Button variant="ghost" size="sm" icon={Star} className="w-full !bg-white/10 !text-[var(--tile-ink-fg)] hover:!bg-white/15">
                 Star on GitHub
               </Button>
             </a>
           </div>
         </div>
 
-        {/* Tech Stack & Core Domains Pill Strip */}
-        <div className="mt-6 pt-6 border-t border-theme/60 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[11px] font-bold text-secondary uppercase tracking-wider mr-1">
-            Core Toolkit:
+        {/* Tools */}
+        <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[13px] font-bold text-[var(--tile-ink-muted)] me-1">
+            I work with:
           </span>
-          {['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS', 'System Architecture'].map((tech) => (
+          {['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS'].map((tech) => (
             <span
               key={tech}
-              className="px-2.5 py-1 rounded-xl bg-surface/80 border border-theme text-secondary font-semibold text-[11px]"
+              className="px-3 py-1 rounded-full bg-white/10 font-semibold text-[13px]"
             >
               {tech}
             </span>
@@ -452,22 +441,22 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold text-primary tracking-tight">
-              Connect Across Channels & Ventures
+            <h3 className="font-heading text-xl font-bold text-primary tracking-tight">
+              Where to find me
             </h3>
             <p className="text-xs text-secondary font-medium">
-              Direct contacts, official developer profiles, video tutorials, and initiatives
+              Messages, profiles and projects
             </p>
           </div>
 
           {/* Category Filter Tabs */}
-          <div className="flex bg-subtle p-1 rounded-xl border border-theme self-start sm:self-auto">
-            {['All', 'Direct Chat', 'Platforms', 'Ventures'].map((cat) => (
+          <div className="flex bg-subtle p-1 rounded-2xl self-start sm:self-auto">
+            {['All', 'Chat', 'Profiles', 'Work'].map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setFilterCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${filterCategory === cat
+                className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer ${filterCategory === cat
                   ? 'bg-surface text-primary card-shadow'
                   : 'text-secondary hover:text-primary'
                   }`}
@@ -490,7 +479,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0 shadow-sm transition-transform group-hover:scale-105"
+                      className="w-11 h-11 rounded-[22px] flex items-center justify-center text-white shrink-0 shadow-sm transition-transform "
                       style={{ backgroundColor: item.color }}
                     >
                       {item.icon}
@@ -515,7 +504,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                       <button
                         type="button"
                         onClick={() => handleCopyEmail(item.email)}
-                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-2xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer"
                         title="Copy Email Address"
                       >
                         {copiedEmail ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
@@ -525,7 +514,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                         href={item.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-1.5 rounded-xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors"
+                        className="p-1.5 rounded-2xl text-secondary hover:text-accent hover:bg-accent/10 transition-colors"
                         title={`Open ${item.name}`}
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -544,13 +533,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold text-secondary">
-                  {item.subHandle || item.category}
-                </span>
+              <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-end gap-2">
                 {item.isUpcoming ? (
                   <span className="text-xs font-bold text-secondary italic">
-                    {item.statusText || 'soon to be added.'}
+                    {item.statusText || 'Coming soon'}
                   </span>
                 ) : item.isEmail ? (
                   <button
@@ -578,27 +564,27 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
       {/* Collaboration & Feedback Form */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* About Life OS Vision Card */}
+        {/* About Life OS */}
         <Card
           hover
-          title="About The Life OS Vision"
-          subtitle="Built by MS Hossen for intentional living"
+          title="Why Life OS"
+          subtitle="Made by MS Hossen"
           icon={Code2}
           className="lg:col-span-1"
         >
           <div className="space-y-3.5 text-xs text-secondary leading-relaxed font-medium mt-1">
             <p>
-              Life OS was born from a personal conviction: productivity apps are often fragmented, noisy, and disconnected from our values.
+              I wanted one app for the things I track every day instead of five separate ones.
             </p>
             <p>
-              By fusing <strong className="text-primary font-bold">Spiritual Accountability (Salah & Qada)</strong>, <strong className="text-primary font-bold">Physical Health (Calories & Gym)</strong>, <strong className="text-primary font-bold">Deep Work & Study</strong>, and <strong className="text-primary font-bold">Financial Clarity</strong> into a single cohesive dashboard, Life OS empowers you to design a balanced, focused life.
+              So Life OS keeps <strong className="text-primary font-bold">salah and Qada</strong>, <strong className="text-primary font-bold">food and workouts</strong>, <strong className="text-primary font-bold">study and focus time</strong> and <strong className="text-primary font-bold">money</strong> side by side.
             </p>
-            <div className="p-3 bg-subtle rounded-2xl border border-theme space-y-1">
-              <span className="text-[11px] font-bold text-primary block">
-                Open to Feedback & Collaboration
+            <div className="p-3 bg-subtle rounded-[22px] space-y-1">
+              <span className="text-[13px] font-bold text-primary block">
+                Feedback welcome
               </span>
-              <span className="text-[10px] text-secondary block">
-                Got feature suggestions, questions, or ideas for improvement? Reach out on WhatsApp, Telegram, or drop a message below.
+              <span className="text-xs text-secondary block">
+                Ideas, bugs or questions: message me on WhatsApp or Telegram, or use the form below.
               </span>
             </div>
           </div>
@@ -607,19 +593,19 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         {/* Quick Connect & Feedback Box */}
         <Card
           hover
-          title="Send a Note to MS Hossen"
-          subtitle="Direct thoughts, feedback, or collaboration queries delivered straight via WhatsApp"
+          title="Send a message"
+          subtitle="Opens WhatsApp with your message filled in"
           icon={Mail}
           className="lg:col-span-2"
         >
           {feedbackSent ? (
-            <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex flex-col items-center justify-center text-center space-y-2 animate-fade-in my-4">
-              <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/30">
+            <div className="p-6 rounded-[22px] bg-emerald-500/10 flex flex-col items-center justify-center text-center space-y-2 animate-fade-in my-4">
+              <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center ">
                 <Check className="w-6 h-6" />
               </div>
               <h4 className="text-base font-bold text-primary">Opening WhatsApp...</h4>
               <p className="text-xs text-secondary max-w-sm">
-                Your message is ready to send directly to Sabbir Hossen (<strong className="text-primary">sabb1rhossen</strong>).
+                Your message is ready to send to Sabbir Hossen (<strong className="text-primary">sabb1rhossen</strong>).
               </p>
               <a
                 href={getWhatsAppUrl(feedbackText)}
@@ -634,20 +620,20 @@ export const DeveloperInfo = ({ isCompact = false }) => {
             <form onSubmit={handleFeedbackSubmit} className="space-y-4 mt-2">
               <div className="flex gap-2 flex-wrap">
                 {[
-                  '🚀 Feature Suggestion',
-                  '🐞 Bug Report',
-                  '🤝 Freelance / Hire',
-                  '💡 General Feedback',
+                  'Feature idea',
+                  'Bug report',
+                  'Freelance work',
+                  'General feedback',
                 ].map((tag) => (
                   <button
                     key={tag}
                     type="button"
                     onClick={() =>
                       setFeedbackText((prev) =>
-                        prev ? `${prev}\n[Topic: ${tag}] ` : `[Topic: ${tag}] `
+                        prev ? `${prev}\n[Topic: ${tag}]` : `[Topic: ${tag}] `
                       )
                     }
-                    className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface border border-theme text-secondary hover:text-primary transition-all cursor-pointer"
+                    className="px-2.5 py-1 rounded-2xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary transition-all cursor-pointer"
                   >
                     {tag}
                   </button>
@@ -655,13 +641,13 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-secondary uppercase tracking-wider mb-1.5">
-                  Your Message / Feedback
+                <label className="block text-xs font-bold text-secondary mb-1.5">
+                  Your message
                 </label>
                 <textarea
                   rows={4}
                   required
-                  placeholder="Share your thoughts about Life OS, request new integrations, or say hello..."
+                  placeholder="Write your message"
                   value={feedbackText}
                   onChange={(e) => setFeedbackText(e.target.value)}
                   className="textarea-base"
@@ -671,16 +657,16 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-2 text-xs text-secondary font-medium">
                   <UserCheck className="w-4 h-4 text-accent" />
-                  <span>Direct Creator Channel via WhatsApp</span>
+                  <span>Opens WhatsApp</span>
                 </div>
                 <Button
                   type="submit"
-                  variant="gradient"
+                  variant="primary"
                   size="md"
                   icon={Send}
-                  className="shadow-sm shadow-indigo-500/20 w-full sm:w-auto"
+                  className=" w-full sm:w-auto"
                 >
-                  Send Note to Developer
+                  Send on WhatsApp
                 </Button>
               </div>
             </form>
@@ -691,11 +677,11 @@ export const DeveloperInfo = ({ isCompact = false }) => {
       {/* Project Attribution Footer */}
       <footer className="mt-8 pt-6 border-t border-theme flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white text-[10px] font-bold">
+          <div className="w-6 h-6 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center text-xs font-bold">
             MS
           </div>
           <span>
-            Crafted with passion by{' '}
+            Made by{' '}
             <a
               href="https://msabbirhossen.github.io/"
               target="_blank"
@@ -708,10 +694,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
           </span>
         </div>
 
-        <div className="flex items-center gap-4 text-[11px] font-medium">
-          <span>Life OS Personal Productivity System</span>
+        <div className="flex items-center gap-4 text-[13px] font-medium">
+          <span>Life OS</span>
           <span>•</span>
-          <span>© {new Date().getFullYear()} All Rights Reserved</span>
+          <span>© {new Date().getFullYear()} MS Hossen</span>
         </div>
       </footer>
     </div>

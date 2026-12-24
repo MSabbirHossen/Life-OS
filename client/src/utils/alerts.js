@@ -195,7 +195,7 @@ export const showInfoAlert = (title, text, customOptions = {}) => {
 export const showConfirmDialog = async ({
   title = 'Are you sure?',
   text = 'This action cannot be undone.',
-  confirmButtonText = 'Yes, Proceed',
+  confirmButtonText = 'Yes',
   cancelButtonText = 'Cancel',
   icon = 'warning',
   isDanger = true,
@@ -230,8 +230,8 @@ export const showConfirmDialog = async ({
 export const confirmDelete = async (itemName = 'this item', customMessage = '') => {
   return showConfirmDialog({
     title: `Delete ${itemName}?`,
-    text: customMessage || `Are you sure you want to permanently delete this ${itemName.toLowerCase()}? This action cannot be undone.`,
-    confirmButtonText: 'Yes, Delete',
+    text: customMessage || `You can't undo this.`,
+    confirmButtonText: 'Delete',
     cancelButtonText: 'Cancel',
     icon: 'warning',
     isDanger: true,
@@ -242,18 +242,18 @@ export const confirmDelete = async (itemName = 'this item', customMessage = '') 
  * High-level CUED notifications
  */
 export const notifyCreated = (itemName = 'Record', message = '') => {
-  return showSuccessToast(message || `${itemName} has been created successfully!`);
+  return showSuccessToast(message || `${itemName} added`);
 };
 
 export const notifyUpdated = (itemName = 'Record', message = '') => {
-  return showSuccessToast(message || `${itemName} has been updated successfully!`);
+  return showSuccessToast(message || `${itemName} updated`);
 };
 
 export const notifyDeleted = (itemName = 'Record', message = '') => {
-  return showSuccessToast(message || `${itemName} has been deleted.`);
+  return showSuccessToast(message || `${itemName} deleted`);
 };
 
-export const notifyError = (error, fallbackMessage = 'An unexpected error occurred.') => {
+export const notifyError = (error, fallbackMessage = 'Something went wrong.') => {
   const message =
     error?.response?.data?.message ||
     error?.message ||
@@ -266,8 +266,8 @@ export const notifyError = (error, fallbackMessage = 'An unexpected error occurr
  */
 export const notifyGuestAction = (itemName = 'Item', action = 'updated') => {
   return showInfoToast(
-    `${itemName} ${action} in preview. Sign in to store your data permanently.`,
-    'Preview Mode'
+    `${itemName} ${action}. Sign in to keep it.`,
+    'Not saved'
   );
 };
 
@@ -276,20 +276,20 @@ export const showLoginRequiredAlert = (actionName = 'save your data') => {
   return Swal.fire({
     ...getSwalBaseOptions(),
     icon: 'info',
-    title: 'Sign In to Store Data',
+    title: 'Sign in first',
     html: `
       <div style="text-align: center; margin-top: 6px;">
         <p style="margin-bottom: 10px; font-size: 14px; opacity: 0.95; line-height: 1.5;">
           You need to be signed in to <strong>${actionName}</strong>.
         </p>
         <p style="font-size: 12px; color: ${theme.mutedColor}; line-height: 1.4;">
-          Guest entries are only displayed in your local preview and will not be stored on the server. Create a free account or log in to keep all your trackers synced.
+          Without an account, nothing you add is saved.
         </p>
       </div>
     `,
     showCancelButton: true,
-    confirmButtonText: '🔑 Sign In / Register',
-    cancelButtonText: 'Continue Exploring',
+    confirmButtonText: 'Sign in',
+    cancelButtonText: 'Not now',
     focusConfirm: true,
   }).then((result) => {
     if (result.isConfirmed) {
