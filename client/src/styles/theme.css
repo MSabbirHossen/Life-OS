@@ -515,6 +515,16 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   font-family: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
+/* Arabic of the Quran and hadith, with all its marks */
+[lang="ar"].quran-text {
+  font-family: 'Amiri Quran', 'Amiri', 'Cairo', serif !important;
+  line-height: 2.2;
+}
+[lang="ar"].hadith-text {
+  font-family: 'Amiri', 'Cairo', serif !important;
+  line-height: 2;
+}
+
 /* RTL Layout Enhancements */
 [dir="rtl"] {
   text-align: right;

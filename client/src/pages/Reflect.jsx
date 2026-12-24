@@ -1,0 +1,97 @@
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ExternalLink, Shuffle } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { BentoHeader, Meta, Tile } from '../components/Bento';
+import { Button } from '../components/Button';
+import { VerseSettingsCard } from '../components/VerseSettingsCard';
+import { canNotify } from '../utils/notifications';
+import { linkOf, loadItem, loadVerseSettings, parseItem, placeOf, randomItem, referenceOf, translationsOf } from '../utils/verses';
+
+const pick = () => randomItem(loadVerseSettings(localStorage).sources);
+
+// One verse or hadith in full: the one a notification was about (?item=), or a
+// random one.
+export const Reflect = () => {
+  const { t, language } = useLanguage();
+  const [params, setParams] = useSearchParams();
+  const [first] = useState(pick);
+  const asked = params.get('item');
+  const id = parseItem(asked) ? asked : first;
+  const [shown, setShown] = useState({ id: null, item: null, failed: false });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true;
+    loadItem(id)
+      .then((item) => current && setShown({ id, item, failed: false }))
+      .catch((err) => {
+        console.error('[Verses]:', err?.message);
+        if (current) setShown({ id, item: null, failed: true });
+      });
+    return () => {
+      current = false;
+    };
+  }, [id, attempt]);
+
+  // A new text starts at its top, also when this page was already open.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
+
+  const { item } = shown;
+  const failed = shown.failed && shown.id === id;
+  const link = item && linkOf(item);
+  const place = item && placeOf(item, language, t);
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <BentoHeader
+        title={t('verses.pageTitle')}
+        subtitle={t('verses.pageSubtitle')}
+        actions={(
+          <Button icon={Shuffle} onClick={() => setParams({ item: pick() }, { replace: true })}>{t('verses.another')}</Button>
+        )}
+      />
+
+      <div aria-live="polite">
+        {failed ? (
+          <Tile>
+            <p role="alert" className="text-sm font-semibold">{t('verses.failed')}</p>
+            <div><Button variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>{t('verses.retry')}</Button></div>
+          </Tile>
+        ) : !item ? (
+          <Tile><Meta>{t('verses.loading')}</Meta></Tile>
+        ) : (
+          <Tile title={referenceOf(item, language, t)}>
+            {place && <Meta>{place}</Meta>}
+            {item.ar && (
+              <p lang="ar" dir="rtl" className={`m-0 text-primary ${item.source === 'quran' ? 'quran-text text-[1.75rem] sm:text-[2rem]' : 'hadith-text text-xl sm:text-2xl'}`}>
+                {item.ar}
+              </p>
+            )}
+            {translationsOf(item, language, t).map(({ text, by, lang }) => (
+              <figure key={by || lang} className="m-0 flex flex-col gap-1.5">
+                <blockquote lang={lang} dir="ltr" className="m-0 text-base sm:text-lg leading-relaxed text-start">{text}</blockquote>
+                {by && <figcaption className="text-sm opacity-80">— {by}</figcaption>}
+              </figure>
+            ))}
+            <a
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="self-start inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-accent"
+            >
+              {t('verses.readOn').replace('{site}', link.site)}
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </Tile>
+        )}
+      </div>
+
+      {canNotify && <VerseSettingsCard />}
+    </div>
+  );
+};
+
+export default Reflect;

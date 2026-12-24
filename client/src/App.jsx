@@ -29,6 +29,7 @@ const PAGE_LOADERS = {
   CalorieTracker: () => import('./pages/CalorieTracker'),
   FinanceTracker: () => import('./pages/FinanceTracker'),
   IslamicTracker: () => import('./pages/IslamicTracker'),
+  Reflect: () => import('./pages/Reflect'),
   IslamicFastingTracker: () => import('./pages/IslamicFastingTracker'),
   QadaMatrix: () => import('./pages/QadaMatrix'),
   HabitsTracker: () => import('./pages/HabitsTracker'),
@@ -52,6 +53,7 @@ const FitnessTracker = lazyPage('FitnessTracker');
 const CalorieTracker = lazyPage('CalorieTracker');
 const FinanceTracker = lazyPage('FinanceTracker');
 const IslamicTracker = lazyPage('IslamicTracker');
+const Reflect = lazyPage('Reflect');
 const IslamicFastingTracker = lazyPage('IslamicFastingTracker');
 const QadaMatrix = lazyPage('QadaMatrix');
 const HabitsTracker = lazyPage('HabitsTracker');
@@ -189,6 +191,7 @@ export function App() {
                   <Route path="/calories" element={<CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/finance" element={<FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/reflect" element={<Reflect />} />
                   <Route path="/islamic-fasting" element={<IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/qada-matrix" element={<QadaMatrix selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/habits" element={<HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

@@ -130,7 +130,8 @@ const phonePlugin = () => {
 test('iOS never holds more than its limit of 64, also when prayers are switched on offline', async () => {
   const plugin = phonePlugin();
   REMINDERS.forEach((r) => plugin.pending.set(r.number, { id: r.number }));
-  const storage = store({ [PRAYER_KEY]: JSON.stringify({ city: 'riyadh' }) });
+  // Verses are off here; tests/verses.test.mjs covers them all together.
+  const storage = store({ [PRAYER_KEY]: JSON.stringify({ city: 'riyadh' }), lifeos_verses: JSON.stringify({ on: false }) });
   const widgets = [];
   const errors = [];
   const today = dateIn(new Date(), 'Asia/Riyadh');

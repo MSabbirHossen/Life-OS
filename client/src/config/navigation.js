@@ -37,6 +37,8 @@ export const SPACES = [
     icon: Moon,
     routes: [
       { path: '/islamic', labelKey: 'subnav.islamic', fallback: 'Salah & Quran' },
+      // Not about a day, so no day picker.
+      { path: '/reflect', labelKey: 'subnav.reflect', fallback: 'Verse & hadith', ownDates: true },
       { path: '/qada-matrix', labelKey: 'subnav.qada', fallback: 'Qada' },
       { path: '/islamic-fasting', labelKey: 'subnav.fasting', fallback: 'Fasting' },
     ],

@@ -1,6 +1,7 @@
 // Daily reminders, scheduled by the phone itself (no server, works offline and
-// for guests). The plugin and storage are passed in, so this file has no
-// imports and can be unit-tested with node --test.
+// for guests). The plugin and storage are passed in, so this can be unit-tested
+// with node --test.
+import { VERSES_PATH, parseItem } from './verses.js';
 
 export const STORAGE_KEY = 'lifeos_reminders';
 export const REMINDERS_CHANGED = 'lifeos-reminders-changed';
@@ -90,9 +91,10 @@ export const askOnce = async (plugin, storage) => {
 };
 
 // The page a tapped reminder opens; only known pages are accepted. Calendar
-// events open on their day.
+// events open on their day, verses and hadith on their text.
 export const pathForReminder = (event) => {
-  const { path, date } = event?.notification?.extra || {};
+  const { path, date, item } = event?.notification?.extra || {};
   if (path === '/calendar') return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `/calendar?date=${date}` : path;
+  if (path === VERSES_PATH) return parseItem(item) ? `${path}?item=${item}` : path;
   return REMINDERS.find((r) => r.path === path)?.path || '/dashboard';
 };

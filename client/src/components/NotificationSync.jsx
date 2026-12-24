@@ -12,6 +12,7 @@ import { syncPhone } from '../utils/phoneSync';
 import { isNativeApp } from '../utils/platform';
 import { PRAYER_CHANGED, PRAYER_KEY } from '../utils/prayerTimes';
 import { REMINDERS_CHANGED, STORAGE_KEY, askOnce, pathForReminder, syncReminders } from '../utils/reminders';
+import { VERSES_CHANGED, VERSES_KEY } from '../utils/verses';
 import { updateWidget } from '../utils/widget';
 
 const ignore = () => {};
@@ -32,12 +33,15 @@ export const NotificationSync = () => {
         .catch((err) => console.error('[Reminders]:', err?.code, err?.message));
     // Changed in another tab.
     const onStorage = ({ key }) => key === STORAGE_KEY && sync();
-    (isNativeApp ? askOnce(deviceNotifications, localStorage).catch(ignore) : Promise.resolve()).then(sync);
+    (isNativeApp ? askOnce(deviceNotifications, localStorage).catch(ignore) : Promise.resolve())
+      .then(sync)
+      // Just allowed: the verses can be scheduled now.
+      .then(() => window.dispatchEvent(new Event(VERSES_CHANGED)));
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, [t]);
 
-  // Calendar reminders, prayer notifications and the widget: match the device to
+  // Calendar reminders, prayer and verse notifications and the widget: match the device to
   // the app on opening, on return (events may have been added elsewhere) and
   // after every change here.
   useEffect(() => {
@@ -71,17 +75,19 @@ export const NotificationSync = () => {
     const onEvents = ({ detail }) => sync(true, detail?.remind);
     const onSettings = () => sync(false);
     // Changed in another tab.
-    const onStorage = ({ key }) => key === PRAYER_KEY && sync(false);
+    const onStorage = ({ key }) => [PRAYER_KEY, VERSES_KEY].includes(key) && sync(false);
     const onVisible = () => document.visibilityState === 'visible' && sync(true);
     sync(true);
     window.addEventListener(CALENDAR_CHANGED, onEvents);
     window.addEventListener(PRAYER_CHANGED, onSettings);
+    window.addEventListener(VERSES_CHANGED, onSettings);
     window.addEventListener(REMINDERS_CHANGED, onSettings);
     window.addEventListener('storage', onStorage);
     document.addEventListener('visibilitychange', onVisible);
     return () => {
       window.removeEventListener(CALENDAR_CHANGED, onEvents);
       window.removeEventListener(PRAYER_CHANGED, onSettings);
+      window.removeEventListener(VERSES_CHANGED, onSettings);
       window.removeEventListener(REMINDERS_CHANGED, onSettings);
       window.removeEventListener('storage', onStorage);
       document.removeEventListener('visibilitychange', onVisible);
