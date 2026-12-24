@@ -240,6 +240,60 @@ async function run() {
     }
   });
 
+  // The email on a password account is never verified, so its password must not outlive the
+  // moment the real owner proves the email with Google.
+  const register = async (email) => {
+    const res = mockRes();
+    await authCtrl.registerUser({ body: { name: 'Someone', email, password: 'Attacker123!' } }, res);
+    return res.jsonData;
+  };
+  const login = async (email) => {
+    const res = mockRes();
+    await authCtrl.loginUser({ body: { email, password: 'Attacker123!' } }, res);
+    return res;
+  };
+
+  await check('8h. an email registered in advance gives no access once its owner uses Google', async () => {
+    const attacker = await register('owner-h@example.com');
+    const owner = await callGoogle({ credential: signGoogleIdToken({ sub: 'g-owner-h', email: 'owner-h@example.com' }) });
+    expect(owner.statusCode === 200 && owner.jsonData?.token, 'the owner could not sign in');
+    expectRejected(await login('owner-h@example.com'), 400);
+    const { res, nextCalled } = await callProtect(attacker.token);
+    expect(!nextCalled && res.statusCode === 401, `the earlier session still works (${res.statusCode})`);
+    expect((await callProtect(owner.jsonData.token)).nextCalled, "the owner's session was rejected");
+  });
+
+  await check('8i. a profile changed to another email gives no access once its owner uses Google', async () => {
+    const attacker = await register('attacker-i@example.com');
+    const update = mockRes();
+    await authCtrl.updateUserProfile({ body: { email: 'owner-i@example.com' }, user: { _id: attacker._id } }, update);
+    expect(update.jsonData?.token, 'profile update failed');
+    const owner = await callGoogle({ credential: signGoogleIdToken({ sub: 'g-owner-i', email: 'owner-i@example.com' }) });
+    expect(owner.statusCode === 200, 'the owner could not sign in');
+    expectRejected(await login('owner-i@example.com'), 400);
+    for (const token of [attacker.token, update.jsonData.token]) {
+      expect(!(await callProtect(token)).nextCalled, 'an earlier session still works');
+    }
+  });
+
+  await check('8j. later Google sign-ins keep other sessions and a password set afterwards', async () => {
+    const signIn = () =>
+      callGoogle({ credential: signGoogleIdToken({ sub: 'g-owner-j', email: 'owner-j@example.com' }) });
+    await register('owner-j@example.com');
+    const first = (await signIn()).jsonData;
+    await authCtrl.updateUserProfile({ body: { password: 'Attacker123!' }, user: { _id: first._id } }, mockRes());
+    expect((await signIn()).statusCode === 200, 'second sign-in failed');
+    expect((await callProtect(first.token)).nextCalled, 'the first session was ended');
+    expect((await login('owner-j@example.com')).jsonData?.token, 'the new password was refused');
+  });
+
+  await check('8k. sessions from before this version stay valid', async () => {
+    const user = await register('old-session@example.com');
+    const old = jwt.sign({ id: user._id }, TEST_JWT_SECRET, { algorithm: 'HS256' });
+    await User.collection.updateOne({ email: 'old-session@example.com' }, { $unset: { sessionVersion: '' } });
+    expect((await callProtect(old)).nextCalled, 'an existing session was rejected');
+  });
+
   // 9
   await check('9. missing or publicly known JWT_SECRET blocks token issuance and verification', async () => {
     const validToken = jwt.sign({ id: victim._id }, TEST_JWT_SECRET, { algorithm: 'HS256' });

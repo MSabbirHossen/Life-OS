@@ -3,8 +3,8 @@ import { verifyGoogleIdentity, GoogleAuthError } from '../utils/googleIdentity.j
 import { User } from '../models/User.js';
 import { getJwtSecret, JWT_ALGORITHM } from '../config/jwt.js';
 
-const generateToken = (id) => {
-  return jwt.sign({ id }, getJwtSecret(), {
+const generateToken = (user) => {
+  return jwt.sign({ id: user._id, v: user.sessionVersion || 0 }, getJwtSecret(), {
     algorithm: JWT_ALGORITHM,
     expiresIn: '3650d',
   });
@@ -52,7 +52,7 @@ export const registerUser = async (req, res) => {
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
         currency: user.currency || 'USD',
-        token: generateToken(user._id),
+        token: generateToken(user),
       });
     } else {
       res.status(400).json({ message: 'Invalid user data' });
@@ -101,7 +101,7 @@ export const loginUser = async (req, res) => {
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
         currency: user.currency || 'USD',
-        token: generateToken(user._id),
+        token: generateToken(user),
       });
     } else {
       res.status(401).json({ message: 'Invalid email or password' });
@@ -170,7 +170,13 @@ export const googleAuth = async (req, res) => {
         changed = true;
       }
       if (!user.googleId && googleId) {
+        // Nobody proved they own this email until now: whoever registered it, or changed their
+        // profile to it, may be someone else. Google has verified the owner, so the old password
+        // and every earlier session stop working.
         user.googleId = googleId;
+        user.authProvider = 'google';
+        user.passwordHash = undefined;
+        user.sessionVersion = (user.sessionVersion || 0) + 1;
         changed = true;
       }
       if (!user.avatar && picture) {
@@ -203,7 +209,7 @@ export const googleAuth = async (req, res) => {
       weightGoal: user.weightGoal,
       screenTimeGoalMinutes: user.screenTimeGoalMinutes,
       currency: user.currency || 'USD',
-      token: generateToken(user._id),
+      token: generateToken(user),
     });
   } catch (error) {
     console.error('[Google Auth Error]:', error);
@@ -231,7 +237,7 @@ export const getUserProfile = async (req, res) => {
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
         currency: user.currency || 'USD',
-        token: generateToken(user._id),
+        token: generateToken(user),
       });
     } else {
       res.status(404).json({ message: 'User not found' });
@@ -277,7 +283,7 @@ export const updateUserProfile = async (req, res) => {
         weightGoal: updatedUser.weightGoal,
         screenTimeGoalMinutes: updatedUser.screenTimeGoalMinutes,
         currency: updatedUser.currency || 'USD',
-        token: generateToken(updatedUser._id),
+        token: generateToken(updatedUser),
       });
     } else {
       res.status(404).json({ message: 'User not found' });

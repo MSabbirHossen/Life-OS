@@ -32,6 +32,11 @@ const userSchema = new mongoose.Schema(
       sparse: true,
       index: true,
     },
+    // Sessions carry this number; raising it signs the account out everywhere.
+    sessionVersion: {
+      type: Number,
+      default: 0,
+    },
     avatar: {
       type: String,
       default: '',

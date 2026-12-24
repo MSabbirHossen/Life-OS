@@ -1,7 +1,7 @@
 # S1 Authentication Hotfix: Deployment Checklist
 
 **Branch:** `hotfix/auth-account-takeover`, from `main` at `7f7cb53`
-**Status:** committed locally only. Not pushed, merged or deployed.
+**Status:** in review as a pull request into `main`. Not deployed.
 
 ## What changed
 
@@ -12,6 +12,7 @@
 | Access tokens | Sent to Google's userinfo endpoint with no audience check, so a token issued to *any* Google app was accepted | tokeninfo `aud`/`azp` must be one of our client IDs, and the userinfo `sub` must match the token's |
 | `email_verified` | Ignored | Must be true (403 otherwise) |
 | Account matching | Google ID **or** email | Google ID first, then verified email. An email already linked to a different Google ID gets 409 |
+| First Google sign-in to a password account | Linked, and the old password and sessions kept working, so someone who registered another person's email kept access | Linked, but the old password and all earlier sessions stop working. The owner keeps using Google: the app has no screen to set a new password yet |
 | `/api/auth/google` rate limit | None | Same limiter as login/register (25 per 15 min per IP) |
 | JWT secret | Fell back to a hard-coded, public string | Required. Missing, the old fallback string, or the `.env.example` placeholder is refused |
 | Protected routes with no usable secret | — | 503 (not 401, so clients keep their sessions) |
@@ -31,7 +32,7 @@ None of these settings were checked or changed as part of this work.
 
 | Production `JWT_SECRET` before deploying | Effect on existing sessions |
 | --- | --- |
-| Set to a private value (kept) | **Stay valid.** Same secret, same HS256 algorithm, same `{ id }` payload. No one has to sign in again |
+| Set to a private value (kept) | **Stay valid.** Same secret, same HS256 algorithm, and tokens without a session number still count. No one has to sign in again |
 | Missing or a public value (replaced) | **All sessions end**, and every user has to sign in again. This is needed, because those tokens could be forged |
 
 Google users whose account email is unverified can no longer sign in. Gmail addresses are always verified.
@@ -44,6 +45,8 @@ The bypass was live, so accounts may already have been taken over. Suggested rea
 - Email/password users (`authProvider: 'email'`) that gained a `googleId` unexpectedly, which shows up in `updatedAt`.
 
 The only way to revoke existing sessions is to change `JWT_SECRET`. If you suspect abuse, rotating it signs everyone out.
+
+- Accounts that have both a `googleId` and a `passwordHash`: they were linked before this fix, so the password may belong to whoever registered the email first. The fix only covers accounts linked from now on.
 
 ## Deployment steps (each needs explicit approval)
 
@@ -73,7 +76,7 @@ Use your **own** account, not someone else's:
 
 | Test | Result |
 | --- | --- |
-| `npm run test:auth-security` (new, 18 checks) | 18 passed. Against the unfixed code: 14 failed |
+| `npm run test:auth-security` (new, 22 checks) | 22 passed. Of the first 18, 14 failed against the unfixed code |
 | `testGoogleAndEmailAuth`, `testStreakAndAuth`, `testAllRequirements` (`npm run test:features`), `testDb`, `testM4` | Passed |
 | `testAllFeatures`, `testM2`, `testM6M7`, `testHealth`, `testNewModules` (HTTP, against a local server with an in-memory DB) | Passed |
 | `testM3`, `testM5` | Failed on a finance-summary assertion and a nutrition-calculation assertion. **The same failures happen on `main`**, so they are not caused by this fix |

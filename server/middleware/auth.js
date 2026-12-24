@@ -33,6 +33,10 @@ export const protect = async (req, res, next) => {
       if (!req.user) {
         return res.status(401).json({ message: 'User no longer exists' });
       }
+      // Tokens issued before sessionVersion existed carry no version and count as 0.
+      if ((decoded.v || 0) !== (req.user.sessionVersion || 0)) {
+        return res.status(401).json({ message: 'Session ended, please sign in again' });
+      }
       return next();
     } catch (dbError) {
       console.error('[Auth Middleware DB Error]:', dbError.message);
