@@ -7,6 +7,12 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { SystemBars } from '@capacitor/core';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import api from '../utils/api';
+import { showWarningToast } from '../utils/alerts';
+import { addDays } from '../utils/calendar';
+import { getFormattedDate } from '../utils/dateHelpers';
+import { CALENDAR_CHANGED, DAYS_AHEAD, syncEventReminders } from '../utils/eventReminders';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
 import { askOnce, pathForReminder, syncReminders } from '../utils/reminders';
 
@@ -18,7 +24,9 @@ export const NativeShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { effectiveTheme } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const { user, loading } = useAuth();
+  const userId = user?._id || user?.id || null;
 
   // The app has rendered: remove the launch splash.
   useEffect(() => {
@@ -58,6 +66,35 @@ export const NativeShell = () => {
       .then(() => syncReminders(LocalNotifications, localStorage, t))
       .catch((err) => console.error('[Reminders]:', err?.code, err?.message));
   }, [t]);
+
+  // Calendar reminders: match the phone to the calendar on opening, on return
+  // (events may have been added on the web) and after every change here.
+  useEffect(() => {
+    if (loading) return undefined;
+    const sync = async ({ detail } = {}) => {
+      try {
+        let events = [];
+        if (userId) {
+          const today = getFormattedDate();
+          events = (await api.get(`/calendar/events?from=${today}&to=${addDays(today, DAYS_AHEAD)}`)).data;
+        }
+        if (detail?.remind) await LocalNotifications.requestPermissions();
+        const allowed = await syncEventReminders(LocalNotifications, events, language, t);
+        if (detail?.remind && !allowed) showWarningToast(t('reminders.blocked'));
+      } catch (err) {
+        // Offline: the reminders already on the phone stay.
+        console.error('[Calendar reminders]:', err?.code, err?.message);
+      }
+    };
+    const onVisible = () => document.visibilityState === 'visible' && sync();
+    sync();
+    window.addEventListener(CALENDAR_CHANGED, sync);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener(CALENDAR_CHANGED, sync);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [userId, loading, language, t]);
 
   // A tapped reminder opens the page it is about.
   useEffect(() => {

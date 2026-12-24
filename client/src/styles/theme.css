@@ -1154,3 +1154,12 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
     animation-duration: 0.01s;
   }
 }
+
+/* Calendar: the hours scroll inside their own card. */
+.calendar-hours {
+  height: clamp(20rem, calc(100dvh - 27rem), 44rem);
+  scrollbar-width: none; /* keeps the columns lined up with the day names */
+}
+.calendar-hours::-webkit-scrollbar {
+  display: none;
+}

@@ -88,6 +88,10 @@ export const askOnce = async (plugin, storage) => {
   if ((await plugin.checkPermissions()).display !== 'granted') await plugin.requestPermissions();
 };
 
-// The page a tapped reminder opens; only known pages are accepted.
-export const pathForReminder = (event) =>
-  REMINDERS.find((r) => r.path === event?.notification?.extra?.path)?.path || '/dashboard';
+// The page a tapped reminder opens; only known pages are accepted. Calendar
+// events open on their day.
+export const pathForReminder = (event) => {
+  const { path, date } = event?.notification?.extra || {};
+  if (path === '/calendar') return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `/calendar?date=${date}` : path;
+  return REMINDERS.find((r) => r.path === path)?.path || '/dashboard';
+};

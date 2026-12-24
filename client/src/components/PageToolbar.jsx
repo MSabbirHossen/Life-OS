@@ -14,6 +14,7 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
   const { pathname } = useLocation();
   const space = getSpaceForPath(pathname);
   if (!space) return null;
+  const ownDates = space.routes.find((r) => r.path === pathname)?.ownDates;
   const subRoutes = space.routes.length > 1 ? space.routes : null;
 
   return (
@@ -47,7 +48,7 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
       {setSelectedDate && (
         <div className="flex items-center gap-2 min-w-0 ms-auto">
           {user && <StreakWidget compact />}
-          <DateControl selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+          {!ownDates && <DateControl selectedDate={selectedDate} setSelectedDate={setSelectedDate} />}
         </div>
       )}
     </div>

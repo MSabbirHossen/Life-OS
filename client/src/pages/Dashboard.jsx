@@ -13,6 +13,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
+import { PlanTile } from '../components/calendar/PlanTile';
 import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
 // ---------------------------------------------------------------------------
@@ -375,6 +376,9 @@ export const Dashboard = ({ selectedDate }) => {
           </Meta>
         </Tile>
 
+        {/* Calendar */}
+        <PlanTile date={activeDate} {...blurProps('plan')} />
+
         {/* Reflection */}
         <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
           <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
@@ -495,7 +499,7 @@ export const Dashboard = ({ selectedDate }) => {
         </div>
 
         {/* Hadith */}
-        <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2">
+        <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2 lg:col-span-4">
           <blockquote className="font-heading text-xl font-bold leading-snug text-wrap-balance m-0">
             “{t('today.hadithText', 'The most beloved of deeds to Allah are those that are most consistent, even if they are small.')}”
           </blockquote>

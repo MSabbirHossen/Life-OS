@@ -76,6 +76,8 @@ test('a tapped reminder opens its page, and only known pages', () => {
   assert.equal(pathForReminder({ notification: { extra: { path: '/study' } } }), '/study');
   assert.equal(pathForReminder({ notification: { extra: { path: 'https://example.com' } } }), '/dashboard');
   assert.equal(pathForReminder(undefined), '/dashboard');
+  assert.equal(pathForReminder({ notification: { extra: { path: '/calendar', date: '2026-12-24' } } }), '/calendar?date=2026-12-24');
+  assert.equal(pathForReminder({ notification: { extra: { path: '/calendar', date: '&new=1' } } }), '/calendar');
 });
 
 test('IDs are unique, pages exist and every text is translated', () => {

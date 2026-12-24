@@ -19,6 +19,7 @@ import { useMorphNavigation } from './hooks/useMorphNavigation';
 const PAGE_LOADERS = {
   Auth: () => import('./pages/Auth'),
   Dashboard: () => import('./pages/Dashboard'),
+  Calendar: () => import('./pages/Calendar'),
   Journal: () => import('./pages/Journal'),
   TimeTracker: () => import('./pages/TimeTracker'),
   StudyTracker: () => import('./pages/StudyTracker'),
@@ -41,6 +42,7 @@ const lazyPage = (name) =>
 
 const Auth = lazyPage('Auth');
 const Dashboard = lazyPage('Dashboard');
+const Calendar = lazyPage('Calendar');
 const Journal = lazyPage('Journal');
 const TimeTracker = lazyPage('TimeTracker');
 const StudyTracker = lazyPage('StudyTracker');
@@ -176,6 +178,7 @@ export function App() {
                 {/* App screens share one layout - open to guests and signed-in users */}
                 <Route element={<AppLayout selectedDate={selectedDate} setSelectedDate={setSelectedDate} />}>
                   <Route path="/dashboard" element={<Dashboard selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/calendar" element={<Calendar selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/journal" element={<Journal selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/time-tracker" element={<TimeTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/study" element={<StudyTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

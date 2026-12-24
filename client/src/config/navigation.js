@@ -12,6 +12,7 @@ import {
   Utensils,
   Dumbbell,
   PenLine,
+  CalendarDays,
 } from 'lucide-react';
 
 // The seven spaces of Life OS. Each space groups one or more existing pages;
@@ -23,7 +24,11 @@ export const SPACES = [
     labelKey: 'spaces.today',
     fallback: 'Today',
     icon: Home,
-    routes: [{ path: '/dashboard', labelKey: 'subnav.today', fallback: 'Today' }],
+    routes: [
+      { path: '/dashboard', labelKey: 'subnav.today', fallback: 'Today' },
+      // Its own month, week and day buttons replace the day picker.
+      { path: '/calendar', labelKey: 'subnav.calendar', fallback: 'Calendar', ownDates: true },
+    ],
   },
   {
     id: 'deen',
@@ -96,6 +101,7 @@ export const MORE_PATHS = ['/more', '/settings', '/developer'];
 
 // The Log sheet's quick actions: each opens the page where that entry is made.
 export const LOG_ACTIONS = [
+  { id: 'event', path: '/calendar?new=1', icon: CalendarDays, labelKey: 'log.event', fallback: 'Event', tone: 'indigo' },
   { id: 'prayer', path: '/islamic', icon: Moon, labelKey: 'log.prayer', fallback: 'Prayer', tone: 'teal' },
   { id: 'habit', path: '/habits', icon: CheckSquare, labelKey: 'log.habit', fallback: 'Habit', tone: 'indigo' },
   { id: 'study', path: '/study', icon: GraduationCap, labelKey: 'log.study', fallback: 'Study', tone: 'indigo' },

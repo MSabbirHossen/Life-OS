@@ -65,7 +65,7 @@ export const QuickLogSheet = ({ isOpen, onClose }) => {
           </button>
         </div>
 
-        <ul className="grid grid-cols-4 gap-x-2 gap-y-4">
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-4">
           {LOG_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
