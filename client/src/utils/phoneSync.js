@@ -6,7 +6,7 @@ import { eventLimitFor, prayerDaysFor, verseLimitFor } from './phoneNotification
 import { cancelPrayerNotifications, syncPrayerNotifications } from './prayerNotifications.js';
 import { loadPrayerSettings, notifiesPrayers } from './prayerTimes.js';
 import { loadReminders } from './reminders.js';
-import { buildVerseNotifications, cancelVerseNotifications, loadVerseSettings, scheduleVerseNotifications } from './verses.js';
+import { buildVerseNotifications, cancelVerseNotifications, loadVerseSettings, scheduleVerseAlarms, scheduleVerseNotifications } from './verses.js';
 import { buildWidgetData, eventReminders } from './widgetData.js';
 
 const WIDGET_EVENTS_KEY = 'lifeos_widget_events';
@@ -25,7 +25,7 @@ const savedWidgetEvents = (storage) => {
  * the phone and in the widget then stay. Resolves to false when notifications
  * are not allowed. One failing part does not stop the others.
  */
-const run = async ({ plugin, platform, storage, events, today, language, rtl, t, updateWidget, loadVerses, onError }) => {
+const run = async ({ plugin, platform, storage, events, today, language, rtl, t, updateWidget, verseAlarms, loadVerses, onError }) => {
   const prayer = loadPrayerSettings(storage);
   const versesOn = loadVerseSettings(storage).on;
   const limit = eventLimitFor(platform, notifiesPrayers(prayer), versesOn);
@@ -41,7 +41,9 @@ const run = async ({ plugin, platform, storage, events, today, language, rtl, t,
   // When their texts cannot be read, the verses already on the phone stay.
   let verses = null;
   await attempt('verses', async () => {
-    verses = await buildVerseNotifications(storage, new Date(), language, t, { limit: verseLimitFor(platform), load: loadVerses });
+    verses = await buildVerseNotifications(storage, new Date(), language, t, {
+      limit: verseLimitFor(platform), load: loadVerses, full: platform === 'ios',
+    });
   });
 
   // iOS drops notifications over its limit, so make room before adding any.
@@ -52,7 +54,9 @@ const run = async ({ plugin, platform, storage, events, today, language, rtl, t,
     else await trimEventReminders(plugin, limit);
   });
   await attempt('prayers', () => syncPrayerNotifications(plugin, prayer, language, t, prayerDaysFor(platform, versesOn)));
-  if (verses) await attempt('verses', () => scheduleVerseNotifications(plugin, verses, t));
+  if (verses) await attempt('verses', () => (
+    verseAlarms ? scheduleVerseAlarms(verseAlarms, verses, t) : scheduleVerseNotifications(plugin, verses, t)
+  ));
   // The browser has no widget.
   if (updateWidget) await attempt('widget', async () => {
     if (events) storage.setItem(WIDGET_EVENTS_KEY, JSON.stringify(eventReminders(events, today, language, t)));

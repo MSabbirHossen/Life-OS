@@ -12,6 +12,7 @@ export const SOURCES = ['quran', 'bukhari', 'muslim'];
 export const COUNTS = [1, 2, 3, 5, 8, 12];
 const PLAN_KEY = 'lifeos_verses_plan';
 const CHANNEL_ID = 'verses';
+const ACTION_TYPE = 'verse';
 // Notification IDs 40000–40099 belong to verses (prayers use 30000–30099).
 const FIRST_ID = 40000;
 export const VERSE_LIMIT = 60;
@@ -96,7 +97,7 @@ export const randomTimes = (day, { from, to, count }, random) => {
   return Array.from({ length: count }, (_, i) => Math.round(start + part * (i + random() * 0.8)));
 };
 
-const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 /**
  * What is coming up: [{ at, source, n, item }], saved so that opening the app
@@ -217,8 +218,9 @@ const bodyOf = (item, language, t, max) => {
 // Title and body by language and id, so returning to the app reads no files again.
 const written = new Map();
 
+// `full`: put the long text in the body, for phones that shorten it themselves.
 // Reads the texts, so do this before removing what the phone already has.
-export const buildVerseNotifications = async (storage, now, language, t, { limit = VERSE_LIMIT, load, random } = {}) => {
+export const buildVerseNotifications = async (storage, now, language, t, { limit = VERSE_LIMIT, load, random, full = false } = {}) => {
   const coming = planVerses(storage, now, random).slice(0, limit);
   const list = [];
   for (const [i, { at: time, item: id }] of coming.entries()) {
@@ -237,8 +239,9 @@ export const buildVerseNotifications = async (storage, now, language, t, { limit
     list.push({
       id: FIRST_ID + i,
       channelId: CHANNEL_ID,
+      actionTypeId: ACTION_TYPE,
       title,
-      body: body + last,
+      body: (full ? largeBody : body) + last,
       largeBody: largeBody + last,
       schedule: { at: new Date(time), allowWhileIdle: true },
       // The time is random anyway.
@@ -258,5 +261,17 @@ export const cancelVerseNotifications = async (plugin) => {
 export const scheduleVerseNotifications = async (plugin, notifications, t) => {
   if (!notifications.length || (await plugin.checkPermissions()).display !== 'granted') return;
   await plugin.createChannel({ id: CHANNEL_ID, name: t('verses.title'), importance: 4 });
+  // iOS keeps the button's action in Verses.swift, also while the app is closed.
+  await plugin.registerActionTypes?.({ types: [{ id: ACTION_TYPE, actions: [{ id: 'read', title: t('verses.markRead') }] }] });
   await plugin.schedule({ notifications });
 };
+
+// Android: replaces all the verse notifications the app itself has waiting.
+export const scheduleVerseAlarms = (alarms, notifications, t) =>
+  alarms.schedule({
+    channel: t('verses.title'),
+    read: t('verses.markRead'),
+    notifications: notifications.map(({ title, body, largeBody, schedule, extra }) => ({
+      at: schedule.at.getTime(), title, body, largeBody, item: extra.item,
+    })),
+  });

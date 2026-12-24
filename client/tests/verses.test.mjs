@@ -120,7 +120,8 @@ test('notifications carry the reference, the translator and the text to open', a
     assert.equal(list.length, 60);
     for (const n of list) {
       assert.ok(n.title && n.body && n.body.length < 450, `${n.extra.item}: ${n.body.length}`);
-      assert.ok(!/undefined|verses\./.test(n.title + n.largeBody));
+      // "verses." also ends sentences in the translations; a missing key has more after it.
+      assert.ok(!/undefined|verses\.[a-z]/.test(n.title + n.largeBody), n.largeBody);
       assert.equal(pathForReminder({ notification: n }), `/reflect?item=${n.extra.item}`);
     }
     assert.ok(list.at(-1).body.endsWith(t(lang)('verses.lastBody')));
@@ -160,6 +161,7 @@ test('iOS stays within 64 with everything on; unreadable texts leave the old one
   assert.deepEqual(errors, []);
 
   storage.setItem(VERSES_KEY, JSON.stringify({ count: 1 }));
+  storage.setItem('lifeos_verses_plan', 'null'); // New picks: texts already read need no loading.
   await sync(async () => { throw new Error('offline'); });
   assert.deepEqual(errors, ['verses']);
   assert.equal(verses().length, 12);

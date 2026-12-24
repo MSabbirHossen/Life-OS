@@ -5,6 +5,8 @@ import Capacitor
 class LifeOSViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(WidgetPlugin())
+        bridge?.registerPluginInstance(VersesPlugin())
+        VerseReads.shared.passOnToCapacitor()
         webView?.allowsBackForwardNavigationGestures = true
     }
 }

@@ -268,6 +268,9 @@ export const deleteVow = async (req, res) => {
 
 // --- Quran & Adhkar ---
 
+// Single verses are logged with 0 pages; without a number, a reading counts as one page.
+const pagesOf = (value) => (value === 0 || value === '0' ? 0 : Number(value) || 1);
+
 export const getQuranLogs = async (req, res) => {
   try {
     const { date } = req.query;
@@ -292,7 +295,7 @@ export const logQuran = async (req, res) => {
       date,
       surah: name,
       surahName: name,
-      pagesRead: Number(pagesRead) || 1,
+      pagesRead: pagesOf(pagesRead),
       ayatsRead: ayatsRead !== undefined ? ayatsRead : 0,
       notes: notes?.trim() || '',
     });
@@ -315,7 +318,7 @@ export const updateQuranLog = async (req, res) => {
       log.surah = name.trim();
       log.surahName = name.trim();
     }
-    if (pagesRead !== undefined) log.pagesRead = Number(pagesRead) || 1;
+    if (pagesRead !== undefined) log.pagesRead = pagesOf(pagesRead);
     if (ayatsRead !== undefined) log.ayatsRead = ayatsRead;
     if (notes !== undefined) log.notes = notes.trim();
 

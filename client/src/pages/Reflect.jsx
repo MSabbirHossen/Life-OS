@@ -1,11 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ExternalLink, Shuffle } from 'lucide-react';
+import { Check, ExternalLink, Shuffle } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BentoHeader, Meta, Tile } from '../components/Bento';
 import { Button } from '../components/Button';
+import { VerseLog } from '../components/VerseLog';
 import { VerseSettingsCard } from '../components/VerseSettingsCard';
+import { notifyError } from '../utils/alerts';
 import { canNotify } from '../utils/notifications';
+import { VERSE_LOG_CHANGED, VERSE_LOG_KEY, logFor } from '../utils/verseLog';
+import { markRead, unmarkRead } from '../utils/verseReads';
 import { linkOf, loadItem, loadVerseSettings, parseItem, placeOf, randomItem, referenceOf, translationsOf } from '../utils/verses';
 
 const pick = () => randomItem(loadVerseSettings(localStorage).sources);
@@ -14,6 +19,8 @@ const pick = () => randomItem(loadVerseSettings(localStorage).sources);
 // random one.
 export const Reflect = () => {
   const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const userId = user?._id || user?.id || null;
   const [params, setParams] = useSearchParams();
   const [first] = useState(pick);
   const asked = params.get('item');
@@ -33,6 +40,29 @@ export const Reflect = () => {
       current = false;
     };
   }, [id, attempt]);
+
+  const [log, setLog] = useState([]);
+  useEffect(() => {
+    const read = () => setLog(logFor(localStorage, userId));
+    const onStorage = ({ key }) => key === VERSE_LOG_KEY && read();
+    read();
+    window.addEventListener(VERSE_LOG_CHANGED, read);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(VERSE_LOG_CHANGED, read);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [userId]);
+
+  const remove = useCallback(async (entry) => {
+    try {
+      await unmarkRead(entry);
+    } catch (err) {
+      console.error('[Verse log]:', err?.code, err?.message);
+      notifyError(err, t('verses.log.failed'));
+    }
+  }, [t]);
+  const done = log.find((e) => e.item === id);
 
   // A new text starts at its top, also when this page was already open.
   useEffect(() => {
@@ -76,18 +106,29 @@ export const Reflect = () => {
                 {by && <figcaption className="text-sm opacity-80">— {by}</figcaption>}
               </figure>
             ))}
-            <a
-              href={link.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="self-start inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-accent"
-            >
-              {t('verses.readOn').replace('{site}', link.site)}
-              <ExternalLink className="w-4 h-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button
+                variant={done ? 'secondary' : 'primary'}
+                icon={Check}
+                onClick={() => (done ? remove(done) : markRead(id, { user: userId, language, t }))}
+              >
+                {t(done ? 'verses.read' : 'verses.markRead')}
+              </Button>
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-accent"
+              >
+                {t('verses.readOn').replace('{site}', link.site)}
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              </a>
+            </div>
           </Tile>
         )}
       </div>
+
+      <VerseLog entries={log} signedIn={Boolean(user)} onRemove={remove} />
 
       {canNotify && <VerseSettingsCard />}
     </div>

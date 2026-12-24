@@ -1265,6 +1265,18 @@ export const en = {
     loading: 'Loading…',
     failed: 'This text couldn\'t be loaded. Check your connection and try again.',
     retry: 'Try again',
+    markRead: 'Mark as read',
+    read: 'Read',
+    log: {
+      title: 'Your log',
+      open: 'Quran & hadith logs',
+      empty: 'Nothing yet. Tap Mark as read on a notification or here.',
+      counts: 'Quran: {verses} · Hadith: {hadith}',
+      remove: 'Remove from log',
+      more: 'Show more',
+      guest: 'Kept on this device. Sign in to add them to your Quran and hadith logs.',
+      failed: 'Couldn\'t remove it from your log. Try again.',
+    },
     lastBody: 'Open Life OS to keep getting verses and hadith.',
   },
   reminders: {
