@@ -19,7 +19,6 @@ export const Button = ({
 
   const variants = {
     primary: 'bg-accent text-[var(--color-on-accent)] hover:bg-[var(--color-accent-hover)]',
-    gradient: 'bg-accent text-[var(--color-on-accent)] hover:bg-[var(--color-accent-hover)]',
     secondary: 'bg-surface text-primary card-shadow hover:bg-[var(--color-surface-hover)]',
     outline: 'bg-transparent text-primary border border-theme hover:border-accent hover:text-accent',
     ghost: 'bg-transparent text-secondary hover:text-primary hover:bg-subtle',

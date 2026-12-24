@@ -45,13 +45,6 @@ import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-const MEAL_TYPE_CONFIG = {
-  Breakfast: { label: 'Breakfast', icon: '🌅' },
-  Lunch: { label: 'Lunch', icon: '☀️' },
-  Dinner: { label: 'Dinner', icon: '🌙' },
-  Snack: { label: 'Snack', icon: '🍎' },
-};
-
 const POPULAR_STAPLES = [
   {
     name: 'Chicken Breast',
@@ -62,8 +55,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 31,
     carbsPer100g: 0,
     fatPer100g: 3.6,
-    source: 'USDA Verified',
-    icon: '🍗',
+    source: 'USDA',
   },
   {
     name: 'Boiled Egg',
@@ -74,8 +66,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 6.3,
     carbsPerPiece: 0.4,
     fatPerPiece: 4.8,
-    source: 'USDA Verified',
-    icon: '🥚',
+    source: 'USDA',
   },
   {
     name: 'Brown Rice',
@@ -86,8 +77,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 2.6,
     carbsPer100g: 24,
     fatPer100g: 0.9,
-    source: 'USDA Verified',
-    icon: '🍚',
+    source: 'USDA',
   },
   {
     name: 'Banana',
@@ -98,8 +88,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 1.3,
     carbsPerPiece: 27,
     fatPerPiece: 0.3,
-    source: 'USDA Verified',
-    icon: '🍌',
+    source: 'USDA',
   },
   {
     name: 'Oatmeal',
@@ -110,8 +99,7 @@ const POPULAR_STAPLES = [
     proteinPer100g: 16.9,
     carbsPer100g: 66.3,
     fatPer100g: 6.9,
-    source: 'USDA Verified',
-    icon: '🥣',
+    source: 'USDA',
   },
   {
     name: 'Avocado',
@@ -122,8 +110,7 @@ const POPULAR_STAPLES = [
     proteinPerPiece: 3,
     carbsPerPiece: 12,
     fatPerPiece: 22,
-    source: 'USDA Verified',
-    icon: '🥑',
+    source: 'USDA',
   },
 ];
 
@@ -522,14 +509,14 @@ export const CalorieTracker = ({ selectedDate }) => {
     }));
 
     if (!user) {
-      notifyGuestAction('Hydration log', delta > 0 ? '+1 Glass added (+250 ml)' : '-1 Glass removed (-250 ml)');
+      notifyGuestAction('Water', delta > 0 ? 'added' : 'removed');
       return;
     }
 
     try {
       await api.post('/water', { date: activeDate, increment: delta });
       showSuccessToast(
-        delta > 0 ? '+1 Glass added (+250 ml)' : '-1 Glass removed (-250 ml)',
+        delta > 0 ? 'Glass added' : 'Glass removed',
         'Hydration Log'
       );
       fetchData(false);
@@ -685,7 +672,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           {macroData.length === 0 ? (
             <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
               <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
-              No macronutrients recorded today.
+              No protein, carbs or fat logged today.
             </div>
           ) : (
             <div className="h-52 w-full mt-2">
@@ -729,7 +716,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           </div>
 
           {loading ? (
-            <LoadingScreen fullScreen={false} message="Loading meals..." size="md" />
+            <LoadingScreen fullScreen={false} size="md" />
           ) : meals.length === 0 ? (
             <EmptyState
               icon={Utensils}
@@ -818,7 +805,6 @@ export const CalorieTracker = ({ selectedDate }) => {
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {MEAL_TYPES.map((mType) => {
-                  const conf = MEAL_TYPE_CONFIG[mType] || { icon: '🍽️', label: mType };
                   const isSelected = formMealType === mType;
                   const localizedLabel =
                     mType === 'Breakfast' ? t('calories.breakfast') :
@@ -835,7 +821,6 @@ export const CalorieTracker = ({ selectedDate }) => {
                         : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
                         }`}
                     >
-                      <span className="text-sm">{conf.icon}</span>
                       <span className="truncate">{localizedLabel}</span>
                     </button>
                   );
@@ -931,7 +916,6 @@ export const CalorieTracker = ({ selectedDate }) => {
                           }`}
                         title={staple.source ? `${staple.name} • ${staple.source}` : staple.name}
                       >
-                        <span>{staple.icon || '🍽️'}</span>
                         <span>{staple.name}</span>
                         {staple.timesUsed > 1 && (
                           <span className="text-xs px-1 py-0.2 rounded-full bg-accent/20 text-accent font-bold">
@@ -1070,7 +1054,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                       type="button"
                       onClick={() => setCalPerUnit(atwaterCalculatedCalories)}
                       className="text-xs text-accent hover:underline font-bold flex items-center gap-0.5 cursor-pointer bg-accent/10 px-1.5 py-0.5 rounded-lg border border-accent/20"
-                      title="Auto-calculate calories"
+                      title="Work out calories"
                     >
                       <Calculator className="w-3 h-3" />
                       {atwaterCalculatedCalories} kcal

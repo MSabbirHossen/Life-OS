@@ -352,10 +352,10 @@ export const Auth = () => {
         <div className="flex items-center gap-2.5"><Logo size="md" /><span className="font-heading text-lg font-extrabold">Life OS</span></div>
         <div className="space-y-6">
           <h2 className="font-heading text-4xl xl:text-5xl font-extrabold leading-[1.05] tracking-tight">
-            {t('auth.heroTitle', 'One calm place for your whole day.')}
+            {t('auth.heroTitle', 'Keep track of your day.')}
           </h2>
           <p className="text-[var(--tile-ink-muted)] text-base max-w-sm">
-            {t('auth.heroText', 'Salah, habits, body, money and reflection, side by side.')}
+            {t('auth.heroText', 'Salah, habits, health, money and journal in one app.')}
           </p>
           <div className="grid grid-cols-3 gap-2.5">
             <div className="rounded-[22px] bg-[rgba(76,196,174,0.16)] text-[#8FE0D0] p-4">
@@ -607,7 +607,7 @@ export const Auth = () => {
           <div className="pt-2">
             <Button
               type="submit"
-              variant="gradient"
+              variant="primary"
               size="lg"
               loading={loading}
               icon={ArrowRight}
@@ -630,7 +630,7 @@ export const Auth = () => {
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
           <p className="text-[13px] text-muted mt-2 font-medium">
-            You can try everything, but nothing will be saved
+            Nothing you add will be saved
           </p>
         </div>
       </div>

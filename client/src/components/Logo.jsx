@@ -46,16 +46,6 @@ export const Logo = ({
         className="relative flex items-center justify-center shrink-0"
         style={{ width: pixelSize, height: pixelSize }}
       >
-        {/* Loading ring */}
-        {(loading || variant === 'glow') && (
-          <div
-            className={`absolute -inset-2 rounded-[28px] bg-gradient-to-tr from-[#2B2380] via-[#4B3FD1] to-[#7B6FF0] opacity-40 blur-lg ${
-              loading ? 'animate-pulse' : ''
-            }`}
-            aria-hidden="true"
-          />
-        )}
-
         {/* Loading Spinner Aura Ring */}
         {loading && (
           <div
@@ -71,7 +61,7 @@ export const Logo = ({
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className={`w-full h-full relative z-10 transition-transform duration-300 ${
-            animated || loading ? 'animate-[pulse_3s_ease-in-out_infinite]' : ''
+            ''
           }`}
         >
           <defs>
@@ -123,7 +113,7 @@ export const Logo = ({
             stroke={`url(#${ringGradId})`}
             strokeWidth="3.5"
             strokeDasharray="6 4"
-            className={loading ? 'animate-[spin_6s_linear_infinite] origin-center' : ''}
+            
           />
 
           {/* Stylized 'L' & Nucleus Geometry */}
@@ -140,8 +130,7 @@ export const Logo = ({
               cy="21"
               r="4.5"
               fill={`url(#${accentGradId})`}
-              className={loading ? 'animate-ping origin-center' : ''}
-              style={{ animationDuration: '2s' }}
+              
             />
 
             {/* Central Sparkle / Nucleus Core */}

@@ -98,8 +98,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 : 'text-secondary hover:text-primary hover:bg-surface/50'
             }`}
           >
-            <span className="text-sm">🥗</span>
-            <span className="truncate">Macronutrients</span>
+            <span className="truncate">Macros</span>
           </button>
 
           <button
@@ -111,8 +110,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 : 'text-secondary hover:text-primary hover:bg-surface/50'
             }`}
           >
-            <span className="text-sm">⚡</span>
-            <span className="truncate">How Budget Works</span>
+            <span className="truncate">Calories</span>
           </button>
 
           <button
@@ -124,8 +122,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 : 'text-secondary hover:text-primary hover:bg-surface/50'
             }`}
           >
-            <span className="text-sm">📚</span>
-            <span className="truncate">Official Sources</span>
+            <span className="truncate">Sources</span>
           </button>
         </div>
 
@@ -144,7 +141,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <Badge variant="purple" size="xs">4 · 4 · 9</Badge>
                   </div>
                   <p className="text-[13px] text-secondary mt-0.5 leading-relaxed">
-                    Calories come from three macronutrients, each with a fixed amount of energy per gram.
+                    Calories come from three nutrients, each with a fixed amount of energy per gram.
                   </p>
                 </div>
               </div>
@@ -165,9 +162,6 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <Badge variant="purple" size="xs" className="font-bold">4 kcal / g</Badge>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-700 dark:text-purple-300 text-xs font-bold ">
-                    <span>💪</span> Muscle & Satiety
-                  </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
                     Builds and repairs muscle. Your body uses the most energy digesting it.
@@ -176,10 +170,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
 
                 <div className="pt-3 mt-3 border-t border-purple-500/20 bg-surface/50 rounded-2xl p-2.5">
                   <span className="text-xs text-purple-600 dark:text-purple-400 font-extrabold block mb-1.5">
-                    🥩 Rich Sources:
+                    Good sources
                   </span>
                   <div className="flex flex-wrap gap-1">
-                    {['🍗 Chicken', '🐟 Salmon', '🥚 Eggs', '🌱 Tofu', '🥣 Greek Yogurt'].map((food) => (
+                    {['Chicken', 'Salmon', 'Eggs', 'Tofu', 'Greek Yogurt'].map((food) => (
                       <span
                         key={food}
                         className="px-1.5 py-0.5 rounded-lg bg-purple-500/10 text-purple-700 dark:text-purple-300 text-xs font-semibold hover:bg-purple-500/20 transition-colors"
@@ -204,9 +198,6 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <Badge variant="success" size="xs" className="font-bold">4 kcal / g</Badge>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-bold ">
-                    <span>⚡</span> Glycogen & Focus
-                  </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
                     Your main source of quick energy, for the brain and for hard training.
@@ -215,10 +206,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
 
                 <div className="pt-3 mt-3 border-t border-emerald-500/20 bg-surface/50 rounded-2xl p-2.5">
                   <span className="text-xs text-emerald-600 dark:text-emerald-400 font-extrabold block mb-1.5">
-                    🌾 Rich Sources:
+                    Good sources
                   </span>
                   <div className="flex flex-wrap gap-1">
-                    {['🍚 Rice', '🌾 Oats', '🥔 Sweet Potato', '🍌 Fruit', '🍞 Whole Grains'].map((food) => (
+                    {['Rice', 'Oats', 'Sweet Potato', 'Fruit', 'Whole Grains'].map((food) => (
                       <span
                         key={food}
                         className="px-1.5 py-0.5 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-500/20 transition-colors"
@@ -243,9 +234,6 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     <Badge variant="warning" size="xs" className="font-bold">9 kcal / g</Badge>
                   </div>
 
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold ">
-                    <span>🛡️</span> Hormones & Cells
-                  </div>
 
                   <p className="text-[13px] text-secondary leading-relaxed font-medium">
                     Needed for hormones and to absorb vitamins A, D, E and K.
@@ -254,10 +242,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
 
                 <div className="pt-3 mt-3 border-t border-amber-500/20 bg-surface/50 rounded-2xl p-2.5">
                   <span className="text-xs text-amber-600 dark:text-amber-400 font-extrabold block mb-1.5">
-                    🥑 Rich Sources:
+                    Good sources
                   </span>
                   <div className="flex flex-wrap gap-1">
-                    {['🥑 Avocado', '🫒 Olive Oil', '🥜 Almonds', '🌰 Chia Seeds', '🐟 Mackerel'].map((food) => (
+                    {['Avocado', 'Olive Oil', 'Almonds', 'Chia Seeds', 'Mackerel'].map((food) => (
                       <span
                         key={food}
                         className="px-1.5 py-0.5 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold hover:bg-amber-500/20 transition-colors"
@@ -314,7 +302,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     1
                   </div>
                   <span className="font-bold text-primary text-xs sm:text-sm">
-                    Basal Metabolic Rate (BMR)
+                    Burned at rest (BMR)
                   </span>
                 </div>
                 <Badge variant="purple" size="xs">Mifflin-St Jeor</Badge>
@@ -327,7 +315,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <div className="p-2.5 rounded-2xl bg-[var(--tone-indigo-bg)] font-mono text-indigo-600 dark:text-indigo-400 space-y-0.5">
                   <div className="flex items-center justify-between font-bold mb-0.5 font-sans">
                     <span className="text-primary text-xs flex items-center gap-1">
-                      <span>👨</span> Men's Formula
+                      Men
                     </span>
                     <span className="text-xs px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+5 base</span>
                   </div>
@@ -337,7 +325,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <div className="p-2.5 rounded-2xl bg-[var(--tone-indigo-bg)] font-mono text-purple-600 dark:text-purple-400 space-y-0.5">
                   <div className="flex items-center justify-between font-bold mb-0.5 font-sans">
                     <span className="text-primary text-xs flex items-center gap-1">
-                      <span>👩</span> Women's Formula
+                      Women
                     </span>
                     <span className="text-xs px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400 font-mono">-161 base</span>
                   </div>
@@ -354,10 +342,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     2
                   </div>
                   <span className="font-bold text-primary text-xs sm:text-sm">
-                    Total Daily Energy Expenditure (TDEE)
+                    Burned in a day (TDEE)
                   </span>
                 </div>
-                <Badge variant="success" size="xs">TDEE = BMR × Activity Factor</Badge>
+                <Badge variant="success" size="xs">TDEE = BMR × activity</Badge>
               </div>
               <p className="text-[13px] text-secondary leading-relaxed">
                 Everything you burn in a day: rest, walking, workouts and digestion.
@@ -366,26 +354,26 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
               <div className="grid grid-cols-3 gap-2 text-xs">
                 <div className="p-2.5 rounded-2xl bg-subtle text-center space-y-0.5 hover:border-secondary/40 transition-colors">
                   <div className="flex items-center justify-center gap-1 font-bold text-primary">
-                    <span>🪑</span> Sedentary
+                    Little
                   </div>
                   <Badge variant="neutral" size="xs">× 1.20</Badge>
-                  <span className="text-secondary text-xs block pt-0.5">Desk job, minimal exercise</span>
+                  <span className="text-secondary text-xs block pt-0.5">Desk job, little exercise</span>
                 </div>
 
                 <div className="p-2.5 rounded-2xl bg-emerald-500/5 text-center space-y-0.5 hover:border-emerald-500/40 transition-colors">
                   <div className="flex items-center justify-center gap-1 font-bold text-primary">
-                    <span>🏃</span> Moderate
+                    Moderate
                   </div>
                   <Badge variant="success" size="xs">× 1.55</Badge>
-                  <span className="text-secondary text-xs block pt-0.5">3–5 training sessions/wk</span>
+                  <span className="text-secondary text-xs block pt-0.5">Exercise 3–5 times a week</span>
                 </div>
 
                 <div className="p-2.5 rounded-2xl bg-indigo-500/5 text-center space-y-0.5 hover:border-indigo-500/40 transition-colors">
                   <div className="flex items-center justify-center gap-1 font-bold text-primary">
-                    <span>⚡</span> Athlete
+                    Very high
                   </div>
                   <Badge variant="primary" size="xs">× 1.90</Badge>
-                  <span className="text-secondary text-xs block pt-0.5">High intensity 2x/day</span>
+                  <span className="text-secondary text-xs block pt-0.5">Hard training twice a day</span>
                 </div>
               </div>
             </div>
@@ -398,18 +386,18 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                     3
                   </div>
                   <span className="font-bold text-primary text-xs sm:text-sm">
-                    Target Goal Calibration
+                    Adjust for your goal
                   </span>
                 </div>
-                <Badge variant="warning" size="xs">Deficit or surplus</Badge>
+                <Badge variant="warning" size="xs">Eat less or more</Badge>
               </div>
               
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[13px]">
-                {/* Fat Loss */}
+                {/* Lose weight */}
                 <div className="p-3 rounded-2xl bg-[var(--tone-coral-bg)] space-y-1 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
-                      <span>🔥</span> Fat Loss
+                      Lose weight
                     </span>
                     <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 font-mono">-10% to -20%</span>
                   </div>
@@ -422,7 +410,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <div className="p-3 rounded-2xl bg-[var(--tone-teal-bg)] space-y-1 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <span>⚖️</span> Maintain
+                      Maintain
                     </span>
                     <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-mono">±0% (TDEE)</span>
                   </div>
@@ -435,7 +423,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <div className="p-3 rounded-2xl bg-[var(--tone-indigo-bg)] space-y-1 transition-colors">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
-                      <span>💪</span> Hypertrophy
+                      Build muscle
                     </span>
                     <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-mono">+10% to +20%</span>
                   </div>

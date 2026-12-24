@@ -216,10 +216,10 @@ export const IslamicTracker = ({ selectedDate }) => {
       };
       if (editingHadithId) {
         setHadiths((prev) => prev.map((h) => (h._id === editingHadithId ? mockHadith : h)));
-        notifyGuestAction('Hadith bookmark', 'updated');
+        notifyGuestAction('Hadith', 'updated');
       } else {
         setHadiths((prev) => [mockHadith, ...prev]);
-        notifyGuestAction('Hadith bookmark', 'saved');
+        notifyGuestAction('Hadith', 'saved');
       }
       setIsHadithModalOpen(false);
       setEditingHadithId(null);
@@ -240,12 +240,12 @@ export const IslamicTracker = ({ selectedDate }) => {
             prev.map((h) => (h._id === editingHadithId ? res.data : h))
           );
         }
-        notifyUpdated('Hadith bookmark');
+        notifyUpdated('Hadith');
       } else {
         const res = await api.post('/islamic/hadith', payload);
         setIsHadithModalOpen(false);
         if (res.data) setHadiths((prev) => [res.data, ...prev]);
-        notifyCreated('Hadith bookmark');
+        notifyCreated('Hadith');
       }
       setHadithText('');
       setHadithNarrator('');
@@ -261,19 +261,19 @@ export const IslamicTracker = ({ selectedDate }) => {
 
   const handleDeleteHadith = async (hadithId) => {
     if (!hadithId) return;
-    const confirmed = await confirmDelete('Hadith bookmark');
+    const confirmed = await confirmDelete('Hadith');
     if (!confirmed) return;
 
     setHadiths((prev) => prev.filter((h) => h._id !== hadithId));
 
     if (!user) {
-      notifyGuestAction('Hadith bookmark', 'deleted');
+      notifyGuestAction('Hadith', 'deleted');
       return;
     }
 
     try {
       await api.delete(`/islamic/hadith/${hadithId}`);
-      notifyDeleted('Hadith bookmark');
+      notifyDeleted('Hadith');
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete Hadith', err);
@@ -322,7 +322,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         isCompleted: newCompleted,
       });
       showSuccessToast(
-        newCompleted ? 'Vow fulfilled! Al-Hamdulillah' : 'Vow marked pending',
+        newCompleted ? 'Vow fulfilled. Alhamdulillah' : 'Vow marked pending',
         'Vow Status'
       );
       fetchData(false);
@@ -528,7 +528,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   const totalQuranAyatsToday = quranLogs.reduce((sum, q) => sum + (Number(q.ayatsRead) || 0), 0);
 
   if (loading) {
-    return <LoadingScreen fullScreen={false} message="Loading Islamic & Deen Hub..." />;
+    return <LoadingScreen fullScreen={false} />;
   }
 
   return (
@@ -655,7 +655,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.quranProgress', 'Quran Reading Goal')}
-          subtitle={t('islamic.quranProgressSubtitle', 'Recitation logs for today')}
+          subtitle={t('islamic.quranProgressSubtitle', 'What you read today')}
           icon={BookOpen}
           badge={
             <Badge variant="purple" size="xs">
@@ -674,7 +674,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 <BookOpen className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                No Quran recitation logged for this date.
+                No Quran reading logged for this date.
               </p>
               <Button
                 variant="ghost"
@@ -682,7 +682,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateQuranModal}
               >
-                + Log First Recitation
+                Log reading
               </Button>
             </div>
           ) : (
@@ -694,7 +694,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 >
                   <div className="min-w-0 flex-1">
                     <span className="text-sm font-bold text-primary block break-words">
-                      {q.surahName ? `Surah ${q.surahName}` : 'Recitation Session'}
+                      {q.surahName ? `Surah ${q.surahName}` : 'Quran reading'}
                     </span>
                     <span className="text-[13px] text-secondary block truncate mt-0.5">
                       {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'} {q.ayatsRead ? `· ${q.ayatsRead} ayats` : ''}
@@ -735,7 +735,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.hadithReflections', 'Hadith Study & Reflections')}
-          subtitle={t('islamic.hadithReflectionsSubtitle', 'Record & reflect on wisdom')}
+          subtitle={t('islamic.hadithReflectionsSubtitle', 'Hadith you have saved')}
           icon={Quote}
           badge={
             <Badge variant="primary" size="xs">
@@ -754,7 +754,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 <Quote className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                {t('islamic.noHadithRecorded', 'No Hadiths recorded yet')}
+                {t('islamic.noHadithRecorded', 'No hadith saved yet')}
               </p>
               <Button
                 variant="ghost"
@@ -762,7 +762,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateHadithModal}
               >
-                + {t('islamic.logFirstHadith', 'Log First Hadith')}
+                + {t('islamic.logFirstHadith', 'Add a hadith')}
               </Button>
             </div>
           ) : (
@@ -827,7 +827,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         <Card
           hover
           title={t('islamic.spiritualVows', 'Spiritual Vows & Commitments')}
-          subtitle={t('islamic.spiritualVowsSubtitle', 'Active promises and obligations')}
+          subtitle={t('islamic.spiritualVowsSubtitle', 'Promises you have made')}
           icon={ShieldCheck}
           badge={
             <Badge variant="amber" size="xs">
@@ -846,7 +846,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                {t('islamic.noVowsRecorded', 'No spiritual vows recorded')}
+                {t('islamic.noVowsRecorded', 'No vows yet')}
               </p>
               <Button
                 variant="ghost"
@@ -854,7 +854,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateVowModal}
               >
-                + {t('islamic.createVow', 'Create Vow')}
+                + {t('islamic.createVow', 'Add vow')}
               </Button>
             </div>
           ) : (
@@ -925,7 +925,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         isOpen={isHadithModalOpen}
         onClose={() => setIsHadithModalOpen(false)}
         title={editingHadithId ? t('islamic.editHadith', 'Edit Hadith & Reflection') : t('islamic.logHadith', 'Log Hadith & Reflection')}
-        subtitle={editingHadithId ? t('islamic.editHadithSubtitle', 'Update prophetic wisdom and personal reflections') : t('islamic.logHadithSubtitle', 'Record wisdom from the Sunnah')}
+        subtitle={editingHadithId ? t('islamic.editHadithSubtitle', 'Change the text or your notes') : t('islamic.logHadithSubtitle', 'Save a hadith you want to remember')}
       >
         <form onSubmit={handleCreateHadith} className="space-y-4">
           <div>
@@ -972,11 +972,11 @@ export const IslamicTracker = ({ selectedDate }) => {
 
           <div>
             <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.personalReflection', 'Personal Reflection & Application')}
+              {t('islamic.personalReflection', 'Your notes')}
             </label>
             <textarea
               rows={2}
-              placeholder="How can you apply this principle in your daily routines?"
+              placeholder="What do you want to remember from it?"
               value={hadithReflection}
               onChange={(e) => setHadithReflection(e.target.value)}
               className="textarea-base"
@@ -998,18 +998,18 @@ export const IslamicTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isVowModalOpen}
         onClose={() => setIsVowModalOpen(false)}
-        title={t('islamic.recordVow', 'Record Spiritual Vow')}
-        subtitle={t('islamic.vowSubtitle', 'Personal commitment or intention')}
+        title={t('islamic.recordVow', 'Add a vow')}
+        subtitle={t('islamic.vowSubtitle', 'Something you have promised to do')}
       >
         <form onSubmit={handleCreateVow} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.vowDesc', 'Vow Description / Resolution')}
+              {t('islamic.vowDesc', 'Your vow')}
             </label>
             <input
               type="text"
               required
-              placeholder="e.g. Fast every Monday, Read Surah Al-Kahf every Friday"
+              placeholder="e.g. Read Surah Al-Kahf every Friday"
               value={vowDescription}
               onChange={(e) => setVowDescription(e.target.value)}
               className="input-base"
@@ -1017,7 +1017,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           </div>
 
           <DateInput
-            label={t('islamic.vowTargetDate', 'Target Completion Date')}
+            label={t('islamic.vowTargetDate', 'Finish by')}
             value={vowTargetDate}
             onChange={setVowTargetDate}
           />
@@ -1037,11 +1037,11 @@ export const IslamicTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isQuranModalOpen}
         onClose={() => setIsQuranModalOpen(false)}
-        title={editingQuranId ? t('islamic.editQuran', 'Edit Quran Recitation') : t('islamic.logQuran', 'Log Quran Recitation')}
+        title={editingQuranId ? t('islamic.editQuran', 'Edit reading') : t('islamic.logQuran', 'Log Quran reading')}
         subtitle={
           editingQuranId
-            ? t('islamic.editQuranSubtitle', 'Update recitation pages and surah')
-            : `${t('islamic.logQuranSubtitle', 'Record recitation for')} ${formatDisplayDate(activeDate)}`
+            ? t('islamic.editQuranSubtitle', 'Change the pages or surah')
+            : `${t('islamic.logQuranSubtitle', 'For')} ${formatDisplayDate(activeDate)}`
         }
       >
         <form onSubmit={handleLogQuran} className="space-y-4">
@@ -1095,8 +1095,8 @@ export const IslamicTracker = ({ selectedDate }) => {
             </Button>
             <Button type="submit" variant="primary">
               {editingQuranId
-                ? t('islamic.updateRecitation', 'Update Recitation')
-                : t('islamic.saveRecitation', 'Save Recitation')}
+                ? t('islamic.updateRecitation', 'Update')
+                : t('islamic.saveRecitation', 'Save')}
             </Button>
           </div>
         </form>

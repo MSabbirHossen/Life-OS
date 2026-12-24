@@ -353,7 +353,7 @@ export const TimeTracker = ({ selectedDate }) => {
         actions={
           <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
             <Plus className="w-4 h-4" aria-hidden="true" />
-            {t('time.startTimer', 'Log Time Block')}
+            {t('time.startTimer', 'Log time')}
           </button>
         }
       />
@@ -382,7 +382,7 @@ export const TimeTracker = ({ selectedDate }) => {
               </ul>
             </>
           ) : (
-            <Meta className="text-[var(--tile-ink-muted)]">{t('time.noLogs', 'No time logs recorded for today')}</Meta>
+            <Meta className="text-[var(--tile-ink-muted)]">{t('time.noLogs', 'No time logged today')}</Meta>
           )}
         </Tile>
         <Tile tone="indigo" title={t('growth.productive', 'Work & study')}>
@@ -403,13 +403,13 @@ export const TimeTracker = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      {/* Time Logs Timeline & Rope Connection */}
+      {/* Time entries */}
       <div className="space-y-3.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-1 border-b border-theme/60">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
-                {t('time.todaysLogs', "Today's Time Blocks")}
+                {t('time.todaysLogs', 'Today\'s time')}
               </h2>
               <span className="text-xs font-bold text-secondary px-2 py-0.5 rounded-full bg-subtle">
                 {logs.length} {logs.length === 1 ? 'block' : 'blocks'}
@@ -457,17 +457,17 @@ export const TimeTracker = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading time blocks..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : logs.length === 0 ? (
           <EmptyState
             icon={Clock}
-            title={t('time.noTimeLogsToday', 'No time blocks recorded today')}
-            description={t('time.noTimeLogsDesc', 'Start scheduling or logging your activities to visualize your daily time distribution.')}
-            actionText={t('time.startTimer', 'Log Time Block')}
+            title={t('time.noTimeLogsToday', 'No time logged today')}
+            description={t('time.noTimeLogsDesc', 'Add what you did and when, and it will show here.')}
+            actionText={t('time.startTimer', 'Log time')}
             onAction={openCreateModal}
           />
         ) : viewMode === 'timeline' ? (
-          /* Continuous Timeline with Rope Connections */
+          /* Timeline */
           <div className="max-w-2xl mx-auto space-y-0 py-1">
             {timeBlockAnalysis.items.map((item, index) => {
               const { log, isConjugated, hasGap, isOverlap, gapMinutes, gapStartTime, gapEndTime } = item;
@@ -490,8 +490,8 @@ export const TimeTracker = ({ selectedDate }) => {
                           type="button"
                           onClick={() => openEditModal(log)}
                           className="icon-btn"
-                          title={t('time.editLog', 'Edit Time Block')}
-                          aria-label={t('time.editLog', 'Edit Time Block')}
+                          title={t('time.editLog', 'Edit entry')}
+                          aria-label={t('time.editLog', 'Edit entry')}
                         >
                           <Edit2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -499,8 +499,8 @@ export const TimeTracker = ({ selectedDate }) => {
                           type="button"
                           onClick={() => handleDelete(log._id)}
                           className="icon-btn icon-btn-danger"
-                          title={t('time.deleteLog', 'Delete Time Block')}
-                          aria-label={t('time.deleteLog', 'Delete Time Block')}
+                          title={t('time.deleteLog', 'Delete entry')}
+                          aria-label={t('time.deleteLog', 'Delete entry')}
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -530,47 +530,25 @@ export const TimeTracker = ({ selectedDate }) => {
 
                       {log.isOverlap && (
                         <div className="flex items-center gap-1.5 text-[13px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-xl">
-                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps with another block')}
+                          <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps another entry')}
                         </div>
                       )}
                     </div>
                   </Card>
 
-                  {/* Inter-Task Connector: Rope (Conjugated) OR Broken Rope (Untracked Gap) */}
+                  {/* Between two entries */}
                   {!isLast && (
                     <>
                       {isConjugated && (
-                        /* Conjugated Tasks -> Continuous Rope Bridge */
-                        <div className="flex flex-col items-center justify-center my-0.5 py-1">
-                          {/* Upper Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-[#4B3FD1] to-emerald-500 rounded-full relative flex items-center justify-center">
-                            <div className="w-0.5 h-full bg-white/40 rounded-full" />
-                          </div>
-                          {/* Connected Link Knot Pill */}
-                          <div className="my-0.5 px-2.5 py-0.5 rounded-full bg-surface border border-emerald-500/40 text-xs font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                            <Link className="w-2.5 h-2.5 stroke-[2.5]" />
-                            <span>No gap</span>
-                          </div>
-                          {/* Lower Rope Segment */}
-                          <div className="w-1.5 h-5 bg-gradient-to-b from-emerald-500 to-[#4B3FD1] rounded-full relative flex items-center justify-center">
-                            <div className="w-0.5 h-full bg-white/40 rounded-full" />
-                          </div>
-                        </div>
+                        /* Back-to-back entries */
+                        <p className="my-1 text-center text-xs font-medium text-secondary">No gap</p>
                       )}
 
                       {hasGap && (
-                        /* Untracked Time Gap -> Broken Severed Rope Alert */
+                        /* Untracked time between entries */
                         <div className="my-2 relative">
-                          {/* Top Severed Rope Strand */}
-                          <div className="flex flex-col items-center">
-                            <div className="w-1.5 h-4 bg-gradient-to-b from-slate-400 to-rose-500 rounded-t-full relative flex items-center justify-center">
-                              <div className="w-0.5 h-full bg-white/30 rounded-full" />
-                            </div>
-                            <div className="w-3 h-0.5 bg-rose-500 my-0.5 rounded-full" />
-                          </div>
-
-                          {/* Broken Gap Warning Card */}
-                          <div className="p-3 sm:p-3.5 rounded-[22px] bg-rose-500/10 dark:bg-rose-500/15 border-2 border-dashed border-rose-500/40 my-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          {/* Untracked time */}
+                          <div className="p-3 sm:p-3.5 rounded-[22px] bg-rose-500/10 dark:bg-rose-500/15  my-1.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="w-8 h-8 rounded-2xl bg-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
                                 <Unlink className="w-4 h-4 stroke-[2.5]" />
@@ -598,14 +576,6 @@ export const TimeTracker = ({ selectedDate }) => {
                               <Plus className="w-3.5 h-3.5" />
                               <span>Track {Math.floor(gapMinutes / 60) > 0 ? `${Math.floor(gapMinutes / 60)}h ${gapMinutes % 60}m` : `${gapMinutes}m`} Gap</span>
                             </button>
-                          </div>
-
-                          {/* Bottom Severed Rope Strand */}
-                          <div className="flex flex-col items-center">
-                            <div className="w-3 h-0.5 bg-rose-500 my-0.5 rounded-full" />
-                            <div className="w-1.5 h-4 bg-[var(--color-danger)] rounded-b-full relative flex items-center justify-center">
-                              <div className="w-0.5 h-full bg-white/30 rounded-full" />
-                            </div>
                           </div>
                         </div>
                       )}
@@ -644,8 +614,8 @@ export const TimeTracker = ({ selectedDate }) => {
                       type="button"
                       onClick={() => openEditModal(log)}
                       className="icon-btn"
-                      title={t('time.editLog', 'Edit Time Block')}
-                      aria-label={t('time.editLog', 'Edit Time Block')}
+                      title={t('time.editLog', 'Edit entry')}
+                      aria-label={t('time.editLog', 'Edit entry')}
                     >
                       <Edit2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -653,8 +623,8 @@ export const TimeTracker = ({ selectedDate }) => {
                       type="button"
                       onClick={() => handleDelete(log._id)}
                       className="icon-btn icon-btn-danger"
-                      title={t('time.deleteLog', 'Delete Time Block')}
-                      aria-label={t('time.deleteLog', 'Delete Time Block')}
+                      title={t('time.deleteLog', 'Delete entry')}
+                      aria-label={t('time.deleteLog', 'Delete entry')}
                     >
                       <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
@@ -684,7 +654,7 @@ export const TimeTracker = ({ selectedDate }) => {
 
                   {log.isOverlap && (
                     <div className="flex items-center gap-1.5 text-[13px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-1 rounded-xl">
-                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps with another block')}
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> {t('time.overlapsBlock', 'Overlaps another entry')}
                     </div>
                   )}
                 </div>
@@ -701,9 +671,9 @@ export const TimeTracker = ({ selectedDate }) => {
         title={
           editingLog
             ? `${t('common.edit', 'Edit')} ${t('time.title', 'Time Block')}`
-            : t('time.addTimeTracker', 'Add Time & Focus Tracker')
+            : t('time.addTimeTracker', 'Log time')
         }
-        subtitle={`${t('time.scheduleTaskFor', 'Schedule task for')} ${formatDisplayDate(formDate)}`}
+        subtitle={`${t('time.scheduleTaskFor', 'For')} ${formatDisplayDate(formDate)}`}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleSubmit} className="space-y-3.5">
@@ -715,7 +685,7 @@ export const TimeTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-accent" /> {t('time.taskDetails', 'Task & Category')}
+                    <Layers className="w-3.5 h-3.5 text-accent" /> {t('time.taskDetails', 'What you did')}
                   </span>
                   <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
@@ -725,12 +695,12 @@ export const TimeTracker = ({ selectedDate }) => {
                 {/* Task Name */}
                 <div className="relative">
                   <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('time.taskName', 'Task / Project Name')} *
+                    {t('time.taskName', 'Task')} *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={t('time.taskPlaceholder', 'e.g. Frontend Architecture, Quran Recitation, Gym Workout...')}
+                    placeholder={t('time.taskPlaceholder', 'e.g. Quran, gym, homework')}
                     value={title}
                     onChange={(e) => {
                       setTitle(e.target.value);
@@ -801,7 +771,7 @@ export const TimeTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('time.timeAndDuration', 'Timing & Duration')}
+                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('time.timeAndDuration', 'Time')}
                   </span>
                 </div>
 
@@ -809,7 +779,7 @@ export const TimeTracker = ({ selectedDate }) => {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-bold text-secondary">
-                        {t('time.startTime', 'Start Time')}
+                        {t('time.startTime', 'Start')}
                       </label>
                       <button
                         type="button"
@@ -831,7 +801,7 @@ export const TimeTracker = ({ selectedDate }) => {
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="text-xs font-bold text-secondary">
-                        {t('time.endTime', 'End Time')}
+                        {t('time.endTime', 'End')}
                       </label>
                       <button
                         type="button"
@@ -856,7 +826,7 @@ export const TimeTracker = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <Timer className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span className="text-xs font-bold text-secondary">
-                      {t('time.computedDuration', 'Calculated Duration')}
+                      {t('time.computedDuration', 'Total')}
                     </span>
                   </div>
                   <span className="text-xs font-extrabold text-accent">
@@ -872,7 +842,7 @@ export const TimeTracker = ({ selectedDate }) => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder={t('time.notesPlaceholder', 'e.g. Covered Chapter 3, deep focus session with zero distractions')}
+                  placeholder={t('time.notesPlaceholder', 'e.g. Finished chapter 3')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"

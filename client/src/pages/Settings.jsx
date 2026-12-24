@@ -144,7 +144,7 @@ export const Settings = () => {
     localStorage.setItem('lifeos_currency', resolvedCurrency);
 
     if (!user) {
-      notifyGuestAction('Settings', 'saved locally for preview');
+      notifyGuestAction('Settings', 'saved');
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
       return;
@@ -168,7 +168,7 @@ export const Settings = () => {
         await api.put('/auth/profile', payload);
       }
 
-      notifyUpdated('Profile Settings');
+      notifyUpdated('Settings');
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
@@ -732,7 +732,7 @@ export const Settings = () => {
                           Shown as:
                         </span>
                         <span className="text-[13px] text-muted mt-0.5">
-                          Balances & ledgers format in <strong className="text-primary">{effectiveCurrency}</strong>.
+                          Amounts are shown in <strong className="text-primary">{effectiveCurrency}</strong>.
                         </span>
                       </div>
                     )}

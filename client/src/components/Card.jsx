@@ -86,8 +86,8 @@ export const Card = ({
                         ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
                         : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
                     }`}
-                    title={isBlurred ? 'Show content (Unblur)' : 'Hide content (Blur)'}
-                    aria-label={isBlurred ? 'Unblur card' : 'Blur card'}
+                    title={isBlurred ? 'Show content' : 'Hide content'}
+                    aria-label={isBlurred ? 'Show numbers' : 'Hide numbers'}
                   >
                     {isBlurred ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -111,10 +111,10 @@ export const Card = ({
                 handleToggleBlur(e);
               }}
               className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-surface/20 backdrop-blur-[2px] rounded-xl hover:bg-surface/30 transition-all group/blur"
-              title="Click to reveal content"
+              title="Tap to show"
             >
               <span className="px-3 py-1.5 rounded-xl bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-md flex items-center gap-1.5 group-hover/blur:text-primary group-hover/blur:border-accent/40 group-hover/blur:scale-105 transition-all">
-                <Eye className="w-3.5 h-3.5 text-accent" /> Click to reveal
+                <Eye className="w-3.5 h-3.5 text-accent" /> Tap to show
               </span>
             </div>
           )}

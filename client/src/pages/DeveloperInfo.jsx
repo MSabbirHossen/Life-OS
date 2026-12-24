@@ -26,8 +26,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'WhatsApp',
     handle: '+8801773511874',
-    subHandle: 'Direct Chat',
-    category: 'Direct Chat',
+    category: 'Chat',
     role: 'Chat',
     description: 'Fastest way to reach me.',
     link: 'https://wa.me/+8801773511874',
@@ -43,8 +42,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'Telegram',
     handle: 'sabb1rhossen',
-    subHandle: 'Direct Chat',
-    category: 'Direct Chat',
+    category: 'Chat',
     role: 'Chat',
     description: 'Message me on Telegram.',
     link: 'https://t.me/sabb1rhossen',
@@ -61,8 +59,7 @@ export const SOCIAL_LINKS = [
     name: 'Email',
     handle: 'mshossen724@gmail.com',
     email: 'mshossen724@gmail.com',
-    subHandle: 'Official Mail',
-    category: 'Direct Chat',
+    category: 'Chat',
     role: 'Email',
     description: 'For work enquiries.',
     link: 'mailto:mshossen724@gmail.com',
@@ -81,8 +78,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'Portfolio',
     handle: 'msabbirhossen.github.io',
-    subHandle: 'Personal Showcase',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Website',
     description: 'Projects I have built.',
     link: 'https://msabbirhossen.github.io/',
@@ -94,8 +90,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'LinkedIn',
     handle: '@sabb1rhossen',
-    subHandle: 'Professional Network',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Work profile',
     description: 'My work history.',
     link: 'https://www.linkedin.com/in/sabb1rhossen/',
@@ -112,8 +107,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'YouTube',
     handle: '@sabb1rhossen',
-    subHandle: 'Growth Documentations',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Videos',
     description: 'Programming videos.',
     link: 'https://www.youtube.com/@sabb1rhossen',
@@ -129,8 +123,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'GitHub',
     handle: '@MSabbirHossen',
-    subHandle: 'Source Repositories',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Code',
     description: 'My public code, including Life OS.',
     link: 'https://github.com/MSabbirHossen',
@@ -150,8 +143,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'Facebook',
     handle: '@sabb1rhossen',
-    subHandle: 'Community & Discussion',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Updates',
     description: 'Short posts and project news.',
     link: 'https://www.facebook.com/sabb1rhossen/',
@@ -167,8 +159,7 @@ export const SOCIAL_LINKS = [
   {
     name: 'Instagram',
     handle: '@parttimecoder',
-    subHandle: 'Visual Stories & Work',
-    category: 'Platforms',
+    category: 'Profiles',
     role: 'Photos',
     description: 'Photos from my work and day.',
     link: 'https://www.instagram.com/parttimecoder/',
@@ -185,30 +176,30 @@ export const SOCIAL_LINKS = [
   // Organizations & Ventures
   {
     name: 'Exploratory Training Academy',
-    subHandle: 'Educational Institute',
-    category: 'Ventures',
+    subHandle: 'Teaching',
+    category: 'Work',
     role: 'Teaching',
     description: 'Programming classes for students.',
     link: null,
     isUpcoming: true,
-    statusText: 'soon to be added.',
+    statusText: 'Coming soon',
     color: '#0284C7',
     bgBadge: 'bg-sky-500/10 text-sky-500 border-sky-500/25',
-    actionLabel: 'soon to be added.',
+    actionLabel: 'Coming soon',
     icon: <GraduationCap className="w-5 h-5" />,
   },
   {
     name: 'Part-time Coder',
-    subHandle: 'Tech Company',
-    category: 'Ventures',
+    subHandle: 'Freelance',
+    category: 'Work',
     role: 'Freelance',
     description: 'Websites and apps built to order.',
     link: null,
     isUpcoming: true,
-    statusText: 'soon to be added.',
+    statusText: 'Coming soon',
     color: '#4F46E5',
     bgBadge: 'bg-indigo-500/10 text-indigo-500 border-indigo-500/25',
-    actionLabel: 'soon to be added.',
+    actionLabel: 'Coming soon',
     icon: <Building2 className="w-5 h-5" />,
   },
 ];
@@ -266,7 +257,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
             </div>
             <div>
               <h4 className="text-sm font-extrabold text-primary">MS Hossen</h4>
-              <p className="text-xs text-secondary font-medium">Part-Time Coder • Life OS Creator</p>
+              <p className="text-xs text-secondary font-medium">Made Life OS</p>
             </div>
           </div>
           <Badge variant="purple" size="xs" dot>
@@ -343,7 +334,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               </div>
               <span
                 className="absolute -bottom-1 -end-1 w-5 h-5 rounded-full bg-[#4CC4AE] border-2 border-[var(--tile-ink-bg)]"
-                title="Active Developer"
+                aria-hidden="true"
               />
             </div>
 
@@ -353,7 +344,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                   MS Hossen
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(143,132,245,0.22)] text-[#C9C2FB]">
-                  Part-Time Coder
+                  Part-time coder
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[rgba(76,196,174,0.2)] text-[#8FE0D0]">
                   Open to freelance work
@@ -430,12 +421,12 @@ export const DeveloperInfo = ({ isCompact = false }) => {
           </div>
         </div>
 
-        {/* Tech Stack & Core Domains Pill Strip */}
+        {/* Tools */}
         <div className="mt-6 pt-6 border-t border-white/10 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-[13px] font-bold text-[var(--tile-ink-muted)] me-1">
-            Core Toolkit:
+            I work with:
           </span>
-          {['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS', 'System Architecture'].map((tech) => (
+          {['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS'].map((tech) => (
             <span
               key={tech}
               className="px-3 py-1 rounded-full bg-white/10 font-semibold text-[13px]"
@@ -460,7 +451,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
           {/* Category Filter Tabs */}
           <div className="flex bg-subtle p-1 rounded-2xl self-start sm:self-auto">
-            {['All', 'Direct Chat', 'Platforms', 'Ventures'].map((cat) => (
+            {['All', 'Chat', 'Profiles', 'Work'].map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -542,13 +533,10 @@ export const DeveloperInfo = ({ isCompact = false }) => {
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-secondary">
-                  {item.subHandle || item.category}
-                </span>
+              <div className="mt-4 pt-3 border-t border-subtle flex items-center justify-end gap-2">
                 {item.isUpcoming ? (
                   <span className="text-xs font-bold text-secondary italic">
-                    {item.statusText || 'soon to be added.'}
+                    {item.statusText || 'Coming soon'}
                   </span>
                 ) : item.isEmail ? (
                   <button
@@ -576,7 +564,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
 
       {/* Collaboration & Feedback Form */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* About Life OS Vision Card */}
+        {/* About Life OS */}
         <Card
           hover
           title="Why Life OS"
@@ -617,7 +605,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               </div>
               <h4 className="text-base font-bold text-primary">Opening WhatsApp...</h4>
               <p className="text-xs text-secondary max-w-sm">
-                Your message is ready to send directly to Sabbir Hossen (<strong className="text-primary">sabb1rhossen</strong>).
+                Your message is ready to send to Sabbir Hossen (<strong className="text-primary">sabb1rhossen</strong>).
               </p>
               <a
                 href={getWhatsAppUrl(feedbackText)}
@@ -669,7 +657,7 @@ export const DeveloperInfo = ({ isCompact = false }) => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <div className="flex items-center gap-2 text-xs text-secondary font-medium">
                   <UserCheck className="w-4 h-4 text-accent" />
-                  <span>Direct Creator Channel via WhatsApp</span>
+                  <span>Opens WhatsApp</span>
                 </div>
                 <Button
                   type="submit"
@@ -707,9 +695,9 @@ export const DeveloperInfo = ({ isCompact = false }) => {
         </div>
 
         <div className="flex items-center gap-4 text-[13px] font-medium">
-          <span>Life OS Personal Productivity System</span>
+          <span>Life OS</span>
           <span>•</span>
-          <span>© {new Date().getFullYear()} All Rights Reserved</span>
+          <span>© {new Date().getFullYear()} MS Hossen</span>
         </div>
       </footer>
     </div>

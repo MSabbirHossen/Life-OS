@@ -31,7 +31,7 @@ import {
 
 const MOOD_OPTIONS = [
   { label: 'Happy', emoji: '😊' },
-  { label: 'Productive', emoji: '🚀' },
+  { label: 'Productive', emoji: '💪' },
   { label: 'Calm', emoji: '😌' },
   { label: 'Tired', emoji: '😴' },
   { label: 'Frustrated', emoji: '😤' },
@@ -272,7 +272,7 @@ export const Journal = ({ selectedDate }) => {
           <>
             <button type="button" onClick={() => setIsGuidedModalOpen(true)} className={`${pill.base} ${pill.surface} rounded-full`}>
               <PenLine className="w-4 h-4" aria-hidden="true" />
-              {t('journal.guided', 'Guided reflection')}
+              {t('journal.guided', 'Answer a question')}
             </button>
             <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -353,7 +353,7 @@ export const Journal = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading journal entries..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : entries.length === 0 ? (
           <EmptyState
             icon={BookOpen}
@@ -627,7 +627,7 @@ export const Journal = ({ selectedDate }) => {
             <Button variant="ghost" size="md" type="button" onClick={() => setIsModalOpen(false)}>
               {t('common.cancel')}
             </Button>
-            <Button type="submit" variant="gradient" size="md">
+            <Button type="submit" variant="primary" size="md">
               {editingEntry ? t('common.update') : t('common.save')}
             </Button>
           </div>

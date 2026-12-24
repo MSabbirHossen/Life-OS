@@ -61,7 +61,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
         type="button"
         onClick={openPicker}
         className="relative flex items-center gap-2 h-10 px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
-        title={t('common.selectDate', 'Select Date')}
+        title={t('common.selectDate', 'Choose a date')}
       >
         <Calendar className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
         <span className="text-primary font-semibold text-sm whitespace-nowrap">{label}</span>
@@ -72,7 +72,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
           onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
           className="sr-only"
           tabIndex={-1}
-          aria-label={t('common.selectDate', 'Select Date')}
+          aria-label={t('common.selectDate', 'Choose a date')}
         />
       </button>
 

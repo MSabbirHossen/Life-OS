@@ -224,7 +224,7 @@ export const HabitsTracker = ({ selectedDate }) => {
       await api.post(`/habits/${habitId}/toggle`, { date: activeDate });
       notifyStreakUpdate();
       showSuccessToast(
-        isNowDone ? 'Habit completed!' : 'Habit marked incomplete',
+        isNowDone ? 'Habit done' : 'Habit not done',
         targetHabit?.name || 'Habit'
       );
       fetchData(false);
@@ -597,7 +597,7 @@ export const HabitsTracker = ({ selectedDate }) => {
               {safeHabits.length === 0
                 ? t('today.noHabits', 'No habits yet')
                 : completedCount >= safeHabits.length
-                ? t('growth.allDone', 'All done — well kept.')
+                ? t('growth.allDone', 'All done for today')
                 : t('growth.left', '{n} left today').replace('{n}', num(safeHabits.length - completedCount))}
             </Meta>
           </div>
@@ -622,7 +622,7 @@ export const HabitsTracker = ({ selectedDate }) => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-primary tracking-tight">
-              {t('habits.activeHabits', "Today's Habits Checklist")}
+              {t('habits.activeHabits', 'Your habits')}
             </h2>
             <span className="text-xs font-semibold text-secondary">
               {t('growth.doneOf', '{a} of {b} done').replace('{a}', num(completedCount)).replace('{b}', num(safeHabits.length))}
@@ -677,7 +677,7 @@ export const HabitsTracker = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading habits & streaks..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : filteredHabits.length === 0 ? (
           <EmptyState
             icon={CheckSquare}
@@ -1031,7 +1031,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             <input
               type="text"
               required
-              placeholder="e.g. Work on Feature X, Read 20 pages, Code Practice"
+              placeholder="e.g. Read 20 pages"
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="input-base"
@@ -1067,7 +1067,7 @@ export const HabitsTracker = ({ selectedDate }) => {
               >
                 <option value="daily">{t('habits.daily', 'Daily')}</option>
                 <option value="weekly">{t('habits.weekly', 'Weekly')}</option>
-                <option value="custom">{t('habits.custom', 'Custom Days of Week')}</option>
+                <option value="custom">{t('habits.custom', 'Choose days')}</option>
               </select>
             </div>
           </div>
@@ -1077,7 +1077,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             <div className="p-3.5 rounded-[22px] bg-subtle/50 space-y-3 animate-in fade-in">
               <div className="flex items-center justify-between">
                 <label className="block text-xs font-bold text-primary">
-                  {t('habits.selectDays', 'Select Active Days')}
+                  {t('habits.selectDays', 'Which days?')}
                 </label>
                 <span className="text-[13px] font-semibold text-secondary">
                   {customDays.length} / 7 days selected
@@ -1154,7 +1154,7 @@ export const HabitsTracker = ({ selectedDate }) => {
             </label>
             <input
               type="text"
-              placeholder="e.g. Right after morning coffee / sprint review"
+              placeholder="e.g. After Fajr"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="input-base"

@@ -113,7 +113,7 @@ const AppLayout = ({ selectedDate, setSelectedDate }) => {
   }, [loading]);
 
   if (loading) {
-    return <LoadingScreen fullScreen={true} message="Loading Life OS..." />;
+    return <LoadingScreen fullScreen={true} />;
   }
 
   return (
@@ -137,7 +137,7 @@ const PublicOnlyRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <LoadingScreen fullScreen={true} message="Authenticating..." />;
+    return <LoadingScreen fullScreen={true} />;
   }
 
   if (user) {
@@ -147,7 +147,7 @@ const PublicOnlyRoute = ({ children }) => {
   return children;
 };
 
-const SuspenseFallback = () => <LoadingScreen fullScreen={true} message="Loading Life OS..." />;
+const SuspenseFallback = () => <LoadingScreen fullScreen={true} />;
 
 export function App() {
   const [selectedDate, setSelectedDate] = useState(getFormattedDate());

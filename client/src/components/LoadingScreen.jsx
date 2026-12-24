@@ -1,23 +1,25 @@
 import React from 'react';
 import { Logo } from './Logo';
+import { useLanguage } from '../context/LanguageContext';
 
 /**
  * Loading screen, full-screen or inside a page.
  * 
  * @param {Object} props
  * @param {boolean} [props.fullScreen=true] - When true, takes up entire viewport; when false, fills parent container
- * @param {string} [props.message='Loading Life OS...'] - Primary message text
- * @param {string} [props.subMessage] - Secondary hint or motivational text
+ * @param {string} [props.message] - Defaults to a translated "Loading..."
+ * @param {string} [props.subMessage] - Secondary hint
  * @param {'sm'|'md'|'lg'|'xl'} [props.size='lg'] - Logo size
  * @param {string} [props.className=''] - Extra classes
  */
 export const LoadingScreen = ({
   fullScreen = true,
-  message = 'Loading Life OS...',
+  message,
   subMessage,
   size = 'lg',
   className = '',
 }) => {
+  const { t } = useLanguage();
   const containerClasses = fullScreen
     ? 'fixed inset-0 z-50 min-h-screen bg-[var(--color-bg)] flex items-center justify-center'
     : 'w-full py-16 flex items-center justify-center';
@@ -26,17 +28,17 @@ export const LoadingScreen = ({
     <div className={`${containerClasses} ${className}`} role="status" aria-live="polite">
 
       <div className="loader-reveal relative z-10 flex flex-col items-center text-center px-4 max-w-sm">
-        {/* Animated Brand Logo with Loading Halo & Pulse */}
+        {/* Logo */}
         <div className="mb-6 relative">
           <Logo size={size} loading={true} animated={true} />
         </div>
 
         {/* Primary Loading Message */}
         <h3 className="font-heading text-base sm:text-lg font-bold text-primary tracking-tight mb-1 flex items-center gap-1.5">
-          <span>{message}</span>
+          <span>{message || t('common.loading', 'Loading...')}</span>
         </h3>
 
-        {/* Shimmering Progress Bar */}
+        {/* Progress bar */}
         <div className="w-36 h-1.5 bg-[var(--color-border)] rounded-full overflow-hidden my-2.5 relative">
           <div className="h-full bg-accent rounded-full w-1/2 animate-[shimmer_1.5s_infinite_linear]" 
                style={{

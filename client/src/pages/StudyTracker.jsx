@@ -405,7 +405,7 @@ export const StudyTracker = ({ selectedDate }) => {
     try {
       await api.put(`/study/topics/${topicId}`, { deltaChapter: delta });
       showSuccessToast(
-        delta > 0 ? '+1 Chapter completed' : '-1 Chapter adjusted',
+        delta > 0 ? 'Chapter finished' : 'Chapter removed',
         'Topic Progress'
       );
       fetchData(false);
@@ -553,7 +553,7 @@ export const StudyTracker = ({ selectedDate }) => {
             <Big className="text-[3rem]">{formatDuration(totalMinutes, language)}</Big>
             <Meta className="pb-1">{t(sessions.length === 1 ? 'growth.sessionOne' : 'growth.sessions', '{n} sessions').replace('{n}', num(sessions.length))}</Meta>
           </div>
-          <Meta>{t('growth.studyHint', 'Log each sitting to see where your hours go.')}</Meta>
+          <Meta>{t('growth.studyHint', 'Time you have logged today')}</Meta>
         </Tile>
         <Tile tone="teal" title={t('growth.topicsDone', 'Topics finished')}>
           <Big>{num(completedTopics)} / {num(topics.length)}</Big>
@@ -646,7 +646,7 @@ export const StudyTracker = ({ selectedDate }) => {
                             disabled={compCh <= 0}
                             onClick={() => handleDeltaChapter(top._id, -1)}
                             className="justify-center px-2 py-1 rounded-xl bg-surface hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title="Decrement completed chapters"
+                            title="One chapter fewer"
                           >
                             <Minus className="w-3 h-3" /> 1 chapter
                           </button>
@@ -655,7 +655,7 @@ export const StudyTracker = ({ selectedDate }) => {
                             disabled={compCh >= totalCh}
                             onClick={() => handleDeltaChapter(top._id, 1)}
                             className="justify-center px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title="Increment completed chapters"
+                            title="One chapter more"
                           >
                             <Plus className="w-3 h-3" /> 1 chapter
                           </button>
@@ -667,7 +667,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     {top.subtopics && top.subtopics.length > 0 && (
                       <div className="space-y-1.5 pt-1">
                         <div className="text-[13px] font-bold text-secondary">
-                          Sub-topics ({top.subtopics.filter((s) => s.completed).length}/{top.subtopics.length})
+                          Parts ({top.subtopics.filter((s) => s.completed).length}/{top.subtopics.length})
                         </div>
                         <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
                           {top.subtopics.map((sub, sIdx) => (
@@ -761,7 +761,7 @@ export const StudyTracker = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading study sessions..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : sessions.length === 0 ? (
           <EmptyState
             icon={GraduationCap}
@@ -819,12 +819,12 @@ export const StudyTracker = ({ selectedDate }) => {
                     </div>
                   </div>
 
-                  {/* Attached Topic Badge if applicable */}
+                  {/* Topic Badge if applicable */}
                   {sess.topicId && (
                     <div className="flex items-center gap-1.5 text-xs text-secondary bg-subtle p-2 rounded-2xl /50">
                       <Bookmark className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                       <span className="truncate font-medium text-primary">
-                        Plan: {typeof sess.topicId === 'object' ? sess.topicId.title : 'Attached Topic'}
+                        Plan: {typeof sess.topicId === 'object' ? sess.topicId.title : 'Topic'}
                       </span>
                     </div>
                   )}
@@ -837,7 +837,7 @@ export const StudyTracker = ({ selectedDate }) => {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 text-accent hover:underline font-bold truncate max-w-full"
-                        title="Open Resource Material"
+                        title="Open link"
                       >
                         <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                         <span className="truncate">{sess.resource}</span>
@@ -876,7 +876,7 @@ export const StudyTracker = ({ selectedDate }) => {
         isOpen={isSessionModalOpen}
         onClose={() => setIsSessionModalOpen(false)}
         title={editingSessionId ? t('study.updateSession', 'Update Study Session') : t('study.logSession', 'Log Study Session')}
-        subtitle={`${t('study.logSessionSubtitle', 'Record learning duration, subject milestones, and focus metrics')} ${formatDisplayDate(sessionDate || activeDate)}`}
+        subtitle={`${t('study.logSessionSubtitle', 'For')} ${formatDisplayDate(sessionDate || activeDate)}`}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleCreateSession} className="space-y-3.5">
@@ -888,7 +888,7 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.sessionContext', 'Session Context')}
+                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.sessionContext', 'What you studied')}
                   </span>
                   <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
@@ -910,7 +910,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     <input
                       type="text"
                       required
-                      placeholder={t('study.subjectPlaceholder', 'e.g. Algorithms, Physics')}
+                      placeholder={t('study.subjectPlaceholder', 'e.g. Arabic grammar')}
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
@@ -928,14 +928,14 @@ export const StudyTracker = ({ selectedDate }) => {
                 {topics.length > 0 && (
                   <div>
                     <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.attachTopic', 'Attach to Planned Topic')}
+                      {t('study.attachTopic', 'Planned topic (optional)')}
                     </label>
                     <select
                       value={selectedTopicId}
                       onChange={(e) => handleTopicSelectionInSession(e.target.value)}
                       className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                     >
-                      <option value="">{t('study.noneIndependent', 'None (Independent Session)')}</option>
+                      <option value="">{t('study.noneIndependent', 'None')}</option>
                       {topics.map((tItem) => (
                         <option key={tItem._id} value={tItem._id}>
                           [{tItem.subject}] {tItem.title} ({tItem.completedChapters || 0}/{tItem.totalChapters || 1} ch)
@@ -950,7 +950,7 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('study.timeSchedule', 'Timing & Duration')}
+                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('study.timeSchedule', 'Time')}
                   </span>
                 </div>
 
@@ -1040,17 +1040,17 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <ExternalLink className="w-3.5 h-3.5 text-teal-500" /> {t('study.resourcesGoals', 'Resource & Goal Linkage')}
+                    <ExternalLink className="w-3.5 h-3.5 text-teal-500" /> {t('study.resourcesGoals', 'Link and goal')}
                   </span>
                 </div>
 
                 <div>
                   <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('study.resourceLink', 'Resource / URL / Textbook')}
+                    {t('study.resourceLink', 'Link (optional)')}
                   </label>
                   <input
                     type="text"
-                    placeholder={t('study.resourcePlaceholder', 'e.g. Coursera Course, Ch 4 Notes')}
+                    placeholder={t('study.resourcePlaceholder', 'https://')}
                     value={resource}
                     onChange={(e) => setResource(e.target.value)}
                     className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
@@ -1067,7 +1067,7 @@ export const StudyTracker = ({ selectedDate }) => {
                       onChange={(e) => setSelectedGoalId(e.target.value)}
                       className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
                     >
-                      <option value="">{t('study.noneIndependent', 'None (Independent)')}</option>
+                      <option value="">{t('study.noneIndependent', 'None')}</option>
                       {goals.map((g) => (
                         <option key={g._id} value={g._id}>
                           {g.title}
@@ -1085,7 +1085,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder={t('study.takeawaysPlaceholder', 'e.g. Mastered dynamic programming memoization, completed 3 practice problems...')}
+                  placeholder={t('study.takeawaysPlaceholder', 'What did you learn?')}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
@@ -1110,8 +1110,8 @@ export const StudyTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isTopicModalOpen}
         onClose={() => setIsTopicModalOpen(false)}
-        title={editingTopicId ? t('study.editTopicPlan', 'Edit Topic Plan') : t('study.planTopicBacklog', 'Plan Chapter / Topic Backlog')}
-        subtitle={editingTopicId ? t('study.editTopicSubtitle', 'Update topic syllabus, chapter milestones, and backlog details') : t('study.planTopicSubtitle', 'Organize syllabus, configure chapters, and eliminate study backlogs')}
+        title={editingTopicId ? t('study.editTopicPlan', 'Edit topic') : t('study.planTopicBacklog', 'Plan a topic')}
+        subtitle={editingTopicId ? t('study.editTopicSubtitle', 'Change its chapters, parts or status') : t('study.planTopicSubtitle', 'List what you want to study')}
         maxWidth="max-w-5xl"
       >
         <form onSubmit={handleCreateTopic} className="space-y-3.5">
@@ -1123,7 +1123,7 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.topicDetails', 'Topic Details')}
+                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.topicDetails', 'Topic')}
                   </span>
                   <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     Required
@@ -1138,7 +1138,7 @@ export const StudyTracker = ({ selectedDate }) => {
                   <input
                     type="text"
                     required
-                    placeholder={t('study.subjectPlaceholder', 'e.g. System Design, Algorithms, Physics')}
+                    placeholder={t('study.subjectPlaceholder', 'e.g. Arabic grammar')}
                     value={topicSubject}
                     onChange={(e) => setTopicSubject(e.target.value)}
                     className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
@@ -1154,12 +1154,12 @@ export const StudyTracker = ({ selectedDate }) => {
                 {/* Topic / Syllabus Title */}
                 <div>
                   <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('study.topicTitle', 'Topic / Syllabus Title')} *
+                    {t('study.topicTitle', 'Topic')} *
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder={t('study.topicPlaceholder', 'e.g. Scalability, Consensus & Caching')}
+                    placeholder={t('study.topicPlaceholder', 'e.g. Present tense verbs')}
                     value={topicTitle}
                     onChange={(e) => setTopicTitle(e.target.value)}
                     className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
@@ -1171,7 +1171,7 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-indigo-500" /> {t('study.chaptersProgress', 'Chapter Metrics')}
+                    <GraduationCap className="w-3.5 h-3.5 text-indigo-500" /> {t('study.chaptersProgress', 'Chapters')}
                   </span>
                   <span className="text-xs text-secondary font-semibold">
                     {completedChapters || 0} / {totalChapters || 0} Chapters ({totalChapters && Number(totalChapters) > 0 ? Math.min(100, Math.round(((Number(completedChapters) || 0) / Number(totalChapters)) * 100)) : 0}%)
@@ -1182,7 +1182,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="p-2 rounded-2xl bg-subtle">
                     <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.totalChapters', 'Total Chapters')} *
+                      {t('study.totalChapters', 'Chapters in all')} *
                     </label>
                     <input
                       type="number"
@@ -1197,7 +1197,7 @@ export const StudyTracker = ({ selectedDate }) => {
 
                   <div className="p-2 rounded-2xl bg-subtle">
                     <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.completedChapters', 'Completed')}
+                      {t('study.completedChapters', 'Chapters finished')}
                     </label>
                     <input
                       type="number"
@@ -1227,7 +1227,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 <div className="grid grid-cols-2 gap-2 pt-1 border-t border-theme/40 items-end">
                   <div>
                     <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.initialStatus', 'Initial Status')}
+                      {t('study.initialStatus', 'Status')}
                     </label>
                     <select
                       value={topicStatus}
@@ -1257,7 +1257,7 @@ export const StudyTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <ListTodo className="w-3.5 h-3.5 text-accent" /> {t('study.subtopicsChecklist', 'Sub-topics / Sections Checklist')}
+                    <ListTodo className="w-3.5 h-3.5 text-accent" /> {t('study.subtopicsChecklist', 'Parts (optional)')}
                   </span>
                   <span className="text-xs text-secondary font-semibold">
                     {subtopicsList.length} items
@@ -1268,7 +1268,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder={t('study.subtopicPlaceholder', 'e.g. 1. Master-Worker Architecture')}
+                    placeholder={t('study.subtopicPlaceholder', 'e.g. Chapter 1 exercises')}
                     value={newSubtopicInput}
                     onChange={(e) => setNewSubtopicInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -1286,7 +1286,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     onClick={handleAddSubtopicToDraft}
                     className="shrink-0 text-xs py-1 px-3"
                   >
-                    <Plus className="w-3.5 h-3.5 mr-1" /> {t('study.addSubtopic', 'Add')}
+                    <Plus className="w-3.5 h-3.5 mr-1" /> {t('study.addSubtopic', 'Add part')}
                   </Button>
                 </div>
 
@@ -1316,8 +1316,8 @@ export const StudyTracker = ({ selectedDate }) => {
                   ) : (
                     <div className="h-full flex flex-col items-center justify-center text-center p-3 text-tertiary">
                       <ListTodo className="w-5 h-5 mb-1 opacity-40 text-accent" />
-                      <p className="text-[13px] font-medium text-secondary">No sub-topics added yet</p>
-                      <p className="text-xs text-tertiary">Type above & press Enter to breakdown your chapter milestones</p>
+                      <p className="text-[13px] font-medium text-secondary">No parts yet</p>
+                      <p className="text-xs text-tertiary">Type a part above and press Enter</p>
                     </div>
                   )}
                 </div>
@@ -1330,7 +1330,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 </label>
                 <input
                   type="text"
-                  placeholder="e.g. Focus on video exercises, practice past questions and summary notes"
+                  placeholder="Anything to remember"
                   value={topicNotes}
                   onChange={(e) => setTopicNotes(e.target.value)}
                   className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
@@ -1345,7 +1345,7 @@ export const StudyTracker = ({ selectedDate }) => {
               {t('common.cancel', 'Cancel')}
             </Button>
             <Button type="submit" variant="primary" loading={savingTopic}>
-              {editingTopicId ? t('study.updateTopic', 'Update Topic') : t('study.saveTopic', 'Save Topic')}
+              {editingTopicId ? t('study.updateTopic', 'Update topic') : t('study.saveTopic', 'Save Topic')}
             </Button>
           </div>
         </form>

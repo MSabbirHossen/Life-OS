@@ -44,13 +44,6 @@ import {
 
 const TARGET_TYPES = ['Muscle', 'Cardio', 'Flexibility', 'Sports'];
 
-const TARGET_CONFIG = {
-  Muscle: { label: 'Muscle', icon: '🏋️', color: 'indigo' },
-  Cardio: { label: 'Cardio', icon: '🏃', color: 'rose' },
-  Flexibility: { label: 'Flexibility', icon: '🧘', color: 'purple' },
-  Sports: { label: 'Sports', icon: '⚽', color: 'emerald' },
-};
-
 const POPULAR_WORKOUT_STAPLES = [
   {
     name: 'Barbell Bench Press',
@@ -61,8 +54,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultWeight: 60,
     met: 6.0,
     muscle: 'Chest',
-    source: 'Verified Routine',
-    icon: '🏋️',
+    source: 'Common exercise',
   },
   {
     name: 'Barbell Back Squat',
@@ -73,8 +65,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultWeight: 70,
     met: 7.5,
     muscle: 'Quads & Glutes',
-    source: 'Verified Routine',
-    icon: '🦵',
+    source: 'Common exercise',
   },
   {
     name: 'Deadlift (Conventional)',
@@ -85,8 +76,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultWeight: 80,
     met: 8.0,
     muscle: 'Full Posterior Chain',
-    source: 'Verified Routine',
-    icon: '💪',
+    source: 'Common exercise',
   },
   {
     name: 'Outdoor Running',
@@ -95,8 +85,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultDuration: 30,
     met: 9.8,
     muscle: 'Cardiovascular',
-    source: 'Verified Routine',
-    icon: '🏃',
+    source: 'Common exercise',
   },
   {
     name: 'Jump Rope (Skipping)',
@@ -105,8 +94,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultDuration: 20,
     met: 11.0,
     muscle: 'Full Body & Calves',
-    source: 'Verified Routine',
-    icon: '🦘',
+    source: 'Common exercise',
   },
   {
     name: 'Stationary Cycling',
@@ -115,8 +103,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultDuration: 30,
     met: 7.0,
     muscle: 'Quads & Cardio',
-    source: 'Verified Routine',
-    icon: '🚴',
+    source: 'Common exercise',
   },
   {
     name: 'Yoga (Vinyasa Flow)',
@@ -125,8 +112,7 @@ const POPULAR_WORKOUT_STAPLES = [
     defaultDuration: 45,
     met: 3.5,
     muscle: 'Mobility & Flexibility',
-    source: 'Verified Routine',
-    icon: '🧘',
+    source: 'Common exercise',
   },
 ];
 
@@ -139,17 +125,17 @@ const TARGET_COLORS = {
 
 // Metric Configuration with Colors, Units, and Icons
 const METRIC_CONFIG = {
-  weight: { key: 'weight', label: 'Weight', color: '#6366F1', unitMetric: 'kg', unitImperial: 'lbs', icon: '⚖️' },
-  waist: { key: 'waist', label: 'Waist', color: '#10B981', unitMetric: 'cm', unitImperial: 'in', icon: '📏' },
-  height: { key: 'height', label: 'Height', color: '#06B6D4', unitMetric: 'cm', unitImperial: 'in', icon: '🧍' },
-  bodyFat: { key: 'bodyFat', label: 'Body Fat', color: '#F59E0B', unitMetric: '%', unitImperial: '%', icon: '📊' },
-  chest: { key: 'chest', label: 'Chest', color: '#EC4899', unitMetric: 'cm', unitImperial: 'in', icon: '👕' },
-  arms: { key: 'arms', label: 'Arms', color: '#8B5CF6', unitMetric: 'cm', unitImperial: 'in', icon: '💪' },
-  shoulders: { key: 'shoulders', label: 'Shoulders', color: '#3B82F6', unitMetric: 'cm', unitImperial: 'in', icon: '🏋️' },
-  hips: { key: 'hips', label: 'Hips', color: '#14B8A6', unitMetric: 'cm', unitImperial: 'in', icon: '👖' },
-  thighs: { key: 'thighs', label: 'Thighs', color: '#F97316', unitMetric: 'cm', unitImperial: 'in', icon: '🦵' },
-  calves: { key: 'calves', label: 'Calves', color: '#84CC16', unitMetric: 'cm', unitImperial: 'in', icon: '👟' },
-  neck: { key: 'neck', label: 'Neck', color: '#A855F7', unitMetric: 'cm', unitImperial: 'in', icon: '🧣' },
+  weight: { key: 'weight', label: 'Weight', color: '#6366F1', unitMetric: 'kg', unitImperial: 'lbs' },
+  waist: { key: 'waist', label: 'Waist', color: '#10B981', unitMetric: 'cm', unitImperial: 'in' },
+  height: { key: 'height', label: 'Height', color: '#06B6D4', unitMetric: 'cm', unitImperial: 'in' },
+  bodyFat: { key: 'bodyFat', label: 'Body Fat', color: '#F59E0B', unitMetric: '%', unitImperial: '%' },
+  chest: { key: 'chest', label: 'Chest', color: '#EC4899', unitMetric: 'cm', unitImperial: 'in' },
+  arms: { key: 'arms', label: 'Arms', color: '#8B5CF6', unitMetric: 'cm', unitImperial: 'in' },
+  shoulders: { key: 'shoulders', label: 'Shoulders', color: '#3B82F6', unitMetric: 'cm', unitImperial: 'in' },
+  hips: { key: 'hips', label: 'Hips', color: '#14B8A6', unitMetric: 'cm', unitImperial: 'in' },
+  thighs: { key: 'thighs', label: 'Thighs', color: '#F97316', unitMetric: 'cm', unitImperial: 'in' },
+  calves: { key: 'calves', label: 'Calves', color: '#84CC16', unitMetric: 'cm', unitImperial: 'in' },
+  neck: { key: 'neck', label: 'Neck', color: '#A855F7', unitMetric: 'cm', unitImperial: 'in' },
 };
 
 // Unit Conversion Constants & Helpers
@@ -606,10 +592,10 @@ export const FitnessTracker = ({ selectedDate }) => {
       };
       if (editingMetricId) {
         setBodyMetrics((prev) => prev.map((m) => (m._id === editingMetricId ? mockMetric : m)));
-        notifyGuestAction('Body metric', 'updated');
+        notifyGuestAction('Measurement', 'updated');
       } else {
         setBodyMetrics((prev) => [...prev.filter((m) => m.date !== mDate), mockMetric]);
-        notifyGuestAction('Body metric', 'logged');
+        notifyGuestAction('Measurement', 'logged');
       }
       openCreateMetricModal();
       setIsMetricModalOpen(false);
@@ -627,19 +613,19 @@ export const FitnessTracker = ({ selectedDate }) => {
             prev.map((m) => (m._id === editingMetricId ? res.data : m))
           );
         }
-        notifyUpdated('Body metric');
+        notifyUpdated('Measurement');
       } else {
         const res = await api.post('/body-metrics', payload);
         setIsMetricModalOpen(false);
         if (res.data) setBodyMetrics((prev) => [...prev.filter((m) => m.date !== mDate), res.data]);
-        notifyCreated('Body metric');
+        notifyCreated('Measurement');
       }
       openCreateMetricModal();
       setIsMetricModalOpen(false);
       fetchData(false);
     } catch (err) {
       console.error('Failed to log body metric', err);
-      notifyError(err, 'Failed to save body metric');
+      notifyError(err, 'Failed to save measurement');
     } finally {
       setSavingMetric(false);
     }
@@ -682,17 +668,17 @@ export const FitnessTracker = ({ selectedDate }) => {
     setBodyMetrics((prev) => prev.filter((m) => m._id !== targetId));
 
     if (!user) {
-      notifyGuestAction('Body metric', 'deleted');
+      notifyGuestAction('Measurement', 'deleted');
       return;
     }
 
     try {
       await api.delete(`/body-metrics/${targetId}`);
-      notifyDeleted('Body metric');
+      notifyDeleted('Measurement');
       fetchData(false);
     } catch (err) {
-      console.error('Failed to delete body metric', err);
-      notifyError(err, 'Failed to delete body metric');
+      console.error('Failed to delete measurement', err);
+      notifyError(err, 'Failed to delete measurement');
       fetchData(false);
     }
   };
@@ -778,7 +764,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           </Big>
           <Meta className="mt-auto">
             {!latestWeight
-              ? t('body.weightEstimate', 'Estimate — add a measurement')
+              ? t('body.weightEstimate', 'Estimate. Add a measurement.')
               : weightChange === null
               ? t('body.weightFirst', 'Your first measurement')
               : t('body.weightChange', '{d} {u} since {date}')
@@ -799,12 +785,12 @@ export const FitnessTracker = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading workouts & metrics..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : workouts.length === 0 ? (
           <EmptyState
             icon={Dumbbell}
             title={t('fitness.noWorkoutsToday', 'No workouts recorded today')}
-            description={t('fitness.noWorkoutsDesc', 'Log your workout session to calculate calories burned and track physical progress.')}
+            description={t('fitness.noWorkoutsDesc', 'Add a workout to see the calories you burned.')}
             actionText={t('fitness.logWorkout', 'Log Workout')}
             onAction={openCreateWorkoutModal}
           />
@@ -913,7 +899,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           {activeMetrics.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-[22px] border border-dashed border-theme mt-2 p-6 text-center">
               <Scale className="w-10 h-10 text-muted mb-2 stroke-1" />
-              <p className="font-bold text-primary text-sm not-italic">No measurements recorded yet</p>
+              <p className="font-bold text-primary text-sm not-italic">No measurements yet</p>
               <p className="text-secondary mt-1 max-w-xs">
                 Add your weight or a body measurement to see how it changes over time.
               </p>
@@ -924,7 +910,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 onClick={openCreateMetricModal}
                 className="mt-4"
               >
-                Log First Measurement
+                Add a measurement
               </Button>
             </div>
           ) : (
@@ -1035,11 +1021,11 @@ export const FitnessTracker = ({ selectedDate }) => {
           )}
         </Card>
 
-        {/* Recent Measurement Log History Card */}
+        {/* Recent Past measurements History Card */}
         <Card
           hover
-          title="Measurement Log"
-          subtitle="Latest first"
+          title="Past measurements"
+          subtitle="Newest first"
           icon={Scale}
           action={
             <Button variant="ghost" size="xs" icon={Plus} onClick={openCreateMetricModal}>
@@ -1167,7 +1153,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-5">
               <label className="block text-[13px] font-bold text-secondary mb-1.5">
-                Tracking Mode
+                Measure by
               </label>
               <div className="flex bg-subtle p-1 rounded-2xl">
                 <button
@@ -1208,7 +1194,6 @@ export const FitnessTracker = ({ selectedDate }) => {
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
                 {TARGET_TYPES.map((tCat) => {
-                  const conf = TARGET_CONFIG[tCat] || { icon: '🎯', label: tCat, color: 'indigo' };
                   const isSelected = wTarget === tCat;
                   return (
                     <button
@@ -1230,7 +1215,6 @@ export const FitnessTracker = ({ selectedDate }) => {
                         : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
                         }`}
                     >
-                      <span>{conf.icon}</span>
                       <span className="truncate">{tCat}</span>
                     </button>
                   );
@@ -1323,7 +1307,6 @@ export const FitnessTracker = ({ selectedDate }) => {
                           : 'bg-subtle/70 hover:bg-subtle border-theme text-secondary hover:text-primary'
                           }`}
                       >
-                        <span>{staple.icon}</span>
                         <span>{staple.name}</span>
                       </button>
                     );
@@ -1572,7 +1555,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 </div>
 
                 <p className="text-[13px] text-secondary">
-                  Formula based on MET {wMet || 6.0} and your weight ({latestUserWeight} kg).
+                  An estimate, not an exact count {wMet || 6.0} and your weight ({latestUserWeight} kg).
                 </p>
 
                 <div>
@@ -1627,8 +1610,8 @@ export const FitnessTracker = ({ selectedDate }) => {
         }
         subtitle={
           editingMetricId
-            ? t('fitness.updateDimensionsDescription', 'Update your recorded body metrics and composition details')
-            : t('fitness.logMeasurementsSubtitle', 'Track weight, height, body fat %, and physical dimensions with live multi-metric progress charts')
+            ? t('fitness.updateDimensionsDescription', 'Change what you measured')
+            : t('fitness.logMeasurementsSubtitle', 'Fill in only what you measured')
         }
         maxWidth="max-w-4xl"
       >
@@ -1682,7 +1665,7 @@ export const FitnessTracker = ({ selectedDate }) => {
               <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
                 <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                   <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5 text-accent" /> {t('fitness.coreBodyVitals', 'Core Body Vitals')}
+                    <Scale className="w-3.5 h-3.5 text-accent" /> {t('fitness.coreBodyVitals', 'Weight and height')}
                   </span>
                   <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
                     {t('fitness.primaryEssential', 'Primary')}
@@ -1772,7 +1755,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   <div className="flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 text-accent shrink-0" />
                     <span className="text-xs font-bold text-secondary">
-                      {liveBmi ? 'Computed BMI:' : 'Composition:'}
+                      {liveBmi ? 'BMI:' : 'Composition:'}
                     </span>
                   </div>
                   {liveBmi ? (
@@ -1797,7 +1780,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 </label>
                 <input
                   type="text"
-                  placeholder={t('fitness.measurementNotesPlaceholder', 'e.g. Morning weigh-in after fasting, post-workout pump')}
+                  placeholder={t('fitness.measurementNotesPlaceholder', 'e.g. Before breakfast')}
                   value={mNotes}
                   onChange={(e) => setMNotes(e.target.value)}
                   className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
@@ -1809,7 +1792,7 @@ export const FitnessTracker = ({ selectedDate }) => {
             <div className="md:col-span-7 p-3 bg-subtle/30 rounded-[22px] flex flex-col justify-between space-y-2.5">
               <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
                 <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-indigo-500" /> {t('fitness.bodyDimensions', 'Body Dimensions')}
+                  <Activity className="w-3.5 h-3.5 text-indigo-500" /> {t('fitness.bodyDimensions', 'Other measurements')}
                 </span>
                 <span className="text-xs text-secondary font-semibold">
                   Unit: {unitSystem === 'metric' ? 'cm' : 'inches'} (Optional)
@@ -1821,7 +1804,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
                   <span className="text-xs font-bold text-secondary">
-                    {t('fitness.upperBody', 'Upper Body')}
+                    {t('fitness.upperBody', 'Upper body')}
                   </span>
                 </div>
 
@@ -1908,7 +1891,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
                   <span className="text-xs font-bold text-secondary">
-                    {t('fitness.lowerBody', 'Lower Body')}
+                    {t('fitness.lowerBody', 'Lower body')}
                   </span>
                 </div>
 

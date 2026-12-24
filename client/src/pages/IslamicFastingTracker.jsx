@@ -42,16 +42,12 @@ const FAST_CATEGORIES = [
     icon: Moon,
     badgeVariant: 'emerald',
     defaultName: 'Ramadan (Farz)',
-    desc: 'Obligatory month of fasting',
-    virtue: 'Pillar of Islam · Immense Reward',
+    desc: 'The month of fasting',
     colorClasses: {
       active: 'border-emerald-500/80 bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 ring-1 ring-emerald-500/40 ',
       iconBox: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ',
-      hover: 'hover:border-emerald-500/50 hover:bg-emerald-500/5 hover:shadow-emerald-500/10',
       badge: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 font-bold',
       pill: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-      gradient: 'from-emerald-500/20 via-emerald-500/5 to-transparent',
     },
   },
   {
@@ -61,16 +57,12 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'amber',
     defaultName: 'Mon & Thu Sunnah',
-    desc: 'Weekly prophetic Sunnah practice',
-    virtue: 'Deeds presented to Allah (Tirmidhi)',
+    desc: 'Every Monday and Thursday',
     colorClasses: {
       active: 'border-amber-500/80 bg-amber-500/15 text-amber-950 dark:text-amber-300 ring-1 ring-amber-500/40 ',
       iconBox: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 ',
-      hover: 'hover:border-amber-500/50 hover:bg-amber-500/5 hover:shadow-amber-500/10',
       badge: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/40 font-bold',
       pill: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(245,158,11,0.15)]',
-      gradient: 'from-amber-500/20 via-amber-500/5 to-transparent',
     },
   },
   {
@@ -80,16 +72,12 @@ const FAST_CATEGORIES = [
     icon: Moon,
     badgeVariant: 'primary',
     defaultName: 'Ayyam al-Beed (13-15)',
-    desc: 'Three white days of lunar month',
-    virtue: 'Equal to fasting the entire year',
+    desc: 'The white days: 13th, 14th and 15th',
     colorClasses: {
       active: 'border-[#4B3FD1]/80 bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] ring-1 ring-[#4B3FD1]/40 shadow-sm shadow-[#4B3FD1]/10',
       iconBox: 'bg-[#4B3FD1]/15 text-[#4B3FD1] dark:text-[#C9C2FB] border border-[#4B3FD1]/30',
-      hover: 'hover:border-[#4B3FD1]/50 hover:bg-[#4B3FD1]/5 hover:shadow-[#4B3FD1]/10',
       badge: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 font-bold',
       pill: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(0,126,167,0.15)]',
-      gradient: 'from-[#4B3FD1]/20 via-[#4B3FD1]/5 to-transparent',
     },
   },
   {
@@ -99,16 +87,12 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'emerald',
     defaultName: '6 Days of Shawwal',
-    desc: 'Virtuous fasts following Ramadan',
-    virtue: 'Reward of a full year (Muslim)',
+    desc: 'Six fasts in the month after Ramadan',
     colorClasses: {
       active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 ',
       iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 ',
-      hover: 'hover:border-sky-500/50 hover:bg-sky-500/5 hover:shadow-sky-500/10',
       badge: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/40 font-bold',
       pill: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(14,165,233,0.15)]',
-      gradient: 'from-sky-500/20 via-sky-500/5 to-transparent',
     },
   },
   {
@@ -119,15 +103,11 @@ const FAST_CATEGORIES = [
     badgeVariant: 'purple',
     defaultName: "Ashura & Tasu'a",
     desc: '9th & 10th of Muharram',
-    virtue: 'Expiates previous year sins',
     colorClasses: {
       active: 'border-purple-500/80 bg-purple-500/15 text-purple-950 dark:text-purple-300 ring-1 ring-purple-500/40 ',
       iconBox: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 ',
-      hover: 'hover:border-purple-500/50 hover:bg-purple-500/5 hover:shadow-purple-500/10',
       badge: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/40 font-bold',
       pill: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(168,85,247,0.15)]',
-      gradient: 'from-purple-500/20 via-purple-500/5 to-transparent',
     },
   },
   {
@@ -138,15 +118,11 @@ const FAST_CATEGORIES = [
     badgeVariant: 'rose',
     defaultName: 'Day of Arafah',
     desc: '9th of Dhul Hijjah',
-    virtue: 'Expels 2 years of sins (Muslim)',
     colorClasses: {
       active: 'border-rose-500/80 bg-rose-500/15 text-rose-950 dark:text-rose-300 ring-1 ring-rose-500/40 ',
       iconBox: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ',
-      hover: 'hover:border-rose-500/50 hover:bg-rose-500/5 hover:shadow-rose-500/10',
       badge: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/40 font-bold',
       pill: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(244,63,94,0.15)]',
-      gradient: 'from-rose-500/20 via-rose-500/5 to-transparent',
     },
   },
   {
@@ -156,16 +132,12 @@ const FAST_CATEGORIES = [
     icon: RotateCcw,
     badgeVariant: 'indigo',
     defaultName: 'Qada Make-up',
-    desc: 'Make-up for missed Ramadan days',
-    virtue: 'Fulfill obligatory spiritual debt',
+    desc: 'Make up missed Ramadan days',
     colorClasses: {
       active: 'border-[#2B2380]/80 bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] ring-1 ring-[#2B2380]/40 shadow-sm shadow-[#2B2380]/10',
       iconBox: 'bg-[#2B2380]/15 text-[#2B2380] dark:text-[#8FDFFF] border border-[#2B2380]/30',
-      hover: 'hover:border-[#2B2380]/50 hover:bg-[#2B2380]/5 hover:shadow-[#2B2380]/10',
       badge: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/40 font-bold',
       pill: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(0,52,89,0.15)]',
-      gradient: 'from-[#2B2380]/20 via-[#2B2380]/5 to-transparent',
     },
   },
   {
@@ -175,16 +147,12 @@ const FAST_CATEGORIES = [
     icon: Heart,
     badgeVariant: 'warning',
     defaultName: 'Nazr (Vow)',
-    desc: 'Spiritual vow / fulfillment of pledge',
-    virtue: 'Fulfill sworn spiritual covenant',
+    desc: 'A fast you vowed to keep',
     colorClasses: {
       active: 'border-orange-500/80 bg-orange-500/15 text-orange-950 dark:text-orange-300 ring-1 ring-orange-500/40 ',
       iconBox: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 ',
-      hover: 'hover:border-orange-500/50 hover:bg-orange-500/5 hover:shadow-orange-500/10',
       badge: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/40 font-bold',
       pill: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(249,115,22,0.15)]',
-      gradient: 'from-orange-500/20 via-orange-500/5 to-transparent',
     },
   },
   {
@@ -194,16 +162,12 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'neutral',
     defaultName: 'Nafl / Voluntary',
-    desc: 'General voluntary fasting for reward',
-    virtue: 'Draw closer to Allah (Hadith Qudsi)',
+    desc: 'Any other voluntary fast',
     colorClasses: {
       active: 'border-teal-500/80 bg-teal-500/15 text-teal-950 dark:text-teal-300 ring-1 ring-teal-500/40 ',
       iconBox: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 ',
-      hover: 'hover:border-teal-500/50 hover:bg-teal-500/5 hover:shadow-teal-500/10',
       badge: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/40 font-bold',
       pill: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/35 font-bold',
-      borderGlow: 'hover:shadow-[0_0_20px_rgba(20,184,166,0.15)]',
-      gradient: 'from-teal-500/20 via-teal-500/5 to-transparent',
     },
   },
 ];
@@ -212,7 +176,7 @@ const FAST_STATUSES = [
   {
     value: 'completed',
     labelKey: 'islamic.fastStatuses.completed',
-    defaultLabel: 'Completed (Full Fast)',
+    defaultLabel: 'Completed',
     icon: CheckCircle2,
     activeClass:
       'bg-[var(--color-success)] text-white border-emerald-500 ',
@@ -221,7 +185,7 @@ const FAST_STATUSES = [
   {
     value: 'fasting',
     labelKey: 'islamic.fastStatuses.fasting',
-    defaultLabel: 'Fasting (In Progress)',
+    defaultLabel: 'Fasting now',
     icon: Moon,
     activeClass:
       'bg-[var(--color-warning)] text-white border-amber-500 ',
@@ -230,7 +194,7 @@ const FAST_STATUSES = [
   {
     value: 'broken',
     labelKey: 'islamic.fastStatuses.broken',
-    defaultLabel: 'Exempt / Broken',
+    defaultLabel: 'Not completed',
     icon: Minus,
     activeClass:
       'bg-[var(--color-danger)] text-white border-rose-500 ',
@@ -343,7 +307,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       });
       notifyStreakUpdate();
       showSuccessToast(
-        status === 'completed' ? 'Fast logged as Completed! MashaAllah' : `Fast status set to ${status}`,
+        status === 'completed' ? 'Fast completed. MashaAllah' : `Fast status set to ${status}`,
         'Fasting Log'
       );
       fetchData(false);
@@ -402,7 +366,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         return [mockFast, ...filtered];
       });
       setIsFastModalOpen(false);
-      notifyGuestAction('Fast record', editingFastId ? 'updated' : 'created');
+      notifyGuestAction('Fast', editingFastId ? 'updated' : 'created');
       return;
     }
 
@@ -421,9 +385,9 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       }
 
       if (editingFastId) {
-        notifyUpdated('Fast record');
+        notifyUpdated('Fast');
       } else {
-        notifyCreated('Fast record');
+        notifyCreated('Fast');
       }
 
       setIsFastModalOpen(false);
@@ -441,19 +405,19 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
 
   const handleDeleteFast = async (fastId) => {
     if (!fastId) return;
-    const confirmed = await confirmDelete('Fast record');
+    const confirmed = await confirmDelete('Fast');
     if (!confirmed) return;
 
     setFastLogs((prev) => prev.filter((f) => f._id !== fastId));
 
     if (!user) {
-      notifyGuestAction('Fast record', 'deleted');
+      notifyGuestAction('Fast', 'deleted');
       return;
     }
 
     try {
       await api.delete(`/islamic/fasts/${fastId}`);
-      notifyDeleted('Fast record');
+      notifyDeleted('Fast');
       notifyStreakUpdate();
       fetchData(false);
     } catch (err) {
@@ -497,7 +461,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
   const todayCategory = FAST_CATEGORIES.find((c) => c.id === todayFast?.type);
 
   if (loading) {
-    return <LoadingScreen fullScreen={false} message="Loading Fasting (Sawm) records..." />;
+    return <LoadingScreen fullScreen={false} />;
   }
 
   return (
@@ -531,7 +495,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 : todayStatus === 'fasting'
                 ? t('deen.fasting', 'Fasting today')
                 : todayStatus === 'broken'
-                ? t('islamic.fastStatuses.broken', 'Exempt / Broken')
+                ? t('islamic.fastStatuses.broken', 'Not completed')
                 : t('deen.notFasting', 'Not fasting today')}
             </p>
           </div>
@@ -614,16 +578,16 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-accent" />
               <h3 className="text-xl font-bold text-primary">
-                {t('islamic.sunnahGuideTitle', 'Sunnah Fasting Recommendations')}
+                {t('islamic.sunnahGuideTitle', 'Kinds of fasts')}
               </h3>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              Tap a category to record or plan a fast
+              Tap one to log it
             </p>
           </div>
         </div>
 
-        {/* 3x3 Luxury Responsive Grid */}
+        {/* Fast types */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {FAST_CATEGORIES.map((cat) => {
             const count =
@@ -663,11 +627,6 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                   <span className="text-[13px] text-secondary block line-clamp-1">
                     {cat.desc}
                   </span>
-                  {cat.virtue && (
-                    <span className={`inline-block text-xs font-semibold px-1.5 py-0.5 rounded border mt-0.5 ${theme.pill}`}>
-                      {cat.virtue}
-                    </span>
-                  )}
                 </div>
               </button>
             );
@@ -680,7 +639,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       <Card
         hover
         title={t('islamic.fastHistory', 'Fasting History & Logs')}
-        subtitle={t('islamic.fastHistorySubtitle', 'Past recorded fasts and spiritual milestones')}
+        subtitle={t('islamic.fastHistorySubtitle', 'Newest first')}
         icon={Calendar}
         action={
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
@@ -720,7 +679,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               <Moon className="w-8 h-8" />
             </div>
             <h4 className="text-base font-bold text-primary mb-1">
-              {t('islamic.noFastsRecorded', 'No Islamic fasts recorded yet')}
+              {t('islamic.noFastsRecorded', 'No fasts yet')}
             </h4>
             <p className="text-xs text-secondary max-w-md mx-auto mb-4 leading-relaxed">
               {t(
@@ -729,12 +688,12 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               )}
             </p>
             <Button
-              variant="gradient"
+              variant="primary"
               size="sm"
               icon={Plus}
               onClick={() => handleOpenCreateFastModal('nafl')}
             >
-              {t('islamic.logFirstFast', 'Log First Fast')}
+              {t('islamic.logFirstFast', 'Log a fast')}
             </Button>
           </div>
         ) : (
@@ -852,8 +811,8 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         }
         subtitle={
           editingFastId
-            ? t('islamic.editFastSubtitle', 'Update fasting category and reflection')
-            : t('islamic.logFastSubtitle', 'Record fasting category, status, and notes')
+            ? t('islamic.editFastSubtitle', 'Change the kind of fast or its status')
+            : t('islamic.logFastSubtitle', 'Choose the kind of fast and its status')
         }
       >
         <form onSubmit={handleSaveFast} className="space-y-4 pt-1">
@@ -862,7 +821,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
             {/* Left Column: Date, Status, Times & Reflection */}
             <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle">
               <span className="text-[13px] font-extrabold text-secondary block">
-                1. Fasting Details
+                Details
               </span>
 
               <DateInput
@@ -932,10 +891,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder={t(
-                    'islamic.notesPlaceholder',
-                    'e.g. Duas made, physical ease, intention notes...'
-                  )}
+                  placeholder={t('islamic.notesPlaceholder', 'Anything you want to remember')}
                   value={fastNotes}
                   onChange={(e) => setFastNotes(e.target.value)}
                   className="textarea-base min-h-[60px] text-xs"
@@ -1007,7 +963,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               <Button variant="secondary" size="md" onClick={() => setIsFastModalOpen(false)}>
                 {t('common.cancel', 'Cancel')}
               </Button>
-              <Button type="submit" variant="gradient" size="md" loading={isSaving}>
+              <Button type="submit" variant="primary" size="md" loading={isSaving}>
                 {editingFastId ? t('common.update', 'Update Fast') : t('common.save', 'Save Fast')}
               </Button>
             </div>

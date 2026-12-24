@@ -219,11 +219,11 @@ export const GoalsTracker = () => {
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
       <BentoHeader
         title={t('growth.goalsTitle', 'Goals')}
-        subtitle={t('growth.goalsSubtitle', 'Where your habits are taking you.')}
+        subtitle={t('growth.goalsSubtitle', 'What you are working towards.')}
         actions={
           <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
             <Plus className="w-4 h-4" aria-hidden="true" />
-            {t('goals.addGoal', 'New Goal')}
+            {t('goals.addGoal', 'New goal')}
           </button>
         }
       />
@@ -283,7 +283,7 @@ export const GoalsTracker = () => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading goals & milestones..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : filteredGoals.length === 0 ? (
           <EmptyState
             icon={Target}
@@ -416,7 +416,7 @@ export const GoalsTracker = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editingGoalId ? `${t('common.edit')} ${t('goals.title')}` : t('goals.addGoal')}
-        subtitle={editingGoalId ? 'Update targets and linked habits' : 'Set clear targets and link daily habits to auto-track progress'}
+        subtitle={editingGoalId ? 'Change the goal or its habits' : 'Linked habits update its progress'}
         maxWidth="max-w-4xl"
       >
         <form onSubmit={handleCreateGoal} className="space-y-4 pb-1">
@@ -425,12 +425,12 @@ export const GoalsTracker = () => {
             <div className="md:col-span-6 space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-secondary mb-1.5">
-                  {t('goals.goalTitle', 'Goal Title')}
+                  {t('goals.goalTitle', 'Goal')}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Reach 70kg target weight, Master React & Node.js"
+                  placeholder="e.g. Reach 70 kg"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="input-base text-xs"
@@ -500,7 +500,7 @@ export const GoalsTracker = () => {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Why it matters and how you will get there"
+                  placeholder="Anything to remember"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="textarea-base text-xs min-h-[60px]"
@@ -530,7 +530,7 @@ export const GoalsTracker = () => {
                       <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none z-10" />
                       <input
                         type="text"
-                        placeholder="Search habits to connect..."
+                        placeholder="Search habits"
                         value={habitSearch}
                         onChange={(e) => setHabitSearch(e.target.value)}
                         className="input-base input-with-icon-left py-1.5 text-xs"

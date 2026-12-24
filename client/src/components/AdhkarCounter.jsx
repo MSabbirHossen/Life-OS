@@ -79,7 +79,7 @@ export const AdhkarCounter = () => {
     <Card
       hover
       title={t('adhkar.title', 'Adhkar & Tasbih Counter')}
-      subtitle={t('adhkar.subtitle', 'Digital remembrance counter with authentic targets.')}
+      subtitle={t('adhkar.subtitle', 'Count your dhikr after prayer or at any time.')}
       icon={Repeat}
       badge={<Badge variant="success" size="xs">Deen</Badge>}
     >
@@ -159,7 +159,7 @@ export const AdhkarCounter = () => {
                 <div className="flex flex-col items-center">
                   <Award className="w-6 h-6 text-emerald-600 mb-0.5" />
                   <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
-                    Set Done! 🎉
+                    {t('deen.setDone', 'Set done')}
                   </span>
                 </div>
               ) : (
@@ -173,7 +173,7 @@ export const AdhkarCounter = () => {
                     </span>
                   </div>
                   <span className="text-xs font-bold text-secondary mt-0.5">
-                    {t('adhkar.tapToCount', 'Tap ')}
+                    {t('adhkar.tapToCount', 'Tap to count')}
                   </span>
                 </>
               )}
@@ -213,7 +213,7 @@ export const AdhkarCounter = () => {
         <div className="flex items-center justify-between px-1 pt-2 border-t border-subtle/80 text-xs">
           <div className="flex items-center gap-2">
             <Badge variant="neutral" size="xs">
-              {t('adhkar.laps', 'Laps')}: <strong className="ml-1 text-primary">{totalLaps}</strong>
+              {t('adhkar.laps', 'Sets done')}: <strong className="ml-1 text-primary">{totalLaps}</strong>
             </Badge>
             <span className="text-secondary font-medium text-xs">
               {t('common.total', 'Total')}: <strong className="text-primary">{totalLaps * selectedDhikr.target + count}</strong>

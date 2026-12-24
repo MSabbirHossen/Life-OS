@@ -86,7 +86,7 @@ export const CalorieCalculatorModal = ({
     saveMacroSettings(newSettings);
 
     if (!user) {
-      notifyGuestAction('Calorie & macro goal', 'applied to preview');
+      notifyGuestAction('Targets', 'updated');
       if (onApplied) {
         onApplied({
           budgetKcal: budgetResult.budgetKcal,
@@ -109,7 +109,7 @@ export const CalorieCalculatorModal = ({
       });
 
       setAppliedSuccess(true);
-      notifyUpdated('Caloric & macro targets');
+      notifyUpdated('Targets');
       if (onApplied) {
         onApplied({
           budgetKcal: budgetResult.budgetKcal,
@@ -174,7 +174,7 @@ export const CalorieCalculatorModal = ({
                   : 'bg-surface hover:bg-subtle text-secondary border-theme'
               }`}
             >
-              {t('calculatorModal.male')} (♂)
+              {t('calculatorModal.male')}
             </button>
             <button
               type="button"
@@ -185,7 +185,7 @@ export const CalorieCalculatorModal = ({
                   : 'bg-surface hover:bg-subtle text-secondary border-theme'
               }`}
             >
-              {t('calculatorModal.female')} (♀)
+              {t('calculatorModal.female')}
             </button>
           </div>
 
@@ -395,7 +395,7 @@ export const CalorieCalculatorModal = ({
           </Button>
 
           <Button
-            variant="gradient"
+            variant="primary"
             size="md"
             icon={appliedSuccess ? CheckCircle2 : ArrowRight}
             loading={saving}

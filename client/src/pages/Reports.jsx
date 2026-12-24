@@ -230,7 +230,7 @@ export const Reports = ({ selectedDate }) => {
         </div>
 
         {loading ? (
-          <LoadingScreen fullScreen={false} message="Loading reports & retrospectives..." size="md" />
+          <LoadingScreen fullScreen={false} size="md" />
         ) : reviews.length === 0 ? (
           <EmptyState
             icon={FileText}
@@ -319,7 +319,7 @@ export const Reports = ({ selectedDate }) => {
         )}
       </div>
 
-      {/* Create Retrospective Modal */}
+      {/* New review */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -361,7 +361,7 @@ export const Reports = ({ selectedDate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1.5 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> 1. {t('reports.whatWentWell')}
+                  <CheckCircle2 className="w-3.5 h-3.5" /> {t('reports.whatWentWell')}
                 </label>
                 <textarea
                   rows={3}
@@ -372,26 +372,13 @@ export const Reports = ({ selectedDate }) => {
                   className="textarea-base text-xs min-h-[90px]"
                 />
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1.5">
-                  {t('reports.actionItems')} ({t('common.optional')})
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('reports.actionItemsPlaceholder')}
-                  value={actionItems}
-                  onChange={(e) => setActionItems(e.target.value)}
-                  className="input-base text-xs"
-                />
-              </div>
             </div>
 
             {/* Right Column: Challenges & Solutions */}
             <div className="md:col-span-6 space-y-3.5">
               <div>
                 <label className="block text-xs font-bold text-[var(--color-danger)] mb-1.5 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5" /> 2. {t('reports.whatDidntGoWell')}
+                  <AlertCircle className="w-3.5 h-3.5" /> {t('reports.whatDidntGoWell')}
                 </label>
                 <textarea
                   rows={3}
@@ -405,7 +392,7 @@ export const Reports = ({ selectedDate }) => {
 
               <div>
                 <label className="block text-xs font-bold text-accent mb-1.5 flex items-center gap-1.5">
-                  3. {t('reports.howToImprove')}
+                  {t('reports.howToImprove')}
                 </label>
                 <textarea
                   rows={3}
@@ -414,6 +401,19 @@ export const Reports = ({ selectedDate }) => {
                   value={howToImprove}
                   onChange={(e) => setHowToImprove(e.target.value)}
                   className="textarea-base text-xs min-h-[90px]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-secondary mb-1.5">
+                  {t('reports.actionItems')}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t('reports.actionItemsPlaceholder')}
+                  value={actionItems}
+                  onChange={(e) => setActionItems(e.target.value)}
+                  className="input-base text-xs"
                 />
               </div>
             </div>

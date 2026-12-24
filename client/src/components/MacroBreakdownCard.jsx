@@ -110,10 +110,10 @@ export const MacroBreakdownCard = ({
 
             {/* Yet to take status */}
             <div className="pt-2.5 border-t border-[#4B3FD1]/20 flex items-center justify-between text-[13px] sm:text-xs">
-              <span className="text-secondary font-medium">Yet to take:</span>
+              <span className="text-secondary font-medium">Left</span>
               {progress.protein.remaining > 0 ? (
                 <span className="font-extrabold text-[#4B3FD1] dark:text-[#C9C2FB]">
-                  {progress.protein.remaining}g remaining
+                  {progress.protein.remaining}g
                 </span>
               ) : (
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
@@ -169,10 +169,10 @@ export const MacroBreakdownCard = ({
 
             {/* Yet to take status */}
             <div className="pt-2.5 border-t border-emerald-500/20 flex items-center justify-between text-[13px] sm:text-xs">
-              <span className="text-secondary font-medium">Yet to take:</span>
+              <span className="text-secondary font-medium">Left</span>
               {progress.carbs.remaining > 0 ? (
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300">
-                  {progress.carbs.remaining}g remaining
+                  {progress.carbs.remaining}g
                 </span>
               ) : (
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
@@ -228,10 +228,10 @@ export const MacroBreakdownCard = ({
 
             {/* Yet to take status */}
             <div className="pt-2.5 border-t border-amber-500/20 flex items-center justify-between text-[13px] sm:text-xs">
-              <span className="text-secondary font-medium">Yet to take:</span>
+              <span className="text-secondary font-medium">Left</span>
               {progress.fat.remaining > 0 ? (
                 <span className="font-extrabold text-amber-900 dark:text-amber-300">
-                  {progress.fat.remaining}g remaining
+                  {progress.fat.remaining}g
                 </span>
               ) : (
                 <span className="font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
@@ -252,11 +252,11 @@ export const MacroBreakdownCard = ({
             </div>
             <div>
               <div className="font-bold text-primary">
-                Daily Energy Balance: <span className="text-indigo-600 dark:text-indigo-400 font-extrabold">{progress.calories.taken} kcal taken</span> <span className="text-secondary font-normal">/ {progress.calories.target} kcal budget</span>
+                Today: <span className="text-indigo-600 dark:text-indigo-400 font-extrabold">{progress.calories.taken} kcal eaten</span> <span className="text-secondary font-normal">/ {progress.calories.target} kcal</span>
               </div>
               <span className="text-[13px] text-secondary">
                 {progress.calories.remaining > 0
-                  ? `${progress.calories.remaining} kcal remaining yet to consume today`
+                  ? `${progress.calories.remaining} kcal left`
                   : `Calorie budget reached (${progress.calories.over} kcal over)`}
               </span>
             </div>
@@ -267,7 +267,7 @@ export const MacroBreakdownCard = ({
             onClick={onOpenDocs}
             className="text-xs text-secondary hover:text-accent flex items-center gap-1.5 cursor-pointer shrink-0 font-semibold group transition-colors px-2 py-1 rounded-xl hover:bg-accent/10"
           >
-            <span>Documentation & References</span>
+            <span>How it's calculated</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </div>

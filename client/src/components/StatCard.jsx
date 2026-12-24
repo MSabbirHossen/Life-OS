@@ -62,8 +62,8 @@ export const StatCard = ({
                     ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
                     : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
                 }`}
-                title={isBlurred ? 'Show value (Unblur)' : 'Hide value (Blur)'}
-                aria-label={isBlurred ? 'Unblur card' : 'Blur card'}
+                title={isBlurred ? 'Show value' : 'Hide value'}
+                aria-label={isBlurred ? 'Show numbers' : 'Hide numbers'}
               >
                 {isBlurred ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
               </button>
@@ -111,7 +111,7 @@ export const StatCard = ({
                   handleToggleBlur(e);
                 }}
                 className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-surface/20 transition-all"
-                title="Click to reveal"
+                title="Tap to show"
               >
                 <span className="px-2 py-0.5 rounded-md bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-xs flex items-center gap-1">
                   <Eye className="w-3 h-3 text-accent" /> Reveal

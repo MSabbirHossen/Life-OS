@@ -196,7 +196,7 @@ export const Dashboard = ({ selectedDate }) => {
           notes: todayFast?.notes || '',
         });
         setTodayFast(res.data);
-        showSuccessToast(newStatus === 'completed' ? 'Fast logged as Completed! MashaAllah' : `Fast status set to ${newStatus}`, 'Fasting Log');
+        showSuccessToast(newStatus === 'completed' ? 'Fast completed. MashaAllah' : `Fast status set to ${newStatus}`, 'Fasting Log');
       }
       const sumRes = await api.get('/islamic/fasts/summary').catch(() => ({ data: null }));
       if (sumRes.data) setFastingSummary(sumRes.data);
@@ -269,9 +269,9 @@ export const Dashboard = ({ selectedDate }) => {
   const fastStatus = todayFast?.status;
   const fastLabel =
     fastStatus === 'completed'
-      ? t('islamic.fastCompletedToday', 'Fast completed today (Alhamdulillah)')
+      ? t('islamic.fastCompletedToday', 'Today\'s fast is completed')
       : fastStatus === 'fasting'
-      ? t('islamic.fastingInProgress', 'Fasting in progress today')
+      ? t('islamic.fastingInProgress', 'Fasting today')
       : t('islamic.notFastingToday', 'Not marked as fasting today');
 
   const pillButton = 'h-11 px-4 rounded-2xl text-sm font-bold cursor-pointer transition-colors';
@@ -360,7 +360,7 @@ export const Dashboard = ({ selectedDate }) => {
         <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
           <Big className="text-[3rem]">{t('today.days', '{n} days').replace('{n}', num(streak))}</Big>
           <Meta>
-            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts — keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
+            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
           </Meta>
         </Tile>
 
@@ -376,7 +376,7 @@ export const Dashboard = ({ selectedDate }) => {
         </Tile>
 
         {/* Reflection */}
-        <Tile tone="indigo" title={t('today.reflection', 'Tonight’s reflection')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
+        <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
           <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
             {summary.prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
           </p>
@@ -389,7 +389,7 @@ export const Dashboard = ({ selectedDate }) => {
               className={`${pillButton} self-start inline-flex items-center gap-2 bg-accent text-[var(--color-on-accent)] hover:opacity-90`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {t('today.writeReflection', 'Write your reflection')}
+              {t('today.writeReflection', 'Write an answer')}
             </button>
           )}
         </Tile>
@@ -424,7 +424,7 @@ export const Dashboard = ({ selectedDate }) => {
               </ul>
             </>
           ) : (
-            <Meta>{t('time.noLogs', 'No time logs recorded for today')}</Meta>
+            <Meta>{t('time.noLogs', 'No time logged today')}</Meta>
           )}
         </Tile>
 
