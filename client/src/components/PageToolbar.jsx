@@ -17,10 +17,18 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
   const ownDates = space.routes.find((r) => r.path === pathname)?.ownDates;
   const subRoutes = space.routes.length > 1 ? space.routes : null;
 
+  // One or two tabs share a line with the day on a phone; longer rows of tabs
+  // need the whole width, so the day goes below them.
+  const oneLine = !subRoutes || subRoutes.length <= 2;
+
   return (
-    <div className="page-toolbar flex flex-wrap items-center justify-between gap-3 mb-5 sm:mb-6">
+    <div
+      className={`page-toolbar flex items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6 ${
+        oneLine ? 'flex-nowrap' : 'flex-wrap'
+      }`}
+    >
       {subRoutes ? (
-        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar max-w-full">
+        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar min-w-0 max-w-full">
           <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow w-max">
             {subRoutes.map((route) => (
               <li key={route.path}>
@@ -28,7 +36,7 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
                   to={route.path}
                   style={({ isActive }) => (isActive ? { viewTransitionName: 'sub-pill' } : undefined)}
                   className={({ isActive }) =>
-                    `flex items-center h-9 px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
+                    `flex items-center h-9 px-2.5 sm:px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-accent text-[var(--color-on-accent)] font-bold'
                         : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
@@ -46,7 +54,7 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
       )}
 
       {setSelectedDate && (
-        <div className="flex items-center gap-2 min-w-0 ms-auto">
+        <div className="flex items-center gap-2 shrink-0 max-w-full ms-auto">
           {user && <StreakWidget compact />}
           {!ownDates && <DateControl selectedDate={selectedDate} setSelectedDate={setSelectedDate} />}
         </div>
