@@ -8,7 +8,7 @@ import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
 import { OfflineBanner } from '../components/OfflineBanner';
-import { isNativeApp, hasNativeLayout } from '../utils/platform';
+import { isNativeApp, isIosApp, hasNativeLayout } from '../utils/platform';
 import { getGoogleIdToken, googleErrorMessage } from '../utils/nativeGoogle';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 
@@ -113,7 +113,9 @@ export const Auth = () => {
   // Google blocks its web sign-in inside the Android WebView, so the app opens
   // the phone's own account picker instead. Both use the web client ID.
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-  const showGoogleSignIn = !isNativeApp || Boolean(googleClientId);
+  // iOS also needs its own client ID, here and in Info.plist (docs/mobile/IOS-SETUP.md).
+  const showGoogleSignIn = !isNativeApp
+    || Boolean(googleClientId && (!isIosApp || import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID));
 
   // Real-time password strength calculation
   const pwdStrength = useMemo(() => evaluatePasswordStrength(password), [password]);

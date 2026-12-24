@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Keyboard } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { SystemBars } from '@capacitor/core';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -14,11 +13,12 @@ import { addDays } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED, DAYS_AHEAD, syncEventReminders } from '../utils/eventReminders';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
+import { eventLimit, phoneNotifications } from '../utils/notifications';
 import { askOnce, pathForReminder, syncReminders } from '../utils/reminders';
 
 const ignore = () => {};
 
-// Android-only behaviour. Renders nothing; mount it inside the router, and only
+// Behaviour of the phone apps. Renders nothing; mount it inside the router, and only
 // when running in the native app.
 export const NativeShell = () => {
   const navigate = useNavigate();
@@ -38,7 +38,7 @@ export const NativeShell = () => {
     SystemBars.setStyle({ style: systemBarStyleForTheme(effectiveTheme) }).catch(ignore);
   }, [effectiveTheme]);
 
-  // Hardware / gesture back.
+  // Hardware / gesture back (Android; iOS swipes back in CapacitorView.swift).
   useEffect(() => {
     let handle;
     let cancelled = false;
@@ -62,8 +62,8 @@ export const NativeShell = () => {
 
   // Reminders: ask once, then keep the phone's schedule and its language current.
   useEffect(() => {
-    askOnce(LocalNotifications, localStorage)
-      .then(() => syncReminders(LocalNotifications, localStorage, t))
+    askOnce(phoneNotifications, localStorage)
+      .then(() => syncReminders(phoneNotifications, localStorage, t))
       .catch((err) => console.error('[Reminders]:', err?.code, err?.message));
   }, [t]);
 
@@ -78,8 +78,8 @@ export const NativeShell = () => {
           const today = getFormattedDate();
           events = (await api.get(`/calendar/events?from=${today}&to=${addDays(today, DAYS_AHEAD)}`)).data;
         }
-        if (detail?.remind) await LocalNotifications.requestPermissions();
-        const allowed = await syncEventReminders(LocalNotifications, events, language, t);
+        if (detail?.remind) await phoneNotifications.requestPermissions();
+        const allowed = await syncEventReminders(phoneNotifications, events, language, t, eventLimit);
         if (detail?.remind && !allowed) showWarningToast(t('reminders.blocked'));
       } catch (err) {
         // Offline: the reminders already on the phone stay.
@@ -100,7 +100,7 @@ export const NativeShell = () => {
   useEffect(() => {
     let handle;
     let cancelled = false;
-    LocalNotifications.addListener('localNotificationActionPerformed', (event) => navigate(pathForReminder(event)))
+    phoneNotifications.addListener('localNotificationActionPerformed', (event) => navigate(pathForReminder(event)))
       .then((h) => {
         handle = h;
         if (cancelled) h.remove();

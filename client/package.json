@@ -8,12 +8,15 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "ios:sync": "vite build && cap sync ios",
+    "ios:open": "cap open ios",
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "9.2.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
     "@capacitor/keyboard": "9.0.0",
     "@capacitor/local-notifications": "9.0.1",
     "@capacitor/network": "9.0.2",

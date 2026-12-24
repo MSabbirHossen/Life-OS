@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { Bell } from 'lucide-react';
 import { Card } from './Card';
 import { Button } from './Button';
 import { useLanguage } from '../context/LanguageContext';
+import { phoneNotifications } from '../utils/notifications';
 import { REMINDERS, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
 
-// Android app only: choose which reminders the phone sends, and when.
+// Phone apps only: choose which reminders the phone sends, and when.
 export const RemindersCard = () => {
   const { t } = useLanguage();
   const [settings, setSettings] = useState(() => loadReminders(localStorage));
@@ -15,7 +15,7 @@ export const RemindersCard = () => {
 
   const sync = useCallback(async () => {
     try {
-      setAllowed(await syncReminders(LocalNotifications, localStorage, t));
+      setAllowed(await syncReminders(phoneNotifications, localStorage, t));
       setFailed(false);
     } catch (err) {
       console.error('[Reminders]:', err?.code, err?.message);
@@ -39,7 +39,7 @@ export const RemindersCard = () => {
   };
 
   const allow = async () => {
-    await LocalNotifications.requestPermissions().catch(() => {});
+    await phoneNotifications.requestPermissions().catch(() => {});
     sync();
   };
 
