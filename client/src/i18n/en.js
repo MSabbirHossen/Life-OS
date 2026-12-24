@@ -1144,6 +1144,7 @@ export const en = {
     reminder: 'Reminder',
     noReminder: 'No reminder',
     reminderHint: 'Reminders arrive on your phone, from the Life OS app.',
+    reminderHintWeb: 'Reminders arrive in this browser while Life OS is open, and on your phone from the Life OS app.',
     color: 'Colour',
     location: 'Place',
     hours: 'Hours of the day',
@@ -1207,6 +1208,7 @@ export const en = {
     },
     notify: 'Prayer notifications',
     notifyHint: 'Sent by your phone, even when offline.',
+    notifyHintWeb: 'Sent by this browser while Life OS is open in a tab. For notifications at any time, use the phone app.',
     when: 'When',
     before: {
       m0: 'At prayer time',
@@ -1243,6 +1245,8 @@ export const en = {
     daily: 'Daily reminder',
     time: 'Time',
     blocked: 'Notifications are off, so reminders can\'t reach you. Allow them here, or in your phone\'s settings for Life OS.',
+    blockedWeb: 'Notifications are off, so reminders can\'t reach you. Allow them here, or in your browser\'s settings for this site.',
+    webHint: 'Sent by this browser while Life OS is open in a tab. For notifications at any time, use the phone app.',
     allow: 'Allow notifications',
     failed: 'Reminders couldn\'t be set. Close the app and try again.',
     body: {

@@ -4,7 +4,7 @@ import { MoonStar } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { CITIES } from '../config/cities';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
-import { phoneNotifications } from '../utils/notifications';
+import { canNotify, deviceNotifications } from '../utils/notifications';
 import { isNativeApp } from '../utils/platform';
 import { BEFORE, METHODS, PRAYERS, cityFor, cityName, defaultAsr, defaultMethod, prayerName } from '../utils/prayerTimes';
 import { Button } from './Button';
@@ -18,7 +18,7 @@ const Field = ({ label, hint, children }) => (
   </label>
 );
 
-// City and calculation for the prayer times and, in the phone apps, their notifications.
+// City and calculation for the prayer times and their notifications.
 export const PrayerSettingsCard = () => {
   const { t, language } = useLanguage();
   const { hash } = useLocation();
@@ -37,10 +37,10 @@ export const PrayerSettingsCard = () => {
 
   // Check again on return, in case it was changed in the phone's settings.
   const check = useCallback(async () => {
-    if (!isNativeApp) return;
+    if (!canNotify) return;
     try {
-      setAllowed((await phoneNotifications.checkPermissions()).display === 'granted');
-      setExact((await phoneNotifications.checkExactNotificationSetting()).exact_alarm === 'granted');
+      setAllowed((await deviceNotifications.checkPermissions()).display === 'granted');
+      setExact((await deviceNotifications.checkExactNotificationSetting()).exact_alarm === 'granted');
     } catch (err) {
       console.error('[Prayer notifications]:', err?.code, err?.message);
     }
@@ -53,13 +53,13 @@ export const PrayerSettingsCard = () => {
   }, [check]);
 
   const allow = async () => {
-    await phoneNotifications.requestPermissions().catch(() => {});
+    await deviceNotifications.requestPermissions().catch(() => {});
     await check();
     // Saving the city too: until now it may only have been a suggestion.
     change({ notify: true, city: settings.city });
   };
   const allowExact = async () => {
-    await phoneNotifications.changeExactNotificationSetting().catch(() => {});
+    await deviceNotifications.changeExactNotificationSetting().catch(() => {});
     check();
   };
   const toggleMuted = (id) =>
@@ -89,12 +89,12 @@ export const PrayerSettingsCard = () => {
             </Field>
           </div>
 
-          {isNativeApp && city && (
+          {canNotify && city && (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-3 min-h-14 px-4 py-2 rounded-2xl bg-subtle">
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-bold text-primary">{t('prayer.notify')}</span>
-                  <span className="block text-[13px] text-muted">{t('prayer.notifyHint')}</span>
+                  <span className="block text-[13px] text-muted">{t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}</span>
                 </span>
                 <button
                   type="button"
@@ -112,7 +112,7 @@ export const PrayerSettingsCard = () => {
 
               {settings.notify && !allowed && (
                 <div role="alert" className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
-                  <p className="text-sm font-semibold">{t('reminders.blocked')}</p>
+                  <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
                   <Button type="button" variant="secondary" size="sm" onClick={allow}>{t('reminders.allow')}</Button>
                 </div>
               )}

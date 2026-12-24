@@ -3,6 +3,7 @@ import { Trash2, Check } from 'lucide-react';
 import { Modal } from '../Modal';
 import { Button } from '../Button';
 import { useLanguage } from '../../context/LanguageContext';
+import { canNotify } from '../../utils/notifications';
 import { isNativeApp } from '../../utils/platform';
 import { addDays, daysBetween, toMinutes, toTime, weekdayOf, weekOf } from '../../utils/calendar';
 import { formatDay } from '../../utils/eventTime';
@@ -220,7 +221,7 @@ export const EventDialog = ({ occurrence, draft, saving, onClose, onSave, onDele
             </select>
           </Field>
           {!isNativeApp && form.reminderMinutes != null && (
-            <p className="mt-1.5 text-[13px] text-muted">{t('calendar.reminderHint')}</p>
+            <p className="mt-1.5 text-[13px] text-muted">{t(canNotify ? 'calendar.reminderHintWeb' : 'calendar.reminderHint')}</p>
           )}
         </div>
 

@@ -7,7 +7,7 @@ import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { PrayerSettingsCard } from '../components/PrayerSettingsCard';
 import { RemindersCard } from '../components/RemindersCard';
-import { isNativeApp } from '../utils/platform';
+import { canNotify } from '../utils/notifications';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -341,7 +341,7 @@ export const Settings = () => {
 
             <PrayerSettingsCard />
 
-            {isNativeApp && <RemindersCard />}
+            {canNotify && <RemindersCard />}
 
             {/* 3. User Profile Card */}
             <Card

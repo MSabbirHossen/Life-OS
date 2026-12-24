@@ -77,6 +77,30 @@ export const prayerTimesOn = (date, settings) => {
   return Object.fromEntries(TIMES.map((id) => [id, times[id]]));
 };
 
+// The arcs of the round clock: when each prayer can be prayed (Isha until the
+// middle of the night).
+export const clockArcs = (date, settings) => {
+  const times = prayerTimesOn(date, settings);
+  const nextFajr = prayerTimesOn(addDays(date, 1), settings).fajr;
+  const midnight = Math.round((times.maghrib.getTime() + nextFajr.getTime()) / 2);
+  const ends = { fajr: times.sunrise, dhuhr: times.asr, asr: times.maghrib, maghrib: times.isha, isha: midnight };
+  return PRAYERS.map((id) => ({ from: times[id].getTime(), to: Number(ends[id]) }));
+};
+
+// How far into the day it is in a time zone: 0 at midnight, 0.5 at noon.
+export const dayFraction = (at, timeZone) => {
+  const parts = new Intl.DateTimeFormat('en-u-nu-latn', { timeZone, hourCycle: 'h23', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(at);
+  const get = (type) => Number(parts.find((p) => p.type === type).value);
+  return (get('hour') * 3600 + get('minute') * 60 + get('second')) / 86400;
+};
+
+// Time left as h:mm:ss, in the reader's digits.
+export const formatCountdown = (ms, language) => {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const digits = (n, length) => new Intl.NumberFormat(language, { minimumIntegerDigits: length }).format(n);
+  return [digits(Math.floor(seconds / 3600), 1), digits(Math.floor(seconds / 60) % 60, 2), digits(seconds % 60, 2)].join(':');
+};
+
 // The next of the five prayers after `now`: { id, at, date }, or null without a city.
 export const nextPrayer = (now, settings) => {
   const city = cityFor(settings.city);

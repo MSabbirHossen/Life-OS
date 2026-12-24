@@ -8,10 +8,12 @@ import { GuestBanner } from './components/GuestBanner';
 import { getFormattedDate } from './utils/dateHelpers';
 import { LoadingScreen } from './components/LoadingScreen';
 import { NativeShell } from './components/NativeShell';
+import { NotificationSync } from './components/NotificationSync';
 import { MobileTabBar } from './components/MobileTabBar';
 import { PageToolbar } from './components/PageToolbar';
 import { QuickLogSheet } from './components/QuickLogSheet';
 import { OfflineBanner } from './components/OfflineBanner';
+import { canNotify } from './utils/notifications';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 import { useMorphNavigation } from './hooks/useMorphNavigation';
 
@@ -160,6 +162,7 @@ export function App() {
         <LanguageProvider>
           <Router>
             {isNativeApp && <NativeShell />}
+            {canNotify && <NotificationSync />}
             <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 {/* Auth Routes */}

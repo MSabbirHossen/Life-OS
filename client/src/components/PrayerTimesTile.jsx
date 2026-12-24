@@ -2,16 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
 import { TIMES, cityFor, cityName, formatPrayerTime, nextPrayer, prayerName, prayerTimesOn } from '../utils/prayerTimes';
-import { Tile, Big, Meta } from './Bento';
+import { PrayerClock } from './PrayerClock';
+import { Tile } from './Bento';
 
-// The day's prayer times for the chosen city, with the next one marked.
+// The countdown clock and the day's prayer times for the chosen city, with the next one marked.
 export const PrayerTimesTile = ({ date, className = '' }) => {
   const { t, language } = useLanguage();
   const [settings] = usePrayerSettings();
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30000);
+    const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
 
@@ -25,12 +26,9 @@ export const PrayerTimesTile = ({ date, className = '' }) => {
       {!city ? (
         <p className="text-base font-semibold">{t('prayer.chooseCity')}</p>
       ) : (
-        <>
-          <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-            <Big>{prayerName(next.id, t)} {show(next.at)}</Big>
-            <Meta>{t('prayer.next')}</Meta>
-          </div>
-          <ul className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6">
+          <PrayerClock now={now} settings={settings} className="w-52 shrink-0" />
+          <ul className="w-full min-w-0 grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {TIMES.map((id) => {
               const isNext = next.date === date && next.id === id;
               return (
@@ -41,7 +39,7 @@ export const PrayerTimesTile = ({ date, className = '' }) => {
               );
             })}
           </ul>
-        </>
+        </div>
       )}
     </Tile>
   );

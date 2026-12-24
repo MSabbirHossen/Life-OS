@@ -1,4 +1,4 @@
-// Keeps everything the phone shows outside the app current: calendar and
+// Keeps everything the device shows outside the app current: calendar and
 // prayer notifications, and the home screen widget. Everything is passed in,
 // so this can be tested with node --test.
 import { syncEventReminders, trimEventReminders } from './eventReminders.js';
@@ -43,7 +43,8 @@ const run = async ({ plugin, platform, storage, events, today, language, rtl, t,
     else await trimEventReminders(plugin, limit);
   });
   await attempt('prayers', () => syncPrayerNotifications(plugin, prayer, language, t, prayerDaysFor(platform)));
-  await attempt('widget', async () => {
+  // The browser has no widget.
+  if (updateWidget) await attempt('widget', async () => {
     if (events) storage.setItem(WIDGET_EVENTS_KEY, JSON.stringify(eventReminders(events, today, language, t)));
     await updateWidget(buildWidgetData({
       prayer, daily: loadReminders(storage), events: savedWidgetEvents(storage), today, language, rtl, t,
