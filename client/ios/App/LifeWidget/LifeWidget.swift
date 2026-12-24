@@ -16,6 +16,12 @@ struct WidgetData: Decodable {
         let hijri: String
         let gregorian: String
         let prayers: [Prayer]
+        let arcs: [Arc]?
+    }
+    /// When a prayer can be prayed, on the round clock.
+    struct Arc: Decodable {
+        let from: Double
+        let to: Double
     }
     struct Reminder: Decodable {
         let title: String
@@ -106,7 +112,6 @@ struct LifeWidgetView: View {
     private func content(_ data: WidgetData, _ today: WidgetData.Day) -> some View {
         switch family {
         case .accessoryRectangular: lockScreen(data, today)
-        case .systemSmall: small(data, today)
         case .systemMedium: medium(data, today)
         default: large(data, today)
         }
@@ -130,18 +135,6 @@ struct LifeWidgetView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func small(_ data: WidgetData, _ today: WidgetData.Day) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(today.hijri).font(.subheadline.weight(.bold))
-            Text(today.gregorian).font(.caption).foregroundStyle(.secondary)
-            Spacer(minLength: 4)
-            nextPrayer(data)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -183,18 +176,6 @@ struct LifeWidgetView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-    }
-
-    @ViewBuilder
-    private func nextPrayer(_ data: WidgetData) -> some View {
-        if let next = data.next(entry.date) {
-            Text(data.labels.next).font(.caption).foregroundStyle(.secondary)
-            Text(next.prayer.name).font(.title3.weight(.bold)).foregroundColor(.accent)
-            Text(next.prayer.time).font(.title3.weight(.bold))
-            countdown(to: next.prayer.date).font(.caption).foregroundStyle(.secondary)
-        } else {
-            Text(data.city.isEmpty ? data.labels.chooseCity : data.labels.open).font(.caption).lineLimit(3)
-        }
     }
 
     private func countdown(to date: Date) -> Text {
@@ -255,6 +236,13 @@ private extension View {
 }
 
 @main
+struct LifeWidgets: WidgetBundle {
+    var body: some Widget {
+        PrayerClock()
+        LifeWidget()
+    }
+}
+
 struct LifeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LifeWidget", provider: LifeProvider()) { entry in
@@ -262,6 +250,6 @@ struct LifeWidget: Widget {
         }
         .configurationDisplayName("Life OS")
         .description("Hijri date, prayer times and reminders.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
+        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

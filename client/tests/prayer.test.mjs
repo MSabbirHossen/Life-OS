@@ -101,6 +101,11 @@ test('the widget gets Hijri dates, prayers and upcoming reminders in order', () 
   const today = data.days.find((d) => d.date === '2026-12-24');
   assert.equal(today.hijri, 'Rajab 15, 1448');
   assert.equal(today.prayers.length, 5);
+  const [fajr, , asr, maghrib, isha] = today.arcs;
+  assert.equal(asr.from, today.prayers[2].at);
+  assert.equal(asr.to, maghrib.from);
+  assert.equal(clock(fajr.to, 'Asia/Riyadh'), '06:35');
+  assert.equal(clock(isha.to, 'Asia/Riyadh'), '23:11');
   assert.equal(data.reminders[0].title, 'Class');
   assert.equal(data.reminders[1].title, 'Daily reminder');
   for (const label of Object.values(data.labels)) assert.doesNotMatch(label, /^\w+\.\w+$/);

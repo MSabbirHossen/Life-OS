@@ -45,6 +45,15 @@ const dailyReminders = (settings, today, language, t) =>
     })
   );
 
+// The arcs of the round clock: when each prayer can be prayed (Isha until the
+// middle of the night).
+const clockArcs = (date, times, prayer) => {
+  const nextFajr = prayerTimesOn(addDays(date, 1), prayer).fajr;
+  const midnight = Math.round((times.maghrib.getTime() + nextFajr.getTime()) / 2);
+  const ends = { fajr: times.sunrise, dhuhr: times.asr, asr: times.maghrib, maghrib: times.isha, isha: midnight };
+  return PRAYERS.map((id) => ({ from: times[id].getTime(), to: Number(ends[id]) }));
+};
+
 export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t }) => {
   const city = cityFor(prayer.city);
   return {
@@ -62,6 +71,7 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
         prayers: times
           ? PRAYERS.map((id) => ({ name: prayerName(id, t), at: times[id].getTime(), time: formatPrayerTime(times[id], language, city.timeZone) }))
           : [],
+        arcs: times ? clockArcs(date, times, prayer) : [],
       };
     }),
     reminders: [...events, ...dailyReminders(daily, today, language, t)].sort((a, b) => a.at - b.at).slice(0, REMINDER_LIMIT),

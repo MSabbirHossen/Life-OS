@@ -21,6 +21,7 @@
 		A1F000000000000000000003 /* LifeWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F000000000000000000004 /* LifeWidget.swift */; };
 		A1F000000000000000000005 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1F000000000000000000006 /* Assets.xcassets */; };
 		A1F000000000000000000007 /* LifeWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1F000000000000000000008 /* LifeWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A1F000000000000000000017 /* PrayerClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1F000000000000000000018 /* PrayerClock.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +67,7 @@
 		A1F00000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A1F00000000000000000000D /* LifeWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LifeWidget.entitlements; sourceTree = "<group>"; };
 		A1F00000000000000000000E /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		A1F000000000000000000018 /* PrayerClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerClock.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -128,6 +130,7 @@
 			isa = PBXGroup;
 			children = (
 				A1F000000000000000000004 /* LifeWidget.swift */,
+				A1F000000000000000000018 /* PrayerClock.swift */,
 				A1F000000000000000000006 /* Assets.xcassets */,
 				A1F00000000000000000000C /* Info.plist */,
 				A1F00000000000000000000D /* LifeWidget.entitlements */,
@@ -260,6 +263,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1F000000000000000000003 /* LifeWidget.swift in Sources */,
+				A1F000000000000000000017 /* PrayerClock.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -50,7 +50,8 @@ Hidden on iOS until it is set up; email sign-in is always shown.
 
 ## Widget
 
-The `LifeWidget` target shows the Hijri date, prayer times and reminders on the Home and Lock Screen. The app
+The `LifeWidget` target shows the Hijri date, prayer times and reminders on the Home and Lock Screen. Its small
+"Prayer clock" counts down to the next prayer. The app
 sends it 30 days of ready-made texts through the app group `group.com.msabbirhossen.lifeos`.
 For a real iPhone, choose the same team for the App and LifeWidget targets; Xcode then registers the app group.
 
