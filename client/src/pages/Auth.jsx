@@ -380,7 +380,7 @@ export const Auth = () => {
         {/* Header Branding */}
         <div className="text-center mb-5 sm:mb-6">
           <div className="flex justify-center mb-4 lg:hidden">
-            <Logo size="lg" animated={true} />
+            <Logo size="lg" />
           </div>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
             {isLogin ? t('auth.welcomeBack') : t('auth.signUpTitle')}

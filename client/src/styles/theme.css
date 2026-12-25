@@ -1173,3 +1173,38 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 .calendar-hours::-webkit-scrollbar {
   display: none;
 }
+
+/* ---------- Logo and loader ---------- */
+.logo { --logo-l: #FFFFFF; --logo-ring: #FFB868; }
+.logo--color { --logo-l: var(--color-accent); --logo-ring: var(--color-amber-500); }
+.logo--mono { --logo-l: currentColor; --logo-ring: currentColor; }
+.logo-l { stroke: var(--logo-l); }
+.logo-ring { stroke: var(--logo-ring); }
+.logo-track { opacity: 0.22; }
+
+/* A dot runs round, closes into the O, then the ring winds back into the dot. */
+.logo--loading .logo-lap { animation: logoLap 1.8s infinite; }
+@keyframes logoLap {
+  0% { stroke-dasharray: 0.01 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  50% { stroke-dasharray: 100 100; stroke-dashoffset: 0; animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  100% { stroke-dasharray: 0.01 100; stroke-dashoffset: -100; }
+}
+
+/* On the loading screen each lap takes the next colour; it turns while only the dot shows. */
+.logo--color.logo--loading .logo-ring { animation: logoHue 5.4s linear infinite; }
+.logo--color.logo--loading .logo-lap {
+  animation: logoLap 1.8s infinite, logoHue 5.4s linear infinite;
+}
+@keyframes logoHue {
+  0%, 31% { stroke: var(--color-amber-500); }
+  35%, 64.5% { stroke: var(--color-emerald-500); }
+  68.5%, 97.5% { stroke: var(--color-rose-500); }
+  100% { stroke: var(--color-amber-500); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo--loading .logo-lap,
+  .logo--color.logo--loading .logo-lap { animation: logoBreathe 2.4s ease-in-out infinite; }
+  .logo--color.logo--loading .logo-track { animation: none; }
+  @keyframes logoBreathe { 50% { opacity: 0.35; } }
+}
