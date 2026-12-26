@@ -24,7 +24,8 @@ TestFlight and the App Store need a paid Apple Developer account.
 ## Before sign-in works
 
 The app calls the production API from the origin `capacitor://localhost`. The API must run a version
-with the CORS fix (`27395b5`). On 2026-12-24 `lifeosserver.vercel.app` still answered this origin with HTTP 500.
+with the CORS fix (`27395b5`). `life-os-lime-pi.vercel.app` does (checked 2026-12-26). The older
+`lifeosserver.vercel.app` still answers this origin with HTTP 500, so the app no longer uses it.
 
 ## Google sign-in
 
