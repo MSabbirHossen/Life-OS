@@ -46,7 +46,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
   const ForwardIcon = isRTL ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="flex flex-1 sm:flex-none items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-0">
+    <div className="flex flex-1 lg:flex-none items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-0">
       <button
         type="button"
         onClick={() => setSelectedDate(shiftDate(currentDate, -1))}
@@ -60,7 +60,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={openPicker}
-        className="relative flex flex-1 sm:flex-none items-center justify-center gap-2 h-10 px-1 sm:px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
+        className="relative flex flex-1 lg:flex-none items-center justify-center gap-2 h-10 px-1 sm:px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
         title={t('common.selectDate', 'Choose a date')}
       >
         <Calendar className="hidden min-[360px]:block w-4 h-4 text-accent shrink-0" aria-hidden="true" />

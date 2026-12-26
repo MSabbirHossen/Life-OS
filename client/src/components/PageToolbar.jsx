@@ -21,19 +21,20 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
 
   // Tabs, streak and day are all 48px high. Wide screens put them on one line.
   // Smaller ones can't fit four tabs and the day, so on every page the day gets
-  // the line below the tabs: it never moves from one page to the next.
+  // the line below the tabs: it never moves from one page to the next. Both lines
+  // fill the width there, with the spare space shared equally between the tabs.
   return (
     <div className="page-toolbar flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6">
       {subRoutes && (
-        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar min-w-0 max-w-full">
-          <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow w-max">
+        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar min-w-0 w-full lg:w-auto">
+          <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-max">
             {subRoutes.map((route) => (
-              <li key={route.path}>
+              <li key={route.path} className="flex-auto">
                 <NavLink
                   to={route.path}
                   style={({ isActive }) => (isActive ? { viewTransitionName: 'sub-pill' } : undefined)}
                   className={({ isActive }) =>
-                    `flex items-center h-10 px-2.5 sm:px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
+                    `flex items-center justify-center h-10 px-1 sm:px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
                       isActive
                         ? 'bg-accent text-[var(--color-on-accent)] font-bold'
                         : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
