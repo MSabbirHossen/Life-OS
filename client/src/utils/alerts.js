@@ -195,6 +195,13 @@ export const showInfoAlert = (title, text, customOptions = {}) => {
 // True while a question dialog (not a toast) is open.
 export const isAlertOpen = () => Swal.isVisible() && !Swal.getPopup()?.classList.contains('swal2-toast');
 
+// Cancels the open question, if there is one.
+export const dismissAlert = () => {
+  if (!isAlertOpen()) return false;
+  Swal.close();
+  return true;
+};
+
 const svg = (paths) =>
   `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const ICONS = {

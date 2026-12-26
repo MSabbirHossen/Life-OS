@@ -908,8 +908,12 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   --tab-bar-height: 4.5rem;
 }
 
-.native-layout body {
+/* On the root, not on body: body is a scroll container of its own (overflow-x
+   above), and there this would stop swipes from scrolling the page. */
+.native-layout {
   overscroll-behavior-y: none;
+}
+.native-layout body {
   -webkit-tap-highlight-color: transparent;
 }
 
