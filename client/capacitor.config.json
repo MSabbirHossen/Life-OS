@@ -18,7 +18,7 @@
       "launchAutoHide": true,
       "launchShowDuration": 4000,
       "launchFadeOutDuration": 200,
-      "backgroundColor": "#0F172A",
+      "backgroundColor": "#4B3FD1",
       "showSpinner": false
     },
     "LocalNotifications": {

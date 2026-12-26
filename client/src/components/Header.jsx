@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import { Sun, Moon, Monitor, LogOut, LogIn, Globe, Check, Plus, Settings, Code2 } from 'lucide-react';
+import { Logo } from './Logo';
 import { SpaceNav } from './SpaceNav';
 import { useBackHandler } from '../hooks/useBackHandler';
 
@@ -36,10 +37,11 @@ const iconButton =
 export const Wordmark = ({ className = '' }) => (
   <Link
     to="/dashboard"
-    className={`font-heading font-extrabold text-[22px] tracking-tight text-primary no-underline ${className}`}
+    className={`inline-flex items-center gap-2 font-heading font-extrabold text-[22px] tracking-tight text-primary no-underline ${className}`}
     aria-label="Life OS"
   >
-    life<span className="text-accent">.</span>os
+    <Logo size={30} />
+    <span>life<span className="text-amber-500">.</span>os</span>
   </Link>
 );
 

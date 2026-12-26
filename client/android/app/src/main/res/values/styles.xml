@@ -16,7 +16,7 @@
     </style>
 
 
-    <!-- Launch splash (AndroidX SplashScreen, all API levels): the Life OS mark on slate. -->
+    <!-- Launch splash (AndroidX SplashScreen, all API levels): the Life OS mark on indigo. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
