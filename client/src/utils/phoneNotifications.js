@@ -37,6 +37,7 @@ export const notificationsFor = (plugin, platform) => {
     getPending: () => plugin.getPending(),
     cancel: (options) => plugin.cancel(options),
     schedule: (options) => plugin.schedule(options),
+    registerActionTypes: (options) => plugin.registerActionTypes?.(options),
     addListener: (event, listener) => plugin.addListener(event, listener),
     checkExactNotificationSetting: async () => ({ exact_alarm: 'granted' }),
     createChannel: async () => {},

@@ -439,7 +439,8 @@ export const IslamicTracker = ({ selectedDate }) => {
     const payload = {
       date: activeDate,
       surahName: quranSurah.trim(),
-      pagesRead: Number(quranPages) || 1,
+      // Single verses are logged as ayat, without a page.
+      pagesRead: Number(quranPages) || (quranAyats ? 0 : 1),
       ayatsRead: quranAyats ? Number(quranAyats) : undefined,
     };
 
@@ -700,13 +701,18 @@ export const IslamicTracker = ({ selectedDate }) => {
                       {q.surahName ? `Surah ${q.surahName}` : 'Quran reading'}
                     </span>
                     <span className="text-[13px] text-secondary block truncate mt-0.5">
-                      {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'} {q.ayatsRead ? `· ${q.ayatsRead} ayats` : ''}
+                      {[
+                        q.pagesRead > 0 && `${q.pagesRead} ${q.pagesRead === 1 ? 'page' : 'pages'}`,
+                        q.ayatsRead > 0 && `${q.ayatsRead} ${Number(q.ayatsRead) === 1 ? 'ayah' : 'ayats'}`,
+                      ].filter(Boolean).join(' · ')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant="purple" size="xs">
-                      {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'}
-                    </Badge>
+                    {q.pagesRead > 0 && (
+                      <Badge variant="purple" size="xs">
+                        {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'}
+                      </Badge>
+                    )}
                     <div className="flex items-center gap-0.5">
                       <button
                         type="button"
@@ -1068,7 +1074,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </label>
               <input
                 type="number"
-                min="0.5"
+                min={quranAyats ? '0' : '0.5'}
                 step="0.5"
                 required
                 value={quranPages}

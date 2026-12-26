@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -7,6 +7,7 @@ import api from '../utils/api';
 import { addDays } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED, DAYS_AHEAD } from '../utils/eventReminders';
+import { verseAlarms } from '../utils/nativeVerses';
 import { deviceNotifications, platform } from '../utils/notifications';
 import { syncPhone } from '../utils/phoneSync';
 import { isNativeApp } from '../utils/platform';
@@ -68,6 +69,7 @@ export const NotificationSync = () => {
         rtl: isRTL,
         t,
         updateWidget: isNativeApp ? updateWidget : null,
+        verseAlarms,
         onError: (part, err) => console.error(`[Phone sync: ${part}]:`, err?.code, err?.message),
       });
       if (remind && !allowed) showWarningToast(t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb'));
@@ -94,11 +96,17 @@ export const NotificationSync = () => {
     };
   }, [userId, loading, language, isRTL, t]);
 
-  // A tapped reminder opens the page it is about.
+  // A tapped reminder opens the page it is about. Listen only once: the tap that
+  // starts the app is told to the first listener, and is lost if that one is
+  // replaced while the first page opens.
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
   useEffect(() => {
     let handle;
     let cancelled = false;
-    deviceNotifications.addListener('localNotificationActionPerformed', (event) => navigate(pathForReminder(event)))
+    deviceNotifications.addListener('localNotificationActionPerformed', (event) => navigateRef.current(pathForReminder(event)))
       .then((h) => {
         handle = h;
         if (cancelled) h.remove();
@@ -108,7 +116,7 @@ export const NotificationSync = () => {
       cancelled = true;
       handle?.remove();
     };
-  }, [navigate]);
+  }, []);
 
   return null;
 };

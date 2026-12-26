@@ -9,6 +9,7 @@ import { getFormattedDate } from './utils/dateHelpers';
 import { LoadingScreen } from './components/LoadingScreen';
 import { NativeShell } from './components/NativeShell';
 import { NotificationSync } from './components/NotificationSync';
+import { VerseReadSync } from './components/VerseReadSync';
 import { MobileTabBar } from './components/MobileTabBar';
 import { PageToolbar } from './components/PageToolbar';
 import { QuickLogSheet } from './components/QuickLogSheet';
@@ -165,6 +166,7 @@ export function App() {
           <Router>
             {isNativeApp && <NativeShell />}
             {canNotify && <NotificationSync />}
+            <VerseReadSync />
             <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 {/* Auth Routes */}
