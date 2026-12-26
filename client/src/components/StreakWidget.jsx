@@ -79,7 +79,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
   if (loading) {
     return (
-      <div className={`flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-subtle/50 text-xs text-secondary ${className}`}>
+      <div className={`flex items-center gap-2 px-3 ${compact ? 'h-12' : 'py-1.5'} rounded-2xl bg-subtle/50 text-xs text-secondary ${className}`}>
         <Logo size="xs" loading={true} />
         <span className={compact ? 'hidden sm:inline' : ''}>{t('streakWidget.loading', 'Loading streak...')}</span>
       </div>
@@ -94,7 +94,9 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
       onClick={() => setShowTooltip((prev) => !prev)}
     >
       <div
-        className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
+        className={`flex items-center gap-1.5 sm:gap-2 ${
+          compact ? 'h-12 px-3.5' : 'px-2 sm:px-3 py-1 sm:py-1.5'
+        } rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer select-none ${
           isSecuredToday
             ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
             : currentStreak > 0

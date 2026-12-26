@@ -24,12 +24,14 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
   const currentDate = selectedDate || getFormattedDate();
   const isToday = currentDate === getFormattedDate();
 
-  // The year only matters when it isn't this one.
+  // The year only matters when it isn't this one; it then takes the weekday's
+  // place, so the label stays short enough for a phone.
   const sameYear = currentDate.slice(0, 4) === getFormattedDate().slice(0, 4);
-  const dayAndMonth = { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) };
-  const label = formatLongDate(currentDate, language, { weekday: 'short', ...dayAndMonth });
-  // Phones leave out the weekday, so the day fits beside the page tabs.
-  const shortLabel = formatLongDate(currentDate, language, dayAndMonth);
+  const label = formatLongDate(currentDate, language, {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? { weekday: 'short' } : { year: 'numeric' }),
+  });
 
   const openPicker = () => {
     try {
@@ -44,11 +46,11 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
   const ForwardIcon = isRTL ? ChevronLeft : ChevronRight;
 
   return (
-    <div className="flex items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-0">
+    <div className="flex flex-1 lg:flex-none items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-0">
       <button
         type="button"
         onClick={() => setSelectedDate(shiftDate(currentDate, -1))}
-        className="w-9 sm:w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
+        className="w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
         aria-label={t('common.prevDay', 'Previous Day')}
         title={t('common.prevDay', 'Previous Day')}
       >
@@ -58,12 +60,11 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={openPicker}
-        className="relative flex items-center gap-2 h-10 px-1.5 sm:px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
+        className="relative flex flex-1 lg:flex-none items-center justify-center gap-2 h-10 px-1 sm:px-2.5 rounded-xl hover:bg-subtle transition-colors cursor-pointer min-w-0"
         title={t('common.selectDate', 'Choose a date')}
       >
-        <Calendar className="hidden sm:block w-4 h-4 text-accent shrink-0" aria-hidden="true" />
-        <span className="sm:hidden text-primary font-semibold text-sm whitespace-nowrap">{shortLabel}</span>
-        <span className="hidden sm:inline text-primary font-semibold text-sm whitespace-nowrap">{label}</span>
+        <Calendar className="hidden min-[360px]:block w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+        <span className="text-primary font-semibold text-sm whitespace-nowrap">{label}</span>
         <input
           ref={dateInputRef}
           type="date"
@@ -78,7 +79,7 @@ export const DateControl = ({ selectedDate, setSelectedDate }) => {
       <button
         type="button"
         onClick={() => setSelectedDate(shiftDate(currentDate, 1))}
-        className="w-9 sm:w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
+        className="w-10 h-10 flex items-center justify-center rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer shrink-0"
         aria-label={t('common.nextDay', 'Next Day')}
         title={t('common.nextDay', 'Next Day')}
       >
