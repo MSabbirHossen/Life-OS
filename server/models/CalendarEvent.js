@@ -24,10 +24,20 @@ const calendarEventSchema = new mongoose.Schema(
     color: { type: String, enum: EVENT_COLORS, default: 'indigo' },
     location: { type: String, trim: true, maxlength: 200, default: '' },
     notes: { type: String, trim: true, maxlength: 5000, default: '' },
+    // Only for events imported from Google Calendar: where one came from, the
+    // import that saw it last, and what it held then (eventFingerprint).
+    google: {
+      type: new mongoose.Schema({ calendar: String, id: String, run: String, fingerprint: String }, { _id: false }),
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
 
 calendarEventSchema.index({ userId: 1, startDate: 1 });
+calendarEventSchema.index(
+  { userId: 1, 'google.calendar': 1, 'google.id': 1 },
+  { unique: true, partialFilterExpression: { 'google.id': { $type: 'string' } } }
+);
 
 export const CalendarEvent = mongoose.model('CalendarEvent', calendarEventSchema);

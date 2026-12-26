@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { CalendarSync, ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { DayList } from '../components/calendar/DayList';
 import { EventDialog, newEvent } from '../components/calendar/EventDialog';
+import { ImportDialog } from '../components/calendar/ImportDialog';
 import { ListView } from '../components/calendar/ListView';
 import { MonthPicker } from '../components/calendar/MonthPicker';
 import { MonthView } from '../components/calendar/MonthView';
@@ -15,11 +16,12 @@ import { useCalendarEvents } from '../hooks/useCalendarEvents';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSwipe } from '../hooks/useSwipe';
 import api from '../utils/api';
-import { notifyError, notifyGuestAction, showSuccessToast } from '../utils/alerts';
+import { notifyError, notifyGuestAction, showLoginRequired, showSuccessToast } from '../utils/alerts';
 import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, weekOf } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED } from '../utils/eventReminders';
 import { formatDay } from '../utils/eventTime';
+import { canImportGoogle } from '../utils/googleAccess';
 import { formatHijri, formatHijriMonths, formatNumber, hijriDay } from '../utils/hijri';
 
 const VIEWS = ['month', 'week', 'day', 'list'];
@@ -70,6 +72,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
 
   // The open form: { occurrence } to edit, { draft } for a new event.
   const [dialog, setDialog] = useState(null);
+  const [importing, setImporting] = useState(false);
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const closeDialog = useCallback(() => setDialog(null), []);
@@ -85,6 +88,22 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
     if (wantsNew) setDialog({ draft: newEvent(date, defaultTime(date)) });
     setParams({}, { replace: true });
   }, [wantsNew, wantedDate, date, setParams, setSelectedDate]);
+
+  // An event another app handed over (NativeShell): shown in the form, not yet saved.
+  const { state, pathname } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!state?.draft) return;
+    const { lostRepeat, ...given } = state.draft;
+    const day = given.startDate || date;
+    setSelectedDate(day);
+    setDialog({
+      id: Date.now(),
+      draft: { ...newEvent(day, given.startTime || defaultTime(day)), ...given, reminderMinutes: given.allDay ? 0 : 10 },
+      note: [lostRepeat && t('calendar.outside.lostRepeat'), state.count > 1 && t('calendar.outside.onlyFirst')].filter(Boolean).join(' '),
+    });
+    navigate(pathname, { replace: true, state: null });
+  }, [state, pathname, date, navigate, setSelectedDate, t]);
 
   const applyForGuest = (event, plan) => {
     setGuestEvents((list) => {
@@ -172,7 +191,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
           type="button"
           aria-pressed={view === v}
           onClick={() => setView(v)}
-          className={`flex-1 md:flex-none h-10 px-3 lg:px-4 rounded-xl text-sm cursor-pointer transition-colors ${
+          className={`flex-1 md:flex-none h-10 px-1 md:px-3 lg:px-4 rounded-xl text-sm cursor-pointer transition-colors ${
             view === v ? 'bg-accent text-[var(--color-on-accent)] font-bold' : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
           }`}
         >
@@ -180,6 +199,18 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
         </button>
       ))}
     </div>
+  );
+
+  const importButton = canImportGoogle && (
+    <button
+      type="button"
+      onClick={() => (user ? setImporting(true) : showLoginRequired())}
+      aria-label={t('calendar.google.title')}
+      title={t('calendar.google.title')}
+      className="shrink-0 w-12 h-12 rounded-2xl bg-surface card-shadow text-secondary hover:text-primary flex items-center justify-center cursor-pointer transition-colors"
+    >
+      <CalendarSync className="w-5 h-5" aria-hidden="true" />
+    </button>
   );
 
   const addButton = (
@@ -234,6 +265,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
         </div>
         <div className="flex items-center gap-2">
           {viewButtons}
+          {importButton}
           {addButton}
         </div>
       </div>
@@ -310,8 +342,17 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
         />
       )}
 
+      {importing && (
+        <ImportDialog
+          onClose={() => setImporting(false)}
+          onImported={(remind) => window.dispatchEvent(new CustomEvent(CALENDAR_CHANGED, { detail: { remind } }))}
+        />
+      )}
+
       {dialog && (
         <EventDialog
+          key={dialog.id}
+          note={dialog.note}
           occurrence={dialog.occurrence || null}
           draft={dialog.draft}
           saving={saving}

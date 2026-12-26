@@ -49,8 +49,8 @@ const fromOccurrence = ({ event, start, end }) => ({
 });
 
 // Shows one event, and adds, changes or deletes it. `occurrence` is the one that
-// was opened, or null for a new event, which then starts from `draft`.
-export const EventDialog = ({ occurrence, draft, saving, onClose, onSave, onDelete }) => {
+// was opened, or null for a new event, which then starts from `draft`. `note` says what to check.
+export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, onDelete }) => {
   const { t, language } = useLanguage();
   const [form, setForm] = useState(() => (occurrence ? fromOccurrence(occurrence) : draft));
   const [error, setError] = useState('');
@@ -151,6 +151,7 @@ export const EventDialog = ({ occurrence, draft, saving, onClose, onSave, onDele
 
       {!asking && editing && (
         <ModalForm onSubmit={submit} noValidate>
+          {note && <p className="rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] text-sm font-medium px-4 py-3">{note}</p>}
           <Field label={t('calendar.eventTitle')}>
             <input
               type="text"

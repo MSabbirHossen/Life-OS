@@ -33,6 +33,11 @@ test('the camera has a reason text, as iOS closes the app without one', () => {
   assert.match(plist, /<key>NSCameraUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
 });
 
+test('Life OS is offered for event files, which it gets as its own copy', () => {
+  assert.match(plist, /com\.apple\.ical\.ics/);
+  assert.match(plist, /<key>LSSupportsOpeningDocumentsInPlace<\/key>\s*<false\/>/);
+});
+
 test('the page shrinks above the keyboard, so buttons under a form stay reachable', () => {
   const app = readFileSync(url('App/App.swift'), 'utf8');
   const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));

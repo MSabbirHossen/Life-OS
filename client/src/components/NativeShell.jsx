@@ -1,12 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Keyboard } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { SystemBars } from '@capacitor/core';
 import { useTheme } from '../context/ThemeContext';
-import { dismissAlert } from '../utils/alerts';
+import { useLanguage } from '../context/LanguageContext';
+import { dismissAlert, showErrorToast } from '../utils/alerts';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
+import { listenForEvents } from '../utils/nativeEvents';
 
 const ignore = () => {};
 
@@ -16,6 +18,7 @@ export const NativeShell = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { effectiveTheme } = useTheme();
+  const { t } = useLanguage();
 
   // The app has rendered: remove the launch splash.
   useEffect(() => {
@@ -79,6 +82,16 @@ export const NativeShell = () => {
       root.classList.remove('keyboard-open');
     };
   }, []);
+
+  // An event from another app opens in the calendar's form.
+  const onEvent = useRef(null);
+  useEffect(() => {
+    onEvent.current = ({ draft, count, failed }) => {
+      if (failed) showErrorToast(t('calendar.outside.unreadable'));
+      else navigate('/calendar', { state: { draft, count } });
+    };
+  }, [navigate, t]);
+  useEffect(() => listenForEvents((event) => onEvent.current(event)), []);
 
   // Start each screen at the top, as a native app does.
   useEffect(() => {
