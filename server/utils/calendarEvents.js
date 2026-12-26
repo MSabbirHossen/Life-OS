@@ -1,4 +1,5 @@
 // Checks for calendar events, kept apart from the database.
+import { createHash } from 'node:crypto';
 
 export const EVENT_COLORS = ['indigo', 'teal', 'coral', 'amber', 'sky', 'purple'];
 export const EVENT_REPEATS = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
@@ -7,6 +8,11 @@ const FIELDS = [
   'title', 'allDay', 'startDate', 'startTime', 'endDate', 'endTime', 'repeat', 'repeatDays',
   'repeatUntil', 'skipDates', 'reminderMinutes', 'color', 'location', 'notes',
 ];
+// The same for two events that hold the same. Shows whether the user has changed
+// an imported event since.
+export const eventFingerprint = (event) =>
+  createHash('sha256').update(JSON.stringify(FIELDS.map((key) => event[key] ?? null))).digest('hex');
+
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DAY_MS = 86400000;
 const MAX_DAYS = 366;

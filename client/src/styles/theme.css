@@ -397,6 +397,22 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   z-index: 1;
 }
 
+/* iOS gives these fields a width of their own, wider than a narrow column, and
+   centres the value. */
+@supports (-webkit-touch-callout: none) {
+  input:is([type="date"], [type="time"]).input-base {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2.75rem;
+  }
+  input:is([type="date"], [type="time"])::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: start;
+  }
+}
+
 /* Google Sign-In wrapper styling */
 .google-btn-wrapper {
   display: flex;

@@ -89,3 +89,11 @@ test('launcher icon and splash use the Life OS vector mark', async () => {
   assert.ok(splash.launchShowDuration > 0 && splash.launchShowDuration <= 5000);
   assert.equal(splash.launchAutoHide, true);
 });
+
+test('Life OS is offered when another app adds an event or opens an event file', () => {
+  const filters = [...manifest.matchAll(/<intent-filter>[\s\S]*?<\/intent-filter>/g)].map((m) => m[0]);
+  const filterFor = (action) => filters.find((f) => f.includes(`"android.intent.action.${action}"`)) || '';
+  assert.match(filterFor('INSERT'), /android\.intent\.category\.DEFAULT/);
+  assert.match(filterFor('INSERT'), /vnd\.android\.cursor\.dir\/event/);
+  for (const action of ['VIEW', 'SEND']) assert.match(filterFor(action), /text\/calendar/);
+});
