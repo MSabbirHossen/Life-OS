@@ -5,6 +5,7 @@ import { Keyboard } from '@capacitor/keyboard';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { SystemBars } from '@capacitor/core';
 import { useTheme } from '../context/ThemeContext';
+import { dismissAlert } from '../utils/alerts';
 import { decideBackAction, runTopBackHandler, systemBarStyleForTheme } from '../utils/nativeBack';
 
 const ignore = () => {};
@@ -31,6 +32,8 @@ export const NativeShell = () => {
     let handle;
     let cancelled = false;
     CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      // A question is open: back cancels it and leaves the page behind it alone.
+      if (dismissAlert()) return;
       if (runTopBackHandler()) return;
       const action = decideBackAction({ pathname: window.location.pathname, canGoBack });
       if (action === 'back') window.history.back();
