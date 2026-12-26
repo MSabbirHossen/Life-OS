@@ -11,7 +11,7 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
-// Specific rate limiting for password login/register attempts
+// Rate limiting for every sign-in route (password and Google)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 25,
@@ -22,7 +22,7 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, registerUser);
 router.post('/login', authLimiter, loginUser);
-router.post('/google', googleAuth);
+router.post('/google', authLimiter, googleAuth);
 router.route('/profile').get(protect, getUserProfile).put(protect, updateUserProfile);
 
 export default router;

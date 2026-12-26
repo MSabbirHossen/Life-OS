@@ -14,7 +14,8 @@
     "postinstall": "npm --prefix client install && npm --prefix server install",
     "dev": "concurrently -n \"server,client\" -c \"blue,magenta\" \"npm:dev:server\" \"npm:dev:client\"",
     "start": "npm --prefix server start",
-    "test:features": "node server/testAllRequirements.js"
+    "test:features": "node server/testAllRequirements.js",
+    "test:auth-security": "node server/testAuthSecurity.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

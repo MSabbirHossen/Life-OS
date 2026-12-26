@@ -2,6 +2,12 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { User } from './models/User.js';
 import * as authCtrl from './controllers/authController.js';
+import { installGoogleTestKeys, signGoogleIdToken } from './testHelpers/mockGoogle.js';
+
+// Test-only signing secret: the server no longer falls back to a built-in default.
+process.env.JWT_SECRET = 'lifeos-test-only-jwt-secret-not-for-production';
+// Google sign-in is verified with locally signed ID tokens (no network, no bypass).
+installGoogleTestKeys();
 
 async function runAuthTests() {
   console.log('--- STARTING GOOGLE & EMAIL AUTH TEST SUITE ---');
@@ -82,12 +88,12 @@ async function runAuthTests() {
   await authCtrl.googleAuth(
     {
       body: {
-        testUser: {
-          googleId: 'google_sub_987654321',
+        credential: signGoogleIdToken({
+          sub: 'google_sub_987654321',
           email: 'alex.google@gmail.com',
           name: 'Alex Rivera',
-          avatar: 'https://lh3.googleusercontent.com/a/mock_avatar',
-        },
+          picture: 'https://lh3.googleusercontent.com/a/mock_avatar',
+        }),
       },
     },
     googleNewRes
@@ -103,12 +109,12 @@ async function runAuthTests() {
   await authCtrl.googleAuth(
     {
       body: {
-        testUser: {
-          googleId: 'google_sub_11223344',
-          email: 'sarah@example.com', // existing email from Test 1
+        credential: signGoogleIdToken({
+          sub: 'google_sub_11223344',
+          email: 'sarah@example.com', // existing email from Test 1 (verified by Google)
           name: 'Sarah Connor Updated',
-          avatar: 'https://lh3.googleusercontent.com/a/sarah_avatar',
-        },
+          picture: 'https://lh3.googleusercontent.com/a/sarah_avatar',
+        }),
       },
     },
     googleLinkRes

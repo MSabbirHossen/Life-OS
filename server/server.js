@@ -14,6 +14,7 @@ import compression from 'compression';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { connectDB, lastDbError } from './config/db.js';
+import { getJwtSecretProblem } from './config/jwt.js';
 import authRoutes from './routes/authRoutes.js';
 import journalRoutes from './routes/journalRoutes.js';
 import timeTrackerRoutes from './routes/timeTrackerRoutes.js';
@@ -191,7 +192,17 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 5000;
 
+const jwtSecretProblem = getJwtSecretProblem();
+if (jwtSecretProblem) {
+  // Serverless (Vercel) keeps serving: protected routes answer 503 and no tokens are issued.
+  console.error(`[Life OS Backend] ${jwtSecretProblem}. Set JWT_SECRET in server/.env (see .env.example).`);
+}
+
 if (!process.env.VERCEL) {
+  if (jwtSecretProblem) {
+    console.error('[Life OS Backend] Refusing to start without a valid JWT_SECRET.');
+    process.exit(1);
+  }
   app.listen(PORT, () => {
     console.log(`[Life OS Backend] Server listening on port ${PORT}`);
     connectDB();
