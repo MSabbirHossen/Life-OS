@@ -18,7 +18,7 @@ How to build the Life OS Android beta and install it on the Redmi Note 11 Pro.
 | S1 authentication hotfix deployed | Do not hand out a client for a server with a known account-takeover issue | The status doc says it is deployed |
 | USB debugging and **Install via USB** on the phone | Needed for `adb install` on MIUI / HyperOS | `adb devices` lists the phone as `device` |
 
-The app always talks to `https://lifeosserver.vercel.app/api`. A non-HTTPS API override is ignored in release builds. The APK contains no secrets.
+The app always talks to `https://life-os-lime-pi.vercel.app/api`. A non-HTTPS API override is ignored in release builds. The APK contains no secrets.
 
 ## 2. Build the debug APK
 

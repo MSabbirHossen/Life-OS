@@ -1,7 +1,7 @@
 // Chooses the API base URL for each runtime. Pure (no imports) so it can be unit-tested with node --test.
 
-// Verified production API (HTTPS, Vercel). Used by native release builds unless overridden.
-export const PRODUCTION_API_URL = 'https://lifeosserver.vercel.app/api';
+// Production API (HTTPS): the Vercel project that deploys from main. Used by native release builds unless overridden.
+export const PRODUCTION_API_URL = 'https://life-os-lime-pi.vercel.app/api';
 
 /**
  * @param {object} options
