@@ -190,7 +190,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5050;
 
 const jwtSecretProblem = getJwtSecretProblem();
 if (jwtSecretProblem) {
@@ -203,7 +203,12 @@ if (!process.env.VERCEL) {
     console.error('[Life OS Backend] Refusing to start without a valid JWT_SECRET.');
     process.exit(1);
   }
-  app.listen(PORT, () => {
+  app.listen(PORT, (err) => {
+    // Express 5 passes listen errors (e.g. EADDRINUSE) to this callback
+    if (err) {
+      console.error(`[Life OS Backend] Could not listen on port ${PORT}: ${err.message}`);
+      process.exit(1);
+    }
     console.log(`[Life OS Backend] Server listening on port ${PORT}`);
     connectDB();
   });

@@ -54,7 +54,7 @@ npm install
 ### 2. Configure Environment Variables
 Create a `.env` file in the `server/` directory (see `server/.env.example`):
 ```env
-PORT=5000
+PORT=5050
 MONGODB_URI=mongodb+srv://user:pass@cluster0.example.mongodb.net/lifeOsDB
 JWT_SECRET=your_super_secret_jwt_key_here
 NODE_ENV=development

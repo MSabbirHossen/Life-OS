@@ -4,7 +4,7 @@ import { showLoginRequired } from './alerts';
 import { resolveApiBaseUrl } from './apiConfig';
 import tokenStore from './authToken';
 
-// Web dev: Vite proxy (/api -> localhost:5000). Web production: VITE_API_URL or same-origin /api.
+// Web dev: Vite proxy (/api -> localhost:5050). Web production: VITE_API_URL or same-origin /api.
 // Native app: the HTTPS production API (see apiConfig.js).
 const baseURL = resolveApiBaseUrl({
   isDev: import.meta.env.DEV,

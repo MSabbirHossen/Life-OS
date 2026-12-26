@@ -79,10 +79,15 @@ export const getQadaLogs = async (req, res) => {
 
     // Initialize all 5 prayers if not existing
     if (qadaRecords.length < 5) {
-      for (const p of PRAYERS) {
-        if (!qadaRecords.some((q) => q.prayerName === p)) {
-          await QadaLog.create({ userId: req.user._id, prayerName: p, totalOwed: 0, totalCompleted: 0 });
-        }
+      const missing = PRAYERS.filter((p) => !qadaRecords.some((q) => q.prayerName === p));
+      try {
+        await QadaLog.insertMany(
+          missing.map((prayerName) => ({ userId: req.user._id, prayerName, totalOwed: 0, totalCompleted: 0 })),
+          { ordered: false }
+        );
+      } catch (err) {
+        // A simultaneous request already created some of these records
+        if (err.code !== 11000) throw err;
       }
       qadaRecords = await QadaLog.find({ userId: req.user._id });
     }

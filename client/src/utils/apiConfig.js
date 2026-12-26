@@ -26,7 +26,7 @@ export const resolveApiBaseUrl = ({ isDev, isNative, env = {} }) => {
     return PRODUCTION_API_URL;
   }
 
-  // Web: the dev server proxies /api to localhost:5000; production uses VITE_API_URL or the
+  // Web: the dev server proxies /api to localhost:5050; production uses VITE_API_URL or the
   // same-origin /api rewrite (client/vercel.json).
   if (isDev) return '/api';
   return env.VITE_API_URL || '/api';
