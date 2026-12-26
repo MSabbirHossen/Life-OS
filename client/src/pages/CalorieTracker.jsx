@@ -447,10 +447,10 @@ export const CalorieTracker = ({ selectedDate }) => {
       };
       if (editingMealId) {
         setMeals((prev) => prev.map((m) => (m._id === editingMealId ? mockMeal : m)));
-        notifyGuestAction('Meal', 'updated');
+        notifyGuestAction();
       } else {
         setMeals((prev) => [mockMeal, ...prev]);
-        notifyGuestAction('Meal', 'logged');
+        notifyGuestAction();
       }
       setIsModalOpen(false);
       setEditingMealId(null);
@@ -496,16 +496,13 @@ export const CalorieTracker = ({ selectedDate }) => {
     }));
 
     if (!user) {
-      notifyGuestAction('Water', delta > 0 ? 'added' : 'removed');
+      notifyGuestAction();
       return;
     }
 
     try {
       await api.post('/water', { date: activeDate, increment: delta });
-      showSuccessToast(
-        delta > 0 ? 'Glass added' : 'Glass removed',
-        'Hydration Log'
-      );
+      showSuccessToast(t(delta > 0 ? 'toast.glassAdded' : 'toast.glassRemoved'));
       fetchData(false);
     } catch (err) {
       console.error('Failed to update water', err);
@@ -521,7 +518,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     setMeals((prev) => prev.filter((m) => m._id !== mealId));
 
     if (!user) {
-      notifyGuestAction('Meal', 'deleted');
+      notifyGuestAction();
       return;
     }
 

@@ -215,17 +215,14 @@ export const HabitsTracker = ({ selectedDate }) => {
 
     if (!user) {
       notifyStreakUpdate();
-      notifyGuestAction(targetHabit?.name || 'Habit', isNowDone ? 'marked completed' : 'marked incomplete');
+      notifyGuestAction();
       return;
     }
 
     try {
       await api.post(`/habits/${habitId}/toggle`, { date: activeDate });
       notifyStreakUpdate();
-      showSuccessToast(
-        isNowDone ? 'Habit done' : 'Habit not done',
-        targetHabit?.name || 'Habit'
-      );
+      showSuccessToast(t(isNowDone ? 'toast.habitDone' : 'toast.habitNotDone'), targetHabit?.name);
       fetchData(false);
     } catch (err) {
       console.error('Failed to toggle habit', err);
@@ -282,10 +279,10 @@ export const HabitsTracker = ({ selectedDate }) => {
       };
       if (editingHabitId) {
         setHabits((prev) => prev.map((h) => (h._id === editingHabitId ? { ...h, ...mockHabit } : h)));
-        notifyGuestAction('Habit', 'updated');
+        notifyGuestAction();
       } else {
         setHabits((prev) => [mockHabit, ...prev]);
-        notifyGuestAction('Habit', 'created');
+        notifyGuestAction();
       }
       setIsModalOpen(false);
       setEditingHabitId(null);
@@ -342,7 +339,7 @@ export const HabitsTracker = ({ selectedDate }) => {
     setHabits((prev) => prev.filter((h) => h._id !== targetId));
 
     if (!user) {
-      notifyGuestAction('Habit', 'deleted');
+      notifyGuestAction();
       return;
     }
 

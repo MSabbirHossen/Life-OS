@@ -134,7 +134,7 @@ export const Reports = ({ selectedDate }) => {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showSuccessToast('JSON Backup downloaded successfully!', 'Export Completed');
+      showSuccessToast(t('toast.backupReady'));
     } catch (err) {
       console.error('Failed to export data', err);
       notifyError(err, 'Failed to export backup data');

@@ -169,7 +169,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     }));
 
     if (!user) {
-      notifyGuestAction('Adhkar', newVal ? 'marked completed' : 'marked incomplete');
+      notifyGuestAction();
       return;
     }
 
@@ -227,10 +227,10 @@ export const IslamicTracker = ({ selectedDate }) => {
       };
       if (editingHadithId) {
         setHadiths((prev) => prev.map((h) => (h._id === editingHadithId ? mockHadith : h)));
-        notifyGuestAction('Hadith', 'updated');
+        notifyGuestAction();
       } else {
         setHadiths((prev) => [mockHadith, ...prev]);
-        notifyGuestAction('Hadith', 'saved');
+        notifyGuestAction();
       }
       setIsHadithModalOpen(false);
       setEditingHadithId(null);
@@ -277,7 +277,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setHadiths((prev) => prev.filter((h) => h._id !== hadithId));
 
     if (!user) {
-      notifyGuestAction('Hadith', 'deleted');
+      notifyGuestAction();
       return;
     }
 
@@ -322,7 +322,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction('Vow', newCompleted ? 'fulfilled' : 'marked pending');
+      notifyGuestAction();
       return;
     }
 
@@ -331,10 +331,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         status: newCompleted ? 'Completed' : 'Pending',
         isCompleted: newCompleted,
       });
-      showSuccessToast(
-        newCompleted ? 'Vow fulfilled. Alhamdulillah' : 'Vow marked pending',
-        'Vow Status'
-      );
+      showSuccessToast(t(newCompleted ? 'toast.vowFulfilled' : 'toast.vowActive'));
       fetchData(false);
     } catch (err) {
       console.error('Failed to toggle vow', err);
@@ -362,10 +359,10 @@ export const IslamicTracker = ({ selectedDate }) => {
       };
       if (editingVowId) {
         setVows((prev) => prev.map((v) => (v._id === editingVowId ? mockVow : v)));
-        notifyGuestAction('Vow', 'updated');
+        notifyGuestAction();
       } else {
         setVows((prev) => [mockVow, ...prev]);
-        notifyGuestAction('Vow', 'created');
+        notifyGuestAction();
       }
       setIsVowModalOpen(false);
       setEditingVowId(null);
@@ -409,7 +406,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setVows((prev) => prev.filter((v) => v._id !== vowId));
 
     if (!user) {
-      notifyGuestAction('Vow', 'deleted');
+      notifyGuestAction();
       return;
     }
 
@@ -458,10 +455,10 @@ export const IslamicTracker = ({ selectedDate }) => {
       };
       if (editingQuranId) {
         setQuranLogs((prev) => prev.map((q) => (q._id === editingQuranId ? mockQuran : q)));
-        notifyGuestAction('Quran reading', 'updated');
+        notifyGuestAction();
       } else {
         setQuranLogs((prev) => [mockQuran, ...prev]);
-        notifyGuestAction('Quran reading', 'logged');
+        notifyGuestAction();
       }
       setIsQuranModalOpen(false);
       setEditingQuranId(null);
@@ -506,7 +503,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setQuranLogs((prev) => prev.filter((q) => q._id !== quranId));
 
     if (!user) {
-      notifyGuestAction('Quran reading', 'deleted');
+      notifyGuestAction();
       return;
     }
 

@@ -272,10 +272,10 @@ export const StudyTracker = ({ selectedDate }) => {
       };
       if (editingSessionId) {
         setSessions((prev) => prev.map((s) => (s._id === editingSessionId ? mockSession : s)));
-        notifyGuestAction('Study session', 'updated');
+        notifyGuestAction();
       } else {
         setSessions((prev) => [mockSession, ...prev]);
-        notifyGuestAction('Study session', 'logged');
+        notifyGuestAction();
       }
       setIsSessionModalOpen(false);
       setEditingSessionId(null);
@@ -329,10 +329,10 @@ export const StudyTracker = ({ selectedDate }) => {
       };
       if (editingTopicId) {
         setTopics((prev) => prev.map((t) => (t._id === editingTopicId ? mockTopic : t)));
-        notifyGuestAction('Study topic', 'updated');
+        notifyGuestAction();
       } else {
         setTopics((prev) => [mockTopic, ...prev]);
-        notifyGuestAction('Study topic', 'created');
+        notifyGuestAction();
       }
       setIsTopicModalOpen(false);
       setEditingTopicId(null);
@@ -393,16 +393,13 @@ export const StudyTracker = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction('Topic progress', delta > 0 ? '+1 Chapter completed' : 'progress adjusted');
+      notifyGuestAction();
       return;
     }
 
     try {
       await api.put(`/study/topics/${topicId}`, { deltaChapter: delta });
-      showSuccessToast(
-        delta > 0 ? 'Chapter finished' : 'Chapter removed',
-        'Topic Progress'
-      );
+      showSuccessToast(t(delta > 0 ? 'toast.chapterDone' : 'toast.chapterRemoved'));
       fetchData(false);
     } catch (err) {
       console.error('Failed to update chapter count', err);
@@ -426,7 +423,7 @@ export const StudyTracker = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction('Subtopic', 'toggled');
+      notifyGuestAction();
       return;
     }
 
@@ -447,16 +444,13 @@ export const StudyTracker = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction('Topic status', `changed to ${newStatus.replace('_', ' ')}`);
+      notifyGuestAction();
       return;
     }
 
     try {
       await api.put(`/study/topics/${topicId}`, { status: newStatus });
-      showSuccessToast(
-        `Status updated to ${newStatus.replace('_', ' ')}`,
-        'Topic Status'
-      );
+      notifyUpdated('Study topic');
       fetchData(false);
     } catch (err) {
       console.error('Failed to update topic status', err);
@@ -472,7 +466,7 @@ export const StudyTracker = ({ selectedDate }) => {
     setSessions((prev) => prev.filter((s) => s._id !== sessionId));
 
     if (!user) {
-      notifyGuestAction('Study session', 'deleted');
+      notifyGuestAction();
       return;
     }
 
@@ -494,7 +488,7 @@ export const StudyTracker = ({ selectedDate }) => {
     setTopics((prev) => prev.filter((t) => t._id !== topicId));
 
     if (!user) {
-      notifyGuestAction('Study topic', 'deleted');
+      notifyGuestAction();
       return;
     }
 

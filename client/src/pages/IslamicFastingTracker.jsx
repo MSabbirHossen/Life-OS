@@ -286,7 +286,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
 
     if (!user) {
       notifyStreakUpdate();
-      notifyGuestAction('Fasting status', `set to ${status}`);
+      notifyGuestAction();
       return;
     }
 
@@ -297,10 +297,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         type: chosenType,
       });
       notifyStreakUpdate();
-      showSuccessToast(
-        status === 'completed' ? 'Fast completed. MashaAllah' : `Fast status set to ${status}`,
-        'Fasting Log'
-      );
+      showSuccessToast(t(status === 'completed' ? 'toast.fastDone' : 'toast.fastUpdated'));
       fetchData(false);
     } catch (err) {
       console.error('Failed to quick-toggle fast status', err);
@@ -356,7 +353,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         return [mockFast, ...filtered];
       });
       setIsFastModalOpen(false);
-      notifyGuestAction('Fast', editingFastId ? 'updated' : 'created');
+      notifyGuestAction();
       return;
     }
 
@@ -396,7 +393,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
     setFastLogs((prev) => prev.filter((f) => f._id !== fastId));
 
     if (!user) {
-      notifyGuestAction('Fast', 'deleted');
+      notifyGuestAction();
       return;
     }
 

@@ -139,7 +139,7 @@ export const QadaMatrix = ({ selectedDate }) => {
 
     if (!user) {
       notifyStreakUpdate();
-      notifyGuestAction(`${prayerName} prayer`, `marked as ${status}`);
+      notifyGuestAction();
       return;
     }
 
@@ -170,7 +170,7 @@ export const QadaMatrix = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction(`${prayerName} Qada`, increment > 0 ? '+1 completed' : 'progress adjusted');
+      notifyGuestAction();
       return;
     }
 
@@ -180,7 +180,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         incrementCompleted: increment,
       });
       if (increment > 0) {
-        showSuccessToast(`+1 ${prayerName} Qada completed! Al-Hamdulillah`, 'Qada Progress');
+        showSuccessToast(t('toast.qadaDone'), nameOf(prayerName, t));
       }
     } catch (err) {
       console.error('Failed to update Qada step', err);
@@ -246,7 +246,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         })
       );
       setEditPrayer(null);
-      notifyGuestAction('Qada total', 'updated');
+      notifyGuestAction();
       return;
     }
 
@@ -291,7 +291,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         })
       );
       setIsCalculatorOpen(false);
-      notifyGuestAction('Lifetime Qada calculator', 'applied');
+      notifyGuestAction();
       return;
     }
 
@@ -347,10 +347,10 @@ export const QadaMatrix = ({ selectedDate }) => {
       };
       if (editingVowId) {
         setVows((prev) => prev.map((v) => (v._id === editingVowId ? mockVow : v)));
-        notifyGuestAction('Vow', 'updated');
+        notifyGuestAction();
       } else {
         setVows((prev) => [mockVow, ...prev]);
-        notifyGuestAction('Vow', 'created');
+        notifyGuestAction();
       }
       setVowDescription('');
       setVowTargetDate('');
@@ -394,16 +394,13 @@ export const QadaMatrix = ({ selectedDate }) => {
     );
 
     if (!user) {
-      notifyGuestAction('Vow', isCompleted ? 'fulfilled' : 'marked active');
+      notifyGuestAction();
       return;
     }
 
     try {
       await api.put(`/islamic/vows/${vowId}`, { isCompleted });
-      showSuccessToast(
-        isCompleted ? 'Vow fulfilled. Alhamdulillah' : 'Vow marked active',
-        'Vow Status'
-      );
+      showSuccessToast(t(isCompleted ? 'toast.vowFulfilled' : 'toast.vowActive'));
     } catch (err) {
       console.error('Failed to toggle vow', err);
       notifyError(err, 'Failed to toggle vow');
@@ -419,7 +416,7 @@ export const QadaMatrix = ({ selectedDate }) => {
     setVows((prev) => prev.filter((v) => v._id !== vowId));
 
     if (!user) {
-      notifyGuestAction('Vow', 'deleted');
+      notifyGuestAction();
       return;
     }
 

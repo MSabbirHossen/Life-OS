@@ -158,19 +158,21 @@ export const Dashboard = ({ selectedDate }) => {
   const handleCycleSalah = async (prayerName) => {
     const current = salahMap[prayerName] || 'pending';
     const next = SALAH_CYCLE[(SALAH_CYCLE.indexOf(current) + 1) % SALAH_CYCLE.length];
-    const nextLabel = SALAH_STATUS[next].fallback;
     setSalahMap((prev) => ({ ...prev, [prayerName]: next }));
     notePrayer(activeDate, prayerName, next);
 
     if (!user) {
       notifyStreakUpdate();
-      notifyGuestAction(`${prayerName} prayer`, `set to ${nextLabel}`);
+      notifyGuestAction();
       return;
     }
     try {
       await api.post('/islamic/salah', { date: activeDate, prayerName, salah: prayerName, status: next });
       notifyStreakUpdate();
-      showSuccessToast(`${prayerName} set to ${nextLabel}`, 'Prayer Log');
+      showSuccessToast(
+        next === 'pending' ? t('toast.habitNotDone') : t(SALAH_STATUS[next].key, SALAH_STATUS[next].fallback),
+        t(`dashboard.salah${prayerName}`, prayerName)
+      );
     } catch (err) {
       console.error('Failed to update prayer status', err);
       notifyError(err, 'Failed to update prayer status');
@@ -183,14 +185,14 @@ export const Dashboard = ({ selectedDate }) => {
     if (!user) {
       setTodayFast(newStatus === 'none' ? null : { _id: `guest-fast-${Date.now()}`, date: activeDate, type: defaultType, status: newStatus });
       notifyStreakUpdate();
-      notifyGuestAction('Fasting status', `set to ${newStatus}`);
+      notifyGuestAction();
       return;
     }
     try {
       if (newStatus === 'none') {
         await api.post('/islamic/fasts', { date: activeDate, status: 'none' });
         setTodayFast(null);
-        showSuccessToast('Fasting status cleared for today', 'Fasting Log');
+        showSuccessToast(t('toast.fastUpdated'));
       } else {
         const res = await api.post('/islamic/fasts', {
           date: activeDate,
@@ -201,7 +203,7 @@ export const Dashboard = ({ selectedDate }) => {
           notes: todayFast?.notes || '',
         });
         setTodayFast(res.data);
-        showSuccessToast(newStatus === 'completed' ? 'Fast completed. MashaAllah' : `Fast status set to ${newStatus}`, 'Fasting Log');
+        showSuccessToast(t(newStatus === 'completed' ? 'toast.fastDone' : 'toast.fastUpdated'));
       }
       const sumRes = await api.get('/islamic/fasts/summary').catch(() => ({ data: null }));
       if (sumRes.data) setFastingSummary(sumRes.data);

@@ -43,9 +43,9 @@ export const PrayerLogPrompt = ({ onSaved }) => {
     try {
       if (user) {
         await api.post('/islamic/salah', { date, prayerName: prayer, salah: prayer, status });
-        showSuccessToast(`${name}: ${t(`today.status.${status}`)}`);
+        showSuccessToast(t(`today.status.${status}`), name);
       } else {
-        notifyGuestAction(`${prayer} prayer`, `marked as ${status}`);
+        notifyGuestAction();
       }
       notePrayer(date, prayer, status);
       notifyStreakUpdate();

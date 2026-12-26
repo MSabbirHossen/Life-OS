@@ -11,7 +11,7 @@ import { TimeGrid } from '../components/calendar/TimeGrid';
 import { colorOf } from '../components/calendar/eventStyles';
 import { useCalendarEvents } from '../hooks/useCalendarEvents';
 import api from '../utils/api';
-import { showErrorToast, showInfoToast, showSuccessToast } from '../utils/alerts';
+import { notifyError, notifyGuestAction, showSuccessToast } from '../utils/alerts';
 import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, weekOf } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED } from '../utils/eventReminders';
@@ -98,7 +98,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
     if (!user) {
       applyForGuest(event, plan);
       closeDialog();
-      showInfoToast(t('calendar.guestNotSaved'));
+      notifyGuestAction();
       return true;
     }
     setSaving(true);
@@ -111,7 +111,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
       return true;
     } catch (err) {
       console.error('Failed to save the event', err);
-      showErrorToast(t('calendar.saveFailed'));
+      notifyError(err, t('calendar.saveFailed'));
       return false;
     } finally {
       setSaving(false);

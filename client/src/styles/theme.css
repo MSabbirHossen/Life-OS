@@ -544,164 +544,64 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
   font-family: var(--font-sans) !important;
 }
 
-.swal2-container.swal2-top-end,
-.swal2-container.swal2-top,
-.swal2-container.swal2-top-right {
-  top: 1.25rem !important;
-  right: 1.25rem !important;
-  left: auto !important;
-  bottom: auto !important;
-  position: fixed !important;
-  pointer-events: none !important;
-}
-
-[dir="rtl"] .swal2-container.swal2-top-end,
-[dir="rtl"] .swal2-container.swal2-top-right {
-  right: auto !important;
-  left: 1.25rem !important;
-}
-
-.swal2-container.swal2-toast-shown {
+/* Notes: a small modal in the middle that lets taps through to the page. */
+body.swal2-toast-shown .swal2-container.swal2-center {
+  width: min(20rem, calc(100vw - 2rem)) !important;
+  padding: 0 !important;
+  overflow: visible !important;
   background-color: transparent !important;
   pointer-events: none !important;
 }
-
-.lifeos-swal-toast {
-  pointer-events: auto !important;
+.lifeos-swal-note-popup.swal2-toast {
   display: flex !important;
-  align-items: center !important;
-  gap: 0.75rem !important;
-  padding: 0.875rem 1.25rem !important;
-  min-width: 320px !important;
-  max-width: 460px !important;
-  border-radius: var(--radius-lg) !important;
-  border: 1px solid var(--color-border) !important;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content !important;
+  min-width: min(13rem, 100%);
+  max-width: 100% !important;
+  margin: auto;
+  padding: 1.375rem 1.5rem !important;
+  overflow: hidden;
+  text-align: center;
+  border: none !important;
+  border-radius: 28px !important;
   background-color: var(--color-surface) !important;
   color: var(--color-text-primary) !important;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.28), 0 8px 10px -6px rgba(0, 0, 0, 0.2) !important;
-  backdrop-filter: blur(16px) !important;
-  -webkit-backdrop-filter: blur(16px) !important;
-  overflow: hidden !important;
-  position: relative !important;
-  cursor: pointer !important;
-  transition: opacity 0.2s ease, transform 0.2s ease !important;
+  box-shadow: var(--shadow-modal), 0 0 0 1px var(--color-border) !important;
+  font-family: inherit !important;
+  pointer-events: none !important;
 }
-
-.lifeos-swal-toast.swal2-show {
-  animation: lifeosToastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+.lifeos-swal-note-popup.swal2-show {
+  animation: modalPop 0.2s cubic-bezier(0.2, 0.9, 0.25, 1) !important;
 }
-
-.lifeos-swal-toast.swal2-hide {
-  animation: lifeosToastSlideOut 0.2s ease-in forwards !important;
+.lifeos-swal-note-popup.swal2-hide {
+  animation: modalPopOut 0.12s ease-in forwards !important;
 }
-
-@keyframes lifeosToastSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.lifeos-swal-note-popup .lifeos-swal-icon.swal2-icon {
+  width: 3rem !important;
+  min-width: 3rem !important;
+  height: 3rem !important;
+  margin: 0 auto 0.75rem !important;
+  border-radius: 18px !important;
 }
-
-@keyframes lifeosToastSlideOut {
-  from {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.96);
-  }
-}
-
-.lifeos-swal-toast.lifeos-swal-toast-success {
-  border-left: 4px solid #10B981 !important;
-}
-[dir="rtl"] .lifeos-swal-toast.lifeos-swal-toast-success {
-  border-left: 1px solid var(--color-border) !important;
-  border-right: 4px solid #10B981 !important;
-}
-
-.lifeos-swal-toast.lifeos-swal-toast-error {
-  border-left: 4px solid #EF4444 !important;
-}
-[dir="rtl"] .lifeos-swal-toast.lifeos-swal-toast-error {
-  border-left: 1px solid var(--color-border) !important;
-  border-right: 4px solid #EF4444 !important;
-}
-
-.lifeos-swal-toast.lifeos-swal-toast-info {
-  border-left: 4px solid #6366F1 !important;
-}
-[dir="rtl"] .lifeos-swal-toast.lifeos-swal-toast-info {
-  border-left: 1px solid var(--color-border) !important;
-  border-right: 4px solid #6366F1 !important;
-}
-
-.lifeos-swal-toast.lifeos-swal-toast-warning {
-  border-left: 4px solid #F59E0B !important;
-}
-[dir="rtl"] .lifeos-swal-toast.lifeos-swal-toast-warning {
-  border-left: 1px solid var(--color-border) !important;
-  border-right: 4px solid #F59E0B !important;
-}
-
-.lifeos-swal-toast .swal2-icon {
+.lifeos-swal-note-popup .lifeos-swal-title {
+  max-width: 100%;
   margin: 0 !important;
-  width: 1.75rem !important;
-  height: 1.75rem !important;
-  min-width: 1.75rem !important;
-  border-width: 2px !important;
+  font-size: 1.0625rem !important;
+  text-align: center !important;
+  overflow-wrap: anywhere;
 }
-
-.lifeos-swal-toast .swal2-icon .swal2-icon-content {
-  font-size: 1rem !important;
+.lifeos-swal-note-popup .lifeos-swal-text {
+  text-align: center !important;
 }
-
-.lifeos-swal-toast .swal2-title,
-.lifeos-swal-toast-title {
-  margin: 0 !important;
-  padding: 0 !important;
-  font-size: 0.875rem !important;
-  font-weight: 700 !important;
-  line-height: 1.35 !important;
-  color: var(--color-text-primary) !important;
-  text-align: left !important;
+.lifeos-swal-note-popup .lifeos-swal-actions:not([style*="display: none"]) {
+  margin-top: 1rem !important;
 }
-[dir="rtl"] .lifeos-swal-toast .swal2-title,
-[dir="rtl"] .lifeos-swal-toast-title {
-  text-align: right !important;
+.lifeos-swal-note-popup .lifeos-swal-actions[style*="display: none"] {
+  display: none !important;
 }
-
-.lifeos-swal-toast .swal2-html-container,
-.lifeos-swal-toast-text {
-  margin: 0.2rem 0 0 0 !important;
-  padding: 0 !important;
-  font-size: 0.8rem !important;
-  line-height: 1.35 !important;
-  color: var(--color-text-secondary) !important;
-  text-align: left !important;
-}
-[dir="rtl"] .lifeos-swal-toast .swal2-html-container,
-[dir="rtl"] .lifeos-swal-toast-text {
-  text-align: right !important;
-}
-
-.lifeos-swal-toast .swal2-timer-progress-bar {
-  height: 3px !important;
-  background: var(--color-accent) !important;
-}
-.lifeos-swal-toast.lifeos-swal-toast-success .swal2-timer-progress-bar {
-  background: #10B981 !important;
-}
-.lifeos-swal-toast.lifeos-swal-toast-error .swal2-timer-progress-bar {
-  background: #EF4444 !important;
-}
-.lifeos-swal-toast.lifeos-swal-toast-warning .swal2-timer-progress-bar {
-  background: #F59E0B !important;
+.lifeos-swal-note-popup .lifeos-swal-confirm-btn {
+  pointer-events: auto;
 }
 
 /* Question dialogs: the same look as Modal, small and in the middle */
@@ -736,6 +636,10 @@ body.font-arabic, [lang="ar"], [dir="rtl"] {
 .lifeos-swal-icon-danger.swal2-icon {
   background: var(--tone-coral-bg) !important;
   color: var(--tone-coral-fg) !important;
+}
+.lifeos-swal-icon-teal.swal2-icon {
+  background: var(--tone-teal-bg) !important;
+  color: var(--tone-teal-fg) !important;
 }
 .lifeos-swal-icon .swal2-icon-content {
   font-size: 0 !important;
@@ -1350,7 +1254,9 @@ html.modal-open body {
   .modal-panel,
   .modal-overlay[data-closing] > .modal-panel,
   .lifeos-swal-popup.swal2-show,
-  .lifeos-swal-popup.swal2-hide {
+  .lifeos-swal-popup.swal2-hide,
+  .lifeos-swal-note-popup.swal2-show,
+  .lifeos-swal-note-popup.swal2-hide {
     animation: none !important;
     transition: none;
   }
