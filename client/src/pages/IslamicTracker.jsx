@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Field, NumberField } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
@@ -28,6 +29,9 @@ import {
   ShieldCheck,
   Quote,
 } from 'lucide-react';
+
+// The start of a long text, to name it in a question.
+const excerpt = (text = '') => (text.length > 90 ? `${text.slice(0, 90).trim()}…` : text);
 
 const DAILY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
@@ -204,8 +208,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setIsHadithModalOpen(true);
   };
 
-  const handleCreateHadith = async (e) => {
-    e.preventDefault();
+  const handleCreateHadith = async () => {
     if (!hadithText.trim()) return;
 
     const payload = {
@@ -268,8 +271,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteHadith = async (hadithId) => {
-    if (!hadithId) return;
-    const confirmed = await confirmDelete('Hadith');
+    const confirmed = await confirmDelete('hadith', excerpt(hadiths.find((h) => h._id === hadithId)?.text));
     if (!confirmed) return;
 
     setHadiths((prev) => prev.filter((h) => h._id !== hadithId));
@@ -341,14 +343,13 @@ export const IslamicTracker = ({ selectedDate }) => {
     }
   };
 
-  const handleCreateVow = async (e) => {
-    e.preventDefault();
+  const handleCreateVow = async () => {
     if (!vowDescription.trim()) return;
 
     const payload = {
       title: vowDescription.trim(),
       description: vowDescription.trim(),
-      targetDate: vowTargetDate || undefined,
+      targetDate: vowTargetDate,
     };
 
     if (!user) {
@@ -401,8 +402,8 @@ export const IslamicTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteVow = async (vowId) => {
-    if (!vowId) return;
-    const confirmed = await confirmDelete('Vow');
+    const vow = vows.find((v) => v._id === vowId);
+    const confirmed = await confirmDelete('vow', excerpt(vow?.title || vow?.description));
     if (!confirmed) return;
 
     setVows((prev) => prev.filter((v) => v._id !== vowId));
@@ -440,9 +441,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setIsQuranModalOpen(true);
   };
 
-  const handleLogQuran = async (e) => {
-    e.preventDefault();
-
+  const handleLogQuran = async () => {
     const payload = {
       date: activeDate,
       surahName: quranSurah.trim(),
@@ -501,8 +500,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteQuran = async (quranId) => {
-    if (!quranId) return;
-    const confirmed = await confirmDelete('Quran reading');
+    const confirmed = await confirmDelete('quran', quranLogs.find((q) => q._id === quranId)?.surahName);
     if (!confirmed) return;
 
     setQuranLogs((prev) => prev.filter((q) => q._id !== quranId));
@@ -947,182 +945,70 @@ export const IslamicTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isHadithModalOpen}
         onClose={() => setIsHadithModalOpen(false)}
-        title={editingHadithId ? t('islamic.editHadith', 'Edit Hadith & Reflection') : t('islamic.logHadith', 'Log Hadith & Reflection')}
-        subtitle={editingHadithId ? t('islamic.editHadithSubtitle', 'Change the text or your notes') : t('islamic.logHadithSubtitle', 'Save a hadith you want to remember')}
+        title={editingHadithId ? t('islamic.editHadith') : t('islamic.logHadith')}
+        subtitle={editingHadithId ? undefined : t('islamic.logHadithSubtitle')}
+        icon={Quote}
+        tone="teal"
+        size="md"
       >
-        <form onSubmit={handleCreateHadith} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.hadithText', 'Hadith Text')}
-            </label>
-            <textarea
-              rows={3}
-              required
-              placeholder="e.g. 'Actions are by intentions, and every person will get what he intended...'"
-              value={hadithText}
-              onChange={(e) => setHadithText(e.target.value)}
-              className="textarea-base"
-            />
+        <ModalForm onSubmit={handleCreateHadith}>
+          <Field label={t('islamic.hadithText')}>
+            <textarea rows={4} required placeholder={t('form.hadithPlaceholder')} value={hadithText} onChange={(e) => setHadithText(e.target.value)} className="textarea-base" data-autofocus />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+            <Field label={t('islamic.narrator')} optional>
+              <input type="text" placeholder={t('form.narratorPlaceholder')} value={hadithNarrator} onChange={(e) => setHadithNarrator(e.target.value)} className="input-base" />
+            </Field>
+            <Field label={t('islamic.bookReference')} optional>
+              <input type="text" placeholder={t('form.referencePlaceholder')} value={hadithReference} onChange={(e) => setHadithReference(e.target.value)} className="input-base" />
+            </Field>
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('islamic.narrator', 'Narrator (Optional)')}
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Umar ibn Al-Khattab (RA)"
-                value={hadithNarrator}
-                onChange={(e) => setHadithNarrator(e.target.value)}
-                className="input-base"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('islamic.bookReference', 'Book / Reference (Optional)')}
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Sahih Al-Bukhari #1"
-                value={hadithReference}
-                onChange={(e) => setHadithReference(e.target.value)}
-                className="input-base"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.personalReflection', 'Your notes')}
-            </label>
-            <textarea
-              rows={2}
-              placeholder="What do you want to remember from it?"
-              value={hadithReflection}
-              onChange={(e) => setHadithReflection(e.target.value)}
-              className="textarea-base"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsHadithModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary">
-              {t('islamic.saveHadith', 'Save Hadith')}
-            </Button>
-          </div>
-        </form>
+          <Field label={t('islamic.personalReflection')} optional>
+            <textarea rows={3} placeholder={t('form.reflectionPlaceholder')} value={hadithReflection} onChange={(e) => setHadithReflection(e.target.value)} className="textarea-base" />
+          </Field>
+          <ModalFooter submitLabel={editingHadithId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Vow Modal */}
       <Modal
         isOpen={isVowModalOpen}
         onClose={() => setIsVowModalOpen(false)}
-        title={t('islamic.recordVow', 'Add a vow')}
-        subtitle={t('islamic.vowSubtitle', 'Something you have promised to do')}
+        title={editingVowId ? t('qada.editSpiritualVow') : t('islamic.recordVow')}
+        subtitle={t('islamic.vowSubtitle')}
+        icon={ShieldCheck}
+        tone="teal"
+        size="sm"
       >
-        <form onSubmit={handleCreateVow} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.vowDesc', 'Your vow')}
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Read Surah Al-Kahf every Friday"
-              value={vowDescription}
-              onChange={(e) => setVowDescription(e.target.value)}
-              className="input-base"
-            />
-          </div>
-
-          <DateInput
-            label={t('islamic.vowTargetDate', 'Finish by')}
-            value={vowTargetDate}
-            onChange={setVowTargetDate}
-          />
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsVowModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary">
-              {editingVowId ? t('islamic.updateVow', 'Update Vow') : t('islamic.saveVow', 'Save Vow')}
-            </Button>
-          </div>
-        </form>
+        <ModalForm onSubmit={handleCreateVow}>
+          <Field label={t('islamic.vowDesc')}>
+            <input type="text" required placeholder={t('form.vowPlaceholder')} value={vowDescription} onChange={(e) => setVowDescription(e.target.value)} className="input-base" data-autofocus />
+          </Field>
+          <DateInput label={t('islamic.vowTargetDate')} optional value={vowTargetDate} onChange={setVowTargetDate} quickToday={false} />
+          <ModalFooter submitLabel={editingVowId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Quran Modal */}
       <Modal
         isOpen={isQuranModalOpen}
         onClose={() => setIsQuranModalOpen(false)}
-        title={editingQuranId ? t('islamic.editQuran', 'Edit reading') : t('islamic.logQuran', 'Log Quran reading')}
-        subtitle={
-          editingQuranId
-            ? t('islamic.editQuranSubtitle', 'Change the pages or surah')
-            : `${t('islamic.logQuranSubtitle', 'For')} ${formatDisplayDate(activeDate)}`
-        }
+        title={editingQuranId ? t('islamic.editQuran') : t('islamic.logQuran')}
+        subtitle={formatLongDate(activeDate, language)}
+        icon={BookOpen}
+        tone="teal"
+        size="sm"
       >
-        <form onSubmit={handleLogQuran} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('islamic.surahName', 'Surah Name (Optional)')}
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. Al-Baqarah, Yaseen, Al-Mulk"
-              value={quranSurah}
-              onChange={(e) => setQuranSurah(e.target.value)}
-              className="input-base"
-            />
+        <ModalForm onSubmit={handleLogQuran}>
+          <div className="grid grid-cols-2 gap-3">
+            <NumberField label={t('islamic.pagesRead')} stepBy={1} step="0.5" value={quranPages} onChange={setQuranPages} inputClassName="!text-lg !font-extrabold" placeholder="0" data-autofocus />
+            <NumberField label={t('islamic.ayatsRead')} stepBy={1} step="1" inputMode="numeric" value={quranAyats} onChange={setQuranAyats} inputClassName="!text-lg !font-extrabold" placeholder="0" />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('islamic.pagesRead', 'Pages Read')}
-              </label>
-              <input
-                type="number"
-                min={quranAyats ? '0' : '0.5'}
-                step="0.5"
-                required
-                value={quranPages}
-                onChange={(e) => setQuranPages(e.target.value)}
-                placeholder="e.g. 5"
-                className="input-base"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('islamic.ayatsRead', 'Ayats Read (Optional)')}
-              </label>
-              <input
-                type="number"
-                placeholder="e.g. 50"
-                value={quranAyats}
-                onChange={(e) => setQuranAyats(e.target.value)}
-                className="input-base"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsQuranModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary">
-              {editingQuranId
-                ? t('islamic.updateRecitation', 'Update')
-                : t('islamic.saveRecitation', 'Save')}
-            </Button>
-          </div>
-        </form>
+          <Field label={t('islamic.surahName')} optional>
+            <input type="text" placeholder={t('form.surahPlaceholder')} value={quranSurah} onChange={(e) => setQuranSurah(e.target.value)} className="input-base" />
+          </Field>
+          <ModalFooter submitLabel={editingQuranId ? t('settings.saveChanges') : undefined} disabled={!(Number(quranPages) > 0 || Number(quranAyats) > 0)} />
+        </ModalForm>
       </Modal>
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -23,6 +23,17 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+
+// The week that ends on `day`, or the month it is in.
+const periodOf = (type, day) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return type === 'monthly'
+    ? { start: getFormattedDate(new Date(y, m - 1, 1)), end: getFormattedDate(new Date(y, m, 0)) }
+    : { start: getFormattedDate(new Date(y, m - 1, d - 6)), end: day };
+};
+
+// There is one review for each month, and one for each week by its first day.
+const periodId = (type, start) => (type === 'monthly' ? start.slice(0, 7) : start);
 
 export const Reports = ({ selectedDate }) => {
   const { t, language } = useLanguage();
@@ -62,24 +73,49 @@ export const Reports = ({ selectedDate }) => {
     fetchReviews();
   }, []);
 
-  const handleCreateReview = async (e) => {
-    e.preventDefault();
+  // Fills in the review of this period when there is one, so it can be continued.
+  const showPeriod = (nextType, start, end) => {
+    const saved = reviews.find((rev) => rev.type === nextType && rev.periodIdentifier === periodId(nextType, start));
+    setType(nextType);
+    setStartDate(start);
+    setEndDate(end);
+    return saved;
+  };
+
+  const fillTexts = (review) => {
+    setWhatWentWell(review?.whatWentWell || '');
+    setWhatDidntGoWell(review?.whatDidnt || '');
+    setHowToImprove(review?.howToImprove || '');
+    setActionItems(review?.actionItems || '');
+  };
+
+  const isEmptyReview = ![whatWentWell, whatDidntGoWell, howToImprove, actionItems].some((text) => text.trim());
+
+  const openReviewModal = () => {
+    const { start, end } = periodOf('weekly', weekEnd);
+    fillTexts(showPeriod('weekly', start, end));
+    setIsModalOpen(true);
+  };
+
+  const changePeriod = (nextType, start, end) => {
+    const saved = showPeriod(nextType, start, end);
+    if (saved && isEmptyReview) fillTexts(saved);
+  };
+
+  const handleCreateReview = async () => {
     try {
       await api.post('/reports/reviews', {
         type,
-        startDate: startDate || undefined,
-        endDate: endDate || undefined,
+        periodIdentifier: periodId(type, startDate),
+        startDate,
+        endDate,
         whatWentWell: whatWentWell.trim(),
-        whatDidntGoWell: whatDidntGoWell.trim(),
+        whatDidnt: whatDidntGoWell.trim(),
         howToImprove: howToImprove.trim(),
         actionItems: actionItems.trim(),
       });
       notifyCreated(`${type === 'monthly' ? 'Monthly' : 'Weekly'} Review`);
       setIsModalOpen(false);
-      setWhatWentWell('');
-      setWhatDidntGoWell('');
-      setHowToImprove('');
-      setActionItems('');
       fetchReviews();
     } catch (err) {
       console.error('Failed to save review', err);
@@ -108,8 +144,8 @@ export const Reports = ({ selectedDate }) => {
   };
 
   const handleDeleteReview = async (reviewId) => {
-    if (!reviewId) return;
-    const confirmed = await confirmDelete('Review');
+    const review = reviews.find((rev) => rev._id === reviewId);
+    const confirmed = await confirmDelete('review', review?.startDate && `${formatDisplayDate(review.startDate)} – ${formatDisplayDate(review.endDate)}`);
     if (!confirmed) return;
 
     try {
@@ -151,7 +187,7 @@ export const Reports = ({ selectedDate }) => {
               <Download className="w-4 h-4" aria-hidden="true" />
               {t('insights.export', 'Export data')}
             </button>
-            <button type="button" onClick={() => setIsModalOpen(true)} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <button type="button" onClick={openReviewModal} className={`${pill.base} ${pill.primary} rounded-full`}>
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t('insights.newReview', 'New review')}
             </button>
@@ -237,7 +273,7 @@ export const Reports = ({ selectedDate }) => {
             title={t('reports.noReviewsYet')}
             description={t('reports.noReviewsDesc')}
             actionText={t('reports.writeRetrospective')}
-            onAction={() => setIsModalOpen(true)}
+            onAction={openReviewModal}
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
@@ -282,13 +318,13 @@ export const Reports = ({ selectedDate }) => {
                     </div>
                   )}
 
-                  {rev.whatDidntGoWell && (
+                  {rev.whatDidnt && (
                     <div className="space-y-1">
                       <span className="text-xs font-bold text-[var(--color-danger)] flex items-center gap-1">
                         <AlertCircle className="w-3.5 h-3.5" /> {t('reports.whatDidntGoWellTitle')}
                       </span>
                       <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
-                        {rev.whatDidntGoWell}
+                        {rev.whatDidnt}
                       </p>
                     </div>
                   )}
@@ -320,114 +356,41 @@ export const Reports = ({ selectedDate }) => {
       </div>
 
       {/* New review */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={t('reports.newReview')}
-        subtitle={t('reports.newReviewSubtitle')}
-        maxWidth="max-w-4xl"
-      >
-        <form onSubmit={handleCreateReview} className="space-y-4 pb-1">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            {/* Left Column: Cycle, Dates & Wins */}
-            <div className="md:col-span-6 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1.5">
-                    {t('reports.reviewCycle')}
-                  </label>
-                  <select
-                    value={type}
-                    onChange={(e) => setType(e.target.value)}
-                    className="select-base text-xs"
-                  >
-                    <option value="weekly">{t('reports.weekly')}</option>
-                    <option value="monthly">{t('reports.monthly')}</option>
-                  </select>
-                </div>
-
-                <DateInput
-                  label={t('reports.startDate')}
-                  value={startDate}
-                  onChange={setStartDate}
-                />
-
-                <DateInput
-                  label={t('reports.endDate')}
-                  value={endDate}
-                  onChange={setEndDate}
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-1.5 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {t('reports.whatWentWell')}
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder={t('reports.whatWentWellPlaceholder')}
-                  value={whatWentWell}
-                  onChange={(e) => setWhatWentWell(e.target.value)}
-                  className="textarea-base text-xs min-h-[90px]"
-                />
-              </div>
-            </div>
-
-            {/* Right Column: Challenges & Solutions */}
-            <div className="md:col-span-6 space-y-3.5">
-              <div>
-                <label className="block text-xs font-bold text-[var(--color-danger)] mb-1.5 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5" /> {t('reports.whatDidntGoWell')}
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder={t('reports.whatDidntGoWellPlaceholder')}
-                  value={whatDidntGoWell}
-                  onChange={(e) => setWhatDidntGoWell(e.target.value)}
-                  className="textarea-base text-xs min-h-[90px]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-accent mb-1.5 flex items-center gap-1.5">
-                  {t('reports.howToImprove')}
-                </label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder={t('reports.howToImprovePlaceholder')}
-                  value={howToImprove}
-                  onChange={(e) => setHowToImprove(e.target.value)}
-                  className="textarea-base text-xs min-h-[90px]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1.5">
-                  {t('reports.actionItems')}
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('reports.actionItemsPlaceholder')}
-                  value={actionItems}
-                  onChange={(e) => setActionItems(e.target.value)}
-                  className="input-base text-xs"
-                />
-              </div>
-            </div>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={t('reports.newReview')} subtitle={t('reports.newReviewSubtitle')} icon={FileText} size="md">
+        <ModalForm onSubmit={handleCreateReview}>
+          <Choices
+            label={t('reports.reviewCycle')}
+            as="segment"
+            value={type}
+            onChange={(next) => {
+              const { start, end } = periodOf(next, weekEnd);
+              changePeriod(next, start, end);
+            }}
+            options={[
+              { value: 'weekly', label: t('reports.weekly') },
+              { value: 'monthly', label: t('reports.monthly') },
+            ]}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <DateInput label={t('reports.startDate')} value={startDate} max={endDate} onChange={(v) => v && changePeriod(type, v, endDate)} quickToday={false} required />
+            <DateInput label={t('reports.endDate')} value={endDate} min={startDate} onChange={(v) => v && setEndDate(v)} quickToday={false} required />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle mt-1">
-            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary">
-              {t('reports.saveReview')}
-            </Button>
-          </div>
-        </form>
+          <Field label={t('reports.whatWentWell')}>
+            <textarea rows={3} placeholder={t('reports.whatWentWellPlaceholder')} value={whatWentWell} onChange={(e) => setWhatWentWell(e.target.value)} className="textarea-base" data-autofocus />
+          </Field>
+          <Field label={t('reports.whatDidntGoWell')}>
+            <textarea rows={3} placeholder={t('reports.whatDidntGoWellPlaceholder')} value={whatDidntGoWell} onChange={(e) => setWhatDidntGoWell(e.target.value)} className="textarea-base" />
+          </Field>
+          <Field label={t('reports.howToImprove')}>
+            <textarea rows={3} placeholder={t('reports.howToImprovePlaceholder')} value={howToImprove} onChange={(e) => setHowToImprove(e.target.value)} className="textarea-base" />
+          </Field>
+          <Field label={t('reports.actionItems')} optional>
+            <input type="text" placeholder={t('reports.actionItemsPlaceholder')} value={actionItems} onChange={(e) => setActionItems(e.target.value)} className="input-base" />
+          </Field>
+
+          <ModalFooter submitLabel={t('reports.saveReview')} disabled={isEmptyReview} />
+        </ModalForm>
       </Modal>
     </div>
   );

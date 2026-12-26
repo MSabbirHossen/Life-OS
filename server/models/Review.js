@@ -14,8 +14,16 @@ const reviewSchema = new mongoose.Schema(
       required: true,
     },
     periodIdentifier: {
-      type: String, // e.g. "2026-W34" or "2026-08"
+      type: String, // the first day of a week, "2026-08-17", or a month, "2026-08"
       required: true,
+    },
+    startDate: {
+      type: String,
+      default: '',
+    },
+    endDate: {
+      type: String,
+      default: '',
     },
     whatWentWell: {
       type: String,
@@ -28,6 +36,11 @@ const reviewSchema = new mongoose.Schema(
       default: '',
     },
     howToImprove: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    actionItems: {
       type: String,
       trim: true,
       default: '',

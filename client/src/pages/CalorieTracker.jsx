@@ -4,12 +4,11 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { Logo } from '../components/Logo';
 import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -21,17 +20,9 @@ import {
   Minus,
   Trash2,
   Edit2,
-  Droplets,
-  Flame,
   PieChart as PieChartIcon,
-  Search,
   Calculator,
   BookOpen,
-  CheckCircle2,
-  X,
-  Zap,
-  Dumbbell,
-  Scale,
   ScanLine,
 } from 'lucide-react';
 import { FastingTimer } from '../components/FastingTimer';
@@ -117,6 +108,8 @@ const POPULAR_STAPLES = [
 ];
 
 const UNITS = ['piece', 'gram', 'ml', 'cup', 'bowl', 'tablespoon', 'teaspoon'];
+// Grams and ml are counted per 100, everything else per one.
+const isPer100 = (unit) => ['gram', 'g', 'ml'].includes(unit);
 const MACRO_COLORS = ['#6366F1', '#10B981', '#F59E0B']; // Protein (Indigo), Carbs (Emerald), Fat (Amber)
 
 export const CalorieTracker = ({ selectedDate }) => {
@@ -147,7 +140,6 @@ export const CalorieTracker = ({ selectedDate }) => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMealId, setEditingMealId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
   const [scanFor, setScanFor] = useState(null); // { date, mealType } while the food scanner is open
 
   // Form & Autocomplete State
@@ -164,11 +156,11 @@ export const CalorieTracker = ({ selectedDate }) => {
   const [fatPerUnit, setFatPerUnit] = useState(2);
 
   // Autocomplete Suggestions
+  const [otherItems, setOtherItems] = useState([]); // The rest of a meal that has several foods
   const [selectedFoodItem, setSelectedFoodItem] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [searchingSuggestions, setSearchingSuggestions] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   const fetchFrequentFoods = useCallback(async () => {
     try {
@@ -243,30 +235,34 @@ export const CalorieTracker = ({ selectedDate }) => {
       return;
     }
 
+    let stale = false;
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
         const res = await api.get(`/food-items/search?q=${encodeURIComponent(itemName.trim())}`);
+        if (stale) return;
         setSuggestions(res.data || []);
         setShowSuggestions(true);
       } catch (err) {
         console.error('Failed food item search', err);
       } finally {
-        setSearchingSuggestions(false);
+        if (!stale) setSearchingSuggestions(false);
       }
     }, 150);
 
-    return () => clearTimeout(timer);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+      setSearchingSuggestions(false);
+    };
   }, [itemName, selectedFoodItem]);
 
   const handleSelectFoodItem = (item) => {
     setSelectedFoodItem(item);
     setItemName(item.name);
     const itemUnit = item.unit || item.unitType || 'piece';
-    setUnit(itemUnit);
-
-    // Provide empty quantity so placeholder (e.g. 100 or e.g. 1) guides user
-    setQuantity('');
+    setUnit(itemUnit === 'g' ? 'gram' : itemUnit);
+    setQuantity(isPer100(itemUnit) ? '100' : '1');
 
     const isGramOrMl = itemUnit === 'gram' || itemUnit === 'g' || itemUnit === 'ml';
     const cal = item.caloriesPerUnit !== undefined
@@ -302,6 +298,8 @@ export const CalorieTracker = ({ selectedDate }) => {
 
   const handleUnitChange = (newUnit) => {
     setUnit(newUnit);
+    // 100 grams must not become 100 pieces.
+    if (isPer100(newUnit) !== isPerHundred) setQuantity(isPer100(newUnit) ? '100' : '1');
     const isNewGramOrMl = newUnit === 'gram' || newUnit === 'g' || newUnit === 'ml';
 
     if (selectedFoodItem) {
@@ -330,6 +328,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     setProteinPerUnit('');
     setCarbsPerUnit('');
     setFatPerUnit('');
+    setOtherItems([]);
     setSelectedFoodItem(null);
     setShowSuggestions(false);
     setIsModalOpen(true);
@@ -345,9 +344,8 @@ export const CalorieTracker = ({ selectedDate }) => {
       setQuantity(first.quantity ?? '');
       const u = first.unit || 'gram';
       setUnit(u);
-      const isPer100 = u === 'gram' || u === 'g' || u === 'ml';
-      const factor = isPer100 ? (first.quantity || 100) / 100 : (first.quantity || 1);
-      setCalPerUnit(first.calories ? Math.round(first.calories / factor) : 100);
+      const factor = isPer100(u) ? (first.quantity || 100) / 100 : (first.quantity || 1);
+      setCalPerUnit(first.calories ? Math.round((first.calories / factor) * 10) / 10 : 0);
       setProteinPerUnit(first.protein ? Math.round((first.protein / factor) * 10) / 10 : 0);
       setCarbsPerUnit(first.carbs ? Math.round((first.carbs / factor) * 10) / 10 : 0);
       setFatPerUnit(first.fat ? Math.round((first.fat / factor) * 10) / 10 : 0);
@@ -360,13 +358,15 @@ export const CalorieTracker = ({ selectedDate }) => {
       setCarbsPerUnit('');
       setFatPerUnit('');
     }
-    setSelectedFoodItem(null);
+    setOtherItems(meal.items?.slice(1) || []);
+    // Don't search until the name changes.
+    setSelectedFoodItem({ name: meal.items?.[0]?.name || '' });
     setShowSuggestions(false);
     setIsModalOpen(true);
   };
 
   // Check if current unit is scaled per 100 units (grams or ml)
-  const isPerHundred = unit === 'gram' || unit === 'g' || unit === 'ml';
+  const isPerHundred = isPer100(unit);
 
   // Computed Atwater calories from macros
   const atwaterCalculatedCalories = useMemo(() => {
@@ -410,25 +410,11 @@ export const CalorieTracker = ({ selectedDate }) => {
     return Math.round((Number(fatPerUnit) || 0) * factor * 10) / 10;
   }, [fatPerUnit, quantity, isPerHundred]);
 
-  // Live calculated macro percentage split for the portion
-  const portionMacroSplit = useMemo(() => {
-    const pCal = liveItemProtein * 4;
-    const cCal = liveItemCarbs * 4;
-    const fCal = liveItemFat * 9;
-    const totalCal = pCal + cCal + fCal;
-    if (totalCal <= 0) return { proteinPct: 0, carbsPct: 0, fatPct: 0, totalCal: 0 };
-    const pPct = Math.round((pCal / totalCal) * 100);
-    const cPct = Math.round((cCal / totalCal) * 100);
-    const fPct = Math.max(0, 100 - pPct - cPct);
-    return { proteinPct: pPct, carbsPct: cPct, fatPct: fPct, totalCal };
-  }, [liveItemProtein, liveItemCarbs, liveItemFat]);
+  const quickPortions = isPerHundred ? [50, 100, 150, 200, 250, 300] : [0.5, 1, 1.5, 2, 3, 4];
+  const perUnit = (u) => t(isPer100(u) ? 'form.per100' : 'form.perOne').replace('{unit}', t(`form.units.${u}`, u));
+  const unitName = t(`form.units.${unit}`, unit);
 
-  const quickPortions = useMemo(() => {
-    return isPerHundred ? [50, 100, 150, 200, 250, 300] : [0.5, 1, 1.5, 2, 3, 4];
-  }, [isPerHundred]);
-
-  const handleAddMeal = async (e) => {
-    e.preventDefault();
+  const handleAddMeal = async () => {
     if (!itemName.trim()) return;
 
     const finalQuantity = quantity === '' ? (isPerHundred ? 100 : 1) : Number(quantity) || 1;
@@ -440,7 +426,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           name: itemName.trim(),
           quantity: finalQuantity,
           unit,
-          caloriesPerUnit: Number(calPerUnit) || 0,
+          caloriesPerUnit: effectiveCalPerUnit,
           proteinPerUnit: Number(proteinPerUnit) || 0,
           carbsPerUnit: Number(carbsPerUnit) || 0,
           fatPerUnit: Number(fatPerUnit) || 0,
@@ -449,6 +435,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           carbs: liveItemCarbs,
           fat: liveItemFat,
         },
+        ...otherItems,
       ],
     };
 
@@ -470,7 +457,6 @@ export const CalorieTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSaving(true);
     try {
       if (editingMealId) {
         const res = await api.put(`/meals/${editingMealId}`, payload);
@@ -494,8 +480,6 @@ export const CalorieTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to save meal', err);
       notifyError(err, 'Failed to save meal');
-    } finally {
-      setSaving(false);
     }
   };
 
@@ -531,14 +515,10 @@ export const CalorieTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteMeal = async (mealId) => {
-    const targetId = mealId || deleteId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Meal');
+    const isConfirmed = await confirmDelete('meal', meals.find((m) => m._id === mealId)?.items?.map((item) => item.name).join(', '));
     if (!isConfirmed) return;
 
-    setDeleteId(null);
-    setMeals((prev) => prev.filter((m) => m._id !== targetId));
+    setMeals((prev) => prev.filter((m) => m._id !== mealId));
 
     if (!user) {
       notifyGuestAction('Meal', 'deleted');
@@ -546,7 +526,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     }
 
     try {
-      await api.delete(`/meals/${targetId}`);
+      await api.delete(`/meals/${mealId}`);
       notifyDeleted('Meal');
       fetchData(false);
     } catch (err) {
@@ -802,430 +782,112 @@ export const CalorieTracker = ({ selectedDate }) => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         title={editingMealId ? t('calories.editMeal') : t('calories.logMeal')}
-        subtitle={editingMealId ? t('calories.editMealSubtitle') : t('calories.logMealSubtitle')}
-        maxWidth="max-w-5xl"
+        subtitle={editingMealId ? undefined : t('calories.logMealSubtitle')}
+        icon={Utensils}
+        tone="coral"
+        size="md"
       >
-        <form onSubmit={handleAddMeal} className="space-y-4">
-          {!editingMealId && (
-            <Button
-              variant="outline"
-              icon={ScanLine}
-              className="w-full"
-              onClick={() => {
-                setIsModalOpen(false);
-                setScanFor({ date: formDate, mealType: formMealType });
+        <ModalForm onSubmit={handleAddMeal}>
+          <Choices
+            label={t('calories.mealType')}
+            as="segment"
+            value={formMealType}
+            onChange={setFormMealType}
+            options={MEAL_TYPES.map((type) => ({ value: type, label: t(`calories.${type.toLowerCase()}`, type) }))}
+          />
+
+          <div className="flex flex-col gap-2.5">
+            <SuggestField
+              label={t('calories.foodSearch')}
+              action={
+                !editingMealId && (
+                  <LabelAction
+                    onClick={() => {
+                      setIsModalOpen(false);
+                      setScanFor({ date: formDate, mealType: formMealType });
+                    }}
+                  >
+                    <ScanLine className="w-4 h-4" aria-hidden="true" />
+                    {t('foodScan.button')}
+                  </LabelAction>
+                )
+              }
+              search
+              required
+              data-autofocus
+              placeholder={t('calories.searchFoodPlaceholder')}
+              value={itemName}
+              onChange={(text) => {
+                setItemName(text);
+                setSelectedFoodItem(null);
               }}
-            >
-              {t('foodScan.title')}
-            </Button>
-          )}
-
-          {/* Top Row: Meal Type Selection Pills & Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-8">
-              <label className="block text-[13px] font-bold text-secondary mb-1.5">
-                {t('calories.mealType')}
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {MEAL_TYPES.map((mType) => {
-                  const isSelected = formMealType === mType;
-                  const localizedLabel =
-                    mType === 'Breakfast' ? t('calories.breakfast') :
-                      mType === 'Lunch' ? t('calories.lunch') :
-                        mType === 'Dinner' ? t('calories.dinner') :
-                          mType === 'Snack' ? t('calories.snack') : mType;
-                  return (
-                    <button
-                      type="button"
-                      key={mType}
-                      onClick={() => setFormMealType(mType)}
-                      className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-2xl border text-xs font-bold transition-all duration-200 cursor-pointer ${isSelected
-                        ? 'bg-accent/15 border-accent text-accent ring-1 ring-accent/30'
-                        : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
-                        }`}
-                    >
-                      <span className="truncate">{localizedLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="sm:col-span-4">
-              <DateInput
-                label={t('calories.mealDate')}
-                value={formDate}
-                onChange={setFormDate}
-                required
+              suggestions={suggestions}
+              open={showSuggestions}
+              onOpenChange={setShowSuggestions}
+              onPick={handleSelectFoodItem}
+              loading={searchingSuggestions}
+              custom={`${t('calories.setCustomNutrition')} “${itemName.trim()}”`}
+              onCustom={() => setSelectedFoodItem({ name: itemName.trim() })}
+              renderItem={(food) => (
+                <span className="block min-w-0">
+                  <span className="block text-sm font-semibold text-primary">{food.name}</span>
+                  <span className="block text-[13px] text-muted">
+                    {num(food.caloriesPerUnit || 0)} {t('common.calories')} {perUnit(food.unitType || 'piece')}
+                  </span>
+                </span>
+              )}
+            />
+            {!editingMealId && (
+              <Choices
+                as="strip"
+                value={itemName}
+                onChange={(name) => handleSelectFoodItem(frequentFoods.find((food) => food.name === name))}
+                options={frequentFoods.map((food) => food.name)}
               />
-            </div>
+            )}
           </div>
 
-          {/* Main 2-Column Grid: Left (Food & Portions) | Right (Nutrition & Calculations) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-            {/* Left Column: Food Item Search & Portions */}
-            <div className="space-y-3 flex flex-col justify-between">
-              {/* Autocomplete Food Search Input & Quick Staples */}
-              <div className="space-y-1.5 relative">
-                <div className="flex items-center justify-between">
-                  <label className="block text-[13px] font-bold text-secondary">
-                    {t('calories.foodSearch')}
-                  </label>
-                  {selectedFoodItem && (
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {selectedFoodItem.source || 'Database'}
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-secondary z-10">
-                    <Search className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t('calories.searchFoodPlaceholder')}
-                    value={itemName}
-                    onChange={(e) => {
-                      setItemName(e.target.value);
-                      setSelectedFoodItem(null);
-                      setShowSuggestions(true);
-                    }}
-                    onFocus={() => {
-                      if (suggestions.length > 0) setShowSuggestions(true);
-                    }}
-                    className="input-base input-with-icon-left input-with-icon-right text-xs py-2"
-                    style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem' }}
-                  />
-                  {itemName && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setItemName('');
-                        setSelectedFoodItem(null);
-                        setShowSuggestions(false);
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  {searchingSuggestions && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <Logo size="xs" loading={true} />
-                    </div>
-                  )}
-                </div>
-
-                {/* Frequently Added Food / Quick Staples Chips */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
-                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-1">
-                    {t('calories.staples')}
-                  </span>
-                  {frequentFoods.map((staple) => {
-                    const isCurrent =
-                      selectedFoodItem?.name === staple.name ||
-                      (itemName.trim() && itemName.trim().toLowerCase() === staple.name.toLowerCase());
-                    return (
-                      <button
-                        type="button"
-                        key={staple._id || staple.name}
-                        onClick={() => handleSelectFoodItem(staple)}
-                        className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent/15 border-accent text-accent font-bold'
-                          : 'bg-subtle/70 hover:bg-subtle border-theme text-secondary hover:text-primary'
-                          }`}
-                        title={staple.source ? `${staple.name} • ${staple.source}` : staple.name}
-                      >
-                        <span>{staple.name}</span>
-                        {staple.timesUsed > 1 && (
-                          <span className="text-xs px-1 py-0.2 rounded-full bg-accent/20 text-accent font-bold">
-                            {staple.timesUsed}x
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Suggestions Dropdown */}
-                {showSuggestions && suggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-[22px] card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
-                    {suggestions.map((food, idx) => (
-                      <div
-                        key={food._id || idx}
-                        onClick={() => handleSelectFoodItem(food)}
-                        className="p-2.5 hover:bg-subtle cursor-pointer flex items-center justify-between text-xs transition-colors group"
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-primary group-hover:text-accent transition-colors">{food.name}</span>
-                            {food.category && (
-                              <span className="text-xs px-1.5 py-0.2 rounded bg-subtle text-secondary">
-                                {food.category}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs text-secondary font-medium">
-                            {food.caloriesPerUnit} kcal / {food.unitType === 'gram' ? '100g' : food.unitType === 'ml' ? '100ml' : food.unitType || 'piece'} · <strong className="text-purple-600 dark:text-purple-400">{food.proteinPerUnit}g P</strong> · <strong className="text-emerald-600 dark:text-emerald-400">{food.carbsPerUnit}g C</strong> · <strong className="text-amber-600 dark:text-amber-400">{food.fatPerUnit}g F</strong>
-                          </span>
-                        </div>
-                        {food.source && (
-                          <span className="text-xs px-2 py-0.5 rounded-full bg-subtle text-secondary shrink-0 font-medium">
-                            {food.source}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-
-                    {itemName.trim().length >= 2 && (
-                      <div
-                        onClick={() => {
-                          setSelectedFoodItem({ name: itemName.trim(), isCustom: true });
-                          setShowSuggestions(false);
-                        }}
-                        className="p-2 bg-accent/5 hover:bg-accent/10 cursor-pointer flex items-center justify-between text-xs text-accent font-bold transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5 text-xs">
-                          <Plus className="w-3.5 h-3.5" />
-                          {t('calories.setCustomNutrition')} "{itemName}"
-                        </span>
-                        <Badge variant="primary" size="xs">{t('calories.customItemBadge')}</Badge>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Portion Size & Unit Selection */}
-              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[13px] font-bold text-secondary mb-1">
-                      {t('calories.quantity')} {isPerHundred ? `(in ${unit}s)` : `(${unit}s)`}
-                    </label>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0.1"
-                      required
-                      value={quantity}
-                      onChange={(e) => setQuantity(e.target.value)}
-                      placeholder={isPerHundred ? 'e.g. 100' : 'e.g. 1'}
-                      className="input-base text-xs py-1.5"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[13px] font-bold text-secondary mb-1">
-                      {t('calories.measurementUnit')}
-                    </label>
-                    <select
-                      value={unit}
-                      onChange={(e) => handleUnitChange(e.target.value)}
-                      className="select-base capitalize text-xs py-1.5"
-                    >
-                      {UNITS.map((u) => (
-                        <option key={u} value={u}>
-                          {u}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {/* Quick Portion Stepper Chips */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
-                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
-                    <Scale className="w-2.5 h-2.5 text-secondary" /> {t('calories.quickPortion')}
-                  </span>
-                  {quickPortions.map((qVal) => {
-                    const isCurrent = String(quantity) === String(qVal);
-                    return (
-                      <button
-                        type="button"
-                        key={qVal}
-                        onClick={() => setQuantity(qVal)}
-                        className={`px-2 py-0.5 rounded-xl text-[13px] font-bold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent border-accent text-white '
-                          : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
-                          }`}
-                      >
-                        {qVal}{isPerHundred ? (unit === 'ml' ? 'ml' : 'g') : ''}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+          <div className="flex flex-col gap-2.5">
+            <div className="grid grid-cols-2 gap-3">
+              <NumberField label={t('calories.quantity')} min={0.1} stepBy={isPerHundred ? 10 : 0.5} required value={quantity} onChange={setQuantity} placeholder={isPerHundred ? '100' : '1'} />
+              <Field label={t('calories.measurementUnit')}>
+                <select value={unit} onChange={(e) => handleUnitChange(e.target.value)} className="select-base">
+                  {[...new Set([...UNITS, unit])].map((u) => <option key={u} value={u}>{t(`form.units.${u}`, u)}</option>)}
+                </select>
+              </Field>
             </div>
-
-            {/* Right column: nutrition per unit and for this portion */}
-            <div className="space-y-3 flex flex-col justify-between">
-              {/* Unit Baseline Values (Micro Macro Cards) */}
-              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
-                <div className="flex items-center justify-between flex-wrap gap-1">
-                  <div className="flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-xs font-extrabold text-secondary">
-                      {t('calories.nutritionalBaseline')} {isPerHundred ? `(per 100 ${unit})` : `(per 1 ${unit})`}
-                    </span>
-                  </div>
-                  {atwaterCalculatedCalories > 0 && Number(calPerUnit) !== atwaterCalculatedCalories && (
-                    <button
-                      type="button"
-                      onClick={() => setCalPerUnit(atwaterCalculatedCalories)}
-                      className="text-xs text-accent hover:underline font-bold flex items-center gap-0.5 cursor-pointer bg-accent/10 px-1.5 py-0.5 rounded-lg border border-accent/20"
-                      title="Work out calories"
-                    >
-                      <Calculator className="w-3 h-3" />
-                      {atwaterCalculatedCalories} kcal
-                    </button>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5">
-                  {/* Calories */}
-                  <div className="p-2 rounded-2xl bg-surface border-amber-500/20 flex flex-col justify-between">
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
-                      <Flame className="w-2.5 h-2.5" /> Cal
-                    </span>
-                    <input
-                      type="number"
-                      value={calPerUnit}
-                      onChange={(e) => setCalPerUnit(e.target.value)}
-                      placeholder={atwaterCalculatedCalories ? `${atwaterCalculatedCalories}` : '100'}
-                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-amber-500 mt-1"
-                    />
-                  </div>
-
-                  {/* Protein */}
-                  <div className="p-2 rounded-2xl bg-surface border-indigo-500/20 flex flex-col justify-between">
-                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-0.5">
-                      <Dumbbell className="w-2.5 h-2.5" /> Prot
-                    </span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={proteinPerUnit}
-                      onChange={(e) => setProteinPerUnit(e.target.value)}
-                      placeholder="5"
-                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-indigo-600 dark:text-indigo-400 focus:outline-none focus:border-indigo-500 mt-1"
-                    />
-                  </div>
-
-                  {/* Carbs */}
-                  <div className="p-2 rounded-2xl bg-surface border-emerald-500/20 flex flex-col justify-between">
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                      <Zap className="w-2.5 h-2.5" /> Carb
-                    </span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={carbsPerUnit}
-                      onChange={(e) => setCarbsPerUnit(e.target.value)}
-                      placeholder="10"
-                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 focus:outline-none focus:border-emerald-500 mt-1"
-                    />
-                  </div>
-
-                  {/* Fat */}
-                  <div className="p-2 rounded-2xl bg-surface border-amber-500/20 flex flex-col justify-between">
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-0.5">
-                      <Droplets className="w-2.5 h-2.5" /> Fat
-                    </span>
-                    <input
-                      type="number"
-                      step="0.1"
-                      value={fatPerUnit}
-                      onChange={(e) => setFatPerUnit(e.target.value)}
-                      placeholder="2"
-                      className="w-full bg-subtle/60 rounded-xl px-1.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 focus:outline-none focus:border-amber-500 mt-1"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Totals for this portion */}
-              <div className="p-3 bg-subtle rounded-[22px] border border-theme space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5 text-accent" />
-                    <span className="text-xs font-bold text-secondary">
-                      {t('calories.calculatedPortion')}
-                    </span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-accent/10 text-accent font-extrabold border border-accent/20">
-                      {quantity || (isPerHundred ? 100 : 1)} {unit}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-xl font-extrabold text-primary tracking-tight">
-                      {liveItemCalories}
-                    </span>
-                    <span className="text-[13px] font-bold text-secondary">{t('common.calories')}</span>
-                  </div>
-                </div>
-
-                {/* Macro Badges 3-col */}
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="p-1.5 rounded-2xl bg-indigo-500/10 flex flex-col items-center justify-center">
-                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase">{t('calories.protein')}</span>
-                    <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300">{liveItemProtein}g</span>
-                  </div>
-                  <div className="p-1.5 rounded-2xl bg-emerald-500/10 flex flex-col items-center justify-center">
-                    <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase">{t('calories.carbs')}</span>
-                    <span className="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">{liveItemCarbs}g</span>
-                  </div>
-                  <div className="p-1.5 rounded-2xl bg-amber-500/10 flex flex-col items-center justify-center">
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase">{t('calories.fat')}</span>
-                    <span className="text-xs font-extrabold text-amber-700 dark:text-amber-300">{liveItemFat}g</span>
-                  </div>
-                </div>
-
-                {/* Macro Distribution Ratio Progress Bar */}
-                {portionMacroSplit.totalCal > 0 && (
-                  <div className="space-y-1 pt-0.5">
-                    <div className="h-1.5 w-full bg-subtle rounded-full overflow-hidden flex shadow-inner">
-                      <div
-                        style={{ width: `${portionMacroSplit.proteinPct}%` }}
-                        className="h-full bg-indigo-500 transition-all duration-300"
-                      />
-                      <div
-                        style={{ width: `${portionMacroSplit.carbsPct}%` }}
-                        className="h-full bg-emerald-500 transition-all duration-300"
-                      />
-                      <div
-                        style={{ width: `${portionMacroSplit.fatPct}%` }}
-                        className="h-full bg-amber-500 transition-all duration-300"
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-xs font-bold text-secondary px-0.5">
-                      <span className="text-indigo-600 dark:text-indigo-400">
-                        {portionMacroSplit.proteinPct}% {t('calories.protein')}
-                      </span>
-                      <span className="text-emerald-600 dark:text-emerald-400">
-                        {portionMacroSplit.carbsPct}% {t('calories.carbs')}
-                      </span>
-                      <span className="text-amber-600 dark:text-amber-400">
-                        {portionMacroSplit.fatPct}% {t('calories.fat')}
-                      </span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            <Choices as="strip" value={Number(quantity)} onChange={(q) => setQuantity(String(q))} options={quickPortions.map((q) => ({ value: q, label: num(q) }))} />
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={saving}>
-              {editingMealId ? t('calories.updateMeal') : t('calories.saveMeal')}
-            </Button>
+          <div className="p-4 rounded-[20px] bg-subtle flex flex-col gap-3">
+            <p className="text-sm font-semibold text-secondary">
+              {t('calories.nutritionalBaseline')} <span className="font-normal text-muted">({perUnit(unit)})</span>
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <NumberField label={t('calories.caloriesLabel')} value={calPerUnit} onChange={setCalPerUnit} placeholder={String(atwaterCalculatedCalories)} />
+              <NumberField label={t('calories.protein')} unit="g" value={proteinPerUnit} onChange={setProteinPerUnit} placeholder="0" />
+              <NumberField label={t('calories.carbs')} unit="g" value={carbsPerUnit} onChange={setCarbsPerUnit} placeholder="0" />
+              <NumberField label={t('calories.fat')} unit="g" value={fatPerUnit} onChange={setFatPerUnit} placeholder="0" />
+            </div>
+            {calPerUnit !== '' && atwaterCalculatedCalories > 0 && Math.abs(Number(calPerUnit) - atwaterCalculatedCalories) > atwaterCalculatedCalories * 0.15 && (
+              <LabelAction onClick={() => setCalPerUnit(String(atwaterCalculatedCalories))}>
+                {t('form.workedOut').replace('{n}', num(atwaterCalculatedCalories))}
+              </LabelAction>
+            )}
           </div>
-        </form>
+
+          <Summary
+            tone="coral"
+            label={`${t('calories.calculatedPortion')} (${num(Number(quantity) || (isPerHundred ? 100 : 1))} ${unitName})`}
+            value={num(liveItemCalories)}
+            unit={t('common.calories')}
+            note={`${t('calories.protein')} ${num(liveItemProtein)} g · ${t('calories.carbs')} ${num(liveItemCarbs)} g · ${t('calories.fat')} ${num(liveItemFat)} g`}
+          />
+
+          <DateInput label={t('calories.mealDate')} value={formDate} onChange={setFormDate} required />
+
+          <ModalFooter submitLabel={editingMealId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Food photo scanner: nothing is logged until the user confirms the estimate */}
@@ -1244,28 +906,6 @@ export const CalorieTracker = ({ selectedDate }) => {
           }}
         />
       )}
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title={t('calories.deleteMealTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4 pt-2">
-          <p className="text-sm text-secondary">
-            {t('calories.deleteMealDesc')}
-          </p>
-          <div className="flex items-center justify-end gap-3 pt-2">
-            <Button variant="ghost" size="sm" onClick={() => setDeleteId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" size="sm" onClick={handleDeleteMeal}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
-      </Modal>
 
       {/* Body Calorie Budget & Macro Calculator Modal */}
       <CalorieCalculatorModal
