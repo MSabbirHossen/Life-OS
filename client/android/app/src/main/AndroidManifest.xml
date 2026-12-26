@@ -73,6 +73,13 @@
         </provider>
     </application>
 
+    <!-- Lets the food scanner find the camera app. No camera permission: that app takes the photo. -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

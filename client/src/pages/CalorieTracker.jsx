@@ -32,6 +32,7 @@ import {
   Zap,
   Dumbbell,
   Scale,
+  ScanLine,
 } from 'lucide-react';
 import { FastingTimer } from '../components/FastingTimer';
 import { getFastingStats, subscribeFastingUpdates } from '../utils/fastingService';
@@ -40,6 +41,7 @@ import {
   getSavedMacroSettings,
 } from '../utils/calorieCalculator';
 import { CalorieCalculatorModal } from '../components/CalorieCalculatorModal';
+import { FoodScanModal } from '../components/FoodScanModal';
 import { MacroDocumentationModal } from '../components/MacroDocumentationModal';
 import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
@@ -146,6 +148,7 @@ export const CalorieTracker = ({ selectedDate }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingMealId, setEditingMealId] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+  const [scanFor, setScanFor] = useState(null); // { date, mealType } while the food scanner is open
 
   // Form & Autocomplete State
   const [formMealType, setFormMealType] = useState('Breakfast');
@@ -571,10 +574,16 @@ export const CalorieTracker = ({ selectedDate }) => {
         title={t('body.nutritionTitle', 'Nutrition')}
         subtitle={formatLongDate(activeDate, language)}
         actions={
-          <button type="button" onClick={() => openCreateModal('Breakfast')} className={`${pill.base} ${pill.primary} rounded-full`}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {t('calories.logMeal', 'Log Meal')}
-          </button>
+          <>
+            <button type="button" onClick={() => setScanFor({ date: activeDate, mealType: 'Breakfast' })} className={`${pill.base} ${pill.surface} rounded-full`}>
+              <ScanLine className="w-4 h-4" aria-hidden="true" />
+              {t('foodScan.button')}
+            </button>
+            <button type="button" onClick={() => openCreateModal('Breakfast')} className={`${pill.base} ${pill.primary} rounded-full`}>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('calories.logMeal', 'Log Meal')}
+            </button>
+          </>
         }
       />
 
@@ -797,6 +806,20 @@ export const CalorieTracker = ({ selectedDate }) => {
         maxWidth="max-w-5xl"
       >
         <form onSubmit={handleAddMeal} className="space-y-4">
+          {!editingMealId && (
+            <Button
+              variant="outline"
+              icon={ScanLine}
+              className="w-full"
+              onClick={() => {
+                setIsModalOpen(false);
+                setScanFor({ date: formDate, mealType: formMealType });
+              }}
+            >
+              {t('foodScan.title')}
+            </Button>
+          )}
+
           {/* Top Row: Meal Type Selection Pills & Date */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-8">
@@ -1204,6 +1227,23 @@ export const CalorieTracker = ({ selectedDate }) => {
           </div>
         </form>
       </Modal>
+
+      {/* Food photo scanner: nothing is logged until the user confirms the estimate */}
+      {scanFor && (
+        <FoodScanModal
+          user={user}
+          initialDate={scanFor.date}
+          initialMealType={scanFor.mealType}
+          onClose={() => setScanFor(null)}
+          onSaved={(done) => {
+            if (done) {
+              setScanFor(null);
+              notifyCreated('Meal', t('foodScan.added'));
+            }
+            fetchData(false);
+          }}
+        />
+      )}
 
       {/* Delete Confirmation Modal */}
       <Modal

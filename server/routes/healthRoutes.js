@@ -19,6 +19,7 @@ import {
   logWater,
   getHealthSummary,
 } from '../controllers/healthController.js';
+import { scanFoodPhoto } from '../controllers/foodScanController.js';
 import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -32,6 +33,7 @@ router.get('/food-items/search', searchFoodItems);
 router.get('/workout-types/search', searchWorkoutTypes);
 
 // Meals
+router.post('/meals/scan', scanFoodPhoto);
 router.route('/meals').get(getMeals).post(createMeal);
 router.route('/meals/:id').put(updateMeal).delete(deleteMeal);
 

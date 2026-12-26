@@ -44,6 +44,7 @@ export const loadPrayerSettings = (storage, timeZone = deviceTimeZone()) => {
     method: METHODS.includes(s.method) ? s.method : '',
     asr: ['standard', 'hanafi'].includes(s.asr) ? s.asr : '',
     notify: s.notify === true,
+    ask: s.ask !== false,
     before: BEFORE.includes(s.before) ? s.before : 0,
     muted: Array.isArray(s.muted) ? PRAYERS.filter((p) => s.muted.includes(p)) : [],
   };
@@ -53,6 +54,9 @@ export const savePrayerSettings = (storage, settings) => storage.setItem(PRAYER_
 
 export const notifiesPrayers = (settings) =>
   Boolean(settings.notify && settings.city && settings.muted.length < PRAYERS.length);
+
+// Half an hour after a prayer starts, the device asks to record it.
+export const asksPrayers = (settings) => notifiesPrayers(settings) && settings.ask;
 
 // The date (YYYY-MM-DD) it is in a time zone.
 export const dateIn = (now, timeZone) => {

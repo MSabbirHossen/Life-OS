@@ -63,6 +63,11 @@ const userSchema = new mongoose.Schema(
       uppercase: true,
       trim: true,
     },
+    // Food photos scanned on the given day (UTC), for the daily limit
+    foodScans: {
+      day: { type: String, default: '' },
+      count: { type: Number, default: 0 },
+    },
   },
   {
     timestamps: true,

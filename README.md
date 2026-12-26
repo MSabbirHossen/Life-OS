@@ -13,8 +13,8 @@ Life OS integrates 10 core personal management modules into a single, unified wo
 3. **Time Tracker:** Category-based time logger with live duration auto-calculation and non-blocking overlap collision warning.
 4. **Finance Tracker:** Expense and income tracker supporting custom categories, payment methods, multi-currency display, and monthly summary metrics.
 5. **Habits Tracker:** Daily habit check-offs, read-time streak computation handling timezone edges, and rolling 12-week activity heatmaps.
-6. **Calorie & Fitness Tracker:** Autocomplete and auto-calculation engine for food calories/macros and exercise logs, body metrics tracking, and net energy balance.
-7. **Islamic Tracker:** Interactive 5 Salah status grid (`onTime`, `jamaah`, `late`, `missed`, `qada`), spiritual vow tracker, Quran progress log, and Morning/Evening Adhkar counters. Prayer times for the chosen city, Hijri dates in the calendar, a round clock counting down to the next prayer, and prayer notifications (in a desktop browser, while Life OS is open). A random verse or hadith at random times of the day, from the whole Quran (text checked against Quran.com), Sahih al-Bukhari and Sahih Muslim, each with its reference and translator; the texts ship with the app (`client/public/verses`, built by `client/scripts/build-verses.mjs`). The phone apps add home screen widgets.
+6. **Calorie & Fitness Tracker:** Autocomplete and auto-calculation engine for food calories/macros and exercise logs, body metrics tracking, and net energy balance. A food scanner estimates the calories and macros of a portion from a photo (needs `ANTHROPIC_API_KEY`); nothing is logged until you confirm.
+7. **Islamic Tracker:** Interactive 5 Salah status grid (`onTime`, `jamaah`, `late`, `missed`, `qada`), spiritual vow tracker, Quran progress log, and Morning/Evening Adhkar counters. Prayer times for the chosen city, Hijri dates in the calendar, a round clock counting down to the next prayer, and prayer notifications that also ask to record each prayer half an hour later (in a desktop browser, while Life OS is open). A random verse or hadith at random times of the day, from the whole Quran (text checked against Quran.com), Sahih al-Bukhari and Sahih Muslim, each with its reference and translator; the texts ship with the app (`client/public/verses`, built by `client/scripts/build-verses.mjs`). The phone apps add home screen widgets.
 8. **Study Tracker:** Subject-wise study session logging with extensible subject autocomplete.
 9. **Goals Tracker:** Short and long-term goal management linked directly to habit completion progress percentages.
 10. **Reports & Data Export:** Weekly reflection reviews and one-click **"Export all my data (JSON)"** full backup export for complete user data ownership.
@@ -59,6 +59,7 @@ MONGODB_URI=mongodb+srv://user:pass@cluster0.example.mongodb.net/lifeOsDB
 JWT_SECRET=your_super_secret_jwt_key_here
 NODE_ENV=development
 CLIENT_ORIGIN=http://localhost:5173
+ANTHROPIC_API_KEY=optional_key_for_the_food_scanner
 ```
 
 ### 3. Run Development Servers
