@@ -536,8 +536,14 @@ export const IslamicTracker = ({ selectedDate }) => {
   const totalQuranPagesToday = quranLogs.reduce((sum, q) => sum + (Number(q.pagesRead) || 0), 0);
   const totalQuranAyatsToday = quranLogs.reduce((sum, q) => sum + (Number(q.ayatsRead) || 0), 0);
 
+  const question = <PrayerLogPrompt onSaved={handlePrayerRecorded} />;
   if (loading) {
-    return <LoadingScreen fullScreen={false} />;
+    return (
+      <>
+        {question}
+        <LoadingScreen fullScreen={false} />
+      </>
+    );
   }
 
   return (
@@ -555,7 +561,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Salah */}
-        <PrayerLogPrompt onSaved={handlePrayerRecorded} />
+        {question}
         <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('deen.logSalah', 'Log salah')} className="sm:col-span-2">
           <div className="flex items-end gap-3">
             <Big className="text-[3rem]">{num(completedSalahToday)} / {num(5)}</Big>
