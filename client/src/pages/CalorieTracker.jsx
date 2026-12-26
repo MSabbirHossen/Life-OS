@@ -11,6 +11,7 @@ import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { guestMealsOn, withDayTotals } from '../utils/mealTotals';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
@@ -119,8 +120,8 @@ export const CalorieTracker = ({ selectedDate }) => {
   const activeDate = selectedDate || getFormattedDate();
 
 
-  const [meals, setMeals] = useState(() => getLocalCache(`/meals?date=${activeDate}`)?.data || []);
-  const [summary, setSummary] = useState(() => getLocalCache(`/summary?date=${activeDate}`)?.data || {
+  const [savedMeals, setMeals] = useState(() => getLocalCache(`/meals?date=${activeDate}`)?.data || []);
+  const [savedSummary, setSummary] = useState(() => getLocalCache(`/summary?date=${activeDate}`)?.data || {
     caloriesConsumed: 0,
     dailyCalorieGoal: 2000,
     remainingCalories: 2000,
@@ -130,6 +131,9 @@ export const CalorieTracker = ({ selectedDate }) => {
     waterGlasses: 0,
     waterMl: 0,
   });
+  // The server adds up a user's meals; a guest's are added up here.
+  const meals = useMemo(() => (user ? savedMeals : guestMealsOn(savedMeals, activeDate)), [user, savedMeals, activeDate]);
+  const summary = useMemo(() => (user ? savedSummary : withDayTotals(savedSummary, meals)), [user, savedSummary, meals]);
   const [fastingStats, setFastingStats] = useState(() => getFastingStats());
   const [macroSettings, setMacroSettings] = useState(() => getSavedMacroSettings());
   const [showCalculatorModal, setShowCalculatorModal] = useState(false);
