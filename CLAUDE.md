@@ -17,7 +17,7 @@ Life OS is a single-user personal dashboard with many trackers: journal, time, f
 From the repo root (`npm install` triggers a `postinstall` that also installs `client/` and `server/`):
 
 ```bash
-npm run dev            # server (nodemon, :5000) + client (vite, :3000) together via concurrently
+npm run dev            # server (nodemon, :5050) + client (vite, :3000) together via concurrently
 npm run dev:server     # server only
 npm run dev:client     # client only
 npm run build          # production client build -> client/dist
@@ -32,7 +32,7 @@ In `client/`: `npm run lint` (oxlint, config in `client/.oxlintrc.json`) and `np
 
 - `server/.env` (template: `server/.env.example`): `PORT`, `MONGODB_URI`, `JWT_SECRET`, `NODE_ENV`, `CLIENT_ORIGIN` (comma-separated), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 - `client/.env` (template: `client/.env.example`): `VITE_API_URL` (used only in production builds), `VITE_GOOGLE_CLIENT_ID`.
-- In dev the client always calls `/api`, and Vite proxies that to `http://localhost:5000` (`client/vite.config.js`).
+- In dev the client always calls `/api`, and Vite proxies that to `http://localhost:5050` (`client/vite.config.js`).
 
 ## Backend architecture
 

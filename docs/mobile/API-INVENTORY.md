@@ -3,7 +3,7 @@
 Taken from `server/server.js` and `server/routes/*.js` on 2026-12-13 (commit `7f7cb53`).
 
 - **Production base URL:** `https://life-os-lime-pi.vercel.app/api`.
-- **Development base URL:** `/api`, which the Vite proxy forwards to `http://localhost:5000`.
+- **Development base URL:** `/api`, which the Vite proxy forwards to `http://localhost:5050`.
 - 🔒 means the route requires `Authorization: Bearer <jwt>` (the `protect` middleware).
 
 ## Mounting and aliases

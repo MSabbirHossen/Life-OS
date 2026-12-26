@@ -1,6 +1,6 @@
 import 'dotenv/config';
 
-const baseURL = 'http://localhost:5000/api';
+const baseURL = 'http://localhost:5050/api';
 
 const run = async () => {
   try {

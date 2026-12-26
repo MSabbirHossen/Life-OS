@@ -23,7 +23,7 @@ Browser ──► lifeosclient.vercel.app (static Vite build, client/vercel.json
 - **Monorepo:** the root `package.json` uses its `postinstall` to install `client/` and `server/`. npm is the package manager (`package-lock.json` in all three folders). The code uses JavaScript ES modules only; there is no TypeScript.
 - **Client:** a single-page app (SPA) built with Vite, using `BrowserRouter`. All 16 pages are lazy-loaded. The global `selectedDate` state lives in `App.jsx`. Desktop navigation is a sidebar that becomes a slide-in drawer on mobile (`Sidebar.jsx`), with a top `Header`.
 - **API client:** a single shared axios instance, `client/src/utils/api.js`:
-  - In development the base URL is `/api` (Vite proxies it to `:5000`). In production it is `VITE_API_URL`, falling back to `/api`.
+  - In development the base URL is `/api` (Vite proxies it to `:5050`). In production it is `VITE_API_URL`, falling back to `/api`.
   - The JWT is read from `localStorage.lifeos_token` and sent as `Authorization: Bearer`.
   - Responses are cached (stale-while-revalidate) in memory and `sessionStorage`, and the whole cache is cleared on every successful POST, PUT, PATCH or DELETE.
   - A 401 or 403 clears the stored session and dispatches `lifeos-session-expired`.
