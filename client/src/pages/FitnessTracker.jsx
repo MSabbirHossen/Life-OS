@@ -476,10 +476,10 @@ export const FitnessTracker = ({ selectedDate }) => {
       };
       if (editingWorkoutId) {
         setWorkouts((prev) => prev.map((w) => (w._id === editingWorkoutId ? mockWorkout : w)));
-        notifyGuestAction('Workout', 'updated');
+        notifyGuestAction();
       } else {
         setWorkouts((prev) => [mockWorkout, ...prev]);
-        notifyGuestAction('Workout', 'logged');
+        notifyGuestAction();
       }
       setIsWorkoutModalOpen(false);
       setEditingWorkoutId(null);
@@ -570,10 +570,10 @@ export const FitnessTracker = ({ selectedDate }) => {
       };
       if (editingMetricId) {
         setBodyMetrics((prev) => prev.map((m) => (m._id === editingMetricId ? mockMetric : m)));
-        notifyGuestAction('Measurement', 'updated');
+        notifyGuestAction();
       } else {
         setBodyMetrics((prev) => [...prev.filter((m) => m.date !== mDate), mockMetric]);
-        notifyGuestAction('Measurement', 'logged');
+        notifyGuestAction();
       }
       openCreateMetricModal();
       setIsMetricModalOpen(false);
@@ -613,7 +613,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     setWorkouts((prev) => prev.filter((w) => w._id !== wId));
 
     if (!user) {
-      notifyGuestAction('Workout', 'deleted');
+      notifyGuestAction();
       return;
     }
 
@@ -635,7 +635,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     setBodyMetrics((prev) => prev.filter((m) => m._id !== mId));
 
     if (!user) {
-      notifyGuestAction('Measurement', 'deleted');
+      notifyGuestAction();
       return;
     }
 

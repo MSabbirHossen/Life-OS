@@ -13,7 +13,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
-import { notifyUpdated, notifyError, showSuccessToast, notifyGuestAction } from '../utils/alerts';
+import { notifyUpdated, notifyError, showSuccessToast, notifyGuestAction, showLoginRequired } from '../utils/alerts';
 import { Link } from 'react-router-dom';
 import {
   Settings as SettingsIcon,
@@ -146,7 +146,7 @@ export const Settings = () => {
     localStorage.setItem('lifeos_currency', resolvedCurrency);
 
     if (!user) {
-      notifyGuestAction('Settings', 'saved');
+      notifyGuestAction();
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 3000);
       return;
@@ -183,7 +183,7 @@ export const Settings = () => {
 
   const handleExportData = async () => {
     if (!user) {
-      notifyGuestAction('Account data export', 'requires sign in');
+      showLoginRequired();
       return;
     }
 
@@ -201,7 +201,7 @@ export const Settings = () => {
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
-      showSuccessToast('Full JSON backup downloaded successfully!', 'Backup Exported');
+      showSuccessToast(t('toast.backupReady'));
     } catch (err) {
       console.error('Failed to export data', err);
       notifyError(err, 'Failed to export backup data');

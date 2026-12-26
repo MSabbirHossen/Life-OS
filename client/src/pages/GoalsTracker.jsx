@@ -126,10 +126,10 @@ export const GoalsTracker = () => {
       };
       if (editingGoalId) {
         setGoals((prev) => prev.map((g) => (g._id === editingGoalId ? mockGoal : g)));
-        notifyGuestAction('Goal', 'updated');
+        notifyGuestAction();
       } else {
         setGoals((prev) => [mockGoal, ...prev]);
-        notifyGuestAction('Goal', 'created');
+        notifyGuestAction();
       }
       setIsModalOpen(false);
       setEditingGoalId(null);
@@ -173,7 +173,7 @@ export const GoalsTracker = () => {
     setGoals((prev) => prev.filter((g) => g._id !== targetId));
 
     if (!user) {
-      notifyGuestAction('Goal', 'deleted');
+      notifyGuestAction();
       return;
     }
 

@@ -132,7 +132,7 @@ export const Auth = () => {
       msg = err.message;
     }
     setError(msg);
-    showErrorToast(msg, 'Authentication Failed');
+    showErrorToast(msg, t('toast.signInFailed'));
   };
 
   // Handle Google Token Response from background Google Sign-In button
@@ -145,7 +145,7 @@ export const Auth = () => {
         credential: response.credential,
         name: name?.trim() || undefined,
       });
-      showSuccessToast('Successfully signed in with Google!', 'Welcome back');
+      showSuccessToast(t('toast.signedIn'));
       navigate('/dashboard');
     } catch (err) {
       handleAuthError(err);
@@ -268,7 +268,7 @@ export const Auth = () => {
       console.error('[Google native sign-in]:', err?.code, err?.message);
       const msg = t(...googleErrorMessage(err));
       setError(msg);
-      showErrorToast(msg, 'Authentication Failed');
+      showErrorToast(msg, t('toast.signInFailed'));
     } finally {
       setGoogleLoading(false);
     }
@@ -333,10 +333,10 @@ export const Auth = () => {
     try {
       if (isLogin) {
         await login(email, password);
-        showSuccessToast('Welcome back to Life OS!', 'Logged in');
+        showSuccessToast(t('toast.signedIn'));
       } else {
         await register(name, email, password);
-        showSuccessToast('Account created successfully! Welcome to Life OS.', 'Account Created');
+        showSuccessToast(t('toast.accountCreated'));
       }
       navigate('/');
     } catch (err) {

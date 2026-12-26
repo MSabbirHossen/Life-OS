@@ -263,10 +263,10 @@ export const TimeTracker = ({ selectedDate }) => {
       };
       if (editingLog) {
         setLogs((prev) => prev.map((l) => (l._id === editingLog._id ? mockLog : l)));
-        notifyGuestAction('Time log', 'updated');
+        notifyGuestAction();
       } else {
         setLogs((prev) => [...prev, mockLog]);
-        notifyGuestAction('Time log', 'created');
+        notifyGuestAction();
       }
       setIsModalOpen(false);
       return;
@@ -302,7 +302,7 @@ export const TimeTracker = ({ selectedDate }) => {
     setLogs((prev) => prev.filter((l) => l._id !== logId));
 
     if (!user) {
-      notifyGuestAction('Time log', 'deleted');
+      notifyGuestAction();
       return;
     }
 

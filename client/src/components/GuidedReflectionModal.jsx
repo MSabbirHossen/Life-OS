@@ -94,7 +94,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
 
   const handleSubmit = async () => {
     if (!user) {
-      notifyGuestAction('Journal entry', 'added');
+      notifyGuestAction();
       onSaveSuccess?.();
       onClose();
       return;

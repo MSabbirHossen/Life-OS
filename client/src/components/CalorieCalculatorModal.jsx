@@ -62,7 +62,7 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
       bodyProfile: { gender, weightKg: Number(weightKg), heightCm: Number(heightCm), age: Number(age), activityLevel, goal },
     });
     if (user) notifyUpdated('Targets');
-    else notifyGuestAction('Targets', 'updated');
+    else notifyGuestAction();
     onApplied?.({ budgetKcal, macroTargets, bmr, tdee });
     onClose();
   };

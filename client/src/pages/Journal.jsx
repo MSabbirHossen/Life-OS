@@ -173,10 +173,10 @@ export const Journal = ({ selectedDate }) => {
       };
       if (editingEntry) {
         setEntries((prev) => prev.map((item) => (item._id === editingEntry._id ? mockEntry : item)));
-        notifyGuestAction('Journal entry', 'updated');
+        notifyGuestAction();
       } else {
         setEntries((prev) => [mockEntry, ...prev]);
-        notifyGuestAction('Journal entry', 'created');
+        notifyGuestAction();
       }
       setIsModalOpen(false);
       return;
@@ -208,7 +208,7 @@ export const Journal = ({ selectedDate }) => {
     setEntries((prev) => prev.filter((item) => item._id !== targetId));
 
     if (!user) {
-      notifyGuestAction('Journal entry', 'deleted');
+      notifyGuestAction();
       return;
     }
 

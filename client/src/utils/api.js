@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Capacitor } from '@capacitor/core';
-import { showLoginRequiredToast } from './alerts';
+import { showLoginRequired } from './alerts';
 import { resolveApiBaseUrl } from './apiConfig';
 import tokenStore from './authToken';
 
@@ -154,9 +154,9 @@ api.interceptors.response.use(
         }
       }
 
-      // If a guest attempted a mutation without being logged in, prompt them with login toast
+      // If a guest attempted a mutation without being logged in, ask them to sign in
       if (!isAuthAttempt && ['post', 'put', 'patch', 'delete'].includes(method)) {
-        showLoginRequiredToast('save your data');
+        showLoginRequired();
       }
     }
     return Promise.reject(error);

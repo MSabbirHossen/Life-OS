@@ -14,7 +14,7 @@ import { ShowMore } from '../components/ShowMore';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
-import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
+import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
@@ -486,10 +486,10 @@ export const FinanceTracker = ({ selectedDate }) => {
       };
       if (editingTransactionId) {
         setTransactions((prev) => prev.map((t) => (t._id === editingTransactionId ? mockTx : t)));
-        notifyGuestAction('Transaction', 'updated');
+        notifyGuestAction();
       } else {
         setTransactions((prev) => [mockTx, ...prev]);
-        notifyGuestAction('Transaction', 'recorded');
+        notifyGuestAction();
       }
       setIsTransactionModalOpen(false);
       return;
@@ -553,7 +553,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       };
       setTransactions((prev) => [mockTransfer, ...prev]);
       setIsTransferModalOpen(false);
-      notifyGuestAction('Transfer', 'recorded');
+      notifyGuestAction();
       return;
     }
 
@@ -572,7 +572,7 @@ export const FinanceTracker = ({ selectedDate }) => {
 
       setIsTransferModalOpen(false);
       if (res.data) setTransactions((prev) => [res.data, ...prev]);
-      showSuccessToast('Funds transferred successfully!', 'Transfer Complete');
+      notifyCreated('Transfer');
       fetchFinanceData(false);
     } catch (err) {
       console.error('Failed to transfer funds', err);
@@ -587,7 +587,7 @@ export const FinanceTracker = ({ selectedDate }) => {
     setTransactions((prev) => prev.filter((tx) => tx._id !== targetId));
 
     if (!user) {
-      notifyGuestAction('Transaction', 'deleted');
+      notifyGuestAction();
       return;
     }
 
