@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { DayList } from '../components/calendar/DayList';
 import { EventDialog, newEvent } from '../components/calendar/EventDialog';
+import { ListView } from '../components/calendar/ListView';
+import { MonthPicker } from '../components/calendar/MonthPicker';
 import { MonthView } from '../components/calendar/MonthView';
 import { TimeGrid } from '../components/calendar/TimeGrid';
-import { colorOf } from '../components/calendar/eventStyles';
+import { eventVars } from '../components/calendar/eventStyles';
 import { useCalendarEvents } from '../hooks/useCalendarEvents';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { useSwipe } from '../hooks/useSwipe';
 import api from '../utils/api';
 import { notifyError, notifyGuestAction, showSuccessToast } from '../utils/alerts';
 import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, weekOf } from '../utils/calendar';
@@ -18,7 +22,9 @@ import { CALENDAR_CHANGED } from '../utils/eventReminders';
 import { formatDay } from '../utils/eventTime';
 import { formatHijri, formatHijriMonths, formatNumber, hijriDay } from '../utils/hijri';
 
-const VIEWS = ['month', 'week', 'day'];
+const VIEWS = ['month', 'week', 'day', 'list'];
+// The current month's list goes on for at least this many days.
+const LIST_DAYS = 30;
 const VIEW_KEY = 'lifeos_calendar_view';
 const FULL_DAY = { weekday: 'long', day: 'numeric', month: 'long' };
 
@@ -35,10 +41,14 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
   const today = getFormattedDate();
   const date = selectedDate || today;
 
-  const [view, setViewState] = useState(() => {
+  const wide = useMediaQuery('(min-width: 768px)');
+  const [savedView, setViewState] = useState(() => {
     const saved = localStorage.getItem(VIEW_KEY);
     return VIEWS.includes(saved) ? saved : 'month';
   });
+  // Seven columns of hours don't fit a phone. Its day view has the week on top.
+  const views = wide ? VIEWS : VIEWS.filter((v) => v !== 'week');
+  const view = views.includes(savedView) ? savedView : 'day';
   const setView = (next) => {
     setViewState(next);
     localStorage.setItem(VIEW_KEY, next);
@@ -47,7 +57,11 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
   const month = date.slice(0, 7);
   const grid = useMemo(() => monthGrid(`${month}-01`), [month]);
   const from = grid[0];
-  const to = grid[grid.length - 1];
+  const inMonth = grid.filter((d) => d.startsWith(month));
+  const monthEnd = inMonth[inMonth.length - 1];
+  const listEnd = month === today.slice(0, 7) && addDays(today, LIST_DAYS) > monthEnd ? addDays(today, LIST_DAYS) : monthEnd;
+  const gridEnd = grid[grid.length - 1];
+  const to = listEnd > gridEnd ? listEnd : gridEnd;
   const { events: saved, loading, failed, reload } = useCalendarEvents(from, to);
   // Guests can try the calendar; nothing is kept.
   const [guestEvents, setGuestEvents] = useState([]);
@@ -56,6 +70,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
 
   // The open form: { occurrence } to edit, { draft } for a new event.
   const [dialog, setDialog] = useState(null);
+  const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const closeDialog = useCallback(() => setDialog(null), []);
   const openEvent = (occurrence) => setDialog({ occurrence });
@@ -130,82 +145,96 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
   };
 
   const step = (n) =>
-    setSelectedDate(view === 'month' ? addMonths(date, n) : addDays(date, view === 'week' ? n * 7 : n));
+    setSelectedDate(view === 'month' || view === 'list' ? addMonths(date, n) : addDays(date, view === 'week' ? n * 7 : n));
+
+  const swipe = useSwipe(step, isRTL);
 
   const week = weekOf(date);
   const heading =
     view === 'day'
       ? formatDay(date, language, { ...FULL_DAY, weekday: 'short' })
       : formatDay(date, language, { month: 'long', year: 'numeric' });
-  const inMonth = grid.filter((d) => d.startsWith(month));
   const hijriHeading =
     view === 'day'
       ? formatHijri(date, language)
       : view === 'week'
         ? formatHijriMonths(week[0], week[6], language)
-        : formatHijriMonths(inMonth[0], inMonth[inMonth.length - 1], language);
+        : formatHijriMonths(inMonth[0], monthEnd, language);
   const Back = isRTL ? ChevronRight : ChevronLeft;
   const Forward = isRTL ? ChevronLeft : ChevronRight;
-  const navButton = 'w-10 sm:w-11 h-11 rounded-xl flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle cursor-pointer transition-colors';
+  const navButton = 'w-11 h-11 rounded-xl flex items-center justify-center text-secondary hover:text-primary hover:bg-subtle cursor-pointer transition-colors';
 
-  const dayHeader = (day) => (
-    <div className="min-w-0">
-      <h2 className="text-lg font-bold text-primary leading-tight">
-        {day === today ? `${t('common.today')}, ` : ''}
-        {formatDay(day, language, day === today ? { day: 'numeric', month: 'long' } : FULL_DAY)}
-      </h2>
-      <p className="text-sm text-muted">{formatHijri(day, language)}</p>
+  const viewButtons = (
+    <div role="group" aria-label={t('calendar.view')} className="flex flex-1 md:flex-none items-center gap-1 bg-surface p-1 rounded-2xl card-shadow">
+      {views.map((v) => (
+        <button
+          key={v}
+          type="button"
+          aria-pressed={view === v}
+          onClick={() => setView(v)}
+          className={`flex-1 md:flex-none h-10 px-3 lg:px-4 rounded-xl text-sm cursor-pointer transition-colors ${
+            view === v ? 'bg-accent text-[var(--color-on-accent)] font-bold' : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
+          }`}
+        >
+          {t(`calendar.views.${v}`)}
+        </button>
+      ))}
     </div>
   );
 
-  return (
-    <div className="flex flex-col gap-5 animate-fade-in" aria-busy={loading}>
-      <div className="flex items-center sm:items-end justify-between gap-4">
-        <div className="flex flex-col gap-1.5 min-w-0">
-          <h1 className="text-[2rem] sm:text-[2.75rem] leading-[1.05] font-extrabold tracking-tight text-primary text-wrap-balance">{heading}</h1>
-          <p className="text-base text-muted">{hijriHeading}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => addEvent()}
-          aria-label={t('calendar.newEvent')}
-          className="shrink-0 h-12 min-w-12 sm:h-11 sm:px-4 rounded-full bg-accent text-[var(--color-on-accent)] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors"
-        >
-          <Plus className="w-5 h-5 sm:w-4 sm:h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{t('calendar.newEvent')}</span>
-        </button>
-      </div>
+  const addButton = (
+    <button
+      type="button"
+      onClick={() => addEvent()}
+      aria-label={t('calendar.newEvent')}
+      className="shrink-0 w-12 h-12 lg:w-auto lg:px-5 rounded-2xl lg:rounded-full bg-accent text-[var(--color-on-accent)] text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors"
+    >
+      <Plus className="w-5 h-5" aria-hidden="true" />
+      <span className="hidden lg:inline">{t('calendar.newEvent')}</span>
+    </button>
+  );
 
-      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <div className="flex items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow">
-          <button type="button" onClick={() => step(-1)} className={navButton} aria-label={t(`calendar.previous.${view}`)}>
-            <Back className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedDate(today)}
-            className="h-11 px-3 rounded-xl text-sm font-bold text-accent hover:bg-subtle cursor-pointer"
-          >
-            {t('common.today')}
-          </button>
-          <button type="button" onClick={() => step(1)} className={navButton} aria-label={t(`calendar.next.${view}`)}>
-            <Forward className="w-5 h-5" />
-          </button>
-        </div>
-        <div role="group" aria-label={t('calendar.view')} className="flex items-center sm:gap-1 bg-surface p-1 rounded-2xl card-shadow">
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={`h-11 px-3 sm:px-4 rounded-xl text-sm cursor-pointer transition-colors ${
-                view === v ? 'bg-accent text-[var(--color-on-accent)] font-bold' : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
-              }`}
-            >
-              {t(`calendar.views.${v}`)}
+  return (
+    <div className="flex flex-col gap-4 md:gap-5 animate-fade-in" aria-busy={loading}>
+      <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0">
+            <h1>
+              <button
+                type="button"
+                onClick={() => setPicking(true)}
+                title={t('calendar.chooseMonth')}
+                className="max-w-full flex items-center gap-1.5 rounded-xl text-start text-[1.375rem] md:text-[2rem] leading-tight font-extrabold tracking-tight text-primary hover:text-accent cursor-pointer transition-colors"
+              >
+                <span className="min-w-0">{heading}</span>
+                <ChevronDown className="w-5 h-5 shrink-0 text-muted" aria-hidden="true" />
+              </button>
+            </h1>
+            <p className="text-sm md:text-base text-muted">{hijriHeading}</p>
+          </div>
+          <div className="flex items-center shrink-0 md:ms-4">
+            {/* Today's date, as on the page of a desk calendar. */}
+            <button type="button" onClick={() => setSelectedDate(today)} className={navButton} aria-label={t('common.today')} title={t('common.today')}>
+              <span
+                className={`w-7 h-7 rounded-[8px] border-2 border-t-[5px] flex items-center justify-center text-xs leading-none font-extrabold ${
+                  date === today ? 'border-current opacity-50' : 'border-accent text-accent'
+                }`}
+                aria-hidden="true"
+              >
+                {formatNumber(Number(today.slice(8)), language)}
+              </span>
             </button>
-          ))}
+            <button type="button" onClick={() => step(-1)} className={navButton} aria-label={t(`calendar.previous.${view}`)}>
+              <Back className="w-5 h-5" />
+            </button>
+            <button type="button" onClick={() => step(1)} className={navButton} aria-label={t(`calendar.next.${view}`)}>
+              <Forward className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {viewButtons}
+          {addButton}
         </div>
       </div>
 
@@ -213,45 +242,30 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
 
       {view === 'month' && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-4 items-start">
-          <section className="bg-surface rounded-[24px] card-shadow p-2.5 sm:p-5 min-w-0">
-            <MonthView date={date} today={today} occurrences={occurrences} onSelect={setSelectedDate} onOpen={openEvent} />
+          <section className="bg-surface rounded-[24px] card-shadow p-2.5 md:px-0 md:pb-0 md:pt-4 md:overflow-hidden min-w-0" {...swipe}>
+            <MonthView date={date} today={today} occurrences={occurrences} wide={wide} onSelect={setSelectedDate} onOpen={openEvent} />
           </section>
-          <section className="bg-surface rounded-[24px] card-shadow p-4 sm:p-5 flex flex-col gap-3">
-            {dayHeader(date)}
-            <DayList occurrences={occurrences} date={date} onOpen={openEvent} />
+          <section className="lg:sticky lg:top-24 md:bg-surface md:rounded-[24px] md:card-shadow md:p-5 flex flex-col gap-3">
+            <div className="px-1 md:px-0">
+              <h2 className="text-lg font-bold text-primary leading-tight">
+                {date === today ? `${t('common.today')}, ` : ''}
+                {formatDay(date, language, date === today ? { day: 'numeric', month: 'long' } : FULL_DAY)}
+              </h2>
+              <p className="text-sm text-muted">{formatHijri(date, language)}</p>
+            </div>
+            <DayList occurrences={occurrences} date={date} onOpen={openEvent} onAdd={addEvent} />
           </section>
         </div>
       )}
 
       {view === 'week' && (
-        <>
-          {/* Seven columns don't fit a phone, so it lists the days instead. */}
-          <section className="hidden md:block bg-surface rounded-[24px] card-shadow p-4">
-            <TimeGrid days={week} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} onSelectDay={(d) => { setSelectedDate(d); setView('day'); }} />
-          </section>
-          <div className="md:hidden flex flex-col gap-3">
-            {week.map((day) => (
-              <section key={day} className="bg-surface rounded-[24px] card-shadow p-4 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-3">
-                  {dayHeader(day)}
-                  <button
-                    type="button"
-                    onClick={() => addEvent(day)}
-                    aria-label={`${t('calendar.newEvent')}: ${formatDay(day, language, FULL_DAY)}`}
-                    className="w-11 h-11 rounded-xl bg-subtle text-accent flex items-center justify-center cursor-pointer shrink-0"
-                  >
-                    <Plus className="w-5 h-5" />
-                  </button>
-                </div>
-                <DayList occurrences={occurrences} date={day} onOpen={openEvent} />
-              </section>
-            ))}
-          </div>
-        </>
+        <section className="bg-surface rounded-[24px] card-shadow p-4">
+          <TimeGrid days={week} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} onSelectDay={(d) => { setSelectedDate(d); setView('day'); }} />
+        </section>
       )}
 
       {view === 'day' && (
-        <section className="bg-surface rounded-[24px] card-shadow p-3 sm:p-4 flex flex-col gap-3">
+        <section className="bg-surface rounded-[24px] card-shadow p-2.5 md:p-4 flex flex-col gap-3" {...swipe}>
           <div className="grid grid-cols-7 gap-1">
             {week.map((day) => (
               <button
@@ -259,17 +273,18 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
                 type="button"
                 onClick={() => setSelectedDate(day)}
                 aria-pressed={day === date}
+                aria-current={day === today ? 'date' : undefined}
                 aria-label={`${formatDay(day, language, FULL_DAY)}, ${formatHijri(day, language)}`}
-                className={`min-w-0 h-[5.25rem] rounded-2xl flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors ${
-                  day === date ? 'bg-accent text-[var(--color-on-accent)]' : day === today ? 'bg-subtle text-accent' : 'text-primary hover:bg-subtle'
+                className={`min-w-0 h-[4.75rem] rounded-2xl flex flex-col items-center justify-center gap-[3px] cursor-pointer transition-colors ${
+                  day === date ? 'bg-accent text-[var(--color-on-accent)]' : day === today ? 'bg-[var(--color-accent-light)] text-accent' : 'text-primary hover:bg-subtle'
                 }`}
               >
-                <span className="text-xs font-semibold truncate max-w-full">{formatDay(day, language, { weekday: 'short' })}</span>
-                <span className="text-lg leading-tight font-bold">{formatNumber(Number(day.slice(8)), language)}</span>
-                <span className="text-xs leading-none font-medium opacity-80">{hijriDay(day, language)?.label}</span>
+                <span className="text-xs leading-tight font-semibold truncate max-w-full">{formatDay(day, language, { weekday: 'short' })}</span>
+                <span className="text-lg leading-none font-bold">{formatNumber(Number(day.slice(8)), language)}</span>
+                <span className="text-[11px] leading-none font-medium opacity-80">{hijriDay(day, language)?.label}</span>
                 <span className="flex gap-0.5 h-1.5" aria-hidden="true">
                   {onDay(occurrences, day).slice(0, 3).map((o) => (
-                    <span key={o.key} className="w-1.5 h-1.5 rounded-full" style={{ background: day === date ? 'currentColor' : colorOf(o.event) }} />
+                    <span key={o.key} className="event-line w-1.5 h-1.5 rounded-full" style={day === date ? { background: 'currentColor' } : eventVars(o.event)} />
                   ))}
                 </span>
               </button>
@@ -279,7 +294,21 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
         </section>
       )}
 
-      {view !== 'month' && <p className={`text-[13px] text-muted ${view === 'week' ? 'hidden md:block' : ''}`}>{t('calendar.gridHint')}</p>}
+      {view === 'list' && (
+        <ListView key={month} from={`${month}-01`} to={listEnd} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} />
+      )}
+
+      {picking && (
+        <MonthPicker
+          date={date}
+          today={today}
+          onClose={() => setPicking(false)}
+          onPick={(day) => {
+            setSelectedDate(day);
+            setPicking(false);
+          }}
+        />
+      )}
 
       {dialog && (
         <EventDialog

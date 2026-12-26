@@ -9,3 +9,6 @@ export const EVENT_COLORS = {
 };
 
 export const colorOf = (event) => EVENT_COLORS[event.color] || EVENT_COLORS.indigo;
+
+// For the event-* classes in theme.css, which tint it to suit the theme.
+export const eventVars = (event) => ({ '--event': colorOf(event) });

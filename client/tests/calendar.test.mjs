@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMonths, isDate, layoutDay, monthGrid, occurrencesBetween, onDay, planDelete, planEdit } from '../src/utils/calendar.js';
+import { addMonths, isDate, layoutDay, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, layoutWeek, weekOf } from '../src/utils/calendar.js';
 import { buildEventNotifications, syncEventReminders } from '../src/utils/eventReminders.js';
 import { translations } from '../src/i18n/index.js';
 import { readEvent } from '../../server/utils/calendarEvents.js';
@@ -128,4 +128,33 @@ test('every calendar text exists in all languages', () => {
   const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
   const en = keys(translations.en.calendar);
   for (const lang of ['bn', 'ar']) assert.deepEqual(keys(translations[lang].calendar), en, lang);
+});
+
+test('a week shows a long event as one bar and counts what does not fit', () => {
+  const week = weekOf('2026-12-26'); // 20 to 26 December
+  const all = (id, startDate, endDate) => ({ _id: id, title: id, allDay: true, startDate, endDate, startTime: '', endTime: '' });
+  const timed = (id, startTime, endTime, endDate = '2026-12-26') => ({ _id: id, title: id, startDate: '2026-12-26', endDate, startTime, endTime });
+  const list = occurrencesBetween(
+    [timed('late', '18:00', '19:00'), all('trip', '2026-12-24', '2026-12-28'), timed('early', '08:00', '09:00'), all('before', '2026-12-18', '2026-12-20')],
+    week[0],
+    '2026-12-31'
+  );
+  const { items, hidden } = layoutWeek(list, week, 2);
+  const find = (id) => items.find((i) => i.occurrence.event._id === id);
+
+  assert.deepEqual(
+    [find('trip').from, find('trip').to, find('trip').lane, find('trip').startsBefore, find('trip').endsAfter],
+    [4, 6, 0, false, true]
+  );
+  assert.deepEqual([find('before').from, find('before').to, find('before').startsBefore], [0, 0, true]);
+  assert.deepEqual([find('early').lane, find('early').bar], [1, false]);
+  assert.equal(find('late'), undefined);
+  assert.deepEqual(hidden, [0, 0, 0, 0, 0, 0, 1]);
+});
+
+test('an event that ends at midnight stays on its own day', () => {
+  const week = weekOf('2026-12-23');
+  const event = { _id: 'x', title: 'x', startDate: '2026-12-23', endDate: '2026-12-24', startTime: '22:00', endTime: '00:00' };
+  const [item] = layoutWeek(occurrencesBetween([event], week[0], week[6]), week).items;
+  assert.deepEqual([item.from, item.to, item.bar], [3, 3, false]);
 });

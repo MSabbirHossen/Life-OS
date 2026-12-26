@@ -125,6 +125,48 @@ export const layoutDay = (occurrences, date, minimum = 30) => {
   return items;
 };
 
+// Whether an event is drawn as a bar across days rather than at a time.
+const isBar = ({ event, start, end }, touched) => event.allDay || (start !== end && touched > 1);
+
+// Places a week's events in rows, so that one lasting several days is a single
+// bar. Gives { items: [{ occurrence, from, to, lane, bar, startsBefore, endsAfter }],
+// hidden } where from/to are column numbers and hidden counts, for each day, the
+// events that don't fit in `rows`.
+export const layoutWeek = (occurrences, days, rows = Infinity) => {
+  const items = occurrences
+    .map((o) => {
+      const on = days.flatMap((day, i) => (partOnDay(o, day) ? [i] : []));
+      if (!on.length) return null;
+      const from = on[0];
+      const to = on[on.length - 1];
+      const startsBefore = o.start < days[from];
+      const endsAfter = to === days.length - 1 && Boolean(partOnDay(o, addDays(days[to], 1)));
+      const bar = isBar(o, on.length + Number(startsBefore) + Number(endsAfter));
+      return { occurrence: o, from, to, bar, startsBefore, endsAfter };
+    })
+    .filter(Boolean)
+    .sort(
+      (a, b) =>
+        Number(b.bar) - Number(a.bar) ||
+        a.from - b.from ||
+        b.to - a.to ||
+        partOnDay(a.occurrence, days[a.from]).from - partOnDay(b.occurrence, days[b.from]).from
+    );
+
+  const taken = [];
+  const hidden = days.map(() => 0);
+  const shown = [];
+  for (const item of items) {
+    const columns = Array.from({ length: item.to - item.from + 1 }, (_, i) => item.from + i);
+    let lane = 0;
+    while (columns.some((c) => taken[lane]?.has(c))) lane += 1;
+    taken[lane] = new Set([...(taken[lane] || []), ...columns]);
+    if (lane < rows) shown.push({ ...item, lane });
+    else columns.forEach((c) => { hidden[c] += 1; });
+  }
+  return { items: shown, hidden };
+};
+
 const isRepeating = (event) => Boolean(event.repeat && event.repeat !== 'none');
 
 // What to save when an event is edited. scope: 'this', 'following' or 'all';
