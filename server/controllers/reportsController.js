@@ -33,14 +33,14 @@ export const getReviews = async (req, res) => {
 
 export const createOrUpdateReview = async (req, res) => {
   try {
-    const { type, periodIdentifier, whatWentWell, whatDidnt, howToImprove } = req.body;
+    const { type, periodIdentifier, startDate, endDate, whatWentWell, whatDidnt, howToImprove, actionItems } = req.body;
     if (!type || !periodIdentifier) {
       return res.status(400).json({ message: 'Review type and period identifier are required' });
     }
 
     const review = await Review.findOneAndUpdate(
       { userId: req.user._id, type, periodIdentifier },
-      { whatWentWell, whatDidnt, howToImprove },
+      { startDate, endDate, whatWentWell, whatDidnt, howToImprove, actionItems },
       { new: true, upsert: true }
     );
 

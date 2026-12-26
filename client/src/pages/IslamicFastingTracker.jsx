@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, FormError, More } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
@@ -13,6 +14,7 @@ import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
+import { showTime, toTimeValue } from '../utils/eventTime';
 import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 import {
   Moon,
@@ -28,7 +30,6 @@ import {
   Heart,
   Sunrise,
   Sunset,
-  FileText,
   Calendar,
   ArrowRight,
   Star,
@@ -178,27 +179,18 @@ const FAST_STATUSES = [
     labelKey: 'islamic.fastStatuses.completed',
     defaultLabel: 'Completed',
     icon: CheckCircle2,
-    activeClass:
-      'bg-[var(--color-success)] text-white border-emerald-500 ',
-    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
   {
     value: 'fasting',
     labelKey: 'islamic.fastStatuses.fasting',
     defaultLabel: 'Fasting now',
     icon: Moon,
-    activeClass:
-      'bg-[var(--color-warning)] text-white border-amber-500 ',
-    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
   {
     value: 'broken',
     labelKey: 'islamic.fastStatuses.broken',
     defaultLabel: 'Not completed',
     icon: Minus,
-    activeClass:
-      'bg-[var(--color-danger)] text-white border-rose-500 ',
-    inactiveClass: 'bg-subtle hover:bg-[var(--color-surface-active)] text-secondary hover:text-primary border-transparent',
   },
 ];
 
@@ -230,7 +222,6 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
   const [fastIftarTime, setFastIftarTime] = useState('');
   const [fastNotes, setFastNotes] = useState('');
   const [fastFilter, setFastFilter] = useState('all');
-  const [isSaving, setIsSaving] = useState(false);
   const [modalError, setModalError] = useState('');
 
   const fetchData = useCallback(async (showLoading = true) => {
@@ -335,21 +326,20 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
     setFastDate(fast.date || activeDate);
     setFastType(fast.type || 'nafl');
     setFastStatus(fast.status || 'completed');
-    setFastSuhoorTime(fast.suhoorTime || '');
-    setFastIftarTime(fast.iftarTime || '');
+    setFastSuhoorTime(toTimeValue(fast.suhoorTime));
+    setFastIftarTime(toTimeValue(fast.iftarTime));
     setFastNotes(fast.notes || '');
     setModalError('');
     setIsFastModalOpen(true);
   };
 
-  const handleSaveFast = async (e) => {
-    e.preventDefault();
+  const handleSaveFast = async () => {
     const payload = {
       date: fastDate,
       type: fastType,
       status: fastStatus,
-      suhoorTime: fastSuhoorTime.trim(),
-      iftarTime: fastIftarTime.trim(),
+      suhoorTime: fastSuhoorTime,
+      iftarTime: fastIftarTime,
       notes: fastNotes.trim(),
     };
 
@@ -370,7 +360,6 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       return;
     }
 
-    setIsSaving(true);
     setModalError('');
     try {
       const res = await api.post('/islamic/fasts', payload);
@@ -397,15 +386,11 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       console.error('Failed to save Islamic fast', err);
       const errMsg = err.response?.data?.message || err.message || 'Failed to save fast. Please try again.';
       setModalError(errMsg);
-      notifyError(err, errMsg);
-    } finally {
-      setIsSaving(false);
     }
   };
 
   const handleDeleteFast = async (fastId) => {
-    if (!fastId) return;
-    const confirmed = await confirmDelete('Fast');
+    const confirmed = await confirmDelete('fast', formatDisplayDate(fastLogs.find((f) => f._id === fastId)?.date));
     if (!confirmed) return;
 
     setFastLogs((prev) => prev.filter((f) => f._id !== fastId));
@@ -506,12 +491,12 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               </span>
               {todayFast.suhoorTime && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Sunrise className="w-4 h-4" aria-hidden="true" /> {t('today.suhoor', 'Suhoor')} {todayFast.suhoorTime}
+                  <Sunrise className="w-4 h-4" aria-hidden="true" /> {t('today.suhoor', 'Suhoor')} {showTime(todayFast.suhoorTime, language)}
                 </span>
               )}
               {todayFast.iftarTime && (
                 <span className="inline-flex items-center gap-1.5">
-                  <Sunset className="w-4 h-4" aria-hidden="true" /> {t('today.iftar', 'Iftar')} {todayFast.iftarTime}
+                  <Sunset className="w-4 h-4" aria-hidden="true" /> {t('today.iftar', 'Iftar')} {showTime(todayFast.iftarTime, language)}
                 </span>
               )}
               {todayFast.notes && <span className="italic opacity-80">“{todayFast.notes}”</span>}
@@ -754,12 +739,12 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                       <div className="flex items-center gap-3 text-[13px] text-muted flex-wrap">
                         {fast.suhoorTime && (
                           <span className="flex items-center gap-1 font-medium">
-                            <Sunrise className="w-3.5 h-3.5 text-amber-500" /> {fast.suhoorTime}
+                            <Sunrise className="w-3.5 h-3.5 text-amber-500" /> {showTime(fast.suhoorTime, language)}
                           </span>
                         )}
                         {fast.iftarTime && (
                           <span className="flex items-center gap-1 font-medium">
-                            <Sunset className="w-3.5 h-3.5 text-indigo-400" /> {fast.iftarTime}
+                            <Sunset className="w-3.5 h-3.5 text-indigo-400" /> {showTime(fast.iftarTime, language)}
                           </span>
                         )}
                       </div>
@@ -803,172 +788,46 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isFastModalOpen}
         onClose={() => setIsFastModalOpen(false)}
-        maxWidth="max-w-5xl"
-        title={
-          editingFastId
-            ? t('islamic.editFast', 'Edit Fast Log')
-            : t('islamic.logFast', 'Log Islamic Fast')
-        }
-        subtitle={
-          editingFastId
-            ? t('islamic.editFastSubtitle', 'Change the kind of fast or its status')
-            : t('islamic.logFastSubtitle', 'Choose the kind of fast and its status')
-        }
+        title={editingFastId ? t('islamic.editFast') : t('islamic.logFast')}
+        icon={Moon}
+        tone="teal"
+        size="md"
       >
-        <form onSubmit={handleSaveFast} className="space-y-4 pt-1">
-          {/* Main 2-Column Responsive Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-            {/* Left Column: Date, Status, Times & Reflection */}
-            <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle">
-              <span className="text-[13px] font-extrabold text-secondary block">
-                Details
-              </span>
+        <ModalForm onSubmit={handleSaveFast}>
+          <Choices
+            label={t('islamic.fastStatus')}
+            as="segment"
+            value={fastStatus}
+            onChange={setFastStatus}
+            options={FAST_STATUSES.map((st) => ({ value: st.value, label: t(st.labelKey, st.defaultLabel) }))}
+          />
 
-              <DateInput
-                label={t('common.date', 'Date')}
-                value={fastDate}
-                onChange={setFastDate}
-              />
+          <DateInput label={t('common.date', 'Date')} value={fastDate} onChange={setFastDate} required />
 
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1.5">
-                  {t('islamic.fastStatus', 'Fast Status')}
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                  {FAST_STATUSES.map((st) => {
-                    const isSelected = fastStatus === st.value;
-                    const IconComponent = st.icon;
+          <Choices
+            label={t('islamic.fastCategory')}
+            value={fastType}
+            onChange={setFastType}
+            options={FAST_CATEGORIES.map((cat) => ({ value: cat.id, label: t(cat.shortKey, cat.defaultName) }))}
+          />
 
-                    return (
-                      <button
-                        key={st.value}
-                        type="button"
-                        onClick={() => setFastStatus(st.value)}
-                        className={`py-2 px-2 text-xs font-bold rounded-2xl border text-center transition-all duration-150 cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs ${isSelected ? st.activeClass : st.inactiveClass
-                          }`}
-                      >
-                        <IconComponent className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{t(st.labelKey, st.defaultLabel)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1">
-                    <Sunrise className="w-3.5 h-3.5 text-amber-500" />
-                    {t('islamic.suhoorTimeLabel', 'Suhoor (Optional)')}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 04:45 AM"
-                    value={fastSuhoorTime}
-                    onChange={(e) => setFastSuhoorTime(e.target.value)}
-                    className="input-base text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1">
-                    <Sunset className="w-3.5 h-3.5 text-indigo-400" />
-                    {t('islamic.iftarTimeLabel', 'Iftar (Optional)')}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. 06:18 PM"
-                    value={fastIftarTime}
-                    onChange={(e) => setFastIftarTime(e.target.value)}
-                    className="input-base text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-secondary" />
-                  {t('common.notes', 'Personal Notes & Duas')}
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder={t('islamic.notesPlaceholder', 'Anything you want to remember')}
-                  value={fastNotes}
-                  onChange={(e) => setFastNotes(e.target.value)}
-                  className="textarea-base min-h-[60px] text-xs"
-                />
-              </div>
+          <More open={Boolean(fastSuhoorTime || fastIftarTime || fastNotes)}>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t('islamic.suhoorTimeLabel')} optional>
+                <input type="time" value={fastSuhoorTime} onChange={(e) => setFastSuhoorTime(e.target.value)} className="input-base" />
+              </Field>
+              <Field label={t('islamic.iftarTimeLabel')} optional>
+                <input type="time" value={fastIftarTime} onChange={(e) => setFastIftarTime(e.target.value)} className="input-base" />
+              </Field>
             </div>
+            <Field label={t('common.notes')} optional>
+              <textarea rows={2} placeholder={t('islamic.notesPlaceholder')} value={fastNotes} onChange={(e) => setFastNotes(e.target.value)} className="textarea-base" />
+            </Field>
+          </More>
 
-            {/* Right Column: Fast Category Selection */}
-            <div className="space-y-2 p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between">
-              <div>
-                <span className="text-[13px] font-extrabold text-secondary block mb-2">
-                  2. {t('islamic.fastCategory', 'Select Fast Category')}
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {FAST_CATEGORIES.map((cat) => {
-                    const isSelected = fastType === cat.id;
-                    const IconComp = cat.icon;
-                    const theme = cat.colorClasses;
-
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setFastType(cat.id)}
-                        className={`p-2.5 rounded-2xl border text-start flex items-center justify-between gap-2 transition-all duration-150 cursor-pointer select-none ${isSelected
-                          ? theme.active
-                          : `bg-surface border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)] shadow-2xs`
-                          }`}
-                      >
-                        <div className="flex items-center gap-1.5 min-w-0">
-                          <div
-                            className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${theme.iconBox}`}
-                          >
-                            <IconComp className="w-3.5 h-3.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <span className="text-sm font-bold block text-primary truncate">
-                              {t(cat.shortKey, cat.defaultName)}
-                            </span>
-
-                          </div>
-                        </div>
-                        {isSelected && (
-                          <div className="w-4 h-4 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shrink-0 shadow-2xs">
-                            <Check className="w-2.5 h-2.5 stroke-[3]" />
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {modalError && (
-            <div className="p-3 rounded-2xl bg-rose-500/10 text-xs text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-              <span>{modalError}</span>
-            </div>
-          )}
-
-          {/* Footer Actions */}
-          <div className="flex items-center justify-between pt-3 border-t border-subtle">
-            <span className="text-xs text-secondary font-medium hidden sm:inline">
-              Selected: <strong className="text-primary font-bold">{FAST_CATEGORIES.find(c => c.id === fastType)?.defaultName || 'Islamic Fast'}</strong>
-            </span>
-            <div className="flex items-center gap-2.5 ml-auto">
-              <Button variant="secondary" size="md" onClick={() => setIsFastModalOpen(false)}>
-                {t('common.cancel', 'Cancel')}
-              </Button>
-              <Button type="submit" variant="primary" size="md" loading={isSaving}>
-                {editingFastId ? t('common.update', 'Update Fast') : t('common.save', 'Save Fast')}
-              </Button>
-            </div>
-          </div>
-        </form>
+          <FormError>{modalError}</FormError>
+          <ModalFooter submitLabel={editingFastId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
     </div>
   );

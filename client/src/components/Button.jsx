@@ -22,7 +22,7 @@ export const Button = ({
     secondary: 'bg-surface text-primary card-shadow hover:bg-[var(--color-surface-hover)]',
     outline: 'bg-transparent text-primary border border-theme hover:border-accent hover:text-accent',
     ghost: 'bg-transparent text-secondary hover:text-primary hover:bg-subtle',
-    danger: 'bg-[var(--color-danger)] text-white hover:opacity-90',
+    danger: 'bg-[var(--color-danger)] text-[var(--color-on-danger)] hover:opacity-90',
     success: 'bg-[var(--color-success)] text-white hover:opacity-90',
   };
 

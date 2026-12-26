@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
@@ -6,8 +6,9 @@ import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, More } from '../components/FormKit';
+import { MOODS, moodOptions, toggle } from '../config/moods';
 import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
 import { Badge } from '../components/Badge';
@@ -27,16 +28,8 @@ import {
   Calendar,
   Heart,
   PenLine,
+  X,
 } from 'lucide-react';
-
-const MOOD_OPTIONS = [
-  { label: 'Happy', emoji: '😊' },
-  { label: 'Productive', emoji: '💪' },
-  { label: 'Calm', emoji: '😌' },
-  { label: 'Tired', emoji: '😴' },
-  { label: 'Frustrated', emoji: '😤' },
-  { label: 'Reflective', emoji: '🤔' },
-];
 
 export const Journal = ({ selectedDate }) => {
   const { t, language } = useLanguage();
@@ -53,7 +46,6 @@ export const Journal = ({ selectedDate }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isGuidedModalOpen, setIsGuidedModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
 
   // Form State
   const [formDate, setFormDate] = useState(selectedDate || getFormattedDate());
@@ -107,6 +99,12 @@ export const Journal = ({ selectedDate }) => {
   }, [selectedDate]);
 
   const openCreateModal = () => {
+    // A day has one entry: writing again continues it.
+    const written = entries.find((e) => e.date === (selectedDate || getFormattedDate()));
+    if (written) {
+      openEditModal(written);
+      return;
+    }
     setEditingEntry(null);
     setFormDate(selectedDate || getFormattedDate());
     setSummary('');
@@ -134,29 +132,27 @@ export const Journal = ({ selectedDate }) => {
     setIsModalOpen(true);
   };
 
-  const handleMoodToggle = (moodLabel) => {
-    setSelectedMoods((prev) =>
-      prev.includes(moodLabel) ? prev.filter((m) => m !== moodLabel) : [...prev, moodLabel]
-    );
-  };
+  const gratitudeRef = useRef(null);
 
   const handleGratitudeChange = (index, value) => {
-    const updated = [...gratitudeList];
-    updated[index] = value;
-    setGratitudeList(updated);
+    setGratitudeList(gratitudeList.map((g, i) => (i === index ? value : g)));
   };
 
+  // Adds a row and moves there, unless the last one is still empty.
   const addGratitudeItem = () => {
-    setGratitudeList([...gratitudeList, '']);
+    if (gratitudeList[gratitudeList.length - 1]?.trim()) setGratitudeList([...gratitudeList, '']);
+    setTimeout(() => [...gratitudeRef.current.querySelectorAll('input')].pop()?.focus());
   };
 
   const removeGratitudeItem = (index) => {
-    setGratitudeList(gratitudeList.filter((_, i) => i !== index));
+    const rest = gratitudeList.filter((_, i) => i !== index);
+    setGratitudeList(rest.length ? rest : ['']);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const isEmptyEntry =
+    !selectedMoods.length && ![summary, highlights, problemsFaced, notesForTomorrow, promptAnswer, ...gratitudeList].some((text) => text.trim());
 
+  const handleSubmit = async () => {
     const payload = {
       date: formDate,
       summary,
@@ -191,7 +187,9 @@ export const Journal = ({ selectedDate }) => {
         await api.put(`/journal/${editingEntry._id}`, payload);
         notifyUpdated('Journal entry');
       } else {
-        await api.post('/journal', payload);
+        // The chosen day may already have an entry. Blanks are left out, so they
+        // don't erase what is in it.
+        await api.post('/journal', Object.fromEntries(Object.entries(payload).filter(([, value]) => value.length > 0)));
         notifyCreated('Journal entry');
       }
       setIsModalOpen(false);
@@ -202,25 +200,21 @@ export const Journal = ({ selectedDate }) => {
     }
   };
 
-  const handleDelete = async (entryId) => {
-    const targetId = entryId || deleteId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Journal Entry');
+  const handleDelete = async (targetId) => {
+    const entry = entries.find((item) => item._id === targetId);
+    const isConfirmed = await confirmDelete('journal', formatDisplayDate(entry?.date));
     if (!isConfirmed) return;
 
     setEntries((prev) => prev.filter((item) => item._id !== targetId));
 
     if (!user) {
       notifyGuestAction('Journal entry', 'deleted');
-      setDeleteId(null);
       return;
     }
 
     try {
       await api.delete(`/journal/${targetId}`);
       notifyDeleted('Journal entry');
-      setDeleteId(null);
       fetchEntries();
     } catch (err) {
       console.error('Failed to delete entry', err);
@@ -260,7 +254,7 @@ export const Journal = ({ selectedDate }) => {
       }));
     const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
     if (!best) return null;
-    return MOOD_OPTIONS.find((o) => o.label === best[0]) || { label: best[0], emoji: '📝' };
+    return MOODS.find((o) => o.value === best[0]) || { value: best[0], emoji: '📝' };
   })();
 
   return (
@@ -336,7 +330,7 @@ export const Journal = ({ selectedDate }) => {
             <>
               <span className="text-[2.5rem] leading-none" aria-hidden="true">{topMood.emoji}</span>
               <Meta className="mt-auto text-muted">
-                {t(`journal.moods.${topMood.label}`, topMood.label)} · {t('journal.moodHint', 'in your last 30 entries')}
+                {t(`journal.moods.${topMood.value}`, topMood.value)} · {t('journal.moodHint', 'in your last 30 entries')}
               </Meta>
             </>
           ) : (
@@ -409,7 +403,7 @@ export const Journal = ({ selectedDate }) => {
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {entry.moods?.map((m, idx) => (
                         <Badge key={idx} variant="neutral" size="xs">
-                          {m}
+                          {t(`journal.moods.${m}`, m)}
                         </Badge>
                       ))}
                     </div>
@@ -450,217 +444,91 @@ export const Journal = ({ selectedDate }) => {
         {!loading && <ShowMore total={entries.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 10)} />}
       </div>
 
-      {/* Create / Edit Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={editingEntry ? `${t('common.edit')} ${t('reflection.title')}` : t('reflection.newEntry')}
-        subtitle={`${t('reflection.recordingThoughtsFor')} ${formatDisplayDate(formDate)}`}
-        maxWidth="max-w-4xl"
+        title={t(editingEntry ? 'reflection.editEntry' : 'reflection.newEntry')}
+        subtitle={formatLongDate(formDate, language)}
+        icon={BookOpen}
+        size="md"
       >
-        <form onSubmit={handleSubmit} className="space-y-4 pb-1">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-            {/* Left Column: Date, Moods, Wins, Challenges, Tomorrow */}
-            <div className="md:col-span-6 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-                <div className="sm:col-span-5">
-                  <DateInput
-                    label={t('common.date')}
-                    value={formDate}
-                    onChange={setFormDate}
-                    required
-                  />
-                </div>
-                <div className="sm:col-span-7">
-                  <label className="block text-xs font-bold text-secondary mb-1.5">
-                    {t('reflection.mood')}
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {MOOD_OPTIONS.map((m) => {
-                      const isSelected = selectedMoods.includes(m.label);
-                      return (
-                        <button
-                          key={m.label}
-                          type="button"
-                          onClick={() => handleMoodToggle(m.label)}
-                          className={`px-2.5 py-1 rounded-2xl text-xs font-semibold flex items-center gap-1.5 border transition-all cursor-pointer select-none ${
-                            isSelected
-                              ? 'bg-accent/15 border-accent text-accent '
-                              : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-subtle/80'
-                          }`}
-                        >
-                          <span>{m.emoji}</span>
-                          <span>{m.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
+        <ModalForm onSubmit={handleSubmit}>
+          {!editingEntry && <DateInput value={formDate} onChange={setFormDate} required />}
 
-              {/* Wins & Highlights */}
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  {t('reflection.wins')}
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder={t('reflection.winsPlaceholder')}
-                  value={highlights}
-                  onChange={(e) => setHighlights(e.target.value)}
-                  className="textarea-base min-h-[65px] text-xs"
-                />
-              </div>
+          <Field label={t('form.howWasToday')} optional>
+            <textarea rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} className="textarea-base" data-autofocus />
+          </Field>
 
-              {/* Obstacles & Challenges */}
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  {t('reflection.obstacles')}
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder={t('reflection.obstaclesPlaceholder')}
-                  value={problemsFaced}
-                  onChange={(e) => setProblemsFaced(e.target.value)}
-                  className="textarea-base min-h-[65px] text-xs"
-                />
-              </div>
+          <Choices label={t('reflection.mood')} optional value={selectedMoods} onChange={(m) => setSelectedMoods(toggle(selectedMoods, m))} options={moodOptions(t)} />
 
-              {/* Notes for Tomorrow */}
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1 flex items-center gap-1.5">
-                  {t('reflection.tomorrowPlan')}
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('reflection.tomorrowPlaceholder')}
-                  value={notesForTomorrow}
-                  onChange={(e) => setNotesForTomorrow(e.target.value)}
-                  className="input-base text-xs"
-                />
-              </div>
+          {formPromptQuestion && (
+            <div className="p-4 rounded-[20px] bg-[var(--tone-indigo-bg)]">
+              <p id="journal-question" className="font-heading text-lg font-bold leading-snug text-[var(--tone-indigo-fg)]">{formPromptQuestion}</p>
+              <textarea
+                rows={2}
+                aria-labelledby="journal-question"
+                placeholder={t('reflection.writeReflectionPrompt')}
+                value={promptAnswer}
+                onChange={(e) => setPromptAnswer(e.target.value)}
+                className="textarea-base !bg-surface mt-3"
+              />
             </div>
+          )}
 
-            {/* Right Column: Guided Reflection Prompt & Gratitude List */}
-            <div className="md:col-span-6 space-y-3.5">
-              {/* Guided Prompt Card */}
-              {formPromptQuestion ? (
-                <div className="p-3.5 rounded-[22px] bg-[var(--tone-indigo-bg)] space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Badge variant="purple" size="xs">
-                      {t('reflection.guidedPrompt')}
-                    </Badge>
-                  </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-primary leading-snug">
-                    "{formPromptQuestion}"
-                  </h4>
-                  <textarea
-                    rows={2}
-                    placeholder={t('reflection.writeReflectionPrompt')}
-                    value={promptAnswer}
-                    onChange={(e) => setPromptAnswer(e.target.value)}
-                    className="textarea-base text-xs bg-surface/90 placeholder:text-muted min-h-[55px]"
+          <div role="group" aria-labelledby="gratitude-label" ref={gratitudeRef}>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span id="gratitude-label" className="text-sm font-semibold text-secondary">
+                {t('reflection.gratitudeList')} <span className="font-normal text-muted">({t('form.optional')})</span>
+              </span>
+              <LabelAction onClick={addGratitudeItem}>{t('reflection.addBlessing')}</LabelAction>
+            </div>
+            <div className="flex flex-col gap-2">
+              {gratitudeList.map((g, idx) => (
+                <div key={idx} className="flex items-center gap-1.5">
+                  <input
+                    type="text"
+                    aria-label={`${t('reflection.gratitudeList')} ${num(idx + 1)}`}
+                    placeholder={t('reflection.appreciatePlaceholder')}
+                    value={g}
+                    onChange={(e) => handleGratitudeChange(idx, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.nativeEvent.isComposing) return;
+                      e.preventDefault();
+                      addGratitudeItem();
+                    }}
+                    className="input-base"
                   />
+                  {gratitudeList.length > 1 && (
+                    <button type="button" onClick={() => removeGratitudeItem(idx)} className="icon-btn icon-btn-danger" aria-label={`${t('form.remove')} ${num(idx + 1)}`}>
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <div className="p-3.5 rounded-[22px] bg-subtle/50 space-y-1 text-xs">
-                  <label className="block text-xs font-bold text-secondary">
-                    {t('common.notes')} / Summary
-                  </label>
-                  <textarea
-                    rows={2}
-                    placeholder="How did today go?"
-                    value={summary}
-                    onChange={(e) => setSummary(e.target.value)}
-                    className="textarea-base text-xs min-h-[65px]"
-                  />
-                </div>
-              )}
-
-              {/* Gratitude List */}
-              <div className="p-3.5 rounded-[22px] bg-subtle/40 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-secondary flex items-center gap-1.5">
-                    {t('reflection.gratitudeList')}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={addGratitudeItem}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-accent hover:text-accent-hover transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> {t('reflection.addBlessing')}
-                  </button>
-                </div>
-                <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1">
-                  {gratitudeList.map((g, idx) => (
-                    <div key={idx} className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-xl bg-accent/10 border border-accent/20 flex items-center justify-center shrink-0 text-accent font-bold text-xs">
-                        #{idx + 1}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder={`${t('reflection.appreciatePlaceholder')} #${idx + 1}...`}
-                        value={g}
-                        onChange={(e) => handleGratitudeChange(idx, e.target.value)}
-                        className="input-base text-xs py-1.5"
-                      />
-                      {gratitudeList.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeGratitudeItem(idx)}
-                          className="icon-btn icon-btn-danger"
-                          title={t('common.delete')}
-                          aria-label={t('common.delete')}
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
-          {/* Action Footer */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-theme/60 mt-1">
-            <Button variant="ghost" size="md" type="button" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" size="md">
-              {editingEntry ? t('common.update') : t('common.save')}
-            </Button>
-          </div>
-        </form>
-      </Modal>
+          <More open={Boolean(highlights || problemsFaced || notesForTomorrow)}>
+            <Field label={t('reflection.wins')} optional>
+              <textarea rows={2} placeholder={t('reflection.winsPlaceholder')} value={highlights} onChange={(e) => setHighlights(e.target.value)} className="textarea-base" />
+            </Field>
+            <Field label={t('reflection.obstacles')} optional>
+              <textarea rows={2} placeholder={t('reflection.obstaclesPlaceholder')} value={problemsFaced} onChange={(e) => setProblemsFaced(e.target.value)} className="textarea-base" />
+            </Field>
+            <Field label={t('reflection.tomorrowPlan')} optional>
+              <input type="text" placeholder={t('reflection.tomorrowPlaceholder')} value={notesForTomorrow} onChange={(e) => setNotesForTomorrow(e.target.value)} className="input-base" />
+            </Field>
+          </More>
 
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title={t('common.confirmDeleteTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-secondary">
-            {t('reflection.deleteJournalDesc')}
-          </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setDeleteId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" onClick={handleDelete}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
+          <ModalFooter disabled={isEmptyEntry} submitLabel={editingEntry ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Guided Reflection Modal */}
       <GuidedReflectionModal
         isOpen={isGuidedModalOpen}
         onClose={() => setIsGuidedModalOpen(false)}
-        selectedDate={formDate}
+        selectedDate={activeDate}
         onSaveSuccess={() => {
           fetchEntries();
           fetchPrompt();

@@ -5,11 +5,11 @@ import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, More, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { Logo } from '../components/Logo';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -20,16 +20,10 @@ import {
   Plus,
   Trash2,
   Edit2,
-  Flame,
   Activity,
   Scale,
   LineChart as LineChartIcon,
   Zap,
-  Search,
-  CheckCircle2,
-  X,
-  Timer,
-  Info,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -180,9 +174,7 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [isWorkoutModalOpen, setIsWorkoutModalOpen] = useState(false);
   const [isMetricModalOpen, setIsMetricModalOpen] = useState(false);
   const [editingWorkoutId, setEditingWorkoutId] = useState(null);
-  const [deleteWorkoutId, setDeleteWorkoutId] = useState(null);
   const [editingMetricId, setEditingMetricId] = useState(null);
-  const [deleteMetricId, setDeleteMetricId] = useState(null);
 
   // Workout Form State
   const [wDate, setWDate] = useState(currentDate);
@@ -193,13 +185,11 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [wWeight, setWWeight] = useState('');
   const [wDuration, setWDuration] = useState('');
   const [wCalories, setWCalories] = useState('');
-  const [wMet, setWMet] = useState(6.0);
+  const [wMet, setWMet] = useState('');
   const [wIdealCalPerSet, setWIdealCalPerSet] = useState(8);
   const [wIdealCalPerMin, setWIdealCalPerMin] = useState(6);
   const [wTarget, setWTarget] = useState('Muscle');
   const [wNotes, setWNotes] = useState('');
-  const [savingWorkout, setSavingWorkout] = useState(false);
-  const [savingMetric, setSavingMetric] = useState(false);
 
   // Workout Autocomplete Suggestions
   const [selectedWorkoutType, setSelectedWorkoutType] = useState(null);
@@ -279,23 +269,8 @@ export const FitnessTracker = ({ selectedDate }) => {
     if (heightM <= 0) return null;
     const bmiVal = weightKg / (heightM * heightM);
     if (isNaN(bmiVal) || !isFinite(bmiVal)) return null;
-    let label = 'Normal';
-    let badgeClass = 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30';
-    if (bmiVal < 18.5) {
-      label = 'Underweight';
-      badgeClass = 'text-blue-500 bg-blue-500/10 border-blue-500/30';
-    } else if (bmiVal >= 25 && bmiVal < 30) {
-      label = 'Overweight';
-      badgeClass = 'text-amber-500 bg-amber-500/10 border-amber-500/30';
-    } else if (bmiVal >= 30) {
-      label = 'Obese';
-      badgeClass = 'text-rose-500 bg-rose-500/10 border-rose-500/30';
-    }
-    return {
-      bmi: bmiVal.toFixed(1),
-      label,
-      badgeClass,
-    };
+    const kind = bmiVal < 18.5 ? 'under' : bmiVal < 25 ? 'normal' : bmiVal < 30 ? 'over' : 'obese';
+    return { bmi: Number(bmiVal.toFixed(1)), kind };
   }, [mWeight, mHeight, unitSystem]);
 
   // Autocomplete Workout Types Search
@@ -306,20 +281,26 @@ export const FitnessTracker = ({ selectedDate }) => {
       return;
     }
 
+    let stale = false;
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
         const res = await api.get(`/workout-types/search?q=${encodeURIComponent(wName.trim())}`);
+        if (stale) return;
         setWSuggestions(res.data || []);
         setShowWSuggestions(true);
       } catch (err) {
         console.error('Failed workout search', err);
       } finally {
-        setSearchingSuggestions(false);
+        if (!stale) setSearchingSuggestions(false);
       }
     }, 150);
 
-    return () => clearTimeout(timer);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+      setSearchingSuggestions(false);
+    };
   }, [wName, selectedWorkoutType]);
 
   const handleSelectWorkoutType = (wt) => {
@@ -330,7 +311,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     const trackingType = wt.trackingType || (target === 'Cardio' || target === 'Sports' || target === 'Flexibility' ? 'duration' : 'sets_reps');
     setWTrackingType(trackingType);
 
-    if (wt.met) setWMet(wt.met);
+    setWMet(wt.met || '');
     if (wt.caloriesPerSet) setWIdealCalPerSet(wt.caloriesPerSet);
     if (wt.defaultCaloriesPerMinute) setWIdealCalPerMin(wt.defaultCaloriesPerMinute);
 
@@ -356,6 +337,7 @@ export const FitnessTracker = ({ selectedDate }) => {
   const openCreateWorkoutModal = () => {
     setEditingWorkoutId(null);
     setSelectedWorkoutType(null);
+    setWMet('');
     setWDate(currentDate);
     setWName('');
     setWTrackingType('sets_reps');
@@ -371,7 +353,8 @@ export const FitnessTracker = ({ selectedDate }) => {
 
   const handleEditWorkout = (w) => {
     setEditingWorkoutId(w._id);
-    setSelectedWorkoutType(null);
+    setSelectedWorkoutType({ name: w.name }); // Don't search until the name changes.
+    setWMet('');
     setWDate(w.date || currentDate);
     setWName(w.name || '');
     setWTrackingType(w.trackingType || (w.sets > 0 ? 'sets_reps' : 'duration'));
@@ -465,8 +448,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     handleUnitSystemChange(targetUnit);
   };
 
-  const handleWorkoutSubmit = async (e) => {
-    e.preventDefault();
+  const handleWorkoutSubmit = async () => {
     if (!wName.trim()) return;
 
     const finalCalories = wCalories ? Number(wCalories) : estimatedCalories;
@@ -507,7 +489,6 @@ export const FitnessTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingWorkout(true);
     try {
       if (editingWorkoutId) {
         const res = await api.put(`/workouts/${editingWorkoutId}`, payload);
@@ -532,55 +513,52 @@ export const FitnessTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to log workout', err);
       notifyError(err, 'Failed to save workout');
-    } finally {
-      setSavingWorkout(false);
     }
   };
 
-  const handleMetricSubmit = async (e) => {
-    e.preventDefault();
-    if (
-      !mWeight &&
-      !mHeight &&
-      !mWaist &&
-      !mBodyFat &&
-      !mChest &&
-      !mArm &&
-      !mShoulders &&
-      !mHips &&
-      !mThighs &&
-      !mCalves &&
-      !mNeck
-    ) {
-      return;
-    }
+  const otherMeasurements = [
+    ['waist', mWaist, setMWaist],
+    ['chest', mChest, setMChest],
+    ['arms', mArm, setMArm],
+    ['shoulders', mShoulders, setMShoulders],
+    ['hips', mHips, setMHips],
+    ['thighs', mThighs, setMThighs],
+    ['calves', mCalves, setMCalves],
+    ['neck', mNeck, setMNeck],
+  ];
+  const hasMeasurement = [mWeight, mHeight, mBodyFat, ...otherMeasurements.map(([, value]) => value)].some((v) => v !== '');
+
+  const chooseMeasure = (type) => {
+    setWTrackingType(type);
+    if (type === 'duration' && !wDuration) setWDuration(30);
+    if (type === 'sets_reps' && !wSets) setWSets(3);
+    if (type === 'sets_reps' && !wReps) setWReps(10);
+  };
+  const chooseTarget = (target) => {
+    setWTarget(target);
+    chooseMeasure(target === 'Muscle' ? 'sets_reps' : 'duration');
+  };
+
+  const handleMetricSubmit = async () => {
+    if (!hasMeasurement) return;
 
     const isImp = unitSystem === 'imperial';
-    const weightInKg = isImp ? lbsToKg(mWeight) : (mWeight ? Number(mWeight) : undefined);
-    const heightInCm = isImp ? inToCm(mHeight) : (mHeight ? Number(mHeight) : undefined);
-    const waistInCm = isImp ? inToCm(mWaist) : (mWaist ? Number(mWaist) : undefined);
-    const chestInCm = isImp ? inToCm(mChest) : (mChest ? Number(mChest) : undefined);
-    const armInCm = isImp ? inToCm(mArm) : (mArm ? Number(mArm) : undefined);
-    const shouldersInCm = isImp ? inToCm(mShoulders) : (mShoulders ? Number(mShoulders) : undefined);
-    const hipsInCm = isImp ? inToCm(mHips) : (mHips ? Number(mHips) : undefined);
-    const thighsInCm = isImp ? inToCm(mThighs) : (mThighs ? Number(mThighs) : undefined);
-    const calvesInCm = isImp ? inToCm(mCalves) : (mCalves ? Number(mCalves) : undefined);
-    const neckInCm = isImp ? inToCm(mNeck) : (mNeck ? Number(mNeck) : undefined);
-    const bodyFatNum = mBodyFat !== '' && mBodyFat !== null && mBodyFat !== undefined ? Number(mBodyFat) : undefined;
+    // A field left blank is sent as null, so clearing one on an old entry clears it.
+    const toNumber = (value, convert) => (value === '' ? null : isImp && convert ? convert(value) : Number(value));
 
     const payload = {
       date: mDate,
-      weightKg: weightInKg !== undefined && weightInKg !== '' ? Number(weightInKg) : undefined,
-      heightCm: heightInCm !== undefined && heightInCm !== '' ? Number(heightInCm) : undefined,
-      waistCm: waistInCm !== undefined && waistInCm !== '' ? Number(waistInCm) : undefined,
-      bodyFatPercent: bodyFatNum !== undefined && !isNaN(bodyFatNum) ? Number(bodyFatNum) : undefined,
-      chestCm: chestInCm !== undefined && chestInCm !== '' ? Number(chestInCm) : undefined,
-      armCm: armInCm !== undefined && armInCm !== '' ? Number(armInCm) : undefined,
-      shouldersCm: shouldersInCm !== undefined && shouldersInCm !== '' ? Number(shouldersInCm) : undefined,
-      hipsCm: hipsInCm !== undefined && hipsInCm !== '' ? Number(hipsInCm) : undefined,
-      thighsCm: thighsInCm !== undefined && thighsInCm !== '' ? Number(thighsInCm) : undefined,
-      calvesCm: calvesInCm !== undefined && calvesInCm !== '' ? Number(calvesInCm) : undefined,
-      neckCm: neckInCm !== undefined && neckInCm !== '' ? Number(neckInCm) : undefined,
+      weightKg: toNumber(mWeight, lbsToKg),
+      bodyFatPercent: toNumber(mBodyFat),
+      heightCm: toNumber(mHeight, inToCm),
+      waistCm: toNumber(mWaist, inToCm),
+      chestCm: toNumber(mChest, inToCm),
+      armCm: toNumber(mArm, inToCm),
+      shouldersCm: toNumber(mShoulders, inToCm),
+      hipsCm: toNumber(mHips, inToCm),
+      thighsCm: toNumber(mThighs, inToCm),
+      calvesCm: toNumber(mCalves, inToCm),
+      neckCm: toNumber(mNeck, inToCm),
       notes: mNotes.trim(),
     };
 
@@ -602,7 +580,6 @@ export const FitnessTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingMetric(true);
     try {
       if (editingMetricId) {
         const res = await api.put(`/body-metrics/${editingMetricId}`, payload);
@@ -626,20 +603,14 @@ export const FitnessTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to log body metric', err);
       notifyError(err, 'Failed to save measurement');
-    } finally {
-      setSavingMetric(false);
     }
   };
 
   const handleDeleteWorkout = async (wId) => {
-    const targetId = wId || deleteWorkoutId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Workout');
+    const isConfirmed = await confirmDelete('workout', workouts.find((w) => w._id === wId)?.name);
     if (!isConfirmed) return;
 
-    setDeleteWorkoutId(null);
-    setWorkouts((prev) => prev.filter((w) => w._id !== targetId));
+    setWorkouts((prev) => prev.filter((w) => w._id !== wId));
 
     if (!user) {
       notifyGuestAction('Workout', 'deleted');
@@ -647,7 +618,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     }
 
     try {
-      await api.delete(`/workouts/${targetId}`);
+      await api.delete(`/workouts/${wId}`);
       notifyDeleted('Workout');
       fetchData(false);
     } catch (err) {
@@ -658,14 +629,10 @@ export const FitnessTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteMetric = async (mId) => {
-    const targetId = mId || deleteMetricId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Body Metric');
+    const isConfirmed = await confirmDelete('measurement', formatDisplayDate(bodyMetrics.find((m) => m._id === mId)?.date));
     if (!isConfirmed) return;
 
-    setDeleteMetricId(null);
-    setBodyMetrics((prev) => prev.filter((m) => m._id !== targetId));
+    setBodyMetrics((prev) => prev.filter((m) => m._id !== mId));
 
     if (!user) {
       notifyGuestAction('Measurement', 'deleted');
@@ -673,7 +640,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     }
 
     try {
-      await api.delete(`/body-metrics/${targetId}`);
+      await api.delete(`/body-metrics/${mId}`);
       notifyDeleted('Measurement');
       fetchData(false);
     } catch (err) {
@@ -1145,860 +1112,163 @@ export const FitnessTracker = ({ selectedDate }) => {
         isOpen={isWorkoutModalOpen}
         onClose={() => setIsWorkoutModalOpen(false)}
         title={editingWorkoutId ? t('fitness.editWorkout') : t('fitness.logWorkout')}
-        subtitle={editingWorkoutId ? t('fitness.editWorkoutSubtitle') : t('fitness.logWorkoutSubtitle')}
-        maxWidth="max-w-6xl"
+        subtitle={editingWorkoutId ? undefined : t('fitness.logWorkoutSubtitle')}
+        icon={Dumbbell}
+        tone="coral"
+        size="md"
       >
-        <form onSubmit={handleWorkoutSubmit} className="space-y-4">
-          {/* Top Row: Tracking Type Mode Switcher + Target Category + Workout Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-5">
-              <label className="block text-[13px] font-bold text-secondary mb-1.5">
-                Measure by
-              </label>
-              <div className="flex bg-subtle p-1 rounded-2xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWTrackingType('sets_reps');
-                    if (wTarget === 'Cardio' || wTarget === 'Flexibility') setWTarget('Muscle');
-                    if (!wSets) setWSets(3);
-                    if (!wReps) setWReps(10);
-                  }}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'sets_reps'
-                    ? 'bg-surface text-primary card-shadow ring-1 ring-accent/20'
-                    : 'text-secondary hover:text-primary'
-                    }`}
-                >
-                  {t('fitness.setsAndReps')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setWTrackingType('duration');
-                    if (wTarget === 'Muscle') setWTarget('Cardio');
-                    if (!wDuration) setWDuration(30);
-                  }}
-                  className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 ${wTrackingType === 'duration'
-                    ? 'bg-surface text-primary card-shadow ring-1 ring-accent/20'
-                    : 'text-secondary hover:text-primary'
-                    }`}
-                >
-                  <span>⏱️</span> {t('fitness.timeAndDuration')}
-                </button>
-              </div>
-            </div>
-
-            <div className="sm:col-span-4">
-              <label className="block text-[13px] font-bold text-secondary mb-1.5">
-                {t('fitness.targetCategory')}
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
-                {TARGET_TYPES.map((tCat) => {
-                  const isSelected = wTarget === tCat;
-                  return (
-                    <button
-                      type="button"
-                      key={tCat}
-                      onClick={() => {
-                        setWTarget(tCat);
-                        if ((tCat === 'Cardio' || tCat === 'Sports' || tCat === 'Flexibility') && wTrackingType === 'sets_reps') {
-                          setWTrackingType('duration');
-                          if (!wDuration) setWDuration(30);
-                        } else if (tCat === 'Muscle' && wTrackingType === 'duration') {
-                          setWTrackingType('sets_reps');
-                          if (!wSets) setWSets(3);
-                          if (!wReps) setWReps(10);
-                        }
-                      }}
-                      className={`flex items-center justify-center gap-1 py-1.5 px-1 rounded-2xl border text-[13px] font-bold transition-all duration-200 cursor-pointer ${isSelected
-                        ? 'bg-accent/15 border-accent text-accent ring-1 ring-accent/30'
-                        : 'bg-surface hover:bg-subtle border-theme text-secondary hover:text-primary'
-                        }`}
-                    >
-                      <span className="truncate">{tCat}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="sm:col-span-3">
-              <DateInput
-                label={t('fitness.workoutDate')}
-                value={wDate}
-                onChange={setWDate}
-                required
-              />
-            </div>
-          </div>
-
-          {/* Main 2-Column Grid: Left (Exercise & Numeric Inputs) | Right (Estimation & Notes) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
-            {/* Left Column: Exercise Search & Sets/Reps/Duration Parameters */}
-            <div className="space-y-3 flex flex-col justify-between">
-              {/* Autocomplete Exercise Search Input & Quick Staples */}
-              <div className="space-y-1.5 relative">
-                <div className="flex items-center justify-between">
-                  <label className="block text-[13px] font-bold text-secondary">
-                    {t('fitness.searchServerLib')}
-                  </label>
-                  {selectedWorkoutType && (
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {selectedWorkoutType.source || t('fitness.verifiedLibrary')}
-                    </span>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-secondary z-10">
-                    <Search className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t('fitness.searchExercisePlaceholder')}
-                    value={wName}
-                    onChange={(e) => {
-                      setWName(e.target.value);
-                      setSelectedWorkoutType(null);
-                      setShowWSuggestions(true);
-                    }}
-                    onFocus={() => {
-                      if (wSuggestions.length > 0) setShowWSuggestions(true);
-                    }}
-                    className="input-base input-with-icon-left input-with-icon-right text-xs py-2"
-                    style={{ paddingLeft: '2.5rem', paddingRight: '2.5rem' }}
-                  />
-                  {wName && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setWName('');
-                        setSelectedWorkoutType(null);
-                        setShowWSuggestions(false);
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  {searchingSuggestions && (
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                      <Logo size="xs" loading={true} />
-                    </div>
-                  )}
-                </div>
-
-                {/* Popular Staples Quick Chips */}
-                <div className="flex items-center gap-1 overflow-x-auto pb-1 no-scrollbar pt-0.5">
-                  <span className="text-xs font-bold text-secondary uppercase shrink-0 mr-1 flex items-center gap-0.5">
-                    {t('calories.staples')}
+        <ModalForm onSubmit={handleWorkoutSubmit}>
+          <div className="flex flex-col gap-2.5">
+            <SuggestField
+              label={t('fitness.searchServerLib')}
+              search
+              required
+              data-autofocus
+              placeholder={t('fitness.searchExercisePlaceholder')}
+              value={wName}
+              onChange={(text) => {
+                setWName(text);
+                setSelectedWorkoutType(null);
+                setWMet('');
+              }}
+              suggestions={wSuggestions}
+              open={showWSuggestions}
+              onOpenChange={setShowWSuggestions}
+              onPick={handleSelectWorkoutType}
+              loading={searchingSuggestions}
+              custom={`${t('fitness.setCustomExercise')} “${wName.trim()}”`}
+              onCustom={() => setSelectedWorkoutType({ name: wName.trim() })}
+              renderItem={(wt) => (
+                <span className="block min-w-0">
+                  <span className="block text-sm font-semibold text-primary">{wt.name}</span>
+                  <span className="block text-[13px] text-muted">
+                    {t(`form.workoutTypes.${wt.target}`, wt.target || '')}
+                    {' · '}
+                    {wt.trackingType === 'duration'
+                      ? `${num(wt.defaultDuration || 30)} ${t('common.minutes')}`
+                      : `${num(wt.defaultSets || 3)} × ${num(wt.defaultReps || 10)}`}
                   </span>
-                  {POPULAR_WORKOUT_STAPLES.map((staple) => {
-                    const isCurrent = selectedWorkoutType?.name === staple.name || wName === staple.name;
-                    return (
-                      <button
-                        type="button"
-                        key={staple.name}
-                        onClick={() => handleSelectWorkoutType(staple)}
-                        className={`shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-xl text-[13px] font-semibold border transition-all cursor-pointer ${isCurrent
-                          ? 'bg-accent/15 border-accent text-accent font-bold'
-                          : 'bg-subtle/70 hover:bg-subtle border-theme text-secondary hover:text-primary'
-                          }`}
-                      >
-                        <span>{staple.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Suggestions Dropdown */}
-                {showWSuggestions && wSuggestions.length > 0 && (
-                  <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-[22px] card-shadow z-40 max-h-52 overflow-y-auto divide-y divide-theme/40 shadow-2xl">
-                    {wSuggestions.map((wt, idx) => (
-                      <div
-                        key={wt._id || idx}
-                        onClick={() => handleSelectWorkoutType(wt)}
-                        className="p-2.5 hover:bg-subtle cursor-pointer flex items-center justify-between text-xs transition-colors group"
-                      >
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-primary group-hover:text-accent transition-colors">
-                              {wt.name}
-                            </span>
-                            {wt.equipment && (
-                              <span className="text-xs px-1.5 py-0.2 rounded bg-subtle text-secondary">
-                                {wt.equipment}
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-xs text-secondary font-medium">
-                            {wt.trackingType === 'duration'
-                              ? `⏱️ ${wt.defaultDuration || 30} ${t('common.minutes')}`
-                              : `${wt.defaultSets || 3}s × ${wt.defaultReps || 10}r ${wt.defaultWeight ? `@ ${wt.defaultWeight}kg` : ''}`}
-                            {wt.met ?` · MET: ${wt.met}` : ''}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Badge variant={TARGET_COLORS[wt.target] || 'neutral'} size="xs">
-                            {wt.target || 'Exercise'}
-                          </Badge>
-                          {wt.source && (
-                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-subtle text-secondary font-medium">
-                              {wt.source}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-
-                    {wName.trim().length >= 2 && (
-                      <div
-                        onClick={() => {
-                          setSelectedWorkoutType({ name: wName.trim(), isCustom: true });
-                          setShowWSuggestions(false);
-                        }}
-                        className="p-2 bg-accent/5 hover:bg-accent/10 cursor-pointer flex items-center justify-between text-xs text-accent font-bold transition-colors"
-                      >
-                        <span className="flex items-center gap-1.5 text-xs">
-                          <Plus className="w-3.5 h-3.5" />
-                          {t('fitness.setCustomExercise')} "{wName}"
-                        </span>
-                        <Badge variant="primary" size="xs">{t('fitness.customBadge')}</Badge>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* Exercise Numeric Parameters (Sets & Reps vs Duration) */}
-              {wTrackingType === 'sets_reps' ? (
-                <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[13px] font-extrabold text-secondary flex items-center gap-1.5">
-                      <Dumbbell className="w-3.5 h-3.5 text-accent" /> {t('fitness.setsAndReps')}
-                    </span>
-                    {(!wSets || !wReps) && (
-                      <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold flex items-start gap-1.5">
-                        <Info className="w-3.5 h-3.5 mt-px shrink-0" /> {t('fitness.missingSetsOrReps')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    {/* Sets */}
-                    <div className="p-2 rounded-2xl bg-surface">
-                      <label className="block text-xs font-bold text-secondary mb-1">
-                        {t('fitness.sets')}
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        value={wSets}
-                        onChange={(e) => setWSets(e.target.value)}
-                        placeholder="e.g. 3"
-                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                      />
-                      <div className="flex items-center gap-1 mt-1.5">
-                        {[3, 4, 5].map((s) => (
-                          <button
-                            type="button"
-                            key={s}
-                            onClick={() => setWSets(s)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${Number(wSets) === s
-                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
-                              : 'bg-subtle text-secondary hover:text-primary border-theme'
-                              }`}
-                          >
-                            {s}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Reps */}
-                    <div className="p-2 rounded-2xl bg-surface">
-                      <label className="block text-xs font-bold text-secondary mb-1">
-                        {t('fitness.reps')}
-                      </label>
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        value={wReps}
-                        onChange={(e) => setWReps(e.target.value)}
-                        placeholder="e.g. 10"
-                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                      />
-                      <div className="flex items-center gap-0.5 mt-1.5">
-                        {[8, 10, 12, 15].map((r) => (
-                          <button
-                            type="button"
-                            key={r}
-                            onClick={() => setWReps(r)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${Number(wReps) === r
-                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
-                              : 'bg-subtle text-secondary hover:text-primary border-theme'
-                              }`}
-                          >
-                            {r}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Weight */}
-                    <div className="p-2 rounded-2xl bg-surface">
-                      <label className="block text-xs font-bold text-secondary mb-1 truncate">
-                        {t('fitness.weight')} ({unitSystem === 'metric' ? 'kg' : 'lbs'})
-                      </label>
-                      <input
-                        type="number"
-                        step="0.5"
-                        placeholder="e.g. 20"
-                        value={wWeight}
-                        onChange={(e) => setWWeight(e.target.value)}
-                        className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                      />
-                      <div className="flex items-center gap-0.5 mt-1.5">
-                        {[0, 20, 40, 60, 80].map((wtVal) => (
-                          <button
-                            type="button"
-                            key={wtVal}
-                            onClick={() => setWWeight(wtVal)}
-                            className={`flex-1 py-0.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${String(wWeight) === String(wtVal)
-                              ? 'bg-accent text-[var(--color-on-accent)] border-accent'
-                              : 'bg-subtle text-secondary hover:text-primary border-theme'
-                              }`}
-                          >
-                            {wtVal === 0 ? 'BW' : wtVal}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 bg-subtle/40 rounded-[22px] space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[13px] font-extrabold text-secondary flex items-center gap-1.5">
-                      <Timer className="w-3.5 h-3.5 text-rose-500" /> {t('fitness.timeAndDuration')}
-                    </span>
-                    {!wDuration && (
-                      <span className="text-xs text-amber-700 dark:text-amber-400 font-semibold flex items-start gap-1.5">
-                        <Info className="w-3.5 h-3.5 mt-px shrink-0" /> {t('fitness.missingDuration')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-2.5 rounded-2xl bg-subtle">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-secondary">
-                        {t('fitness.durationMinutes')}
-                      </label>
-                      <span className="text-xs text-secondary font-semibold">{t('common.minutes')}</span>
-                    </div>
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      value={wDuration}
-                      onChange={(e) => setWDuration(e.target.value)}
-                      placeholder="e.g. 30"
-                      className="w-full bg-subtle/60 rounded-xl px-2.5 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-rose-500"
-                    />
-
-                    <div className="flex items-center gap-1.5 mt-2">
-                      {[15, 20, 30, 45, 60].map((d) => (
-                        <button
-                          type="button"
-                          key={d}
-                          onClick={() => setWDuration(d)}
-                          className={`flex-1 py-1 text-xs font-bold rounded border transition-all cursor-pointer ${Number(wDuration) === d
-                            ? 'bg-rose-500 text-white border-rose-500 '
-                            : 'bg-subtle text-secondary hover:text-primary border-theme'
-                            }`}
-                        >
-                          {d}m
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                </span>
               )}
-            </div>
-
-            {/* Right Column: Live Calorie Estimation & Notes */}
-            <div className="space-y-3 flex flex-col justify-between">
-              {/* Estimated calories burned */}
-              <div className="p-3.5 bg-subtle rounded-[22px] border border-theme space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Flame className="w-4 h-4 text-rose-500" />
-                    <span className="text-[13px] font-bold text-secondary">
-                      {t('fitness.liveCalorieEstimation')}
-                    </span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 font-extrabold ">
-                      {wTrackingType === 'sets_reps'
-                        ? `${wSets || 0}s × ${wReps || 0}r ${wWeight ? `@ ${wWeight}kg` : ''}`
-                        : `${wDuration || 0} ${t('common.minutes')}`}
-                    </span>
-                  </div>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-extrabold text-rose-600 dark:text-rose-400 tracking-tight">
-                      ~{estimatedCalories}
-                    </span>
-                    <span className="text-xs font-bold text-secondary">{t('common.calories')}</span>
-                  </div>
-                </div>
-
-                <p className="text-[13px] text-secondary">
-                  An estimate, not an exact count {wMet || 6.0} and your weight ({latestUserWeight} kg).
-                </p>
-
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('fitness.customCalorieOverride')}
-                  </label>
-                  <input
-                    type="number"
-                    placeholder={`Auto: ${estimatedCalories} kcal`}
-                    value={wCalories}
-                    onChange={(e) => setWCalories(e.target.value)}
-                    className="input-base text-xs py-1.5"
-                  />
-                </div>
-              </div>
-
-              {/* Notes Input */}
-              <div className="p-3 bg-subtle/40 rounded-[22px] space-y-1">
-                <label className="block text-[13px] font-bold text-secondary">
-                  {t('common.notes')} ({t('common.optional')})
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('fitness.notesPlaceholder')}
-                  value={wNotes}
-                  onChange={(e) => setWNotes(e.target.value)}
-                  className="input-base text-xs py-2"
-                />
-              </div>
-            </div>
+            />
+            {!editingWorkoutId && (
+              <Choices
+                as="strip"
+                value={wName}
+                onChange={(name) => handleSelectWorkoutType(POPULAR_WORKOUT_STAPLES.find((s) => s.name === name))}
+                options={POPULAR_WORKOUT_STAPLES.map((s) => s.name)}
+              />
+            )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsWorkoutModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={savingWorkout}>
-              {editingWorkoutId ? t('fitness.updateWorkout') : t('fitness.saveExercise')}
-            </Button>
-          </div>
-        </form>
+          <Choices
+            label={t('fitness.targetCategory')}
+            value={wTarget}
+            onChange={chooseTarget}
+            options={TARGET_TYPES.map((type) => ({ value: type, label: t(`form.workoutTypes.${type}`, type) }))}
+          />
+
+          <Choices
+            label={t('form.measureBy')}
+            as="segment"
+            value={wTrackingType}
+            onChange={chooseMeasure}
+            options={[
+              { value: 'sets_reps', label: t('fitness.setsAndReps') },
+              { value: 'duration', label: t('form.minutesOnly') },
+            ]}
+          />
+
+          {wTrackingType === 'sets_reps' ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <NumberField label={t('fitness.sets')} stepBy={1} min={1} step="1" inputMode="numeric" required value={wSets} onChange={setWSets} placeholder="3" />
+              <NumberField label={t('fitness.reps')} stepBy={1} min={1} step="1" inputMode="numeric" required value={wReps} onChange={setWReps} placeholder="10" />
+              <NumberField label={`${t('fitness.weight')} (kg)`} stepBy={2.5} value={wWeight} onChange={setWWeight} placeholder={t('form.bodyweight')} className="col-span-2 sm:col-span-1" />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              <NumberField label={t('form.minutesOnly')} stepBy={5} min={1} step="any" inputMode="numeric" required value={wDuration} onChange={setWDuration} placeholder="30" />
+              <Choices as="strip" value={Number(wDuration)} onChange={setWDuration} options={[15, 20, 30, 45, 60, 90].map((m) => ({ value: m, label: num(m) }))} />
+            </div>
+          )}
+
+          <Summary
+            tone="coral"
+            label={wCalories ? t('calories.caloriesLabel') : t('fitness.liveCalorieEstimation')}
+            value={num(wCalories ? Number(wCalories) : estimatedCalories)}
+            unit={t('common.calories')}
+            note={wCalories ? undefined : t('form.estimateNote').replace('{kg}', num(latestUserWeight))}
+          >
+            {wCalories && estimatedCalories > 0 && Number(wCalories) !== estimatedCalories && (
+              <button type="button" onClick={() => setWCalories('')} className="mt-2 min-h-9 text-[13px] font-bold underline underline-offset-2 cursor-pointer">
+                {t('form.useEstimate').replace('{n}', num(estimatedCalories))}
+              </button>
+            )}
+          </Summary>
+
+          <DateInput label={t('fitness.workoutDate')} value={wDate} onChange={setWDate} required />
+
+          <More open={Boolean(wNotes)}>
+            <NumberField label={t('fitness.customCalorieOverride')} unit={t('common.calories')} step="1" inputMode="numeric" value={wCalories} onChange={setWCalories} placeholder={String(estimatedCalories)} />
+            <Field label={t('common.notes')} optional>
+              <input type="text" placeholder={t('fitness.notesPlaceholder')} value={wNotes} onChange={(e) => setWNotes(e.target.value)} className="input-base" />
+            </Field>
+          </More>
+
+          <ModalFooter submitLabel={editingWorkoutId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Body Metric Modal */}
       <Modal
         isOpen={isMetricModalOpen}
         onClose={() => setIsMetricModalOpen(false)}
-        title={
-          editingMetricId
-            ? t('fitness.editMeasurements', 'Edit Body Measurements')
-            : t('fitness.logMeasurements', 'Log Body Measurements')
-        }
-        subtitle={
-          editingMetricId
-            ? t('fitness.updateDimensionsDescription', 'Change what you measured')
-            : t('fitness.logMeasurementsSubtitle', 'Fill in only what you measured')
-        }
-        maxWidth="max-w-4xl"
+        title={editingMetricId ? t('fitness.editMeasurements') : t('fitness.logMeasurements')}
+        subtitle={t('fitness.logMeasurementsSubtitle')}
+        icon={Scale}
+        tone="coral"
+        size="md"
       >
-        <form onSubmit={handleMetricSubmit} className="space-y-3.5">
-          {/* Top Bar: Unit Switcher & Date */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-2.5 bg-subtle/40 rounded-[22px]">
-            {/* Unit Switcher */}
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-[13px] font-bold text-secondary shrink-0">
-                {t('fitness.system', 'System')}:
-              </span>
-              <div className="flex bg-surface/80 p-0.5 rounded-2xl border border-theme">
-                <button
-                  type="button"
-                  onClick={() => handleToggleModalUnit('metric')}
-                  className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'metric'
-                    ? 'bg-accent text-[var(--color-on-accent)] card-shadow'
-                    : 'text-secondary hover:text-primary'
-                    }`}
-                >
-                  {t('fitness.metricUnit', 'Metric (kg, cm)')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleToggleModalUnit('imperial')}
-                  className={`px-3 py-1 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1.5 ${unitSystem === 'imperial'
-                    ? 'bg-accent text-[var(--color-on-accent)] card-shadow'
-                    : 'text-secondary hover:text-primary'
-                    }`}
-                >
-                  {t('fitness.imperialUnit', 'Imperial (lbs, in)')}
-                </button>
-              </div>
+        <ModalForm onSubmit={handleMetricSubmit}>
+          <Choices
+            as="segment"
+            untracked
+            value={unitSystem}
+            onChange={handleToggleModalUnit}
+            options={[
+              { value: 'metric', label: t('fitness.metricUnit') },
+              { value: 'imperial', label: t('fitness.imperialUnit') },
+            ]}
+          />
+
+          <NumberField label={t('fitness.weight')} unit={weightUnit} stepBy={0.1} value={mWeight} onChange={setMWeight} inputClassName="!text-2xl !font-extrabold" placeholder={isImperial ? '154' : '70'} data-autofocus />
+
+          <div className="grid grid-cols-2 gap-3">
+            <NumberField label={t('fitness.height')} unit={isImperial ? 'in' : 'cm'} value={mHeight} onChange={setMHeight} />
+            <NumberField label={t('fitness.bodyFat')} unit="%" max={100} value={mBodyFat} onChange={setMBodyFat} />
+          </div>
+
+          {liveBmi ? (
+            <Summary tone="coral" label="BMI" value={num(liveBmi.bmi)} note={t(`form.bmi.${liveBmi.kind}`)} />
+          ) : (
+            <p className="text-[13px] text-muted">{t('form.bmiHint')}</p>
+          )}
+
+          <DateInput label={t('fitness.workoutDate')} value={mDate} onChange={setMDate} required />
+
+          <More label={t('fitness.bodyDimensions')} open={Boolean(mNotes) || otherMeasurements.some(([, value]) => value !== '')}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {otherMeasurements.map(([key, value, onChange]) => (
+                <NumberField key={key} label={t(`fitness.${key}`)} unit={isImperial ? 'in' : 'cm'} value={value} onChange={onChange} />
+              ))}
             </div>
+            <Field label={t('common.notes')} optional>
+              <input type="text" placeholder={t('fitness.measurementNotesPlaceholder')} value={mNotes} onChange={(e) => setMNotes(e.target.value)} className="input-base" />
+            </Field>
+          </More>
 
-            {/* Date Input */}
-            <div className="w-full sm:w-56 shrink-0">
-              <DateInput
-                value={mDate}
-                onChange={setMDate}
-                required
-              />
-            </div>
-          </div>
-
-          {/* Left: weight, height, BMI and notes. Right: body measurements. */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-            {/* Left Column (5 Cols): Core Vitals & Notes */}
-            <div className="md:col-span-5 flex flex-col justify-between space-y-3">
-              {/* Core Body Vitals Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Scale className="w-3.5 h-3.5 text-accent" /> {t('fitness.coreBodyVitals', 'Weight and height')}
-                  </span>
-                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
-                    {t('fitness.primaryEssential', 'Primary')}
-                  </span>
-                </div>
-
-                {/* Weight Input (Prominent) */}
-                <div className="p-2 rounded-2xl bg-surface border-theme">
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold text-secondary">
-                      {t('fitness.weight', 'Weight')} ({unitSystem === 'metric' ? 'kg' : 'lbs'}) *
-                    </label>
-                    <span className="text-xs text-accent font-bold">{t('fitness.primary', 'Primary')}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 74.5' : 'e.g. 164.2'}
-                      value={mWeight}
-                      onChange={(e) => setMWeight(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2.5 py-1.5 text-sm font-bold text-primary focus:outline-none focus:border-accent"
-                      required
-                    />
-                    <div className="flex gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setMWeight((prev) => (prev ? (Number(prev) + 0.5).toFixed(1) : (unitSystem === 'metric' ? '70.5' : '155.5')))}
-                        className="px-2 py-1 text-xs font-bold rounded-xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-colors cursor-pointer"
-                        title="Add 0.5"
-                      >
-                        + 0.5
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setMWeight((prev) => (prev && Number(prev) > 0.5 ? (Number(prev) - 0.5).toFixed(1) : (unitSystem === 'metric' ? '69.5' : '154.5')))}
-                        className="px-2 py-1 text-xs font-bold rounded-xl bg-subtle hover:bg-surface text-secondary hover:text-primary transition-colors cursor-pointer"
-                        title="Subtract 0.5"
-                      >
-                        - 0.5
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Height & Body Fat % Row */}
-                <div className="grid grid-cols-2 gap-2">
-                  {/* Height */}
-                  <div className="p-2 rounded-2xl bg-surface border-theme">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-secondary">
-                        {t('fitness.height', 'Height')} ({unitSystem === 'metric' ? 'cm' : 'in'})
-                      </label>
-                    </div>
-                    <input
-                      type="number"
-                      step="0.5"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 178' : 'e.g. 70'}
-                      value={mHeight}
-                      onChange={(e) => setMHeight(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Body Fat % */}
-                  <div className="p-2 rounded-2xl bg-surface border-theme">
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="block text-xs font-bold text-secondary">
-                        {t('fitness.bodyFat', 'Body Fat %')}
-                      </label>
-                    </div>
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="3"
-                      max="60"
-                      placeholder="e.g. 15.5"
-                      value={mBodyFat}
-                      onChange={(e) => setMBodyFat(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-
-                {/* Live BMI & Health Indicator */}
-                <div className="p-2 rounded-2xl bg-surface border-theme/80 flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-accent shrink-0" />
-                    <span className="text-xs font-bold text-secondary">
-                      {liveBmi ? 'BMI:' : 'Composition:'}
-                    </span>
-                  </div>
-                  {liveBmi ? (
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs font-extrabold text-primary">{liveBmi.bmi}</span>
-                      <span className={`text-xs font-bold px-1.5 py-1.5 rounded-lg border ${liveBmi.badgeClass}`}>
-                        {liveBmi.label}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-tertiary">
-                      Enter height & weight
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Notes Input */}
-              <div className="p-2.5 bg-subtle/30border-theme">
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
-                </label>
-                <input
-                  type="text"
-                  placeholder={t('fitness.measurementNotesPlaceholder', 'e.g. Before breakfast')}
-                  value={mNotes}
-                  onChange={(e) => setMNotes(e.target.value)}
-                  className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                />
-              </div>
-            </div>
-
-            {/* Right Column (7 Cols): Circumferences Matrix */}
-            <div className="md:col-span-7 p-3 bg-subtle/30 rounded-[22px] flex flex-col justify-between space-y-2.5">
-              <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                  <Activity className="w-3.5 h-3.5 text-indigo-500" /> {t('fitness.bodyDimensions', 'Other measurements')}
-                </span>
-                <span className="text-xs text-secondary font-semibold">
-                  Unit: {unitSystem === 'metric' ? 'cm' : 'inches'} (Optional)
-                </span>
-              </div>
-
-              {/* Upper Body Circumferences */}
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>
-                  <span className="text-xs font-bold text-secondary">
-                    {t('fitness.upperBody', 'Upper body')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-6 gap-1.5">
-                  {/* Chest */}
-                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.chest', 'Chest')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 98' : 'e.g. 38.5'}
-                      value={mChest}
-                      onChange={(e) => setMChest(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Waist */}
-                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.waist', 'Waist')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 82' : 'e.g. 32.3'}
-                      value={mWaist}
-                      onChange={(e) => setMWaist(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Arms / Biceps */}
-                  <div className="col-span-2 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.arms', 'Arms')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 36' : 'e.g. 14.2'}
-                      value={mArm}
-                      onChange={(e) => setMArm(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Shoulders */}
-                  <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.shoulders', 'Shoulders')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 115' : 'e.g. 45.2'}
-                      value={mShoulders}
-                      onChange={(e) => setMShoulders(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Neck */}
-                  <div className="col-span-3 p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.neck', 'Neck')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 38' : 'e.g. 15.0'}
-                      value={mNeck}
-                      onChange={(e) => setMNeck(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Lower Body Circumferences */}
-              <div className="space-y-1.5 pt-1 border-t border-theme/40">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-500"></span>
-                  <span className="text-xs font-bold text-secondary">
-                    {t('fitness.lowerBody', 'Lower body')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-1.5">
-                  {/* Hips */}
-                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.hips', 'Hips')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 96' : 'e.g. 37.8'}
-                      value={mHips}
-                      onChange={(e) => setMHips(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Thighs */}
-                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.thighs', 'Thighs')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 56' : 'e.g. 22.0'}
-                      value={mThighs}
-                      onChange={(e) => setMThighs(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  {/* Calves */}
-                  <div className="p-1.5 rounded-2xl bg-surface border-theme">
-                    <label className="block text-xs font-bold text-secondary mb-0.5">
-                      {t('fitness.calves', 'Calves')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      placeholder={unitSystem === 'metric' ? 'e.g. 37' : 'e.g. 14.5'}
-                      value={mCalves}
-                      onChange={(e) => setMCalves(e.target.value)}
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Actions */}
-          <div className="flex justify-end gap-2.5 pt-2.5 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsMetricModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={savingMetric}>
-              {editingMetricId ? t('fitness.updateMeasurements', 'Update Measurements') : t('fitness.saveMeasurements', 'Save Measurements')}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Delete Confirmation Modal for Workout */}
-      <Modal
-        isOpen={!!deleteWorkoutId}
-        onClose={() => setDeleteWorkoutId(null)}
-        title={t('common.confirmDeleteTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-secondary">
-            {t('fitness.deleteWorkoutDesc')}
-          </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setDeleteWorkoutId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" onClick={handleDeleteWorkout}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* Delete Confirmation Modal for Body Metric */}
-      <Modal
-        isOpen={!!deleteMetricId}
-        onClose={() => setDeleteMetricId(null)}
-        title={t('common.confirmDeleteTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-secondary">
-            {t('fitness.deleteMeasurementDesc')}
-          </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setDeleteMetricId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" onClick={handleDeleteMetric}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
+          <ModalFooter submitLabel={editingMetricId ? t('settings.saveChanges') : undefined} disabled={!hasMeasurement} />
+        </ModalForm>
       </Modal>
     </div>
   );

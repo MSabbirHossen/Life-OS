@@ -6,8 +6,8 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, FormError } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -49,15 +49,15 @@ const CATEGORY_STYLES = {
   'Other': 'bg-subtle text-secondary border-theme',
 };
 
-const DAYS_OF_WEEK = [
-  { id: 'Sun', label: 'Sun', full: 'Sunday' },
-  { id: 'Mon', label: 'Mon', full: 'Monday' },
-  { id: 'Tue', label: 'Tue', full: 'Tuesday' },
-  { id: 'Wed', label: 'Wed', full: 'Wednesday' },
-  { id: 'Thu', label: 'Thu', full: 'Thursday' },
-  { id: 'Fri', label: 'Fri', full: 'Friday' },
-  { id: 'Sat', label: 'Sat', full: 'Saturday' },
+// 4 January 2026 was a Sunday.
+const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((id, i) => ({ id, date: new Date(2026, 0, 4 + i) }));
+const DAY_PRESETS = [
+  { value: 'weekdays', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'] },
+  { value: 'weekends', days: ['Fri', 'Sat'] },
+  { value: 'sunTueThu', days: ['Sun', 'Tue', 'Thu'] },
+  { value: 'monWedSat', days: ['Mon', 'Wed', 'Sat'] },
 ];
+const sameDays = (a, b) => a.length === b.length && a.every((d) => b.includes(d));
 
 const getDayOfWeekCode = (dateStr) => {
   if (!dateStr) return 'Mon';
@@ -113,7 +113,6 @@ export const HabitsTracker = ({ selectedDate }) => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingHabitId, setEditingHabitId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
 
   // Form State
   const [name, setName] = useState('');
@@ -122,10 +121,10 @@ export const HabitsTracker = ({ selectedDate }) => {
   const [customDays, setCustomDays] = useState(['Sun', 'Mon', 'Tue', 'Wed', 'Thu']);
   const [description, setDescription] = useState('');
   const [createError, setCreateError] = useState('');
-  const [saving, setSaving] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
 
   const handleToggleDay = (dayId) => {
+    setCreateError('');
     setCustomDays((prev) =>
       prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId]
     );
@@ -261,16 +260,11 @@ export const HabitsTracker = ({ selectedDate }) => {
     setIsModalOpen(true);
   };
 
-  const handleCreateHabit = async (e) => {
-    e.preventDefault();
-
-    if (!name.trim()) {
-      setCreateError('Habit name is required');
-      return;
-    }
+  const handleCreateHabit = async () => {
+    if (!name.trim()) return;
 
     if (targetFrequency === 'custom' && (!customDays || customDays.length === 0)) {
-      setCreateError('Please select at least one day for custom frequency');
+      setCreateError(t('form.chooseADay'));
       return;
     }
 
@@ -300,7 +294,6 @@ export const HabitsTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSaving(true);
     setCreateError('');
     try {
       const payload = {
@@ -338,20 +331,13 @@ export const HabitsTracker = ({ selectedDate }) => {
       console.error('Failed to save habit', err);
       const errMsg = err.response?.data?.message || err.message || 'Failed to save habit';
       setCreateError(errMsg);
-      notifyError(err, errMsg);
-    } finally {
-      setSaving(false);
     }
   };
 
-  const handleDeleteHabit = async (habitId) => {
-    const targetId = habitId || deleteId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Habit');
+  const handleDeleteHabit = async (targetId) => {
+    const isConfirmed = await confirmDelete('habit', habits.find((h) => h._id === targetId)?.name);
     if (!isConfirmed) return;
 
-    setDeleteId(null);
     // Optimistically remove from list
     setHabits((prev) => prev.filter((h) => h._id !== targetId));
 
@@ -1012,186 +998,54 @@ export const HabitsTracker = ({ selectedDate }) => {
       </Card>
 
       {/* Habit Creator / Editor Modal */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title={editingHabitId ? `${t('common.edit')} ${t('habits.title')}` : t('habits.newHabit')}
-        subtitle={editingHabitId ? t('habits.subtitle') : t('habits.subtitle')}
-      >
-        <form onSubmit={handleCreateHabit} className="space-y-4">
-          {createError && (
-            <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold animate-in fade-in">
-              {createError}
-            </div>
-          )}
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('habits.habitName', 'Habit Name')}
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Read 20 pages"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="input-base"
-            />
-          </div>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editingHabitId ? t('habits.editHabit') : t('habits.newHabit')} icon={CheckSquare} size="md">
+        <ModalForm onSubmit={handleCreateHabit}>
+          <Field label={t('habits.habitName')}>
+            <input type="text" required placeholder={t('form.habitPlaceholder')} value={name} onChange={(e) => setName(e.target.value)} className="input-base" data-autofocus />
+          </Field>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('common.category')}
-              </label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="select-base"
-              >
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <Choices label={t('common.category')} value={category} onChange={setCategory} options={CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]} />
 
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('habits.frequency')}
-              </label>
-              <select
-                value={targetFrequency}
-                onChange={(e) => setTargetFrequency(e.target.value)}
-                className="select-base"
-              >
-                <option value="daily">{t('habits.daily', 'Daily')}</option>
-                <option value="weekly">{t('habits.weekly', 'Weekly')}</option>
-                <option value="custom">{t('habits.custom', 'Choose days')}</option>
-              </select>
-            </div>
-          </div>
+          <Choices
+            label={t('habits.frequency')}
+            as="segment"
+            value={targetFrequency}
+            onChange={setTargetFrequency}
+            options={['daily', 'weekly', 'custom'].map((f) => ({ value: f, label: t(`habits.${f}`) }))}
+          />
 
-          {/* Interactive Custom Days Selector when targetFrequency is 'custom' */}
           {targetFrequency === 'custom' && (
-            <div className="p-3.5 rounded-[22px] bg-subtle/50 space-y-3 animate-in fade-in">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-primary">
-                  {t('habits.selectDays', 'Which days?')}
-                </label>
-                <span className="text-[13px] font-semibold text-secondary">
-                  {customDays.length} / 7 days selected
-                </span>
-              </div>
-
-              {/* 7 Days Toggle Strip */}
-              <div className="grid grid-cols-7 gap-1.5">
-                {DAYS_OF_WEEK.map((day) => {
-                  const isSelected = customDays.includes(day.id);
-                  return (
-                    <button
-                      key={day.id}
-                      type="button"
-                      onClick={() => handleToggleDay(day.id)}
-                      title={day.full}
-                      className={`h-10 rounded-2xl text-xs font-bold transition-all flex flex-col items-center justify-center cursor-pointer border ${
-                        isSelected
-                          ? 'bg-accent text-[var(--color-on-accent)] border-accent scale-102'
-                          : 'bg-surface border-theme text-secondary hover:text-primary hover:border-accent/40'
-                      }`}
-                    >
-                      <span>{day.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Quick Presets */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-1 text-[13px]">
-                <span className="text-secondary font-medium mr-1">Presets:</span>
-                <button
-                  type="button"
-                  onClick={() => setCustomDays(['Sun', 'Mon', 'Tue', 'Wed', 'Thu'])}
-                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
-                >
-                  {t('habits.weekdays', 'Weekdays (Sun-Thu)')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomDays(['Fri', 'Sat'])}
-                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
-                >
-                  {t('habits.weekends', 'Weekends (Fri-Sat)')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomDays(['Sun', 'Tue', 'Thu'])}
-                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
-                >
-                  {t('habits.sunTueThu', 'Sun / Tue / Thu')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomDays(['Mon', 'Wed', 'Sat'])}
-                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
-                >
-                  {t('habits.monWedSat', 'Mon / Wed / Sat')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCustomDays(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])}
-                  className="px-2.5 py-1 rounded-xl bg-surface text-secondary hover:text-primary hover:bg-subtle transition-all cursor-pointer font-semibold"
-                >
-                  {t('habits.allDays', 'All Days')}
-                </button>
-              </div>
+            <div className="flex flex-col gap-3">
+              <Choices
+                label={t('habits.selectDays', 'Which days?')}
+                as="segment"
+                value={customDays}
+                onChange={handleToggleDay}
+                options={DAYS_OF_WEEK.map(({ id, date }) => ({
+                  value: id,
+                  label: <span className="truncate text-[13px]">{date.toLocaleDateString(language, { weekday: 'short' })}</span>,
+                  title: date.toLocaleDateString(language, { weekday: 'long' }),
+                }))}
+              />
+              <Choices
+                as="strip"
+                value={DAY_PRESETS.find((p) => sameDays(p.days, customDays))?.value}
+                onChange={(preset) => {
+                  setCreateError('');
+                  setCustomDays(DAY_PRESETS.find((p) => p.value === preset).days);
+                }}
+                options={DAY_PRESETS.map((p) => ({ value: p.value, label: t(`habits.${p.value}`) }))}
+              />
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('common.notes')} ({t('common.optional')})
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. After Fajr"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="input-base"
-            />
-          </div>
+          <Field label={t('common.notes')} optional>
+            <input type="text" placeholder={t('form.habitNotePlaceholder')} value={description} onChange={(e) => setDescription(e.target.value)} className="input-base" />
+          </Field>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={saving}>
-              {editingHabitId ? t('common.update') : t('common.create')}
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title={t('common.confirmDeleteTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-secondary">
-            {t('common.confirmDeleteDesc')}
-          </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setDeleteId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" onClick={handleDeleteHabit}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
+          <FormError>{createError}</FormError>
+          <ModalFooter submitLabel={editingHabitId ? t('settings.saveChanges') : t('common.create')} />
+        </ModalForm>
       </Modal>
     </div>
   );

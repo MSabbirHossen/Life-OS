@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, Trash2, TriangleAlert } from 'lucide-react';
+import { Camera, ImagePlus, ScanLine, Trash2, TriangleAlert } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { formatNumber } from '../utils/hijri';
 import api from '../utils/api';
 import { isReady, portionOf, shrinkPhoto, toMeal, totalOf } from '../utils/foodScan';
-import { Modal } from './Modal';
+import { Modal, ModalFooter, ModalForm } from './Modal';
+import { Choices, FormError, Summary } from './FormKit';
 import { Button } from './Button';
 import { DateInput } from './DateInput';
 import { Logo } from './Logo';
@@ -73,8 +74,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
     if (!rest.length) setPhoto('');
   };
 
-  const confirm = async (e) => {
-    e.preventDefault();
+  const confirm = async () => {
     if (saving || !foods.every(isReady)) return;
     setSaving(true);
     setError('');
@@ -103,24 +103,18 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
   const total = foods ? totalOf(foods) : null;
   const macros = (p) =>
     `${t('calories.protein')} ${num(p.protein)}g · ${t('calories.carbs')} ${num(p.carbs)}g · ${t('calories.fat')} ${num(p.fat)}g`;
-  const field = 'w-full h-11 px-3 rounded-2xl bg-surface border border-theme text-sm font-bold text-primary focus:outline-none focus:border-accent';
 
   return (
-    <Modal isOpen onClose={close} title={t('foodScan.title')} subtitle={t('foodScan.subtitle')}>
+    <Modal isOpen onClose={close} title={t('foodScan.title')} subtitle={t('foodScan.subtitle')} icon={ScanLine} tone="coral" size="md">
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" onChange={scan} className="hidden" data-testid="scan-camera" />
       <input ref={libraryRef} type="file" accept="image/*" onChange={scan} className="hidden" data-testid="scan-library" />
 
-      <div className="space-y-4">
+      <div className="flex flex-col gap-5">
         {photo && (
           <img src={photo} alt={t('foodScan.photo')} className={`w-full object-cover rounded-[22px] ${foods ? 'h-36' : 'h-56'}`} />
         )}
 
-        {error && (
-          <p role="alert" className="flex items-start gap-2 p-3 rounded-2xl bg-subtle text-sm font-semibold text-primary">
-            <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0 text-[var(--color-danger)]" aria-hidden="true" />
-            {t(`foodScan.${error}`)}
-          </p>
-        )}
+        <FormError>{error && t(`foodScan.${error}`)}</FormError>
 
         {scanning && (
           <div role="status" className="flex items-center justify-center gap-3 py-6 text-sm font-bold text-secondary">
@@ -159,7 +153,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
         )}
 
         {foods && (
-          <form onSubmit={confirm} className="space-y-4">
+          <ModalForm onSubmit={confirm}>
             <p className="text-sm text-secondary">{t('foodScan.estimate')}</p>
 
             <ul className="space-y-2.5">
@@ -175,7 +169,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                         aria-label={t('foodScan.food')}
                         maxLength={100}
                         required
-                        className={`${field} flex-1 min-w-0`}
+                        className="input-base !bg-surface flex-1 min-w-0 font-semibold"
                       />
                       <button
                         type="button"
@@ -200,7 +194,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                           onChange={(e) => change(food.id, { amount: e.target.value })}
                           aria-label={`${t('foodScan.amount')} (${unit}): ${food.name}`}
                           required
-                          className={`${field} max-w-24`}
+                          className="input-base !bg-surface !w-24 font-semibold"
                         />
                         {unit}
                       </label>
@@ -218,40 +212,25 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
               })}
             </ul>
 
-            <div className="flex items-center justify-between gap-3 px-1">
-              <div>
-                <p className="text-sm font-bold text-secondary">{t('foodScan.total')}</p>
-                <p className="text-xs font-semibold text-secondary">{macros(total)}</p>
-              </div>
-              <span className="text-2xl font-extrabold text-primary shrink-0">{num(total.calories)} kcal</span>
-            </div>
+            <Summary tone="coral" label={t('foodScan.total')} value={num(total.calories)} unit="kcal" note={macros(total)} />
 
-            <div role="group" aria-label={t('calories.mealType')} className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-              {MEAL_TYPES.map((type) => (
-                <button
-                  type="button"
-                  key={type}
-                  aria-pressed={mealType === type}
-                  onClick={() => setMealType(type)}
-                  className={`min-h-10 py-2 px-2 rounded-2xl border text-xs font-bold cursor-pointer transition-colors ${
-                    mealType === type ? 'bg-accent/15 border-accent text-accent' : 'bg-surface border-theme text-secondary hover:text-primary'
-                  }`}
-                >
-                  {t(`calories.${type.toLowerCase()}`)}
-                </button>
-              ))}
-            </div>
+            <Choices
+              label={t('calories.mealType')}
+              as="segment"
+              value={mealType}
+              onChange={setMealType}
+              options={MEAL_TYPES.map((type) => ({ value: type, label: t(`calories.${type.toLowerCase()}`) }))}
+            />
             <DateInput label={t('calories.mealDate')} value={date} onChange={setDate} required />
 
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              <Button variant="outline" icon={ImagePlus} disabled={saving} onClick={() => libraryRef.current.click()}>
-                {t('foodScan.retake')}
-              </Button>
-              <Button type="submit" loading={saving} disabled={!foods.every(isReady)}>
-                {t('foodScan.confirm')}
-              </Button>
-            </div>
-          </form>
+            <ModalFooter
+              submitLabel={t('foodScan.confirm')}
+              disabled={!foods.every(isReady)}
+              loading={saving}
+              cancelLabel={t('foodScan.retake')}
+              onCancel={() => libraryRef.current.click()}
+            />
+          </ModalForm>
         )}
       </div>
     </Modal>

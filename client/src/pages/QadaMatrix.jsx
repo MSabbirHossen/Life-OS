@@ -3,7 +3,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, More, NumberField, Summary } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
 import {
   Compass,
@@ -25,16 +26,23 @@ import {
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
+import { toggle } from '../config/moods';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { notePrayer } from '../utils/prayerLog';
+import { prayerName } from '../utils/prayerTimes';
 import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 
 const ALL_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
 const DAILY_5_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+// 'Asr' in the reader's language. Witr has no time of its own.
+const nameOf = (prayer, t) => (prayer === 'Witr' ? t('form.witr') : prayerName(prayer.toLowerCase(), t));
+
+const PERIODS = { m3: 3, m6: 6, y1: 12, y2: 24, y3: 36, y5: 60, y10: 120 };
 
 const SALAH_STATUSES = [
   { label: 'On Time', value: 'onTime', variant: 'success' },
@@ -80,7 +88,6 @@ export const QadaMatrix = ({ selectedDate }) => {
   const [qadaStartDate, setQadaStartDate] = useState('');
   const [qadaEndDate, setQadaEndDate] = useState('');
   const [applyToAllPrayers, setApplyToAllPrayers] = useState(false);
-  const [savingEdit, setSavingEdit] = useState(false);
 
   // Dedicated Lifetime Qada Calculator modal
   const [isCalculatorOpen, setIsCalculatorOpen] = useState(false);
@@ -88,7 +95,6 @@ export const QadaMatrix = ({ selectedDate }) => {
   const [calcEndDate, setCalcEndDate] = useState('');
   const [calcExcusedDays, setCalcExcusedDays] = useState('');
   const [calcSelectedPrayers, setCalcSelectedPrayers] = useState(ALL_PRAYERS);
-  const [savingCalc, setSavingCalc] = useState(false);
 
   // New/Edit Vow modal
   const [isVowModalOpen, setIsVowModalOpen] = useState(false);
@@ -97,7 +103,6 @@ export const QadaMatrix = ({ selectedDate }) => {
   const [vowTargetDate, setVowTargetDate] = useState('');
   const [vowRelatedSalah, setVowRelatedSalah] = useState('All');
   const [vowNotes, setVowNotes] = useState('');
-  const [savingVow, setSavingVow] = useState(false);
 
   const fetchQadaData = useCallback(async () => {
     try {
@@ -196,45 +201,25 @@ export const QadaMatrix = ({ selectedDate }) => {
     return Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
   };
 
-  const formatDuration = (totalDays) => {
-    if (totalDays <= 0) return '0 days';
-    const years = Math.floor(totalDays / 365);
-    const remDays = totalDays % 365;
-    const months = Math.floor(remDays / 30);
-    const days = remDays % 30;
-
-    const parts = [];
-    if (years > 0) parts.push(`${years} ${years === 1 ? 'yr' : 'yrs'}`);
-    if (months > 0) parts.push(`${months} ${months === 1 ? 'mo' : 'mos'}`);
-    if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'day' : 'days'}`);
-
-    return parts.join(', ');
+  // The dates of the last `months` months.
+  const lastMonths = (months) => {
+    const now = new Date();
+    return [getFormattedDate(new Date(now.getFullYear(), now.getMonth() - months, now.getDate())), getFormattedDate(now)];
   };
+  const periodOptions = Object.keys(PERIODS).map((p) => ({ value: p, label: t(`form.period.${p}`) }));
+  const periodOf = (start, end) => Object.keys(PERIODS).find((p) => String(lastMonths(PERIODS[p])) === String([start, end]));
 
-  const setQuickRange = (months) => {
-    const end = new Date();
-    const start = new Date();
-    start.setMonth(start.getMonth() - months);
-
-    const endStr = end.toISOString().split('T')[0];
-    const startStr = start.toISOString().split('T')[0];
-
-    setQadaStartDate(startStr);
-    setQadaEndDate(endStr);
-    const days = calculateDays(startStr, endStr);
+  // Days missed are prayers missed: one of each prayer a day.
+  const setEditRange = (start, end) => {
+    setQadaStartDate(start);
+    setQadaEndDate(end);
+    const days = calculateDays(start, end);
     if (days > 0) setTotalOwedInput(days);
   };
 
-  const setCalcQuickRange = (months) => {
-    const end = new Date();
-    const start = new Date();
-    start.setMonth(start.getMonth() - months);
-
-    const endStr = end.toISOString().split('T')[0];
-    const startStr = start.toISOString().split('T')[0];
-
-    setCalcStartDate(startStr);
-    setCalcEndDate(endStr);
+  const setCalcRange = (start, end) => {
+    setCalcStartDate(start);
+    setCalcEndDate(end);
   };
 
   const handleOpenEdit = (record) => {
@@ -246,9 +231,7 @@ export const QadaMatrix = ({ selectedDate }) => {
     setApplyToAllPrayers(false);
   };
 
-  const handleSaveEdit = async (e) => {
-    e.preventDefault();
-
+  const handleSaveEdit = async () => {
     if (!user) {
       setQadaData((prev) =>
         prev.map((item) => {
@@ -267,7 +250,6 @@ export const QadaMatrix = ({ selectedDate }) => {
       return;
     }
 
-    setSavingEdit(true);
     try {
       if (applyToAllPrayers) {
         await api.post('/islamic/qada', {
@@ -291,13 +273,10 @@ export const QadaMatrix = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to save Qada total', err);
       notifyError(err, 'Failed to save Qada total');
-    } finally {
-      setSavingEdit(false);
     }
   };
 
-  const handleApplyCalculator = async (e) => {
-    e.preventDefault();
+  const handleApplyCalculator = async () => {
     const rawDays = calculateDays(calcStartDate, calcEndDate);
     const netDays = Math.max(0, rawDays - Number(calcExcusedDays || 0));
     if (netDays <= 0 || calcSelectedPrayers.length === 0) return;
@@ -316,7 +295,6 @@ export const QadaMatrix = ({ selectedDate }) => {
       return;
     }
 
-    setSavingCalc(true);
     try {
       await api.post('/islamic/qada', {
         prayers: calcSelectedPrayers,
@@ -328,9 +306,16 @@ export const QadaMatrix = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to apply Qada calculator', err);
       notifyError(err, 'Failed to apply Qada calculator');
-    } finally {
-      setSavingCalc(false);
     }
+  };
+
+  const openCreateVow = () => {
+    setEditingVowId(null);
+    setVowDescription('');
+    setVowTargetDate('');
+    setVowRelatedSalah('All');
+    setVowNotes('');
+    setIsVowModalOpen(true);
   };
 
   const handleEditVow = (vow) => {
@@ -342,8 +327,7 @@ export const QadaMatrix = ({ selectedDate }) => {
     setIsVowModalOpen(true);
   };
 
-  const handleSaveVow = async (e) => {
-    e.preventDefault();
+  const handleSaveVow = async () => {
     if (!vowDescription.trim()) return;
 
     const payload = {
@@ -376,7 +360,6 @@ export const QadaMatrix = ({ selectedDate }) => {
       return;
     }
 
-    setSavingVow(true);
     try {
       if (editingVowId) {
         const res = await api.put(`/islamic/vows/${editingVowId}`, payload);
@@ -400,8 +383,6 @@ export const QadaMatrix = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to save spiritual vow', err);
       notifyError(err, 'Failed to save vow');
-    } finally {
-      setSavingVow(false);
     }
   };
 
@@ -431,8 +412,8 @@ export const QadaMatrix = ({ selectedDate }) => {
   };
 
   const handleDeleteVow = async (vowId) => {
-    if (!vowId) return;
-    const confirmed = await confirmDelete('Vow');
+    const vow = vows.find((v) => v._id === vowId);
+    const confirmed = await confirmDelete('vow', vow?.title || vow?.description);
     if (!confirmed) return;
 
     setVows((prev) => prev.filter((v) => v._id !== vowId));
@@ -461,6 +442,9 @@ export const QadaMatrix = ({ selectedDate }) => {
 
   const prayedToday = salahLogs.filter((l) => l.status && l.status !== 'missed' && l.status !== 'unlogged').length;
 
+  const calcDays = calculateDays(calcStartDate, calcEndDate);
+  const calcMissed = Math.max(0, calcDays - Number(calcExcusedDays || 0));
+
   if (loading) {
     return <LoadingScreen fullScreen={false} />;
   }
@@ -488,14 +472,7 @@ export const QadaMatrix = ({ selectedDate }) => {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setEditingVowId(null);
-                setVowDescription('');
-                setVowTargetDate('');
-                setVowRelatedSalah('All');
-                setVowNotes('');
-                setIsVowModalOpen(true);
-              }}
+              onClick={openCreateVow}
               className={`${pill.base} ${pill.primary} rounded-full`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -745,7 +722,7 @@ export const QadaMatrix = ({ selectedDate }) => {
         icon={ShieldCheck}
         badge={<Badge variant="purple" size="xs">Vows</Badge>}
         action={
-          <Button variant="ghost" size="xs" onClick={() => setIsVowModalOpen(true)}>
+          <Button variant="ghost" size="xs" onClick={openCreateVow}>
             + Add Vow
           </Button>
         }
@@ -824,469 +801,124 @@ export const QadaMatrix = ({ selectedDate }) => {
         )}
       </Card>
 
-      {/* Edit Baseline Modal */}
-      {/* Edit Baseline Modal */}
-      {editPrayer && (() => {
-        const editCalcDays = calculateDays(qadaStartDate, qadaEndDate);
-        return (
-          <Modal
-            isOpen={true}
-            onClose={() => setEditPrayer(null)}
-            title={`${t('common.edit')} ${editPrayer} ${t('qada.editQadaBaseline')}`}
-            subtitle={t('qada.editQadaSubtitle')}
-            maxWidth="md"
-          >
-            <form onSubmit={handleSaveEdit} className="space-y-4">
-              {/* Date Range Calculator Box */}
-              <div className="p-3.5 rounded-[22px] bg-subtle/80 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-                    <Calculator className="w-4 h-4 text-emerald-500" />
-                    {t('qada.calcFromRange')}
-                  </span>
-                  <Badge variant="neutral" size="xs">{t('qada.dateHelper')}</Badge>
-                </div>
+      {/* The missed count of one prayer */}
+      <Modal
+        isOpen={Boolean(editPrayer)}
+        onClose={() => setEditPrayer(null)}
+        title={`${editPrayer && nameOf(editPrayer, t)}: ${t('qada.editQadaBaseline')}`}
+        subtitle={t('qada.editQadaSubtitle')}
+        icon={Clock}
+        tone="teal"
+        size="md"
+      >
+        <ModalForm onSubmit={handleSaveEdit}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+            <NumberField label={t('qada.totalOwed')} hint={t('qada.totalOwedDesc')} stepBy={1} step="1" inputMode="numeric" value={totalOwedInput} onChange={setTotalOwedInput} inputClassName="!text-lg !font-extrabold" required data-autofocus />
+            <NumberField label={t('qada.totalCompleted')} stepBy={1} step="1" inputMode="numeric" value={totalCompletedInput} onChange={setTotalCompletedInput} inputClassName="!text-lg !font-extrabold" required />
+          </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <DateInput
-                    id="qada-start-date"
-                    label={t('qada.startDate')}
-                    value={qadaStartDate}
-                    onChange={(val) => {
-                      setQadaStartDate(val);
-                      const days = calculateDays(val, qadaEndDate);
-                      if (days > 0) setTotalOwedInput(days);
-                    }}
-                  />
-                  <DateInput
-                    id="qada-end-date"
-                    label={t('qada.endDate')}
-                    value={qadaEndDate}
-                    onChange={(val) => {
-                      setQadaEndDate(val);
-                      const days = calculateDays(qadaStartDate, val);
-                      if (days > 0) setTotalOwedInput(days);
-                    }}
-                  />
-                </div>
+          <More label={t('qada.calcFromRange')}>
+            <Choices label={t('form.presets')} as="strip" value={periodOf(qadaStartDate, qadaEndDate)} onChange={(p) => setEditRange(...lastMonths(PERIODS[p]))} options={periodOptions} />
+            <div className="grid grid-cols-2 gap-3">
+              <DateInput label={t('qada.startDate')} value={qadaStartDate} max={qadaEndDate || undefined} onChange={(v) => setEditRange(v, qadaEndDate)} quickToday={false} />
+              <DateInput label={t('qada.endDate')} value={qadaEndDate} min={qadaStartDate || undefined} onChange={(v) => setEditRange(qadaStartDate, v)} />
+            </div>
+          </More>
 
-                {/* Quick Presets */}
-                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                  <span className="text-xs text-secondary font-bold">{t('qada.quickPresets')}</span>
-                  {[
-                    { label: '3 Months', months: 3 },
-                    { label: '6 Months', months: 6 },
-                    { label: '1 Year', months: 12 },
-                    { label: '2 Years', months: 24 },
-                    { label: '5 Years', months: 60 },
-                  ].map((preset) => (
-                    <button
-                      key={preset.label}
-                      type="button"
-                      onClick={() => setQuickRange(preset.months)}
-                      className="px-2 py-0.5 text-[13px] font-semibold rounded-xl bg-subtle hover:border-accent hover:text-accent transition-colors cursor-pointer"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
+          <label className="flex items-start gap-3 p-4 rounded-[20px] bg-subtle cursor-pointer">
+            <input type="checkbox" checked={applyToAllPrayers} onChange={(e) => setApplyToAllPrayers(e.target.checked)} className="w-5 h-5 mt-0.5 shrink-0 accent-[var(--color-accent)] cursor-pointer" />
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-primary">{t('qada.applyToAllPrayers')}</span>
+              <span className="block text-[13px] text-muted mt-0.5">{t('qada.applyToAllDesc')}</span>
+            </span>
+          </label>
 
-                {editCalcDays > 0 && (
-                  <div className="flex items-center justify-between text-xs p-2.5 rounded-2xl bg-emerald-500/10 ">
-                    <span className="text-secondary text-[13px]">
-                      {t('qada.calcSummary')}: <strong className="text-emerald-600 dark:text-emerald-400 font-extrabold">{editCalcDays} {t('qada.days')}</strong> ({formatDuration(editCalcDays)})
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setTotalOwedInput(editCalcDays)}
-                      className="px-2.5 py-1 text-[13px] font-bold rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 transition-colors cursor-pointer "
-                    >
-                      {t('qada.usePrayers').replace('{count}', editCalcDays)}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  {t('qada.totalOwed')}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={totalOwedInput}
-                  onChange={(e) => setTotalOwedInput(e.target.value)}
-                  placeholder="e.g. 365"
-                  className="input-base"
-                  required
-                />
-                <span className="text-[13px] text-secondary mt-1 block">
-                  {t('qada.totalOwedDesc')}
-                </span>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  {t('qada.totalCompleted')}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  value={totalCompletedInput}
-                  onChange={(e) => setTotalCompletedInput(e.target.value)}
-                  placeholder="e.g. 0"
-                  className="input-base"
-                  required
-                />
-              </div>
-
-              <div className="pt-2 border-t border-theme">
-                <label className="flex items-center gap-2 text-xs font-bold text-primary cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={applyToAllPrayers}
-                    onChange={(e) => setApplyToAllPrayers(e.target.checked)}
-                    className="rounded border-theme text-emerald-500 focus:ring-emerald-500 cursor-pointer"
-                  />
-                  <span>{t('qada.applyToAllPrayers')} ({totalOwedInput || 0})</span>
-                </label>
-                <p className="text-[13px] text-secondary ml-5 mt-0.5">
-                  {t('qada.applyToAllDesc')}
-                </p>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-theme">
-                <Button variant="ghost" size="md" type="button" onClick={() => setEditPrayer(null)}>
-                  {t('common.cancel')}
-                </Button>
-                <Button variant="primary" size="md" type="submit" loading={savingEdit}>
-                  {t('qada.saveBaseline')}
-                </Button>
-              </div>
-            </form>
-          </Modal>
-        );
-      })()}
+          <ModalFooter />
+        </ModalForm>
+      </Modal>
 
       {/* Lifetime Qada Calculator Modal */}
-      {isCalculatorOpen && (() => {
-        const rawDays = calculateDays(calcStartDate, calcEndDate);
-        const netDays = Math.max(0, rawDays - Number(calcExcusedDays || 0));
-        const totalAllPrayers = netDays * calcSelectedPrayers.length;
+      <Modal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+        title={t('qada.lifetimeQadaCalc')}
+        subtitle={t('qada.lifetimeQadaSubtitle')}
+        icon={Calculator}
+        tone="teal"
+        size="md"
+      >
+        <ModalForm onSubmit={handleApplyCalculator}>
+          <p className="text-sm text-secondary">{t('qada.fiqhMethodDesc')}</p>
 
-        const togglePrayer = (p) => {
-          setCalcSelectedPrayers((prev) =>
-            prev.includes(p) ? prev.filter((item) => item !== p) : [...prev, p]
-          );
-        };
+          <Choices label={t('form.presets')} as="strip" value={periodOf(calcStartDate, calcEndDate)} onChange={(p) => setCalcRange(...lastMonths(PERIODS[p]))} options={periodOptions} />
+          <div className="grid grid-cols-2 gap-3">
+            <DateInput label={t('qada.startDate')} value={calcStartDate} max={calcEndDate || undefined} onChange={setCalcStartDate} quickToday={false} required />
+            <DateInput label={t('qada.endDate')} value={calcEndDate} min={calcStartDate || undefined} onChange={setCalcEndDate} required />
+          </div>
 
-        const toggleAllPrayers = () => {
-          if (calcSelectedPrayers.length === ALL_PRAYERS.length) {
-            setCalcSelectedPrayers([]);
-          } else {
-            setCalcSelectedPrayers([...ALL_PRAYERS]);
-          }
-        };
+          <NumberField
+            label={t('qada.excusedDays')}
+            optional
+            hint={t('qada.excusedDaysDesc')}
+            unit={t('form.days')}
+            step="1"
+            inputMode="numeric"
+            max={calcDays || undefined}
+            value={calcExcusedDays}
+            onChange={setCalcExcusedDays}
+            placeholder="0"
+          />
 
-        return (
-          <Modal
-            isOpen={true}
-            onClose={() => setIsCalculatorOpen(false)}
-            title={t('qada.lifetimeQadaCalc', 'Qada calculator')}
-            subtitle={t('qada.lifetimeQadaSubtitle', 'Counts the days between two dates')}
-            maxWidth="5xl"
-          >
-            <form onSubmit={handleApplyCalculator} className="space-y-4">
-              {/* Islamic Guidance Info Banner */}
-              <div className="p-2.5 sm:p-3 rounded-2xl bg-emerald-500/[0.08] text-xs text-secondary flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                  <Compass className="w-4 h-4" />
-                </div>
-                <p className="text-[13px] leading-relaxed text-secondary">
-                  <strong className="text-primary font-bold">{t('qada.fiqhMethodTitle', 'Which dates to use')}:</strong>{' '}
-                  {t('qada.fiqhMethodDesc', 'Start: when you reached puberty (bulugh) or stopped praying. End: when you began praying regularly.')}
-                </p>
-              </div>
+          <Choices
+            label={t('qada.applyToSelected')}
+            action={
+              <LabelAction onClick={() => setCalcSelectedPrayers(calcSelectedPrayers.length === ALL_PRAYERS.length ? [] : ALL_PRAYERS)}>
+                {calcSelectedPrayers.length === ALL_PRAYERS.length ? t('qada.deselectAll') : t('qada.selectAll')}
+              </LabelAction>
+            }
+            value={calcSelectedPrayers}
+            onChange={(p) => setCalcSelectedPrayers(toggle(calcSelectedPrayers, p))}
+            options={ALL_PRAYERS.map((p) => ({ value: p, label: nameOf(p, t) }))}
+          />
 
-              {/* Main 2-Column Responsive Layout */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-                {/* Left Column: Calculation Parameters */}
-                <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle">
-                  <span className="text-[13px] font-extrabold text-secondary block">
-                    Dates
-                  </span>
+          {calcMissed > 0 ? (
+            <Summary tone="teal" label={t('form.missedPerPrayer')} value={num(calcMissed)} note={`${t('form.missedTotal')}: ${num(calcMissed * calcSelectedPrayers.length)} · ${t('form.replacesTotal')}`} />
+          ) : (
+            <p className="p-4 rounded-[20px] bg-subtle text-sm text-secondary">{t('qada.selectDatesPrompt')}</p>
+          )}
 
-                  {/* Date Inputs */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <DateInput
-                      id="calc-start-date"
-                      label={t('qada.startDate', 'Start Date')}
-                      value={calcStartDate}
-                      onChange={setCalcStartDate}
-                      required
-                    />
-                    <DateInput
-                      id="calc-end-date"
-                      label={t('qada.endDate', 'End Date')}
-                      value={calcEndDate}
-                      onChange={setCalcEndDate}
-                      required
-                    />
-                  </div>
-
-                  {/* Quick Duration Shortcuts */}
-                  <div>
-                    <span className="text-xs text-secondary font-bold block mb-1.5">
-                      {t('qada.quickDuration', 'Period:')}
-                    </span>
-                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
-                      {[
-                        { label: '6M', months: 6 },
-                        { label: '1Y', months: 12 },
-                        { label: '2Y', months: 24 },
-                        { label: '3Y', months: 36 },
-                        { label: '5Y', months: 60 },
-                        { label: '10Y', months: 120 },
-                      ].map((preset) => (
-                        <button
-                          key={preset.label}
-                          type="button"
-                          onClick={() => setCalcQuickRange(preset.months)}
-                          className="py-1 text-[13px] font-bold rounded-xl bg-subtle hover:border-emerald-500/50 hover:text-emerald-500 transition-all active:scale-95 text-center cursor-pointer shadow-2xs"
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Excused Days Deduction */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('qada.excusedDays', 'Days to leave out (optional)')}
-                      </label>
-                      <span className="text-xs text-muted">{t('qada.excusedDaysDesc', 'e.g. days of haid')}</span>
-                    </div>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        min="0"
-                        max={rawDays || undefined}
-                        value={calcExcusedDays}
-                        onChange={(e) => setCalcExcusedDays(e.target.value)}
-                        className="input-base text-sm font-semibold pr-14"
-                        placeholder="0"
-                      />
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        days
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right Column: Live Results & Prayers Selection */}
-                <div className="space-y-3.5 p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <span className="text-[13px] font-extrabold text-secondary block">
-                      Result
-                    </span>
-
-                    {/* Live Calculation Preview Banner */}
-                    {rawDays > 0 ? (
-                      <div className="p-3 rounded-2xl bg-surface space-y-2 card-shadow">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[13px] font-bold text-secondary">
-                            {t('qada.calcSummary', 'Result')}
-                          </span>
-                          <Badge variant="success" size="xs">
-                            {formatDuration(netDays)}
-                          </Badge>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2">
-                          <div className="p-2 rounded-xl bg-subtle /60">
-                            <span className="text-xs text-secondary font-medium block">Days between</span>
-                            <span className="text-sm font-extrabold text-primary">{rawDays} days</span>
-                          </div>
-                          <div className="p-2 rounded-xl bg-emerald-500/10 ">
-                            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium block">Missed, each prayer</span>
-                            <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">{netDays} prayers</span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center justify-between pt-1.5 border-t border-subtle text-xs">
-                          <span className="text-secondary font-medium">
-                            Total across {calcSelectedPrayers.length} selected:
-                          </span>
-                          <span className="text-sm font-extrabold text-rose-600 dark:text-rose-400">
-                            {totalAllPrayers.toLocaleString()} prayers
-                          </span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="py-4 px-3 text-center text-xs text-secondary italic bg-surface/80 rounded-2xl border border-dashed border-theme">
-                        {t('qada.selectDatesPrompt', 'Choose a start and end date to see the total.')}
-                      </div>
-                    )}
-
-                    {/* Prayers to Apply */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-secondary">
-                          {t('qada.applyToSelected', 'Which prayers?')}
-                        </label>
-                        <button
-                          type="button"
-                          onClick={toggleAllPrayers}
-                          className="text-[13px] font-bold text-accent hover:underline cursor-pointer"
-                        >
-                          {calcSelectedPrayers.length === ALL_PRAYERS.length ? t('qada.deselectAll', 'Clear all') : t('qada.selectAll', 'Select all')}
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                        {ALL_PRAYERS.map((p) => {
-                          const isChecked = calcSelectedPrayers.includes(p);
-                          return (
-                            <label
-                              key={p}
-                              className={`flex items-center gap-1.5 p-2 rounded-2xl border cursor-pointer transition-all select-none text-xs ${isChecked
-                                ? 'bg-emerald-500/15 border-emerald-500/40 text-primary font-bold shadow-2xs'
-                                : 'bg-surface border-theme text-secondary hover:text-primary hover:border-[var(--color-border-hover)]'
-                                }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={isChecked}
-                                onChange={() => togglePrayer(p)}
-                                className="rounded border-theme text-emerald-500 focus:ring-emerald-500 cursor-pointer w-3.5 h-3.5"
-                              />
-                              <span className="truncate">{p}</span>
-                              {p === 'Witr' && (
-                                <Badge variant="purple" size="xs" className="ms-auto">
-                                  {t('qada.wajib', 'Wajib')}
-                                </Badge>
-                              )}
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions Footer */}
-              <div className="flex items-center justify-between pt-3 border-t border-subtle">
-                <span className="text-xs text-secondary font-medium hidden sm:inline">
-                  {netDays > 0 && calcSelectedPrayers.length > 0
-                    ? `Ready to add +${netDays} days to ${calcSelectedPrayers.length} prayer categories`
-                    : 'Choose the dates above'}
-                </span>
-                <div className="flex items-center gap-2.5 ml-auto">
-                  <Button variant="secondary" size="md" type="button" onClick={() => setIsCalculatorOpen(false)}>
-                    {t('common.cancel', 'Cancel')}
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="md"
-                    type="submit"
-                    loading={savingCalc}
-                    disabled={netDays <= 0 || calcSelectedPrayers.length === 0}
-                    icon={CheckCircle2}
-                  >
-                    {t('qada.applyDaysToSelected', 'Save to these prayers')}
-                  </Button>
-                </div>
-              </div>
-            </form>
-          </Modal>
-        );
-      })()}
+          <ModalFooter disabled={calcMissed <= 0 || calcSelectedPrayers.length === 0} />
+        </ModalForm>
+      </Modal>
 
       {/* New / Edit Vow Modal */}
       <Modal
         isOpen={isVowModalOpen}
-        onClose={() => {
-          setIsVowModalOpen(false);
-          setEditingVowId(null);
-        }}
-        title={editingVowId ? t('qada.editSpiritualVow', 'Edit vow') : t('qada.recordNewVow', 'Add a vow')}
-        subtitle="Write down a vow so you can keep track of it"
-        maxWidth="xl"
+        onClose={() => setIsVowModalOpen(false)}
+        title={editingVowId ? t('qada.editSpiritualVow') : t('qada.recordNewVow')}
+        subtitle={t('islamic.vowSubtitle')}
+        icon={ShieldCheck}
+        tone="teal"
+        size="md"
       >
-        <form onSubmit={handleSaveVow} className="space-y-4 pt-1">
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('qada.vowDescriptionReq', 'Your vow *')} <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={vowDescription}
-              onChange={(e) => setVowDescription(e.target.value)}
-              placeholder="e.g. Fast 3 days"
-              className="input-base font-semibold"
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <DateInput
-              label={t('common.target', 'Target Date')}
-              value={vowTargetDate}
-              onChange={setVowTargetDate}
-            />
-            <div className="space-y-1.5">
-              <div className="h-6 flex items-center justify-between">
-                <label className="block text-xs font-bold text-secondary">
-                  {t('qada.relatedSalah', 'Prayer')}
-                </label>
-              </div>
-              <select
-                value={vowRelatedSalah}
-                onChange={(e) => setVowRelatedSalah(e.target.value)}
-                className="select-base font-medium"
-              >
-                <option value="All">{t('qada.allPrayers', 'All Prayers')}</option>
-                {ALL_PRAYERS.map((p) => (
-                  <option key={p} value={p}>
-                    {p}
-                  </option>
-                ))}
+        <ModalForm onSubmit={handleSaveVow}>
+          <Field label={t('qada.vowDescriptionReq')}>
+            <input type="text" value={vowDescription} onChange={(e) => setVowDescription(e.target.value)} placeholder={t('form.vowPlaceholder')} className="input-base" required data-autofocus />
+          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+            <DateInput label={t('islamic.vowTargetDate')} optional value={vowTargetDate} onChange={setVowTargetDate} quickToday={false} />
+            <Field label={t('qada.relatedSalah')}>
+              <select value={vowRelatedSalah} onChange={(e) => setVowRelatedSalah(e.target.value)} className="select-base">
+                <option value="All">{t('qada.allPrayers')}</option>
+                {ALL_PRAYERS.map((p) => <option key={p} value={p}>{nameOf(p, t)}</option>)}
               </select>
-            </div>
+            </Field>
           </div>
-
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('qada.vowNotes', 'Notes')}
-            </label>
-            <textarea
-              value={vowNotes}
-              onChange={(e) => setVowNotes(e.target.value)}
-              placeholder={t('qada.vowNotesPlaceholder', 'Any conditions, or why you made it')}
-              className="textarea-base min-h-[80px]"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-subtle">
-            <Button
-              variant="secondary"
-              size="md"
-              type="button"
-              onClick={() => {
-                setIsVowModalOpen(false);
-                setEditingVowId(null);
-              }}
-            >
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button variant="primary" size="md" type="submit" loading={savingVow}>
-              {editingVowId ? t('islamic.updateVow', 'Update Vow') : t('islamic.saveVow', 'Save Vow')}
-            </Button>
-          </div>
-        </form>
+          <Field label={t('qada.vowNotes')} optional>
+            <textarea rows={3} value={vowNotes} onChange={(e) => setVowNotes(e.target.value)} placeholder={t('qada.vowNotesPlaceholder')} className="textarea-base" />
+          </Field>
+          <ModalFooter submitLabel={editingVowId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
     </div>
   );

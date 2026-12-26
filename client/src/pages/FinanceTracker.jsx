@@ -7,7 +7,8 @@ import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatMoney } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, More, NumberField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
 import { Badge } from '../components/Badge';
@@ -27,8 +28,6 @@ import {
   CreditCard,
   Layers,
   Coins,
-  RefreshCw,
-  ArrowLeftRight,
   Banknote,
   Landmark,
   Smartphone,
@@ -60,8 +59,6 @@ const NESTED_INCOME_CATEGORIES = {
   'Other Income': ['Miscellaneous', 'Uncategorized'],
 };
 
-const EXPENSE_CATEGORIES = Object.keys(NESTED_EXPENSE_CATEGORIES);
-const INCOME_CATEGORIES = Object.keys(NESTED_INCOME_CATEGORIES);
 const PAYMENT_METHODS = ['Cash', 'Bank Transfer', 'Debit Card', 'Credit Card', 'Mobile Wallet (bKash/Nagad)', 'Other'];
 
 const METHOD_ICONS = {
@@ -150,100 +147,42 @@ export const convertAmount = (amt, from, to) => {
   return result >= 100 ? result.toFixed(2) : result.toFixed(4);
 };
 
-// Reusable Currency Selector with custom input capability
-const CurrencySelectorInput = ({
-  value,
-  onChange,
-  label,
-  availableCurrencies,
-  className = '',
-  id,
-}) => {
-  const [customMode, setCustomMode] = useState(false);
-  const [customVal, setCustomVal] = useState('');
+// A currency from the list, or any other code typed by hand.
+const CurrencySelectorInput = ({ value, onChange, label, availableCurrencies, className = '' }) => {
+  const { t } = useLanguage();
+  const [custom, setCustom] = useState(null);
 
-  const isValueInList = availableCurrencies.includes(value);
-
-  const handleSelectChange = (e) => {
-    const val = e.target.value;
-    if (val === '__custom__') {
-      setCustomMode(true);
-      setCustomVal(value || '');
-    } else {
-      setCustomMode(false);
-      onChange(val);
-    }
-  };
-
-  const handleCustomChange = (e) => {
-    const u = e.target.value.toUpperCase();
-    setCustomVal(u);
-    if (u.trim()) {
-      onChange(u.trim());
-    }
-  };
+  if (custom !== null) {
+    return (
+      <Field label={label} className={className} action={<LabelAction onClick={() => setCustom(null)}>{t('form.currencyList')}</LabelAction>}>
+        <input
+          type="text"
+          maxLength={6}
+          value={custom}
+          onChange={(e) => {
+            const code = e.target.value.toUpperCase();
+            setCustom(code);
+            if (code.trim()) onChange(code.trim());
+          }}
+          placeholder={t('form.currencyCode')}
+          className="input-base font-semibold uppercase placeholder:normal-case"
+          autoFocus
+        />
+      </Field>
+    );
+  }
 
   return (
-    <div className={className}>
-      {label && (
-        <div className="flex items-center justify-between mb-1.5">
-          <label htmlFor={id} className="block text-xs font-bold text-secondary">
-            {label}
-          </label>
-          <button
-            type="button"
-            onClick={() => {
-              if (!customMode) {
-                setCustomVal(value || '');
-                setCustomMode(true);
-              } else {
-                setCustomMode(false);
-              }
-            }}
-            className="text-xs font-bold text-accent hover:underline cursor-pointer transition-colors"
-          >
-            {customMode ? '← Common Currencies' : '+ Custom Code'}
-          </button>
-        </div>
-      )}
-
-      {customMode ? (
-        <div className="flex items-center gap-1.5">
-          <input
-            id={id}
-            type="text"
-            maxLength={6}
-            value={customVal}
-            onChange={handleCustomChange}
-            placeholder="e.g. CAD, SGD"
-            className="input-base text-xs font-mono uppercase font-bold"
-            autoFocus
-          />
-          <button
-            type="button"
-            onClick={() => setCustomMode(false)}
-            className="px-2.5 py-2 rounded-2xl text-secondary hover:text-primary text-xs cursor-pointer hover:bg-subtle transition-colors"
-            title="Switch back to currency list"
-          >
-            ✕
-          </button>
-        </div>
-      ) : (
-        <select
-          id={id}
-          value={isValueInList ? value : '__custom__'}
-          onChange={handleSelectChange}
-          className="select-base font-semibold"
-        >
-          {availableCurrencies.map((c) => (
-            <option key={c} value={c}>
-              {c} {CURRENCY_SYMBOLS[c] ? `(${CURRENCY_SYMBOLS[c]})` : ''}
-            </option>
-          ))}
-          <option value="__custom__">Other currency…</option>
-        </select>
-      )}
-    </div>
+    <Field label={label} className={className}>
+      <select value={value} onChange={(e) => (e.target.value === '__custom__' ? setCustom('') : onChange(e.target.value))} className="select-base font-semibold">
+        {(availableCurrencies.includes(value) ? availableCurrencies : [value, ...availableCurrencies]).map((c) => (
+          <option key={c} value={c}>
+            {c} {CURRENCY_SYMBOLS[c] ? `(${CURRENCY_SYMBOLS[c]})` : ''}
+          </option>
+        ))}
+        <option value="__custom__">{t('form.otherCurrency')}</option>
+      </select>
+    </Field>
   );
 };
 
@@ -305,7 +244,6 @@ export const FinanceTracker = ({ selectedDate }) => {
   const [isTransactionModalOpen, setIsTransactionModalOpen] = useState(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState(null);
-  const [deleteId, setDeleteId] = useState(null);
 
   // Transaction Form State (Log Income / Expense)
   const [formDate, setFormDate] = useState(selectedDate || getFormattedDate());
@@ -317,7 +255,6 @@ export const FinanceTracker = ({ selectedDate }) => {
   const [subCategory, setSubCategory] = useState('Breakfast');
   const [paymentMethod, setPaymentMethod] = useState('Debit Card');
   const [notes, setNotes] = useState('');
-  const [savingTx, setSavingTx] = useState(false);
 
   // Fund Transfer & Currency Exchange Form State
   const [transferDate, setTransferDate] = useState(selectedDate || getFormattedDate());
@@ -330,7 +267,6 @@ export const FinanceTracker = ({ selectedDate }) => {
   const [toAmount, setToAmount] = useState('');
   const [isCustomRate, setIsCustomRate] = useState(false);
   const [transferNotes, setTransferNotes] = useState('');
-  const [savingTransfer, setSavingTransfer] = useState(false);
 
   const [loadError, setLoadError] = useState(false);
 
@@ -394,6 +330,19 @@ export const FinanceTracker = ({ selectedDate }) => {
     setPaymentMethod('Debit Card');
     setNotes('');
     setIsTransactionModalOpen(true);
+  };
+
+  const chooseCategory = (type, name) => {
+    const list = type === 'income' ? NESTED_INCOME_CATEGORIES : NESTED_EXPENSE_CATEGORIES;
+    setCategory(name);
+    setSubCategory(list[name]?.[0] || '');
+  };
+
+  // Expense and income have their own categories.
+  const chooseType = (type) => {
+    if (type === formType) return;
+    setFormType(type);
+    chooseCategory(type, type === 'income' ? 'Salary & Wages' : 'Food & Dining');
   };
 
   const handleEditTransaction = (tx) => {
@@ -514,8 +463,7 @@ export const FinanceTracker = ({ selectedDate }) => {
     }
   };
 
-  const handleCreateTransaction = async (e) => {
-    e.preventDefault();
+  const handleCreateTransaction = async () => {
     if (!amount || isNaN(Number(amount))) return;
 
     const payload = {
@@ -547,7 +495,6 @@ export const FinanceTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingTx(true);
     try {
       if (editingTransactionId) {
         const res = await api.put(`/finance/transactions/${editingTransactionId}`, payload);
@@ -568,13 +515,10 @@ export const FinanceTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to log transaction', err);
       notifyError(err, 'Failed to save transaction');
-    } finally {
-      setSavingTx(false);
     }
   };
 
-  const handleCreateTransfer = async (e) => {
-    e.preventDefault();
+  const handleCreateTransfer = async () => {
     if (!fromAmount || isNaN(Number(fromAmount))) return;
 
     const numFromAmount = Number(fromAmount);
@@ -613,7 +557,6 @@ export const FinanceTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingTransfer(true);
     try {
       const res = await api.post('/finance/transfer', {
         date: transferDate,
@@ -634,19 +577,13 @@ export const FinanceTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to transfer funds', err);
       notifyError(err, 'Failed to transfer funds');
-    } finally {
-      setSavingTransfer(false);
     }
   };
 
-  const handleDeleteTransaction = async (txId) => {
-    const targetId = txId || deleteId;
-    if (!targetId) return;
-
-    const isConfirmed = await confirmDelete('Transaction');
+  const handleDeleteTransaction = async (targetId) => {
+    const isConfirmed = await confirmDelete('transaction', transactions.find((tx) => tx._id === targetId)?.title);
     if (!isConfirmed) return;
 
-    setDeleteId(null);
     setTransactions((prev) => prev.filter((tx) => tx._id !== targetId));
 
     if (!user) {
@@ -679,11 +616,10 @@ export const FinanceTracker = ({ selectedDate }) => {
 
   // Calculate rate references for transfer modal
   const referenceRate = getConversionRate(fromCurrency, toCurrency);
-  const inverseReferenceRate = getConversionRate(toCurrency, fromCurrency);
-  const effectiveCustomRate =
-    fromAmount && toAmount && Number(fromAmount) > 0
-      ? Number(toAmount) / Number(fromAmount)
-      : referenceRate;
+  const appliedRate = isCustomRate && Number(fromAmount) > 0 && Number(toAmount) > 0 ? Number(toAmount) / Number(fromAmount) : referenceRate;
+  const formCategories = formType === 'income' ? NESTED_INCOME_CATEGORIES : NESTED_EXPENSE_CATEGORIES;
+  // Keeps a category that is no longer on the list when an old entry is edited.
+  const withCurrent = (list, current) => (current && !list.includes(current) ? [current, ...list] : list);
   const isCrossCurrency = fromCurrency !== toCurrency;
 
   // Active Multi-Currency Holdings
@@ -1198,421 +1134,132 @@ export const FinanceTracker = ({ selectedDate }) => {
         isOpen={isTransactionModalOpen}
         onClose={() => setIsTransactionModalOpen(false)}
         title={editingTransactionId ? t('finance.editTransaction') : formType === 'income' ? t('finance.logIncome') : t('finance.logExpense')}
-        subtitle={editingTransactionId ? t('finance.editTxSubtitle') : `${t('finance.recordTxSubtitle')} (${t('finance.currency')}: ${defaultCurrency})`}
+        icon={Wallet}
+        tone="teal"
+        size="md"
       >
-        <form onSubmit={handleCreateTransaction} className="space-y-4">
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('finance.titleDescription')}
-            </label>
-            <input
-              type="text"
-              required
-              placeholder={t('finance.titlePlaceholder')}
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="input-base"
+        <ModalForm onSubmit={handleCreateTransaction}>
+          {!editingTransactionId && (
+            <Choices
+              as="segment"
+              value={formType}
+              onChange={chooseType}
+              options={[
+                { value: 'expense', label: t('form.expense') },
+                { value: 'income', label: t('form.income') },
+              ]}
             />
+          )}
+
+          <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3">
+            <NumberField label={t('form.amount')} min={0.01} placeholder="0.00" value={amount} onChange={setAmount} inputClassName="!text-xl !font-extrabold" required data-autofocus />
+            <CurrencySelectorInput label={t('finance.currency')} value={currency} onChange={setCurrency} availableCurrencies={availableCurrencies} />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('finance.amount')}
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="input-base font-bold"
-              />
-            </div>
+          <Field label={t('form.description')} optional>
+            <input type="text" placeholder={t('finance.titlePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" />
+          </Field>
 
-            <div>
-              <CurrencySelectorInput
-                id="tx-currency"
-                label={t('finance.currency')}
-                value={currency}
-                onChange={setCurrency}
-                availableCurrencies={availableCurrencies}
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('common.category')}
-              </label>
-              <select
-                value={category}
-                onChange={(e) => {
-                  const selectedCat = e.target.value;
-                  setCategory(selectedCat);
-                  const subList =
-                    formType === 'income'
-                      ? NESTED_INCOME_CATEGORIES[selectedCat]
-                      : NESTED_EXPENSE_CATEGORIES[selectedCat];
-                  if (subList && subList.length > 0) setSubCategory(subList[0]);
-                  else setSubCategory('');
-                }}
-                className="select-base"
-              >
-                {(formType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES).map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+            <Field label={t('common.category')}>
+              <select value={category} onChange={(e) => chooseCategory(formType, e.target.value)} className="select-base">
+                {withCurrent(Object.keys(formCategories), category).map((cat) => <option key={cat} value={cat}>{cat}</option>)}
               </select>
-            </div>
-
-            {((formType === 'income' && NESTED_INCOME_CATEGORIES[category]) ||
-              (formType === 'expense' && NESTED_EXPENSE_CATEGORIES[category])) && (
-              <div>
-                <label className="block text-xs font-bold text-secondary mb-1.5">
-                  {t('finance.subcategory')}
-                </label>
-                <select
-                  value={subCategory}
-                  onChange={(e) => setSubCategory(e.target.value)}
-                  className="select-base"
-                >
-                  {(formType === 'income'
-                    ? NESTED_INCOME_CATEGORIES[category]
-                    : NESTED_EXPENSE_CATEGORIES[category]
-                  ).map((sub) => (
-                    <option key={sub} value={sub}>
-                      {sub}
-                    </option>
-                  ))}
+            </Field>
+            {formCategories[category] && (
+              <Field label={t('finance.subcategory')}>
+                <select value={subCategory} onChange={(e) => setSubCategory(e.target.value)} className="select-base">
+                  {!subCategory && <option value="">{t('common.none')}</option>}
+                  {withCurrent(formCategories[category], subCategory).map((sub) => <option key={sub} value={sub}>{sub}</option>)}
                 </select>
-              </div>
+              </Field>
             )}
-
-            <div>
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('finance.paymentMethod')}
-              </label>
-              <select
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
-                className="select-base"
-              >
-                {PAYMENT_METHODS.map((m) => (
-                  <option key={m} value={m}>
-                    {m}
-                  </option>
-                ))}
+            <Field label={t('finance.paymentMethod')}>
+              <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="select-base">
+                {withCurrent(PAYMENT_METHODS, paymentMethod).map((m) => <option key={m} value={m}>{m}</option>)}
               </select>
-            </div>
+            </Field>
+            <DateInput label={t('finance.txDate')} value={formDate} onChange={setFormDate} required />
           </div>
 
-          <DateInput
-            label={t('finance.txDate')}
-            value={formDate}
-            onChange={setFormDate}
-            required
-          />
+          <Field label={t('common.notes')} optional>
+            <input type="text" placeholder={t('finance.txNotesPlaceholder')} value={notes} onChange={(e) => setNotes(e.target.value)} className="input-base" />
+          </Field>
 
-          <div>
-            <label className="block text-xs font-bold text-secondary mb-1.5">
-              {t('common.notes')} ({t('common.optional')})
-            </label>
-            <input
-              type="text"
-              placeholder={t('finance.txNotesPlaceholder')}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="input-base"
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsTransactionModalOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={savingTx}>
-              {editingTransactionId ? t('finance.updateTransaction') : t('finance.saveTransaction')}
-            </Button>
-          </div>
-        </form>
+          <ModalFooter submitLabel={editingTransactionId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
-      {/* Fund Transfer & Currency Exchange Modal */}
+      {/* Transfer between accounts, or from one currency to another */}
       <Modal
         isOpen={isTransferModalOpen}
         onClose={() => setIsTransferModalOpen(false)}
-        title={isCrossCurrency ? t('finance.currencyExchangeAndTransfer') : t('finance.transferFunds')}
+        title={t('finance.transferFunds')}
         subtitle={t('finance.transferSubtitle')}
-        maxWidth="max-w-6xl"
+        icon={ArrowRightLeft}
+        tone="teal"
+        size="lg"
       >
-        <form onSubmit={handleCreateTransfer} className="space-y-3.5">
-          {/* Top Row: Title (2 cols) & Date (1 col) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-            <div className="md:col-span-2">
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('finance.transferTitle')}
-              </label>
-              <input
-                type="text"
-                placeholder={
-                  isCrossCurrency
-                    ? `e.g. Currency Exchange: ${fromCurrency} → ${toCurrency}`
-                    : `e.g. ${fromMethod} to ${toMethod}`
-                }
-                value={transferTitle}
-                onChange={(e) => setTransferTitle(e.target.value)}
-                className="input-base"
-              />
-            </div>
-            <div>
-              <DateInput
-                label={t('finance.transferDate')}
-                value={transferDate}
-                onChange={setTransferDate}
-                required
-              />
-            </div>
+        <ModalForm onSubmit={handleCreateTransfer}>
+          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:gap-3 items-center">
+            <fieldset className="min-w-0 p-4 rounded-[20px] bg-subtle flex flex-col gap-4">
+              <legend className="sr-only">{t('finance.fromSend')}</legend>
+              <span className="text-base font-bold text-primary" aria-hidden="true">{t('finance.fromSend')}</span>
+              <NumberField label={t('finance.amountToSend')} unit={fromCurrency} min={0.01} placeholder="0.00" value={fromAmount} onChange={handleFromAmountChange} inputClassName="!text-xl !font-extrabold" required data-autofocus />
+              <Field label={t('finance.fromMethod')}>
+                <select value={fromMethod} onChange={(e) => setFromMethod(e.target.value)} className="select-base">
+                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </Field>
+              <CurrencySelectorInput label={t('finance.sendCurrency')} value={fromCurrency} onChange={handleFromCurrencyChange} availableCurrencies={availableCurrencies} />
+            </fieldset>
+
+            <button
+              type="button"
+              onClick={handleSwapCurrenciesAndMethods}
+              className="w-11 h-11 mx-auto rounded-full bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-center cursor-pointer transition-transform hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              title={t('finance.swapCurrencies')}
+              aria-label={t('finance.swapCurrencies')}
+            >
+              <ArrowRightLeft className="w-5 h-5 max-sm:rotate-90" aria-hidden="true" />
+            </button>
+
+            <fieldset className="min-w-0 p-4 rounded-[20px] bg-subtle flex flex-col gap-4">
+              <legend className="sr-only">{t('finance.toReceive')}</legend>
+              <span className="text-base font-bold text-primary" aria-hidden="true">{t('finance.toReceive')}</span>
+              <NumberField label={t('finance.amountReceived')} unit={toCurrency} min={0.01} placeholder="0.00" value={toAmount} onChange={handleToAmountChange} inputClassName="!text-xl !font-extrabold" required />
+              <Field label={t('finance.toMethod')}>
+                <select value={toMethod} onChange={(e) => setToMethod(e.target.value)} className="select-base">
+                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </Field>
+              <CurrencySelectorInput label={t('finance.receiveCurrency')} value={toCurrency} onChange={handleToCurrencyChange} availableCurrencies={availableCurrencies} />
+            </fieldset>
           </div>
 
-          {/* Main Horizontal Transfer Deck */}
-          <div className="p-3.5 sm:p-4 rounded-[22px] bg-subtle space-y-3">
-            {/* 2-Column Side-by-Side Cards with Central Swap Action */}
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] gap-3 items-center">
-              {/* SOURCE (FROM) CARD */}
-              <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
-                <div className="flex items-center justify-between pb-1 border-b border-subtle">
-                  <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                    {t('finance.fromSend')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[13px] font-bold text-secondary mb-1">
-                      {t('finance.fromMethod')}
-                    </label>
-                    <select
-                      value={fromMethod}
-                      onChange={(e) => setFromMethod(e.target.value)}
-                      className="select-base text-xs"
-                    >
-                      {PAYMENT_METHODS.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <CurrencySelectorInput
-                      id="transfer-from-currency"
-                      label={t('finance.sendCurrency')}
-                      value={fromCurrency}
-                      onChange={handleFromCurrencyChange}
-                      availableCurrencies={availableCurrencies}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[13px] font-bold text-secondary mb-1">
-                    {t('finance.amountToSend')} ({fromCurrency})
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      required
-                      placeholder="0.00"
-                      value={fromAmount}
-                      onChange={(e) => handleFromAmountChange(e.target.value)}
-                      className="input-base font-extrabold text-base pr-12"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-secondary pointer-events-none">
-                      {fromCurrency}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Central Swap Button (Vertical on LG, Horizontal on Mobile) */}
-              <div className="flex items-center justify-center py-1 lg:py-0">
-                <button
-                  type="button"
-                  onClick={handleSwapCurrenciesAndMethods}
-                  className="p-2.5 lg:p-3 rounded-[22px] bg-subtle text-accent hover:bg-accent hover:text-white hover:shadow-md transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer group active:scale-95"
-                  title={t('finance.swapCurrencies')}
-                  aria-label={t('finance.swapCurrencies')}
-                >
-                  <ArrowLeftRight className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300" />
-                  <span className="lg:hidden text-xs font-bold">{t('finance.swapCurrencies')}</span>
-                </button>
-              </div>
-
-              {/* DESTINATION (TO) CARD */}
-              <div className="p-3.5 rounded-2xl bg-subtle space-y-3">
-                <div className="flex items-center justify-between pb-1 border-b border-subtle">
-                  <span className="text-xs font-extrabold text-primary flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    {t('finance.toReceive')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div>
-                    <label className="block text-[13px] font-bold text-secondary mb-1">
-                      {t('finance.toMethod')}
-                    </label>
-                    <select
-                      value={toMethod}
-                      onChange={(e) => setToMethod(e.target.value)}
-                      className="select-base text-xs"
-                    >
-                      {PAYMENT_METHODS.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <CurrencySelectorInput
-                      id="transfer-to-currency"
-                      label={t('finance.receiveCurrency')}
-                      value={toCurrency}
-                      onChange={handleToCurrencyChange}
-                      availableCurrencies={availableCurrencies}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[13px] font-bold text-secondary">
-                      {t('finance.amountReceived')} ({toCurrency})
-                    </label>
-                    {isCustomRate && (
-                      <button
-                        type="button"
-                        onClick={resetToMarketRate}
-                        className="text-xs font-bold text-accent hover:underline flex items-center gap-0.5 cursor-pointer"
-                      >
-                        <RefreshCw className="w-3 h-3" />
-                        {t('finance.resetMarketRate')}
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0.01"
-                      required
-                      placeholder="0.00"
-                      value={toAmount}
-                      onChange={(e) => handleToAmountChange(e.target.value)}
-                      className="input-base font-extrabold text-base text-emerald-600 dark:text-emerald-400 pr-12"
-                    />
-                    <div className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-extrabold text-secondary pointer-events-none">
-                      {toCurrency}
-                    </div>
-                  </div>
-                </div>
-              </div>
+          {isCrossCurrency && (
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1 text-sm text-secondary">
+              <span>
+                {t(isCustomRate ? 'finance.customUserRate' : 'finance.marketReference')}:{' '}
+                <strong className="text-primary" dir="ltr">1 {fromCurrency} = {appliedRate.toFixed(appliedRate >= 100 ? 2 : 4)} {toCurrency}</strong>
+              </span>
+              {isCustomRate && <LabelAction onClick={resetToMarketRate}>{t('finance.resetMarketRate')}</LabelAction>}
             </div>
+          )}
 
-            {/* LIVE EXCHANGE RATE & SPREAD PREVIEW */}
-            {isCrossCurrency ? (
-              <div className="p-2.5 sm:p-3 rounded-2xl bg-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="font-extrabold text-primary">
-                      1 {fromCurrency} ≈ {referenceRate >= 100 ? referenceRate.toFixed(2) : referenceRate.toFixed(4)} {toCurrency}
-                    </span>
-                    <Badge variant={isCustomRate ? 'purple' : 'primary'} size="xs">
-                      {isCustomRate ? t('finance.customUserRate') : t('finance.marketReference')}
-                    </Badge>
-                  </div>
-                  <div className="text-[13px] text-secondary">
-                    1 {toCurrency} ≈ {inverseReferenceRate >= 100 ? inverseReferenceRate.toFixed(2) : inverseReferenceRate.toFixed(4)} {fromCurrency}
-                  </div>
-                </div>
+          <DateInput label={t('finance.transferDate')} value={transferDate} onChange={setTransferDate} required />
 
-                {isCustomRate && fromAmount && toAmount && Number(fromAmount) > 0 && (
-                  <div className="text-right text-[13px]">
-                    <span className="text-secondary font-medium block">{t('finance.effectiveAppliedRate')}:</span>
-                    <span className="font-bold text-accent">
-                      1 {fromCurrency} = {effectiveCustomRate.toFixed(4)} {toCurrency}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="p-2.5 rounded-2xl bg-subtle text-xs text-secondary flex items-center justify-between">
-                <span className="font-medium">{t('finance.directTransferDesc')} {fromCurrency}</span>
-                <span className="text-xs font-bold text-accent bg-accent/10 px-2.5 py-0.5 rounded-lg border border-accent/20">
-                  {t('finance.oneToOneRatio', 'Same amount')}
-                </span>
-              </div>
-            )}
-          </div>
+          <More>
+            <Field label={t('finance.transferTitle')} optional>
+              <input type="text" value={transferTitle} onChange={(e) => setTransferTitle(e.target.value)} className="input-base" />
+            </Field>
+            <Field label={t('common.notes')} optional>
+              <input type="text" placeholder={t('finance.transferNotesPlaceholder')} value={transferNotes} onChange={(e) => setTransferNotes(e.target.value)} className="input-base" />
+            </Field>
+          </More>
 
-          {/* Bottom Row: Notes & Action Buttons in a single balanced row */}
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end pt-1">
-            <div className="sm:col-span-7">
-              <label className="block text-xs font-bold text-secondary mb-1.5">
-                {t('common.notes')} ({t('common.optional')})
-              </label>
-              <input
-                type="text"
-                placeholder={t('finance.transferNotesPlaceholder')}
-                value={transferNotes}
-                onChange={(e) => setTransferNotes(e.target.value)}
-                className="input-base text-xs"
-              />
-            </div>
-
-            <div className="sm:col-span-5 flex items-center justify-end gap-2.5">
-              <Button variant="secondary" onClick={() => setIsTransferModalOpen(false)}>
-                {t('common.cancel')}
-              </Button>
-              <Button type="submit" variant="primary" loading={savingTransfer} icon={ArrowRightLeft}>
-                {isCrossCurrency ? t('finance.executeExchange') : t('finance.executeTransfer')}
-              </Button>
-            </div>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Delete Confirmation Modal */}
-      <Modal
-        isOpen={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        title={t('common.confirmDeleteTitle')}
-        subtitle={t('common.confirmDeleteDesc')}
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-secondary">
-            {t('finance.deleteTxDesc')}
-          </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setDeleteId(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button variant="danger" onClick={handleDeleteTransaction}>
-              {t('common.delete')}
-            </Button>
-          </div>
-        </div>
+          <ModalFooter submitLabel={isCrossCurrency ? t('finance.executeExchange') : t('finance.executeTransfer')} />
+        </ModalForm>
       </Modal>
     </div>
   );

@@ -4,8 +4,8 @@ import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
-import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -13,21 +13,17 @@ import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import {
   Clock,
   Plus,
   Trash2,
   Edit2,
   AlertTriangle,
-  Layers,
-  Zap,
-  Play,
   Link,
   Unlink,
   LayoutList,
   LayoutGrid,
-  Timer,
 } from 'lucide-react';
 
 const CATEGORIES = ['Work', 'Study', 'Fitness', 'Islamic', 'Personal Task', 'Social', 'Sleep', 'Time Waste', 'Other'];
@@ -84,7 +80,6 @@ export const TimeTracker = ({ selectedDate }) => {
   const [endTime, setEndTime] = useState('10:30');
   const [notes, setNotes] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   const getCurrentTimeString = () => {
     const now = new Date();
@@ -235,14 +230,6 @@ export const TimeTracker = ({ selectedDate }) => {
     setIsModalOpen(true);
   };
 
-  const handleSetStartTimeToNow = () => {
-    setStartTime(getCurrentTimeString());
-  };
-
-  const handleSetEndTimeToNow = () => {
-    setEndTime(getCurrentTimeString());
-  };
-
   const calculateLiveDuration = () => {
     if (!startTime || !endTime) return 0;
     const [sh, sm] = startTime.split(':').map(Number);
@@ -254,8 +241,7 @@ export const TimeTracker = ({ selectedDate }) => {
 
   const liveDuration = calculateLiveDuration();
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     if (!title.trim()) return;
 
     const payload = {
@@ -286,7 +272,6 @@ export const TimeTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSaving(true);
     try {
       if (editingLog) {
         const res = await api.put(`/time-tracker/logs/${editingLog._id}`, payload);
@@ -306,14 +291,12 @@ export const TimeTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to save time log', err);
       notifyError(err, 'Failed to save time log');
-    } finally {
-      setSaving(false);
     }
   };
 
   const handleDelete = async (logId) => {
-    if (!logId) return;
-    const confirmed = await confirmDelete('Time log');
+    const log = logs.find((l) => l._id === logId);
+    const confirmed = await confirmDelete('time', log?.title || log?.activity);
     if (!confirmed) return;
 
     setLogs((prev) => prev.filter((l) => l._id !== logId));
@@ -668,199 +651,48 @@ export const TimeTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={
-          editingLog
-            ? `${t('common.edit', 'Edit')} ${t('time.title', 'Time Block')}`
-            : t('time.addTimeTracker', 'Log time')
-        }
-        subtitle={`${t('time.scheduleTaskFor', 'For')} ${formatDisplayDate(formDate)}`}
-        maxWidth="max-w-4xl"
+        title={editingLog ? t('time.editLog') : t('time.addTimeTracker', 'Log time')}
+        icon={Clock}
+        size="md"
       >
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          {/* Main 2-Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-            {/* Left Column (6 Cols): Task Name, Category & Date */}
-            <div className="md:col-span-6 flex flex-col justify-between space-y-3">
-              {/* Task Details Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Layers className="w-3.5 h-3.5 text-accent" /> {t('time.taskDetails', 'What you did')}
-                  </span>
-                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
-                    Required
-                  </span>
-                </div>
+        <ModalForm onSubmit={handleSubmit}>
+          <SuggestField
+            label={t('time.taskName', 'Task')}
+            placeholder={t('time.taskPlaceholder', 'e.g. Quran, gym, homework')}
+            value={title}
+            onChange={setTitle}
+            suggestions={filteredSuggestions}
+            open={showSuggestions}
+            onOpenChange={setShowSuggestions}
+            onPick={setTitle}
+            required
+          />
 
-                {/* Task Name */}
-                <div className="relative">
-                  <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('time.taskName', 'Task')} *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t('time.taskPlaceholder', 'e.g. Quran, gym, homework')}
-                    value={title}
-                    onChange={(e) => {
-                      setTitle(e.target.value);
-                      setShowSuggestions(true);
-                    }}
-                    onFocus={() => setShowSuggestions(true)}
-                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
-                  />
-                  {showSuggestions && filteredSuggestions.length > 0 && (
-                    <div className="absolute left-0 right-0 top-full mt-1 bg-surface rounded-2xl card-shadow z-30 max-h-40 overflow-y-auto">
-                      {filteredSuggestions.map((sugg, idx) => (
-                        <div
-                          key={idx}
-                          onClick={() => {
-                            setTitle(sugg);
-                            setShowSuggestions(false);
-                          }}
-                          className="p-2 hover:bg-subtle cursor-pointer text-xs font-semibold text-primary flex items-center gap-2 transition-colors"
-                        >
-                          <Clock className="w-3 h-3 text-muted" />
-                          <span>{sugg}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+          <Choices label={t('common.category', 'Category')} value={category} onChange={setCategory} options={CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]} />
 
-                {/* Category Quick Pills */}
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1.5">
-                    {t('common.category', 'Category')}
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {CATEGORIES.map((c) => {
-                      const isSelected = category === c;
-                      return (
-                        <button
-                          key={c}
-                          type="button"
-                          onClick={() => setCategory(c)}
-                          className={`px-2.5 py-1 text-[13px] font-bold rounded-xl border transition-all cursor-pointer ${isSelected
-                            ? 'bg-accent text-[var(--color-on-accent)] border-accent '
-                            : 'bg-surface/80 border-theme text-secondary hover:text-primary hover:bg-subtle'
-                            }`}
-                        >
-                          {c}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Date Input */}
-                <div className="pt-1 border-t border-theme/40">
-                  <DateInput
-                    label={t('common.date', 'Date')}
-                    value={formDate}
-                    onChange={setFormDate}
-                    required
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Right column: times, duration and notes */}
-            <div className="md:col-span-6 flex flex-col justify-between space-y-3">
-              {/* Timing & Duration Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('time.timeAndDuration', 'Time')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('time.startTime', 'Start')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleSetStartTimeToNow}
-                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
-                      >
-                        <Play className="w-2.5 h-2.5" /> Now
-                      </button>
-                    </div>
-                    <input
-                      type="time"
-                      value={startTime}
-                      onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('time.endTime', 'End')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleSetEndTimeToNow}
-                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
-                      >
-                        <Zap className="w-2.5 h-2.5" /> Set to Now
-                      </button>
-                    </div>
-                    <input
-                      type="time"
-                      value={endTime}
-                      onChange={(e) => setEndTime(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {/* Duration Live Calculation Card */}
-                <div className="p-2.5 rounded-2xl bg-subtle flex items-center justify-between">
-                  <div className="flex items-center gap-1.5">
-                    <Timer className="w-3.5 h-3.5 text-accent shrink-0" />
-                    <span className="text-xs font-bold text-secondary">
-                      {t('time.computedDuration', 'Total')}
-                    </span>
-                  </div>
-                  <span className="text-xs font-extrabold text-accent">
-                    {Math.floor(liveDuration / 60)}h {liveDuration % 60}m ({liveDuration} {t('common.minutes', 'mins')})
-                  </span>
-                </div>
-              </div>
-
-              {/* Notes Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-1.5 flex-1 flex flex-col justify-between">
-                <label className="block text-xs font-bold text-secondary">
-                  {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
-                </label>
-                <textarea
-                  rows={2}
-                  placeholder={t('time.notesPlaceholder', 'e.g. Finished chapter 3')}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
-                />
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('time.startTime', 'Start')} action={<LabelAction onClick={() => setStartTime(getCurrentTimeString())}>{t('form.now')}</LabelAction>}>
+              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="input-base" required />
+            </Field>
+            <Field label={t('time.endTime', 'End')} action={<LabelAction onClick={() => setEndTime(getCurrentTimeString())}>{t('form.now')}</LabelAction>}>
+              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="input-base" required />
+            </Field>
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex justify-end gap-2.5 pt-2.5 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={saving}>
-              {editingLog ? t('common.update', 'Update') : t('common.save', 'Save')}
-            </Button>
-          </div>
-        </form>
+          <Summary
+            label={t('time.computedDuration', 'Total')}
+            value={formatDuration(liveDuration, language)}
+            note={startTime && endTime && endTime < startTime ? t('form.overnight') : undefined}
+          />
+
+          <DateInput label={t('common.date', 'Date')} value={formDate} onChange={setFormDate} required />
+
+          <Field label={t('common.notes', 'Notes')} optional>
+            <textarea rows={2} placeholder={t('time.notesPlaceholder', 'e.g. Finished chapter 3')} value={notes} onChange={(e) => setNotes(e.target.value)} className="textarea-base" />
+          </Field>
+
+          <ModalFooter submitLabel={editingLog ? t('settings.saveChanges') : undefined} disabled={!liveDuration} />
+        </ModalForm>
       </Modal>
     </div>
   );

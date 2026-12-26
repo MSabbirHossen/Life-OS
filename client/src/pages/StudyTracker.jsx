@@ -7,7 +7,8 @@ import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
-import { Modal } from '../components/Modal';
+import { Modal, ModalFooter, ModalForm } from '../components/Modal';
+import { Choices, Field, LabelAction, More, NumberField, SuggestField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
@@ -15,22 +16,20 @@ import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import {
   GraduationCap,
   Plus,
   Minus,
   Clock,
-  BookOpen,
   Trash2,
   Edit2,
   ExternalLink,
   ListTodo,
   CheckCircle2,
   Circle,
-  Play,
-  Square,
   Bookmark,
+  X,
 } from 'lucide-react';
 
 export const StudyTracker = ({ selectedDate }) => {
@@ -61,7 +60,6 @@ export const StudyTracker = ({ selectedDate }) => {
   const [selectedGoalId, setSelectedGoalId] = useState('');
   const [selectedHabitId, setSelectedHabitId] = useState('');
   const [notes, setNotes] = useState('');
-  const [savingSession, setSavingSession] = useState(false);
 
   // Topic / Backlog Modal State
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false);
@@ -76,7 +74,8 @@ export const StudyTracker = ({ selectedDate }) => {
   const [topicTargetDate, setTopicTargetDate] = useState('');
   const [topicGoalId, setTopicGoalId] = useState('');
   const [topicNotes, setTopicNotes] = useState('');
-  const [savingTopic, setSavingTopic] = useState(false);
+  // Which subject list is open: 'session', 'topic' or none.
+  const [openSubjects, setOpenSubjects] = useState('');
 
   const [loadError, setLoadError] = useState(false);
 
@@ -178,6 +177,9 @@ export const StudyTracker = ({ selectedDate }) => {
     setNewSubtopicInput('');
   };
 
+  // The parts, with the one still being typed.
+  const draftSubtopics = () => (newSubtopicInput.trim() ? [...subtopicsList, { title: newSubtopicInput.trim(), completed: false }] : subtopicsList);
+
   const handleRemoveSubtopicFromDraft = (index) => {
     setSubtopicsList((prev) => prev.filter((_, idx) => idx !== index));
   };
@@ -244,21 +246,21 @@ export const StudyTracker = ({ selectedDate }) => {
     setIsTopicModalOpen(true);
   };
 
-  const handleCreateSession = async (e) => {
-    e.preventDefault();
+  const handleCreateSession = async () => {
     if (!subject.trim()) return;
 
     const payload = {
       date: sessionDate || activeDate,
       subject: subject.trim(),
       resource: resource.trim(),
-      startTime: startTime || undefined,
-      endTime: endTime || undefined,
-      topicId: selectedTopicId || undefined,
+      // An empty value clears what was saved before.
+      startTime,
+      endTime,
+      topicId: selectedTopicId,
       durationMinutes: Number(durationMinutes) || 45,
       progressPercent: Number(progressPercent) || 0,
-      goalId: selectedGoalId || undefined,
-      habitId: selectedHabitId || undefined,
+      goalId: selectedGoalId,
+      habitId: selectedHabitId,
       notes: notes.trim(),
     };
 
@@ -280,7 +282,6 @@ export const StudyTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingSession(true);
     try {
       if (editingSessionId) {
         const res = await api.put(`/study/${editingSessionId}`, payload);
@@ -302,13 +303,10 @@ export const StudyTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to log study session', err);
       notifyError(err, 'Failed to save study session');
-    } finally {
-      setSavingSession(false);
     }
   };
 
-  const handleCreateTopic = async (e) => {
-    e.preventDefault();
+  const handleCreateTopic = async () => {
     if (!topicSubject.trim() || !topicTitle.trim()) return;
 
     const payload = {
@@ -317,9 +315,9 @@ export const StudyTracker = ({ selectedDate }) => {
       status: topicStatus,
       totalChapters: Number(totalChapters) || 1,
       completedChapters: Number(completedChapters) || 0,
-      subtopics: subtopicsList,
-      targetDate: topicTargetDate || undefined,
-      linkedGoalId: topicGoalId || undefined,
+      subtopics: draftSubtopics(),
+      targetDate: topicTargetDate,
+      linkedGoalId: topicGoalId,
       notes: topicNotes.trim(),
     };
 
@@ -348,7 +346,6 @@ export const StudyTracker = ({ selectedDate }) => {
       return;
     }
 
-    setSavingTopic(true);
     try {
       if (editingTopicId) {
         const res = await api.put(`/study/topics/${editingTopicId}`, payload);
@@ -377,8 +374,6 @@ export const StudyTracker = ({ selectedDate }) => {
     } catch (err) {
       console.error('Failed to plan topic', err);
       notifyError(err, 'Failed to save topic');
-    } finally {
-      setSavingTopic(false);
     }
   };
 
@@ -471,8 +466,7 @@ export const StudyTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteSession = async (sessionId) => {
-    if (!sessionId) return;
-    const confirmed = await confirmDelete('Study session');
+    const confirmed = await confirmDelete('session', sessions.find((s) => s._id === sessionId)?.subject);
     if (!confirmed) return;
 
     setSessions((prev) => prev.filter((s) => s._id !== sessionId));
@@ -494,8 +488,7 @@ export const StudyTracker = ({ selectedDate }) => {
   };
 
   const handleDeleteTopic = async (topicId) => {
-    if (!topicId) return;
-    const confirmed = await confirmDelete('Study topic');
+    const confirmed = await confirmDelete('topic', topics.find((topic) => topic._id === topicId)?.title);
     if (!confirmed) return;
 
     setTopics((prev) => prev.filter((t) => t._id !== topicId));
@@ -519,6 +512,34 @@ export const StudyTracker = ({ selectedDate }) => {
 
   const totalMinutes = sessions.reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
   const completedTopics = topics.filter((t) => t.status === 'completed').length;
+
+  const subjectField = (id, value, onChange) => {
+    const query = value.trim().toLowerCase();
+    return (
+      <SuggestField
+        label={t('study.subjectName')}
+        placeholder={t('study.subjectPlaceholder', 'e.g. Arabic grammar')}
+        value={value}
+        onChange={onChange}
+        suggestions={subjects.filter((s) => s.toLowerCase().includes(query) && s.toLowerCase() !== query)}
+        open={openSubjects === id}
+        onOpenChange={(open) => setOpenSubjects(open ? id : '')}
+        onPick={onChange}
+        required
+        data-autofocus
+      />
+    );
+  };
+
+  const goalField = (value, onChange) =>
+    goals.length > 0 && (
+      <Field label={t('study.linkToGoal')} optional>
+        <select value={value} onChange={(e) => onChange(e.target.value)} className="select-base">
+          <option value="">{t('study.noneIndependent', 'None')}</option>
+          {goals.map((g) => <option key={g._id} value={g._id}>{g.title}</option>)}
+        </select>
+      </Field>
+    );
 
   const formatExternalUrl = (url) => {
     if (!url) return '';
@@ -875,480 +896,145 @@ export const StudyTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isSessionModalOpen}
         onClose={() => setIsSessionModalOpen(false)}
-        title={editingSessionId ? t('study.updateSession', 'Update Study Session') : t('study.logSession', 'Log Study Session')}
-        subtitle={`${t('study.logSessionSubtitle', 'For')} ${formatDisplayDate(sessionDate || activeDate)}`}
-        maxWidth="max-w-4xl"
+        title={editingSessionId ? t('study.updateSession') : t('study.logSession')}
+        icon={GraduationCap}
+        size="md"
       >
-        <form onSubmit={handleCreateSession} className="space-y-3.5">
-          {/* Main 2-Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-            {/* Left Column (6 Cols): Session Context & Time */}
-            <div className="md:col-span-6 flex flex-col justify-between space-y-3">
-              {/* Context Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.sessionContext', 'What you studied')}
-                  </span>
-                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
-                    Required
-                  </span>
-                </div>
+        <ModalForm onSubmit={handleCreateSession}>
+          {subjectField('session', subject, setSubject)}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <DateInput
-                    label={t('study.sessionDate', 'Session Date')}
-                    value={sessionDate}
-                    onChange={setSessionDate}
-                    required
-                  />
+          {topics.length > 0 && (
+            <Field label={t('study.attachTopic')} optional>
+              <select value={selectedTopicId} onChange={(e) => handleTopicSelectionInSession(e.target.value)} className="select-base">
+                <option value="">{t('study.noneIndependent', 'None')}</option>
+                {topics.map((topic) => <option key={topic._id} value={topic._id}>{topic.subject}: {topic.title}</option>)}
+              </select>
+            </Field>
+          )}
 
-                  <div>
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.subjectTopic', 'Subject Name')} *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={t('study.subjectPlaceholder', 'e.g. Arabic grammar')}
-                      value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
-                      list="subject-suggestions"
-                    />
-                    <datalist id="subject-suggestions">
-                      {subjects.map((sub, idx) => (
-                        <option key={idx} value={sub} />
-                      ))}
-                    </datalist>
-                  </div>
-                </div>
+          <NumberField
+            label={t('study.durationMinutes')}
+            stepBy={5}
+            min={1}
+            step="1"
+            inputMode="numeric"
+            value={durationMinutes}
+            onChange={setDurationMinutes}
+            inputClassName="!text-lg !font-extrabold"
+            required
+          />
+          <Choices
+            className="-mt-2"
+            as="strip"
+            value={Number(durationMinutes)}
+            onChange={setDurationMinutes}
+            options={[15, 25, 45, 60, 90, 120].map((n) => ({ value: n, label: formatDuration(n, language) }))}
+          />
 
-                {/* Attach to Planned Topic Dropdown */}
-                {topics.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.attachTopic', 'Planned topic (optional)')}
-                    </label>
-                    <select
-                      value={selectedTopicId}
-                      onChange={(e) => handleTopicSelectionInSession(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                    >
-                      <option value="">{t('study.noneIndependent', 'None')}</option>
-                      {topics.map((tItem) => (
-                        <option key={tItem._id} value={tItem._id}>
-                          [{tItem.subject}] {tItem.title} ({tItem.completedChapters || 0}/{tItem.totalChapters || 1} ch)
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* Time & Duration Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-indigo-500" /> {t('study.timeSchedule', 'Time')}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('study.startTime', 'Start')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleSetStartNow}
-                        className="inline-flex items-center gap-0.5 text-xs font-bold text-accent hover:underline cursor-pointer"
-                      >
-                        <Play className="w-2.5 h-2.5" /> Now
-                      </button>
-                    </div>
-                    <input
-                      type="time"
-                      value={startTime}
-                      onChange={(e) => handleStartTimeChange(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('study.endTime', 'End')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={handleSetEndNow}
-                        className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-500 hover:underline cursor-pointer"
-                      >
-                        <Square className="w-2.5 h-2.5" /> Now
-                      </button>
-                    </div>
-                    <input
-                      type="time"
-                      value={endTime}
-                      onChange={(e) => handleEndTimeChange(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-theme/40 items-center">
-                  <div>
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.durationMinutes', 'Duration (min)')} *
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      value={durationMinutes}
-                      onChange={(e) => setDurationMinutes(e.target.value)}
-                      placeholder="e.g. 45"
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between items-center mb-1">
-                      <label className="text-xs font-bold text-secondary">
-                        {t('study.progress', 'Progress')}
-                      </label>
-                      <span className="text-xs font-extrabold text-accent">{progressPercent}%</span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      value={progressPercent}
-                      onChange={(e) => setProgressPercent(e.target.value)}
-                      className="w-full accent-accent cursor-pointer"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column (6 Cols): Resource, Goal & Takeaways */}
-            <div className="md:col-span-6 flex flex-col justify-between space-y-3">
-              {/* Resource & Goal Alignment Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <ExternalLink className="w-3.5 h-3.5 text-teal-500" /> {t('study.resourcesGoals', 'Link and goal')}
-                  </span>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('study.resourceLink', 'Link (optional)')}
-                  </label>
-                  <input
-                    type="text"
-                    placeholder={t('study.resourcePlaceholder', 'https://')}
-                    value={resource}
-                    onChange={(e) => setResource(e.target.value)}
-                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                  />
-                </div>
-
-                {goals.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.linkToGoal', 'Link to Goal')}
-                    </label>
-                    <select
-                      value={selectedGoalId}
-                      onChange={(e) => setSelectedGoalId(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                    >
-                      <option value="">{t('study.noneIndependent', 'None')}</option>
-                      {goals.map((g) => (
-                        <option key={g._id} value={g._id}>
-                          {g.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-              </div>
-
-              {/* Takeaways Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-1.5 flex-1 flex flex-col justify-between">
-                <label className="block text-xs font-bold text-secondary">
-                  {t('study.takeaways', 'Notes (optional)')}
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder={t('study.takeawaysPlaceholder', 'What did you learn?')}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="w-full bg-subtle rounded-2xl p-2.5 text-xs text-primary focus:outline-none focus:border-accent resize-none flex-1"
-                />
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('study.startTime')} optional action={<LabelAction onClick={handleSetStartNow}>{t('form.now')}</LabelAction>}>
+              <input type="time" value={startTime} onChange={(e) => handleStartTimeChange(e.target.value)} className="input-base" />
+            </Field>
+            <Field label={t('study.endTime')} optional action={<LabelAction onClick={handleSetEndNow}>{t('form.now')}</LabelAction>}>
+              <input type="time" value={endTime} onChange={(e) => handleEndTimeChange(e.target.value)} className="input-base" />
+            </Field>
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex justify-end gap-2.5 pt-2.5 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsSessionModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={savingSession}>
-              {editingSessionId ? t('study.updateSession', 'Update Session') : t('study.saveSession', 'Save Session')}
-            </Button>
-          </div>
-        </form>
+          <Field label={t('study.takeaways')} optional>
+            <textarea rows={3} placeholder={t('study.takeawaysPlaceholder', 'What did you learn?')} value={notes} onChange={(e) => setNotes(e.target.value)} className="textarea-base" />
+          </Field>
+
+          <DateInput label={t('study.sessionDate')} value={sessionDate} onChange={setSessionDate} required />
+
+          <More open={Boolean(editingSessionId && (resource || selectedGoalId))}>
+            <Field label={`${t('form.progressDone')}: ${num(progressPercent)}%`}>
+              <input type="range" min="0" max="100" step="5" value={progressPercent} onChange={(e) => setProgressPercent(e.target.value)} className="w-full h-6 accent-[var(--color-accent)] cursor-pointer" />
+            </Field>
+            <Field label={t('study.resourceLink')} optional>
+              <input type="text" inputMode="url" placeholder={t('study.resourcePlaceholder', 'https://')} value={resource} onChange={(e) => setResource(e.target.value)} className="input-base" />
+            </Field>
+            {goalField(selectedGoalId, setSelectedGoalId)}
+          </More>
+
+          <ModalFooter submitLabel={editingSessionId ? t('settings.saveChanges') : undefined} />
+        </ModalForm>
       </Modal>
 
       {/* Plan Topic Modal */}
       <Modal
         isOpen={isTopicModalOpen}
         onClose={() => setIsTopicModalOpen(false)}
-        title={editingTopicId ? t('study.editTopicPlan', 'Edit topic') : t('study.planTopicBacklog', 'Plan a topic')}
-        subtitle={editingTopicId ? t('study.editTopicSubtitle', 'Change its chapters, parts or status') : t('study.planTopicSubtitle', 'List what you want to study')}
-        maxWidth="max-w-5xl"
+        title={editingTopicId ? t('study.editTopicPlan') : t('study.planTopicBacklog')}
+        subtitle={editingTopicId ? undefined : t('study.planTopicSubtitle')}
+        icon={ListTodo}
+        size="md"
       >
-        <form onSubmit={handleCreateTopic} className="space-y-3.5">
-          {/* Main 2-Column Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
-            {/* Left Column (5 Cols): Subject, Title, Chapters & Status */}
-            <div className="md:col-span-5 flex flex-col justify-between space-y-3">
-              {/* Subject & Topic Identity Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-accent" /> {t('study.topicDetails', 'Topic')}
-                  </span>
-                  <span className="text-xs text-accent font-bold px-1.5 py-0.5 rounded-lg bg-accent/10">
-                    Required
-                  </span>
-                </div>
+        <ModalForm onSubmit={handleCreateTopic}>
+          {subjectField('topic', topicSubject, setTopicSubject)}
 
-                {/* Subject Name */}
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('study.subjectName', 'Subject Name')} *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t('study.subjectPlaceholder', 'e.g. Arabic grammar')}
-                    value={topicSubject}
-                    onChange={(e) => setTopicSubject(e.target.value)}
-                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
-                    list="topic-subject-suggestions"
-                  />
-                  <datalist id="topic-subject-suggestions">
-                    {subjects.map((sub, idx) => (
-                      <option key={idx} value={sub} />
-                    ))}
-                  </datalist>
-                </div>
+          <Field label={t('study.topicTitle')}>
+            <input type="text" required placeholder={t('study.topicPlaceholder', 'e.g. Present tense verbs')} value={topicTitle} onChange={(e) => setTopicTitle(e.target.value)} className="input-base" />
+          </Field>
 
-                {/* Topic / Syllabus Title */}
-                <div>
-                  <label className="block text-xs font-bold text-secondary mb-1">
-                    {t('study.topicTitle', 'Topic')} *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder={t('study.topicPlaceholder', 'e.g. Present tense verbs')}
-                    value={topicTitle}
-                    onChange={(e) => setTopicTitle(e.target.value)}
-                    className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs font-semibold text-primary focus:outline-none focus:border-accent"
-                  />
-                </div>
-              </div>
-
-              {/* Chapter Metrics & Milestones Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-indigo-500" /> {t('study.chaptersProgress', 'Chapters')}
-                  </span>
-                  <span className="text-xs text-secondary font-semibold">
-                    {completedChapters || 0} / {totalChapters || 0} Chapters ({totalChapters && Number(totalChapters) > 0 ? Math.min(100, Math.round(((Number(completedChapters) || 0) / Number(totalChapters)) * 100)) : 0}%)
-                  </span>
-                </div>
-
-                {/* Total & Completed Chapters Row */}
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="p-2 rounded-2xl bg-subtle">
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.totalChapters', 'Chapters in all')} *
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      value={totalChapters}
-                      onChange={(e) => setTotalChapters(e.target.value)}
-                      placeholder="e.g. 10"
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-
-                  <div className="p-2 rounded-2xl bg-subtle">
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.completedChapters', 'Chapters finished')}
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max={totalChapters ? Number(totalChapters) : undefined}
-                      value={completedChapters}
-                      onChange={(e) => setCompletedChapters(e.target.value)}
-                      placeholder="e.g. 0"
-                      className="w-full bg-subtle/60 rounded-xl px-2 py-1 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    />
-                  </div>
-                </div>
-
-                {/* Progress bar visual */}
-                <div className="space-y-1">
-                  <div className="h-1.5 w-full bg-subtle rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-accent rounded-full transition-all duration-300"
-                      style={{
-                        width: `${totalChapters && Number(totalChapters) > 0 ? Math.min(100, Math.round(((Number(completedChapters) || 0) / Number(totalChapters)) * 100)) : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Status & Target Date Row */}
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-theme/40 items-end">
-                  <div>
-                    <label className="block text-xs font-bold text-secondary mb-1">
-                      {t('study.initialStatus', 'Status')}
-                    </label>
-                    <select
-                      value={topicStatus}
-                      onChange={(e) => setTopicStatus(e.target.value)}
-                      className="w-full bg-subtle rounded-2xl px-2 py-1.5 text-xs font-bold text-primary focus:outline-none focus:border-accent"
-                    >
-                      <option value="backlog">{t('study.backlog', 'Backlog')}</option>
-                      <option value="in_progress">{t('study.inProgress', 'In Progress')}</option>
-                      <option value="completed">{t('study.completed', 'Completed')}</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <DateInput
-                      label={t('study.targetDate', 'Target Date')}
-                      value={topicTargetDate}
-                      onChange={setTopicTargetDate}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column (7 Cols): Sub-topics Checklist & Notes */}
-            <div className="md:col-span-7 flex flex-col justify-between space-y-3">
-              {/* Subtopics Checklist Builder Card */}
-              <div className="p-3 bg-subtle/30 rounded-[22px] space-y-2.5 flex-1 flex flex-col justify-between">
-                <div className="flex items-center justify-between pb-1.5 border-b border-theme/60">
-                  <span className="text-[13px] font-extrabold text-primary flex items-center gap-1.5">
-                    <ListTodo className="w-3.5 h-3.5 text-accent" /> {t('study.subtopicsChecklist', 'Parts (optional)')}
-                  </span>
-                  <span className="text-xs text-secondary font-semibold">
-                    {subtopicsList.length} items
-                  </span>
-                </div>
-
-                {/* Input Builder Bar */}
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    placeholder={t('study.subtopicPlaceholder', 'e.g. Chapter 1 exercises')}
-                    value={newSubtopicInput}
-                    onChange={(e) => setNewSubtopicInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleAddSubtopicToDraft();
-                      }
-                    }}
-                    className="flex-1 bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                  />
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="sm"
-                    onClick={handleAddSubtopicToDraft}
-                    className="shrink-0 text-xs py-1 px-3"
-                  >
-                    <Plus className="w-3.5 h-3.5 mr-1" /> {t('study.addSubtopic', 'Add part')}
-                  </Button>
-                </div>
-
-                {/* Subtopics Checklist Container */}
-                <div className="min-h-[110px] max-h-[140px] overflow-y-auto p-2 bg-surface/60 rounded-2xl border border-theme/80 space-y-1.5">
-                  {subtopicsList.length > 0 ? (
-                    subtopicsList.map((st, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between text-xs py-1 px-2.5 bg-subtle/80 hover:bg-subtle rounded-xl /60 group transition-all"
-                      >
-                        <div className="flex items-center gap-2 truncate">
-                          <span className="text-xs font-bold text-accent">#{idx + 1}</span>
-                          <span className="text-primary font-medium truncate">{st.title}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSubtopicFromDraft(idx)}
-                          className="icon-btn icon-btn-danger"
-                          title="Remove"
-                          aria-label="Remove"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-center p-3 text-tertiary">
-                      <ListTodo className="w-5 h-5 mb-1 opacity-40 text-accent" />
-                      <p className="text-[13px] font-medium text-secondary">No parts yet</p>
-                      <p className="text-xs text-tertiary">Type a part above and press Enter</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Notes Card */}
-              <div className="p-2.5 bg-subtle/30 rounded-[22px]">
-                <label className="block text-xs font-bold text-secondary mb-1">
-                  {t('common.notes', 'Notes')} ({t('common.optional', 'Optional')})
-                </label>
-                <input
-                  type="text"
-                  placeholder="Anything to remember"
-                  value={topicNotes}
-                  onChange={(e) => setTopicNotes(e.target.value)}
-                  className="w-full bg-subtle rounded-2xl px-2.5 py-1.5 text-xs text-primary focus:outline-none focus:border-accent"
-                />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+            <NumberField label={t('study.totalChapters')} stepBy={1} min={1} step="1" inputMode="numeric" placeholder="1" value={totalChapters} onChange={setTotalChapters} />
+            <NumberField label={t('study.completedChapters')} stepBy={1} max={Number(totalChapters) || 1} step="1" inputMode="numeric" placeholder="0" value={completedChapters} onChange={setCompletedChapters} />
           </div>
 
-          {/* Footer Actions */}
-          <div className="flex justify-end gap-2.5 pt-2.5 border-t border-subtle">
-            <Button variant="secondary" onClick={() => setIsTopicModalOpen(false)}>
-              {t('common.cancel', 'Cancel')}
-            </Button>
-            <Button type="submit" variant="primary" loading={savingTopic}>
-              {editingTopicId ? t('study.updateTopic', 'Update topic') : t('study.saveTopic', 'Save Topic')}
-            </Button>
+          <div>
+            <Field label={t('study.subtopicsChecklist')} optional action={newSubtopicInput.trim() && <LabelAction onClick={handleAddSubtopicToDraft}>{t('common.add')}</LabelAction>}>
+              <input
+                type="text"
+                enterKeyHint="enter"
+                placeholder={t('study.subtopicPlaceholder', 'e.g. Chapter 1 exercises')}
+                value={newSubtopicInput}
+                onChange={(e) => setNewSubtopicInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.nativeEvent.isComposing) return;
+                  e.preventDefault();
+                  handleAddSubtopicToDraft();
+                }}
+                className="input-base"
+              />
+            </Field>
+            {subtopicsList.length > 0 ? (
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {subtopicsList.map((st, idx) => (
+                  <li key={idx} className="flex items-center justify-between gap-2 ps-4 pe-1.5 py-1 rounded-2xl bg-subtle text-sm text-primary">
+                    <span className="min-w-0 break-words">{st.title}</span>
+                    <button type="button" onClick={() => handleRemoveSubtopicFromDraft(idx)} className="icon-btn icon-btn-danger shrink-0" aria-label={`${t('form.remove')}: ${st.title}`}>
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1.5 text-[13px] text-muted">{t('form.noParts')}</p>
+            )}
           </div>
-        </form>
+
+          <Choices
+            label={t('study.initialStatus')}
+            as="segment"
+            value={topicStatus}
+            onChange={setTopicStatus}
+            options={[
+              { value: 'backlog', label: t('study.backlog') },
+              { value: 'in_progress', label: t('study.inProgress') },
+              { value: 'completed', label: t('study.completed') },
+            ]}
+          />
+
+          <More open={Boolean(editingTopicId && (topicTargetDate || topicGoalId || topicNotes))}>
+            <DateInput label={t('study.targetDate')} optional value={topicTargetDate} onChange={setTopicTargetDate} quickToday={false} />
+            {goalField(topicGoalId, setTopicGoalId)}
+            <Field label={t('common.notes')} optional>
+              <textarea rows={2} placeholder={t('form.anythingToRemember')} value={topicNotes} onChange={(e) => setTopicNotes(e.target.value)} className="textarea-base" />
+            </Field>
+          </More>
+
+          <ModalFooter submitLabel={editingTopicId ? t('settings.saveChanges') : t('common.create')} />
+        </ModalForm>
       </Modal>
     </div>
   );

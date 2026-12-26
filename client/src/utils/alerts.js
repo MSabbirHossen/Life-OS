@@ -1,5 +1,9 @@
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
+import { getTranslation } from '../i18n';
+
+// These helpers run outside React, so they read the language from <html lang>.
+const t = (key, fallback) => getTranslation(document.documentElement.lang || 'en', key, fallback);
 
 /**
  * Helper to get active theme color tokens dynamically
@@ -33,7 +37,7 @@ const getSwalBaseOptions = () => {
   return {
     background: theme.background,
     color: theme.color,
-    backdrop: `rgba(0, 0, 0, ${theme.isDark ? 0.75 : 0.45})`,
+    backdrop: theme.isDark ? 'rgb(6 5 12 / 0.68)' : 'rgb(29 26 46 / 0.5)',
     customClass: {
       popup: 'lifeos-swal-popup',
       title: 'lifeos-swal-title',
@@ -188,55 +192,77 @@ export const showInfoAlert = (title, text, customOptions = {}) => {
   });
 };
 
+// True while a question dialog (not a toast) is open.
+export const isAlertOpen = () => Swal.isVisible() && !Swal.getPopup()?.classList.contains('swal2-toast');
+
+const svg = (paths) =>
+  `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICONS = {
+  trash: svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>'),
+  pencil: svg('<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8L2 21.4a.5.5 0 0 0 .6.6l4.4-1.3a2 2 0 0 0 .8-.5z"/><path d="m15 5 4 4"/>'),
+};
+
 /**
- * Confirmation Dialog for Critical CUED Operations (Delete, Overwrite, Reset, etc.)
- * Returns a Promise that resolves to true if confirmed, false otherwise.
+ * Asks before something that can't be undone. `item` names what it is about.
+ * Resolves to true when confirmed. The safe answer has the focus.
  */
 export const showConfirmDialog = async ({
-  title = 'Are you sure?',
-  text = 'This action cannot be undone.',
-  confirmButtonText = 'Yes',
-  cancelButtonText = 'Cancel',
-  icon = 'warning',
+  title = t('common.confirmDeleteTitle', 'Delete this?'),
+  item = '',
+  text = t('common.confirmDeleteDesc', "You can't undo this."),
+  confirmButtonText = t('common.delete', 'Delete'),
+  cancelButtonText = t('common.cancel', 'Cancel'),
+  icon = 'trash',
   isDanger = true,
-  customOptions = {},
 } = {}) => {
   const base = getSwalBaseOptions();
   const result = await Swal.fire({
     ...base,
-    icon,
+    icon: 'question',
+    iconHtml: ICONS[icon],
     title,
-    text,
+    html: '<span class="lifeos-swal-item"></span><span class="lifeos-swal-note"></span>',
+    // Set as text: the item is something the user wrote.
+    willOpen: (popup) => {
+      const name = popup.querySelector('.lifeos-swal-item');
+      if (item) name.textContent = item;
+      else name.remove();
+      popup.querySelector('.lifeos-swal-note').textContent = text;
+    },
     showCancelButton: true,
     confirmButtonText,
     cancelButtonText,
     reverseButtons: true,
     focusCancel: true,
+    // Modal keeps the page still and in place by itself.
+    scrollbarPadding: false,
+    heightAuto: false,
     customClass: {
       ...base.customClass,
-      confirmButton: isDanger
-        ? 'lifeos-swal-confirm-btn lifeos-swal-danger-btn'
-        : 'lifeos-swal-confirm-btn',
+      icon: `lifeos-swal-icon ${isDanger ? 'lifeos-swal-icon-danger' : ''}`,
+      confirmButton: isDanger ? 'lifeos-swal-confirm-btn lifeos-swal-danger-btn' : 'lifeos-swal-confirm-btn',
     },
-    ...customOptions,
   });
 
   return result.isConfirmed;
 };
 
 /**
- * Convenience helper specifically for Delete confirmation
+ * Asks before deleting. `kind` is a key of `confirm.delete` in the dictionaries
+ * ('habit', 'meal' …); `item` is the name of the one being deleted.
  */
-export const confirmDelete = async (itemName = 'this item', customMessage = '') => {
-  return showConfirmDialog({
-    title: `Delete ${itemName}?`,
-    text: customMessage || `You can't undo this.`,
-    confirmButtonText: 'Delete',
-    cancelButtonText: 'Cancel',
-    icon: 'warning',
-    isDanger: true,
+export const confirmDelete = (kind, item = '') =>
+  showConfirmDialog({ title: t(`confirm.delete.${kind}`, t('common.confirmDeleteTitle')), item });
+
+/** Asks before closing a form that has unsaved changes. */
+export const confirmDiscard = () =>
+  showConfirmDialog({
+    title: t('form.discardTitle', 'Discard your changes?'),
+    text: t('form.discardText', "What you entered isn't saved yet."),
+    confirmButtonText: t('form.discard', 'Discard'),
+    cancelButtonText: t('form.keepEditing', 'Keep editing'),
+    icon: 'pencil',
   });
-};
 
 /**
  * High-level CUED notifications

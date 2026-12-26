@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { showSuccessToast, notifyError, notifyGuestAction } from '../utils/alerts';
 import { getFormattedDate } from '../utils/dateHelpers';
+import { showTime } from '../utils/eventTime';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
@@ -462,7 +463,7 @@ export const Dashboard = ({ selectedDate }) => {
           <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
           {todayFast?.suhoorTime && todayFast?.iftarTime && (
             <Meta>
-              {t('today.suhoor', 'Suhoor')} {todayFast.suhoorTime} · {t('today.iftar', 'Iftar')} {todayFast.iftarTime}
+              {t('today.suhoor', 'Suhoor')} {showTime(todayFast.suhoorTime, language)} · {t('today.iftar', 'Iftar')} {showTime(todayFast.iftarTime, language)}
             </Meta>
           )}
           <div className="flex flex-wrap gap-2">
