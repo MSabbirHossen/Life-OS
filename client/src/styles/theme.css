@@ -1070,11 +1070,37 @@ body.swal2-toast-shown .swal2-container.swal2-center {
 
 /* Calendar: the hours scroll inside their own card. */
 .calendar-hours {
-  height: clamp(20rem, calc(100dvh - 27rem), 44rem);
   scrollbar-width: none; /* keeps the columns lined up with the day names */
 }
 .calendar-hours::-webkit-scrollbar {
   display: none;
+}
+
+/* An event's own colour comes in as --event. Lines and tints follow the theme. */
+.event-line,
+.event-soft {
+  --event-ink: var(--event);
+}
+[data-theme="dark"] :is(.event-line, .event-soft) {
+  --event-ink: color-mix(in srgb, var(--event) 55%, white);
+}
+.event-line {
+  background: var(--event-ink);
+}
+.event-soft {
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--event-ink) 15%, var(--color-surface));
+  transition: background-color 0.15s ease;
+}
+.event-soft:hover {
+  background: color-mix(in srgb, var(--event-ink) 26%, var(--color-surface));
+}
+.event-solid {
+  color: #FFFFFF;
+  background: var(--event);
+}
+.event-solid:hover {
+  filter: brightness(1.1);
 }
 
 /* ---------- Logo and loader ---------- */

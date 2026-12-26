@@ -1,9 +1,10 @@
 import React from 'react';
-import { MapPin, Repeat, Bell } from 'lucide-react';
+import { Bell, MapPin, Plus, Repeat } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { onDay } from '../../utils/calendar';
+import { onDay, partOnDay } from '../../utils/calendar';
+import { getFormattedDate } from '../../utils/dateHelpers';
 import { formatEventTime } from '../../utils/eventTime';
-import { colorOf } from './eventStyles';
+import { eventVars } from './eventStyles';
 
 // The hours an event takes up on one day, in the reader's language.
 export const timeLabel = ({ event, start, end }, date, language, t) => {
@@ -14,40 +15,75 @@ export const timeLabel = ({ event, start, end }, date, language, t) => {
   return (date === start ? t('calendar.from') : t('calendar.until')).replace('{time}', date === start ? from : to);
 };
 
-export const DayList = ({ occurrences, date, onOpen }) => {
+// 'past', 'now' or 'next' for a timed event of today, otherwise ''.
+const stateOf = (occurrence, date) => {
+  if (occurrence.event.allDay || date !== getFormattedDate()) return '';
+  const { from, to } = partOnDay(occurrence, date);
+  const now = new Date().getHours() * 60 + new Date().getMinutes();
+  if (now < from) return 'next';
+  return now < to ? 'now' : 'past';
+};
+
+// One day's events in order. With onAdd, an empty day offers to add one.
+export const DayList = ({ occurrences, date, onOpen, onAdd }) => {
   const { t, language } = useLanguage();
   const list = onDay(occurrences, date);
-  if (!list.length) return <p className="text-sm text-muted py-2">{t('calendar.nothingPlanned')}</p>;
+
+  if (!list.length) {
+    if (!onAdd) return <p className="text-sm text-muted py-2">{t('calendar.nothingPlanned')}</p>;
+    return (
+      <button
+        type="button"
+        onClick={() => onAdd(date)}
+        className="w-full min-h-16 px-4 rounded-2xl border-2 border-dashed border-theme hover:border-accent text-start flex items-center gap-3 cursor-pointer transition-colors"
+      >
+        <span className="w-9 h-9 rounded-xl bg-subtle text-accent flex items-center justify-center shrink-0" aria-hidden="true">
+          <Plus className="w-5 h-5" />
+        </span>
+        <span className="flex flex-col">
+          <span className="text-[15px] font-semibold text-primary">{t('calendar.nothingPlanned')}</span>
+          <span className="text-[13px] text-muted">{t('calendar.addEvent')}</span>
+        </span>
+      </button>
+    );
+  }
 
   return (
     <ul className="flex flex-col gap-2">
-      {list.map((o) => (
-        <li key={o.key}>
-          <button
-            type="button"
-            onClick={() => onOpen(o)}
-            className="w-full min-h-14 flex items-stretch gap-3 p-3 rounded-2xl bg-subtle hover:bg-[var(--color-surface-active)] text-start cursor-pointer transition-colors"
-          >
-            <span className="w-1.5 rounded-full shrink-0" style={{ background: colorOf(o.event) }} aria-hidden="true" />
-            <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-              <span className="text-[15px] font-bold text-primary break-words">{o.event.title}</span>
-              <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-secondary">
-                <span>{timeLabel(o, date, language, t)}</span>
-                {o.event.location && (
-                  <span className="inline-flex items-center gap-1 min-w-0">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{o.event.location}</span>
-                  </span>
-                )}
+      {list.map((o) => {
+        const state = stateOf(o, date);
+        return (
+          <li key={o.key}>
+            <button
+              type="button"
+              onClick={() => onOpen(o)}
+              style={eventVars(o.event)}
+              className="event-soft w-full min-h-14 flex items-stretch gap-3 p-3 rounded-2xl text-start cursor-pointer"
+            >
+              <span className={`event-line w-1.5 rounded-full shrink-0 ${state === 'past' ? 'opacity-40' : ''}`} aria-hidden="true" />
+              <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                <span className={`text-[15px] font-bold break-words ${state === 'past' ? 'text-secondary' : 'text-primary'}`}>{o.event.title}</span>
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-secondary">
+                  <span>{timeLabel(o, date, language, t)}</span>
+                  {o.event.location && (
+                    <span className="inline-flex items-center gap-1 min-w-0">
+                      <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{o.event.location}</span>
+                    </span>
+                  )}
+                </span>
               </span>
-            </span>
-            <span className="flex items-center gap-1.5 text-muted shrink-0">
-              {o.event.reminderMinutes != null && <Bell className="w-3.5 h-3.5" role="img" aria-label={t('calendar.reminder')} />}
-              {o.event.repeat && o.event.repeat !== 'none' && <Repeat className="w-3.5 h-3.5" role="img" aria-label={t('calendar.repeats')} />}
-            </span>
-          </button>
-        </li>
-      ))}
+              <span className="flex items-center gap-1.5 text-secondary shrink-0">
+                {state === 'now' && (
+                  <span className="h-6 px-2 rounded-full bg-accent text-[var(--color-on-accent)] text-xs font-bold inline-flex items-center">{t('calendar.now')}</span>
+                )}
+                {o.event.reminderMinutes != null && <Bell className="w-3.5 h-3.5" role="img" aria-label={t('calendar.reminder')} />}
+                {o.event.repeat && o.event.repeat !== 'none' && <Repeat className="w-3.5 h-3.5" role="img" aria-label={t('calendar.repeats')} />}
+              </span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 };

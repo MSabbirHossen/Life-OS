@@ -23,8 +23,9 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
   // Smaller ones can't fit four tabs and the day, so on every page the day gets
   // the line below the tabs: it never moves from one page to the next. Both lines
   // fill the width there, with the spare space shared equally between the tabs.
+  // A page with its own dates has only the streak left, which fits beside the tabs.
   return (
-    <div className="page-toolbar flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6">
+    <div className={`page-toolbar flex ${showDay ? 'flex-wrap lg:flex-nowrap' : 'flex-nowrap'} items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6`}>
       {subRoutes && (
         <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar min-w-0 w-full lg:w-auto">
           <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-max">
