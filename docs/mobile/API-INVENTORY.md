@@ -74,6 +74,7 @@ Taken from `server/server.js` and `server/routes/*.js` on 2026-12-13 (commit `7f
 | GET | `/summary` *(at bare `/api` this is `/api/summary`)* |
 | GET | `/food-items/frequent`, `/food-items/search`, `/workout-types/search` |
 | GET, POST | `/meals` |
+| POST | `/meals/scan` |
 | PUT, DELETE | `/meals/:id` |
 | GET, POST | `/workouts` |
 | PUT, DELETE | `/workouts/:id` |

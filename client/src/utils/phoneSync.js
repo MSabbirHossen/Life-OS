@@ -2,9 +2,10 @@
 // prayer and verse notifications, and the home screen widget. Everything is passed in,
 // so this can be tested with node --test.
 import { syncEventReminders, trimEventReminders } from './eventReminders.js';
-import { eventLimitFor, prayerDaysFor, verseLimitFor } from './phoneNotifications.js';
+import { askLimitFor, eventLimitFor, prayerDaysFor, verseLimitFor } from './phoneNotifications.js';
+import { loadLogged } from './prayerLog.js';
 import { cancelPrayerNotifications, syncPrayerNotifications } from './prayerNotifications.js';
-import { loadPrayerSettings, notifiesPrayers } from './prayerTimes.js';
+import { asksPrayers, loadPrayerSettings, notifiesPrayers } from './prayerTimes.js';
 import { loadReminders } from './reminders.js';
 import { buildVerseNotifications, cancelVerseNotifications, loadVerseSettings, scheduleVerseAlarms, scheduleVerseNotifications } from './verses.js';
 import { buildWidgetData, eventReminders } from './widgetData.js';
@@ -28,7 +29,8 @@ const savedWidgetEvents = (storage) => {
 const run = async ({ plugin, platform, storage, events, today, language, rtl, t, updateWidget, verseAlarms, loadVerses, onError }) => {
   const prayer = loadPrayerSettings(storage);
   const versesOn = loadVerseSettings(storage).on;
-  const limit = eventLimitFor(platform, notifiesPrayers(prayer), versesOn);
+  const asksOn = asksPrayers(prayer);
+  const limit = eventLimitFor(platform, notifiesPrayers(prayer), versesOn, asksOn);
   let allowed = true;
   const attempt = async (name, fn) => {
     try {
@@ -53,7 +55,9 @@ const run = async ({ plugin, platform, storage, events, today, language, rtl, t,
     if (events) allowed = await syncEventReminders(plugin, events, language, t, limit);
     else await trimEventReminders(plugin, limit);
   });
-  await attempt('prayers', () => syncPrayerNotifications(plugin, prayer, language, t, prayerDaysFor(platform, versesOn)));
+  await attempt('prayers', () => syncPrayerNotifications(plugin, prayer, language, t, {
+    days: prayerDaysFor(platform, versesOn, asksOn), logged: loadLogged(storage), askLimit: askLimitFor(platform),
+  }));
   if (verses) await attempt('verses', () => (
     verseAlarms ? scheduleVerseAlarms(verseAlarms, verses, t) : scheduleVerseNotifications(plugin, verses, t)
   ));

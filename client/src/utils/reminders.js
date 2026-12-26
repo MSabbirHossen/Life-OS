@@ -1,6 +1,7 @@
 // Daily reminders, scheduled by the phone itself (no server, works offline and
 // for guests). The plugin and storage are passed in, so this can be unit-tested
 // with node --test.
+import { prayerToRecord } from './prayerLog.js';
 import { VERSES_PATH, parseItem } from './verses.js';
 
 export const STORAGE_KEY = 'lifeos_reminders';
@@ -91,10 +92,12 @@ export const askOnce = async (plugin, storage) => {
 };
 
 // The page a tapped reminder opens; only known pages are accepted. Calendar
-// events open on their day, verses and hadith on their text.
+// events open on their day, verses and hadith on their text, and a prayer to
+// record on its question.
 export const pathForReminder = (event) => {
-  const { path, date, item } = event?.notification?.extra || {};
+  const { path, date, item, record } = event?.notification?.extra || {};
   if (path === '/calendar') return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `/calendar?date=${date}` : path;
   if (path === VERSES_PATH) return parseItem(item) ? `${path}?item=${item}` : path;
+  if (path === '/islamic' && prayerToRecord(new Map([['record', record], ['date', date]]))) return `${path}?record=${record}&date=${date}`;
   return REMINDERS.find((r) => r.path === path)?.path || '/dashboard';
 };

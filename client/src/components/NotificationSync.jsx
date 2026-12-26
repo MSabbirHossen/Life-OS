@@ -11,7 +11,8 @@ import { verseAlarms } from '../utils/nativeVerses';
 import { deviceNotifications, platform } from '../utils/notifications';
 import { syncPhone } from '../utils/phoneSync';
 import { isNativeApp } from '../utils/platform';
-import { PRAYER_CHANGED, PRAYER_KEY } from '../utils/prayerTimes';
+import { LOGGED_KEY, PRAYER_LOGGED, saveLogged } from '../utils/prayerLog';
+import { PRAYER_CHANGED, PRAYER_KEY, asksPrayers, cityFor, dateIn, loadPrayerSettings } from '../utils/prayerTimes';
 import { REMINDERS_CHANGED, STORAGE_KEY, askOnce, pathForReminder, syncReminders } from '../utils/reminders';
 import { VERSES_CHANGED, VERSES_KEY } from '../utils/verses';
 import { updateWidget } from '../utils/widget';
@@ -57,6 +58,16 @@ export const NotificationSync = () => {
           // Offline: the reminders already set stay.
           console.error('[Calendar reminders]:', err?.code, err?.message);
         }
+        // Prayers recorded elsewhere need no question here.
+        const prayer = loadPrayerSettings(localStorage);
+        if (userId && asksPrayers(prayer)) {
+          try {
+            const date = dateIn(new Date(), cityFor(prayer.city).timeZone);
+            saveLogged(localStorage, date, (await api.get(`/islamic/salah?date=${date}`)).data);
+          } catch (err) {
+            console.error('[Prayer log]:', err?.code, err?.message);
+          }
+        }
       }
       if (remind) await deviceNotifications.requestPermissions().catch(ignore);
       const allowed = await syncPhone({
@@ -77,11 +88,12 @@ export const NotificationSync = () => {
     const onEvents = ({ detail }) => sync(true, detail?.remind);
     const onSettings = () => sync(false);
     // Changed in another tab.
-    const onStorage = ({ key }) => [PRAYER_KEY, VERSES_KEY].includes(key) && sync(false);
+    const onStorage = ({ key }) => [PRAYER_KEY, LOGGED_KEY, VERSES_KEY].includes(key) && sync(false);
     const onVisible = () => document.visibilityState === 'visible' && sync(true);
     sync(true);
     window.addEventListener(CALENDAR_CHANGED, onEvents);
     window.addEventListener(PRAYER_CHANGED, onSettings);
+    window.addEventListener(PRAYER_LOGGED, onSettings);
     window.addEventListener(VERSES_CHANGED, onSettings);
     window.addEventListener(REMINDERS_CHANGED, onSettings);
     window.addEventListener('storage', onStorage);
@@ -89,6 +101,7 @@ export const NotificationSync = () => {
     return () => {
       window.removeEventListener(CALENDAR_CHANGED, onEvents);
       window.removeEventListener(PRAYER_CHANGED, onSettings);
+      window.removeEventListener(PRAYER_LOGGED, onSettings);
       window.removeEventListener(VERSES_CHANGED, onSettings);
       window.removeEventListener(REMINDERS_CHANGED, onSettings);
       window.removeEventListener('storage', onStorage);

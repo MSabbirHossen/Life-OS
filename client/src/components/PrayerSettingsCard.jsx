@@ -18,6 +18,20 @@ const Field = ({ label, hint, children }) => (
   </label>
 );
 
+const SwitchRow = ({ label, hint, on, onToggle }) => (
+  <div className="flex items-center gap-3 min-h-14 px-4 py-2 rounded-2xl bg-subtle">
+    <span className="flex-1 min-w-0">
+      <span className="block text-sm font-bold text-primary">{label}</span>
+      <span className="block text-[13px] text-muted">{hint}</span>
+    </span>
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={onToggle} className="shrink-0 h-11 flex items-center cursor-pointer">
+      <span className={`w-12 h-7 p-1 rounded-full flex transition-colors ${on ? 'bg-accent justify-end' : 'bg-[var(--color-text-muted)] justify-start'}`}>
+        <span className="w-5 h-5 rounded-full bg-surface" />
+      </span>
+    </button>
+  </div>
+);
+
 // City and calculation for the prayer times and their notifications.
 export const PrayerSettingsCard = () => {
   const { t, language } = useLanguage();
@@ -91,24 +105,12 @@ export const PrayerSettingsCard = () => {
 
           {canNotify && city && (
             <div className="flex flex-col gap-3">
-              <div className="flex items-center gap-3 min-h-14 px-4 py-2 rounded-2xl bg-subtle">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-bold text-primary">{t('prayer.notify')}</span>
-                  <span className="block text-[13px] text-muted">{t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}</span>
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={settings.notify}
-                  aria-label={t('prayer.notify')}
-                  onClick={() => (settings.notify ? change({ notify: false }) : allow())}
-                  className="shrink-0 h-11 flex items-center cursor-pointer"
-                >
-                  <span className={`w-12 h-7 p-1 rounded-full flex transition-colors ${settings.notify ? 'bg-accent justify-end' : 'bg-[var(--color-text-muted)] justify-start'}`}>
-                    <span className="w-5 h-5 rounded-full bg-surface" />
-                  </span>
-                </button>
-              </div>
+              <SwitchRow
+                label={t('prayer.notify')}
+                hint={t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}
+                on={settings.notify}
+                onToggle={() => (settings.notify ? change({ notify: false }) : allow())}
+              />
 
               {settings.notify && !allowed && (
                 <div role="alert" className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
@@ -146,6 +148,12 @@ export const PrayerSettingsCard = () => {
                       );
                     })}
                   </div>
+                  <SwitchRow
+                    label={t('prayer.ask')}
+                    hint={t('prayer.askHint')}
+                    on={settings.ask}
+                    onToggle={() => change({ ask: !settings.ask })}
+                  />
                 </>
               )}
             </div>

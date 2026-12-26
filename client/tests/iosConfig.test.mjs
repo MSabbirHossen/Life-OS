@@ -29,6 +29,10 @@ test('insecure connections stay off', () => {
   assert.doesNotMatch(plist, /NSAllowsArbitraryLoads/);
 });
 
+test('the camera has a reason text, as iOS closes the app without one', () => {
+  assert.match(plist, /<key>NSCameraUsageDescription<\/key>\s*<string>[^<]+<\/string>/);
+});
+
 test('the page shrinks above the keyboard, so buttons under a form stay reachable', () => {
   const app = readFileSync(url('App/App.swift'), 'utf8');
   const config = JSON.parse(readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));

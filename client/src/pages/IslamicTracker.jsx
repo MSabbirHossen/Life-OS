@@ -11,6 +11,7 @@ import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
+import { PrayerLogPrompt } from '../components/PrayerLogPrompt';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { AdhkarCounter } from '../components/AdhkarCounter';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
@@ -145,6 +146,12 @@ export const IslamicTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+
+  // Answered on the question a notification opened.
+  const handlePrayerRecorded = (date, prayer, status) => {
+    if (date !== activeDate) return;
+    setSalahLogs((prev) => [...prev.filter((l) => (l.prayerName || l.salah) !== prayer), { salah: prayer, status, date }]);
+  };
 
   // Instant 0ms Optimistic Adhkar Toggle
   const handleToggleAdhkar = async (type) => {
@@ -548,6 +555,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Salah */}
+        <PrayerLogPrompt onSaved={handlePrayerRecorded} />
         <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('deen.logSalah', 'Log salah')} className="sm:col-span-2">
           <div className="flex items-end gap-3">
             <Big className="text-[3rem]">{num(completedSalahToday)} / {num(5)}</Big>

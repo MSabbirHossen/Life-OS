@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { hijriDay, formatHijriMonths } from '../src/utils/hijri.js';
 import { CITIES } from '../src/config/cities.js';
 import { METHODS, PRAYER_KEY, TIMES, dateIn, defaultMethod, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
-import { buildPrayerNotifications } from '../src/utils/prayerNotifications.js';
+import { buildPrayerNotifications, buildPrayerQuestions } from '../src/utils/prayerNotifications.js';
+import { loadLogged, markLogged, saveLogged } from '../src/utils/prayerLog.js';
 import { buildWidgetData, eventReminders } from '../src/utils/widgetData.js';
 import { syncPhone } from '../src/utils/phoneSync.js';
 import { notificationsFor } from '../src/utils/phoneNotifications.js';
@@ -89,6 +90,40 @@ test('notifications come at the chosen time, skip muted prayers and open the pra
   assert.deepEqual(buildPrayerNotifications({ ...s, notify: false }, now, 'en', t, true), []);
 });
 
+test('30 minutes after a prayer starts, the device asks to record it, unless it is recorded', () => {
+  const s = settings({ city: 'riyadh', notify: true, before: 10, muted: ['dhuhr'] });
+  const now = new Date('2026-12-24T14:55:00+03:00'); // Asr started at 14:51.
+  const list = buildPrayerQuestions(s, now, t, true);
+  assert.equal(list[0].title, 'Did you pray Asr?');
+  assert.equal(list[0].schedule.at - prayerTimesOn('2026-12-24', s).asr, 30 * 60000);
+  assert.equal(pathForReminder({ notification: list[0] }), '/islamic?record=asr&date=2026-12-24');
+  assert.ok(list.every((n) => n.extra.record !== 'dhuhr'));
+  const logged = buildPrayerQuestions(s, now, t, true, { '2026-12-24': ['asr'] });
+  assert.equal(logged[0].title, 'Did you pray Maghrib?');
+  assert.equal(logged[3].title, 'Did you pray Asr?', 'the next day it asks again');
+  assert.deepEqual(buildPrayerQuestions({ ...s, ask: false }, now, t, true), []);
+  assert.deepEqual(buildPrayerQuestions({ ...s, notify: false }, now, t, true), []);
+  assert.equal(pathForReminder({ notification: { extra: { path: '/islamic', record: 'x', date: '2026-12-24' } } }), '/islamic');
+});
+
+test('a late Isha is still asked about after midnight', () => {
+  const s = settings({ city: 'london', notify: true });
+  const { isha } = prayerTimesOn('2026-06-21', s);
+  const [first] = buildPrayerQuestions(s, new Date(isha.getTime() + 25 * 60000), t, true);
+  assert.deepEqual([first.extra.record, first.extra.date], ['isha', '2026-06-21']);
+});
+
+test('recorded prayers are remembered for a few days, and pending is not recorded', () => {
+  const storage = store();
+  saveLogged(storage, '2026-12-23', [{ salah: 'Fajr', status: 'late' }, { salah: 'Asr', status: 'pending' }]);
+  assert.deepEqual(loadLogged(storage), { '2026-12-23': ['fajr'] });
+  markLogged(storage, '2026-12-23', 'Asr', 'onTime');
+  markLogged(storage, '2026-12-23', 'Fajr', 'pending');
+  assert.deepEqual(loadLogged(storage)['2026-12-23'], ['asr']);
+  ['24', '25', '26'].forEach((d) => markLogged(storage, `2026-12-${d}`, 'Isha', 'missed'));
+  assert.deepEqual(Object.keys(loadLogged(storage)).sort(), ['2026-12-24', '2026-12-25', '2026-12-26']);
+});
+
 const EVENT = {
   title: 'Class', allDay: false, startDate: '2026-12-01', endDate: '2026-12-01', startTime: '09:00', endTime: '10:00',
   repeat: 'daily', repeatDays: [], repeatUntil: '', skipDates: [], reminderMinutes: 0,
@@ -147,7 +182,8 @@ test('iOS never holds more than its limit of 64, also when prayers are switched 
 
   storage.setItem(PRAYER_KEY, JSON.stringify({ city: 'riyadh', notify: true }));
   await sync(null);
-  assert.ok(prayers() >= 25);
+  assert.ok(prayers() >= 30);
+  assert.equal([...plugin.pending.keys()].filter((id) => id >= 31000).length, 10);
   assert.ok(widgets[1].reminders.some((r) => r.title === 'Class'), 'offline keeps the events in the widget');
 
   await sync([EVENT]);

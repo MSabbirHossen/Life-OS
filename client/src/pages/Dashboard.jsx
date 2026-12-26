@@ -13,6 +13,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
+import { notePrayer } from '../utils/prayerLog';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { PlanTile } from '../components/calendar/PlanTile';
 import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
@@ -158,6 +159,7 @@ export const Dashboard = ({ selectedDate }) => {
     const next = SALAH_CYCLE[(SALAH_CYCLE.indexOf(current) + 1) % SALAH_CYCLE.length];
     const nextLabel = SALAH_STATUS[next].fallback;
     setSalahMap((prev) => ({ ...prev, [prayerName]: next }));
+    notePrayer(activeDate, prayerName, next);
 
     if (!user) {
       notifyStreakUpdate();

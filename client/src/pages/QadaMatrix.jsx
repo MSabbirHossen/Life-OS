@@ -30,6 +30,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
+import { notePrayer } from '../utils/prayerLog';
 import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
 
 const ALL_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
@@ -120,6 +121,7 @@ export const QadaMatrix = ({ selectedDate }) => {
   }, [fetchQadaData]);
 
   const handleUpdateSalah = async (prayerName, status) => {
+    notePrayer(activeDate, prayerName, status);
     setSalahLogs((prev) => {
       const exists = prev.some((l) => (l.prayerName || l.salah) === prayerName);
       if (exists) {
