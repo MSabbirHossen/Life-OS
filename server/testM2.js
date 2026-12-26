@@ -6,7 +6,7 @@ const runTest = async () => {
 
     // 1. Register user to get JWT token
     const testUser = { name: 'M2 User', email: `m2_${Date.now()}@example.com`, password: 'password123' };
-    const regRes = await fetch('http://localhost:5000/api/auth/register', {
+    const regRes = await fetch('http://localhost:5050/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(testUser),
@@ -21,13 +21,13 @@ const runTest = async () => {
     };
 
     // 2. Test GET /api/journal/prompt
-    const promptRes = await fetch('http://localhost:5000/api/journal/prompt', { headers });
+    const promptRes = await fetch('http://localhost:5050/api/journal/prompt', { headers });
     const promptData = await promptRes.json();
     console.log('✅ Journal Prompt API:', promptData.question, `(${promptData.category})`);
 
     // 3. Test POST /api/journal (Create Journal Entry with autotagging)
     const today = new Date().toISOString().split('T')[0];
-    const journalRes = await fetch('http://localhost:5000/api/journal', {
+    const journalRes = await fetch('http://localhost:5050/api/journal', {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -46,7 +46,7 @@ const runTest = async () => {
     console.log('✅ Journal Entry Created. AutoTags:', journalData.autoTags);
 
     // 4. Test POST /api/time-tracker (Create Time Log entry)
-    const timeLogRes = await fetch('http://localhost:5000/api/time-tracker', {
+    const timeLogRes = await fetch('http://localhost:5050/api/time-tracker', {
       method: 'POST',
       headers,
       body: JSON.stringify({

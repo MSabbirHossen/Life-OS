@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = 'http://localhost:5050/api';
 
 async function testNewModules() {
   console.log('=== VERIFYING NEW ADVANCED LIFE OS MODULES & CALORIE ENGINE ===\n');

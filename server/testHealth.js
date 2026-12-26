@@ -5,7 +5,7 @@ const run = async () => {
     console.log('--- Health Tracker & Calorie Math Verification ---');
 
     // 1. Register User
-    const regRes = await fetch('http://localhost:5000/api/auth/register', {
+    const regRes = await fetch('http://localhost:5050/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: 'Health Verified User', email: `health_${Date.now()}@example.com`, password: 'password123' }),
@@ -22,7 +22,7 @@ const run = async () => {
     const today = new Date().toISOString().split('T')[0];
 
     // 2. Log Body Metric (Weight 75 kg)
-    const metricRes = await fetch('http://localhost:5000/api/body-metrics', {
+    const metricRes = await fetch('http://localhost:5050/api/body-metrics', {
       method: 'POST',
       headers,
       body: JSON.stringify({ date: today, weightKg: 75, waistCm: 80, chestCm: 100, armCm: 35 }),
@@ -32,7 +32,7 @@ const run = async () => {
 
     // 3. Log Workout (30 mins Cardio - automatically estimates calorie burn based on 75 kg body weight using MET 8.5)
     // Formula: 8.5 * 75 kg * (30/60) hrs = 319 kcal
-    const workoutRes = await fetch('http://localhost:5000/api/workouts', {
+    const workoutRes = await fetch('http://localhost:5050/api/workouts', {
       method: 'POST',
       headers,
       body: JSON.stringify({ date: today, name: 'Treadmill Running', durationMinutes: 30, target: 'Cardio' }),
@@ -42,7 +42,7 @@ const run = async () => {
 
     // 4. Log Meal (2 Boiled Eggs - automatically calculates calorie & macro intake against food item)
     // Formula: 2 units * 78 kcal/unit = 156 kcal | 2 * 6g protein = 12g protein
-    const mealRes = await fetch('http://localhost:5000/api/meals', {
+    const mealRes = await fetch('http://localhost:5050/api/meals', {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -65,7 +65,7 @@ const run = async () => {
     console.log(`✅ 3. Meal Logged (Calorie Intake per Food Item): ${mealData.mealType} -> Total Calories = ${mealData.totalCalories} kcal | Protein = ${mealData.totalProtein}g | Carbs = ${mealData.totalCarbs}g | Fat = ${mealData.totalFat}g`);
 
     // 5. Fetch Aggregated Health Summary
-    const summaryRes = await fetch(`http://localhost:5000/api/summary?date=${today}`, { headers });
+    const summaryRes = await fetch(`http://localhost:5050/api/summary?date=${today}`, { headers });
     const summaryData = await summaryRes.json();
     console.log(`✅ 4. Aggregated Health Summary: Consumed = ${summaryData.caloriesConsumed} kcal | Burned = ${summaryData.caloriesBurned} kcal | Net Calories = ${summaryData.netCalories} kcal`);
 
