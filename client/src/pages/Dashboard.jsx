@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
+import { readSavedToday, saveToday } from '../utils/savedToday';
 import { useLanguage } from '../context/LanguageContext';
 import { FastingTimer } from '../components/FastingTimer';
 import { GuidedReflectionModal } from '../components/GuidedReflectionModal';
@@ -84,15 +86,27 @@ const Ring = ({ radius, value, color, track }) => {
 
 export const Dashboard = ({ selectedDate }) => {
   const { user } = useAuth();
+  const userId = user?._id;
   const { t, language, num, qty, percent, name } = useLanguage();
   const activeDate = selectedDate || getFormattedDate();
   const summaryKey = `/dashboard/summary?date=${activeDate}`;
 
-  const [data, setData] = useState(() => getLocalCache(summaryKey)?.data || null);
-  const [todayFast, setTodayFast] = useState(() => getLocalCache(`/islamic/fasts?date=${activeDate}`)?.data?.[0] || null);
-  const [fastingSummary, setFastingSummary] = useState(() => getLocalCache('/islamic/fasts/summary')?.data || null);
-  const [salahMap, setSalahMap] = useState(() => getLocalCache(summaryKey)?.data?.summary?.salah?.prayerMap || EMPTY_SALAH);
-  const [loading, setLoading] = useState(() => !getLocalCache(summaryKey));
+  // The phone app opens with the page it showed last, until the server answers.
+  const [saved] = useState(() =>
+    Capacitor.isNativePlatform() && activeDate === getFormattedDate() && !getLocalCache(summaryKey)
+      ? readSavedToday(localStorage, user, activeDate)
+      : null
+  );
+  const [showingSaved, setShowingSaved] = useState(Boolean(saved));
+  const [data, setData] = useState(() => getLocalCache(summaryKey)?.data || saved?.data || null);
+  const [todayFast, setTodayFast] = useState(() => getLocalCache(`/islamic/fasts?date=${activeDate}`)?.data?.[0] || saved?.fast || null);
+  const [fastingSummary, setFastingSummary] = useState(() => getLocalCache('/islamic/fasts/summary')?.data || saved?.fastSummary || null);
+  const [salahMap, setSalahMap] = useState(() => data?.summary?.salah?.prayerMap || EMPTY_SALAH);
+  const [loading, setLoading] = useState(!data);
+  // The day on screen, the newest request (older answers are dropped) and how many are running.
+  const shownDate = useRef(data ? activeDate : null);
+  const latest = useRef(0);
+  const running = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [isReflectionModalOpen, setIsReflectionModalOpen] = useState(false);
@@ -117,15 +131,20 @@ export const Dashboard = ({ selectedDate }) => {
   const fetchDashboardData = useCallback(
     async (isSilent = false) => {
       const cached = getLocalCache(`/dashboard/summary?date=${activeDate}`);
-      if (!cached && !isSilent) setLoading(true);
+      if (!cached && !isSilent && shownDate.current !== activeDate) setLoading(true);
       else setRefreshing(true);
+      latest.current += 1;
+      running.current += 1;
+      const request = latest.current;
 
       try {
         const [res, fastRes, fastSummaryRes] = await Promise.all([
-          api.get(`/dashboard/summary?date=${activeDate}`),
+          api.getShared(`/dashboard/summary?date=${activeDate}`),
           api.get(`/islamic/fasts?date=${activeDate}`).catch(() => ({ data: [] })),
           api.get('/islamic/fasts/summary').catch(() => ({ data: null })),
         ]);
+        // Something was changed here, or another day opened, while this was loading.
+        if (request !== latest.current) return;
         setLocalCache(`/dashboard/summary?date=${activeDate}`, res.data);
         if (fastRes.data) setLocalCache(`/islamic/fasts?date=${activeDate}`, fastRes.data);
         if (fastSummaryRes.data) setLocalCache('/islamic/fasts/summary', fastSummaryRes.data);
@@ -135,20 +154,37 @@ export const Dashboard = ({ selectedDate }) => {
         setTodayFast(fastRes.data?.[0] || null);
         setFastingSummary(fastSummaryRes.data || null);
         setLoadError(false);
+        setShowingSaved(false);
+        shownDate.current = activeDate;
+        if (Capacitor.isNativePlatform() && activeDate === getFormattedDate()) {
+          saveToday(localStorage, { _id: userId }, {
+            date: activeDate,
+            data: res.data,
+            fast: fastRes.data?.[0],
+            fastSummary: fastSummaryRes.data,
+          });
+        }
       } catch (err) {
+        if (request !== latest.current) return;
         console.error('Failed to fetch dashboard summary', err);
         setLoadError(isLoadFailure(err));
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        running.current -= 1;
+        if (request === latest.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     },
-    [activeDate]
+    [activeDate, userId]
   );
 
   useEffect(() => {
     fetchDashboardData();
-    const handleFocus = () => fetchDashboardData(true);
+    // Opening the app also counts as focus: don't ask twice.
+    const handleFocus = () => {
+      if (!running.current) fetchDashboardData(true);
+    };
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
   }, [fetchDashboardData]);
@@ -166,6 +202,7 @@ export const Dashboard = ({ selectedDate }) => {
       notifyGuestAction();
       return;
     }
+    latest.current += 1;
     try {
       await api.post('/islamic/salah', { date: activeDate, prayerName, salah: prayerName, status: next });
       notifyStreakUpdate();
@@ -188,6 +225,7 @@ export const Dashboard = ({ selectedDate }) => {
       notifyGuestAction();
       return;
     }
+    latest.current += 1;
     try {
       if (newStatus === 'none') {
         await api.post('/islamic/fasts', { date: activeDate, status: 'none' });
@@ -205,11 +243,11 @@ export const Dashboard = ({ selectedDate }) => {
         setTodayFast(res.data);
         showSuccessToast(t(newStatus === 'completed' ? 'toast.fastDone' : 'toast.fastUpdated'));
       }
-      const sumRes = await api.get('/islamic/fasts/summary').catch(() => ({ data: null }));
-      if (sumRes.data) setFastingSummary(sumRes.data);
     } catch (err) {
       console.error('Failed to toggle fast status', err);
       notifyError(err, t('toast.saveFailed'));
+    } finally {
+      fetchDashboardData(true);
     }
   };
 
@@ -293,6 +331,11 @@ export const Dashboard = ({ selectedDate }) => {
           <p className="text-base text-muted">
             {[longDate, hijri, streak > 0 ? t('today.streakLine', '{n}-day streak').replace('{n}', num(streak)) : null].filter(Boolean).join(' · ')}
           </p>
+          {showingSaved && (
+            <p className="text-sm text-muted" role="status">
+              {refreshing ? t('today.savedUpdating') : t('today.savedOnly')}
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <button
