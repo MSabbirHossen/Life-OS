@@ -48,7 +48,7 @@ export const FoodSource = ({ table, photo }) => {
   return (
     <div className="text-xs text-muted space-y-0.5 min-w-0">
       {table && <p>{t('foodInfo.source').replace('{x}', t(`foodInfo.${table}`))}</p>}
-      <PhotoCredit photo={photo} label={t('foodInfo.photoBy')} />
+      <PhotoCredit photo={photo} label={t(photo?.similar ? 'foodInfo.similarPhotoBy' : 'foodInfo.photoBy')} />
     </div>
   );
 };

@@ -61,9 +61,10 @@ const checks = {
       for (const m of ['calories', 'protein', 'carbs', 'fat']) assert.equal(quick[`${m}PerUnit`], food[`${m}PerUnit`], `${quick.name} ${m}`);
     }
   },
-  'every photo belongs to a food, exists and has a credit': () => {
+  'every food has a photo, and every photo has a credit': () => {
     const ids = new Set(FOOD_LIBRARY.map((f) => f.id));
     const folder = path.resolve(import.meta.dirname, '../client/public/foods');
+    for (const f of FOOD_LIBRARY) assert.ok(FOOD_PHOTOS[f.id], `${f.name} has no photo`);
     for (const [id, photo] of Object.entries(FOOD_PHOTOS)) {
       assert.ok(ids.has(id), id);
       assert.ok(fs.existsSync(path.join(folder, `${id}.webp`)), id);

@@ -639,6 +639,7 @@ export const en = {
   foodInfo: {
     source: 'Numbers from {x}',
     photoBy: 'Photo: {x}',
+    similarPhotoBy: 'Photo of a similar food: {x}',
     sfda: 'the Saudi food table',
     fctb: 'the Bangladesh food table',
     dhaka: 'a Dhaka University study',
