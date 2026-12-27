@@ -2,6 +2,7 @@
 // passed in, so this can be tested with node --test.
 import { addDays, occurrencesBetween } from './calendar.js';
 import { formatEventTime } from './eventTime.js';
+import { localeOf } from './locale.js';
 
 export const CALENDAR_CHANGED = 'lifeos-calendar-changed';
 export const DAYS_AHEAD = 60;
@@ -34,7 +35,7 @@ export const buildEventNotifications = (events, now, language, t, exact, limit =
     .map(({ event, start, at }, i) => {
       const day = dayOf(at) === start
         ? ''
-        : localDate(start, '00:00').toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' });
+        : localDate(start, '00:00').toLocaleDateString(localeOf(language), { weekday: 'short', day: 'numeric', month: 'short' });
       const time = event.allDay ? t('calendar.allDay') : formatEventTime(event.startTime, language);
       return {
         id: FIRST_ID + i,

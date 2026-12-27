@@ -18,6 +18,7 @@ import { OfflineBanner } from './components/OfflineBanner';
 import { canNotify } from './utils/notifications';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 import { useMorphNavigation } from './hooks/useMorphNavigation';
+import { getTranslation } from './i18n';
 
 // Pages are code-split per route so the first load stays small.
 const PAGE_LOADERS = {
@@ -74,7 +75,7 @@ const prefetchPages = () => {
 // Placeholder shown inside the layout while a page's code is still loading.
 const PageFallback = () => (
   <div className="loader-reveal space-y-5 py-2" aria-busy="true" aria-live="polite">
-    <span className="sr-only">Loading…</span>
+    <span className="sr-only">{getTranslation(document.documentElement.lang || 'en', 'common.loading')}</span>
     <div className="h-10 w-64 max-w-full rounded-2xl bg-subtle animate-pulse" />
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse sm:col-span-2" />

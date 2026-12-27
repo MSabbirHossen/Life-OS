@@ -4,6 +4,8 @@
 // are passed in, so this can be tested with node --test.
 import { BOOKS, CHUNK, SIZES, SURAHS } from '../config/verseIndex.js';
 import { SURAHS_BN } from '../config/surahsBn.js';
+import { getTranslation } from '../i18n/index.js';
+import { fromDigits, toDigits } from './locale.js';
 
 export const VERSES_KEY = 'lifeos_verses';
 export const VERSES_CHANGED = 'lifeos-verses-changed';
@@ -163,26 +165,55 @@ export const loadItem = async (id, load = fetchChunk) => {
   return { source, ...(await chunks.get(key))[index % CHUNK] };
 };
 
+const surahsIn = (language) => (language === 'bn' ? SURAHS_BN : SURAHS[language] || SURAHS.en);
+
+// Several versions of one hadith are told apart by a letter: "8a", "৮ক", "٨أ".
+const LETTERS = { bn: 'কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভম', ar: 'أبجدهوزحطيكلمنسعفصقرشتثخذض' };
+const hadithNumber = (n, language) =>
+  toDigits(LETTERS[language] ? n.replace(/[a-z]/g, (x) => LETTERS[language][x.charCodeAt(0) - 97] || x) : n, language);
+
 // "Quran 2:255 · Al-Baqarah" or "Sahih Muslim 863d". The numbers stay in Latin
 // digits, so they can be looked up as they are.
 export const referenceOf = (item, language, t) => {
-  if (item.source !== 'quran') return `${t(`verses.sources.${item.source}`)} ${item.n}`;
-  const names = language === 'bn' ? SURAHS_BN : SURAHS[language] || SURAHS.en;
-  return `${t('verses.sources.quran')} ${item.s}:${item.a} · ${names[item.s - 1]}`;
+  if (item.source !== 'quran') return `${t(`verses.sources.${item.source}`)} ${hadithNumber(item.n, language)}`;
+  return `${t('verses.sources.quran')} ${toDigits(`${item.s}:${item.a}`, language)} · ${surahsIn(language)[item.s - 1]}`;
+};
+
+/** A hadith's reference as it was saved ("Sahih Muslim 8a"), in the reader's language. */
+export const hadithLabel = (saved, language, t) => {
+  for (const source of ['bukhari', 'muslim']) {
+    for (const from of ['en', 'bn', 'ar']) {
+      const book = getTranslation(from, `verses.sources.${source}`);
+      const number = saved.startsWith(`${book} `) && fromDigits(saved.slice(book.length + 1).trim());
+      const [, digits, letter] = /^(\d+)\s*(\p{L}?)$/u.exec(number || '') || [];
+      if (!digits) continue;
+      const at = LETTERS[from] ? LETTERS[from].indexOf(letter) : letter.charCodeAt(0) - 97;
+      return referenceOf({ source, n: digits + (letter ? String.fromCharCode(97 + at) : '') }, language, t);
+    }
+  }
+  return saved;
+};
+
+/** A surah as it was saved ("Al-Baqarah 2:255"), in the reader's language. */
+export const surahLabel = (saved, language) => {
+  const [, name, rest] = /^(.*?)(\s+[\d০-৯٠-٩:]+)?$/.exec(saved.trim());
+  const same = (x) => x.toLowerCase() === name.toLowerCase();
+  const index = [SURAHS.en, SURAHS_BN, SURAHS.ar].map((list) => list.findIndex(same)).find((i) => i >= 0);
+  return toDigits(`${surahsIn(language)[index] || name}${fromDigits(rest || '')}`, language);
 };
 
 // Where a hadith stands in its book, when known. Book names are in English only.
 export const placeOf = (item, language, t) => {
   if (!item.b) return '';
-  const place = t('verses.place').replace('{book}', item.b).replace('{hadith}', item.h);
+  const place = t('verses.place').replace('{book}', toDigits(item.b, language)).replace('{hadith}', toDigits(item.h, language));
   const name = BOOKS[item.source]?.[item.b];
   return language === 'en' && name ? `${place} · ${name}` : place;
 };
 
 export const linkOf = (item) =>
   item.source === 'quran'
-    ? { site: 'Quran.com', url: `https://quran.com/${item.s}/${item.a}` }
-    : { site: 'Sunnah.com', url: `https://sunnah.com/${item.source}:${item.n.split(' ')[0]}` };
+    ? { site: 'quran', url: `https://quran.com/${item.s}/${item.a}` }
+    : { site: 'sunnah', url: `https://sunnah.com/${item.source}:${item.n.split(' ')[0]}` };
 
 /**
  * The translations of a text in the reader's language, each with its

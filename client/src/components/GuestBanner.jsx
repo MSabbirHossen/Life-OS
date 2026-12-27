@@ -28,11 +28,11 @@ export const GuestBanner = () => {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold bg-surface/70 px-2.5 py-0.5 rounded-full">Guest</span>
-              <p className="text-sm font-bold leading-snug">You're using Life OS without an account.</p>
+              <span className="text-xs font-bold bg-surface/70 px-2.5 py-0.5 rounded-full">{t('more.guest')}</span>
+              <p className="text-sm font-bold leading-snug">{t('guest.title')}</p>
             </div>
             <p className="text-[13px] opacity-80 mt-1 leading-normal">
-              Nothing you add here is saved. Sign in to keep your data.
+              {t('guest.text')}
             </p>
           </div>
         </div>
@@ -43,15 +43,15 @@ export const GuestBanner = () => {
             onClick={() => navigate('/login')}
             className="flex-1 sm:flex-initial h-11 flex items-center justify-center gap-1.5 px-4 rounded-full bg-accent text-[var(--color-on-accent)] font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <span>Sign In to Save</span>
+            <span>{t('toast.signIn')}</span>
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
           <button
             type="button"
             onClick={handleDismiss}
             className="w-11 h-11 rounded-full hover:bg-surface/60 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            title="Dismiss preview notice for this session"
-            aria-label="Dismiss banner"
+            title={t('common.close')}
+            aria-label={t('common.close')}
           >
             <X className="w-4 h-4" />
           </button>

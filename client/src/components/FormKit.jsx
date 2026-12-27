@@ -1,6 +1,7 @@
 import React, { cloneElement, isValidElement, useId, useState } from 'react';
 import { Check, ChevronDown, Minus, Plus, Search, TriangleAlert, X } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { NumberBox } from './LocalInputs';
 import { Logo } from './Logo';
 
 // The building blocks of every form in a modal.
@@ -80,17 +81,7 @@ export const NumberField = ({ label, unit, value, onChange, stepBy, min = 0, max
 const NumberInput = ({ unit, value, onChange, inputClassName, before, after, ...rest }) => (
   <div className="number-field">
     {before}
-    <input
-      type="number"
-      inputMode="decimal"
-      step="any"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      // Scrolling the form must not change the number.
-      onWheel={(e) => e.currentTarget.blur()}
-      className={inputClassName}
-      {...rest}
-    />
+    <NumberBox value={value} onChange={onChange} className={inputClassName} {...rest} />
     {unit && <span className="number-unit">{unit}</span>}
     {after}
   </div>

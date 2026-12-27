@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">লাইফ ওএস</string>
+    <string name="title_activity_main">লাইফ ওএস</string>
+    <string name="widget_description">হিজরি তারিখ, সালাতের সময় ও রিমাইন্ডার</string>
+    <string name="clock_name">সালাতের ঘড়ি</string>
+    <string name="clock_description">এই ওয়াক্তের বাকি সময়</string>
+    <string name="widget_setup">উইজেটটি চালু করতে লাইফ ওএস খুলুন</string>
+</resources>

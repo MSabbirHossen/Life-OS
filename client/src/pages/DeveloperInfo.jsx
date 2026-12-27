@@ -52,7 +52,7 @@ const MessageTile = ({ className }) => {
   const [topic, setTopic] = useState('idea');
   const [text, setText] = useState('');
   const body = text.trim();
-  const subject = `Life OS: ${t(`developer.topics.${topic}`)}`;
+  const subject = `${t('common.appName')}: ${t(`developer.topics.${topic}`)}`;
 
   return (
     <Tile title={t('developer.write')} className={className}>
@@ -75,7 +75,7 @@ const MessageTile = ({ className }) => {
 };
 
 export const DeveloperInfo = () => {
-  const { t } = useLanguage();
+  const { t, name, digits } = useLanguage();
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -86,7 +86,7 @@ export const DeveloperInfo = () => {
         <Tile tone="ink" className="lg:col-span-2">
           <div className="flex items-center gap-4">
             <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-[24px] bg-white/10 text-[#C9C2FB] shrink-0 flex items-center justify-center font-heading text-2xl sm:text-3xl font-extrabold" aria-hidden="true">
-              MS
+              {t('developer.initials')}
             </span>
             <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{t('developer.name')}</h2>
@@ -99,7 +99,7 @@ export const DeveloperInfo = () => {
             {t('developer.available')}
           </p>
           <p className="mt-auto text-[13px] text-[var(--tile-ink-muted)]">
-            {t('developer.worksWith')} <bdi>{TOOLS.join(' · ')}</bdi>
+            {t('developer.worksWith')} <bdi>{TOOLS.map(name).join(' · ')}</bdi>
           </p>
         </Tile>
 
@@ -124,7 +124,7 @@ export const DeveloperInfo = () => {
                   <BrandMark {...chat} />
                   <span className="min-w-0">
                     <span className="block text-[15px] font-bold">{t(`developer.links.${chat.id}`)}</span>
-                    <span className="block text-[13px] text-muted break-all"><bdi dir="ltr">{chat.handle}</bdi></span>
+                    <span className="block text-[13px] text-muted break-all"><bdi dir="ltr">{chat.handle.startsWith('+') ? digits(chat.handle) : chat.handle}</bdi></span>
                   </span>
                 </a>
                 {chat.id === 'email' && <CopyEmail />}
@@ -155,7 +155,7 @@ export const DeveloperInfo = () => {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-primary tracking-tight">{t('developer.soon')}</h2>
         <ul className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4">
-          {VENTURES.map(({ id, name }) => {
+          {VENTURES.map(({ id, name: title }) => {
             const Icon = VENTURE_ICONS[id];
             return (
               <li key={id} className="flex items-center gap-3 p-3 sm:p-4 rounded-[24px] border border-dashed border-theme-strong text-primary">
@@ -163,7 +163,7 @@ export const DeveloperInfo = () => {
                   <Icon className="w-5 h-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[15px] font-bold"><bdi>{name}</bdi></span>
+                  <span className="block text-[15px] font-bold"><bdi>{name(title)}</bdi></span>
                   <span className="block text-[13px] text-muted">{t(`developer.about.${id}`)}</span>
                 </span>
               </li>

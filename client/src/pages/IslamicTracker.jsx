@@ -12,6 +12,7 @@ import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
+import { hadithLabel, surahLabel } from '../utils/verses';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
@@ -206,7 +207,7 @@ export const IslamicTracker = ({ selectedDate }) => {
     setEditingHadithId(h._id);
     setHadithText(h.text || '');
     setHadithNarrator(h.narrator || '');
-    setHadithReference(h.reference || '');
+    setHadithReference(hadithLabel(h.reference || '', language, t));
     setHadithReflection(h.reflection || '');
     setIsHadithModalOpen(true);
   };
@@ -269,7 +270,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to save Hadith', err);
-      notifyError(err, 'Failed to save Hadith');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -290,7 +291,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete Hadith', err);
-      notifyError(err, 'Failed to delete Hadith');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -338,7 +339,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to toggle vow', err);
-      notifyError(err, 'Failed to toggle vow');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
@@ -397,7 +398,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to create vow', err);
-      notifyError(err, 'Failed to save vow');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -419,7 +420,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete vow', err);
-      notifyError(err, 'Failed to delete vow');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -435,7 +436,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
   const handleEditQuran = (q) => {
     setEditingQuranId(q._id);
-    setQuranSurah(q.surahName || '');
+    setQuranSurah(surahLabel(q.surahName || '', language));
     setQuranPages(q.pagesRead ?? '');
     setQuranAyats(q.ayatsRead ? q.ayatsRead.toString() : '');
     setIsQuranModalOpen(true);
@@ -495,12 +496,12 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to log Quran', err);
-      notifyError(err, 'Failed to save Quran reading');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
   const handleDeleteQuran = async (quranId) => {
-    const confirmed = await confirmDelete('quran', quranLogs.find((q) => q._id === quranId)?.surahName);
+    const confirmed = await confirmDelete('quran', surahLabel(quranLogs.find((q) => q._id === quranId)?.surahName || '', language));
     if (!confirmed) return;
 
     setQuranLogs((prev) => prev.filter((q) => q._id !== quranId));
@@ -516,7 +517,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete Quran log', err);
-      notifyError(err, 'Failed to delete Quran reading');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -705,7 +706,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                   key={q._id}
                   icon={BookOpen}
                   tone="indigo"
-                  title={q.surahName ? t('logs.surah').replace('{name}', q.surahName) : t('logs.reading')}
+                  title={q.surahName ? t('logs.surah').replace('{name}', surahLabel(q.surahName, language)) : t('logs.reading')}
                   meta={[
                     q.pagesRead > 0 && t(Number(q.pagesRead) === 1 ? 'logs.page' : 'logs.pages').replace('{n}', num(q.pagesRead)),
                     q.ayatsRead > 0 && t(Number(q.ayatsRead) === 1 ? 'logs.ayah' : 'logs.ayat').replace('{n}', num(q.ayatsRead)),
@@ -761,7 +762,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                   <LogRow
                     key={h._id}
                     reading
-                    title={h.reference || h.narrator || t('islamic.hadithText')}
+                    title={(h.reference && hadithLabel(h.reference, language, t)) || h.narrator || t('islamic.hadithText')}
                     meta={[h.reference && h.narrator]}
                     onEdit={() => handleEditHadith(h)}
                     onDelete={() => handleDeleteHadith(h._id)}

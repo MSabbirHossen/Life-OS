@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
+import { serverMessage } from '../i18n/serverMessages';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
 import { OfflineBanner } from '../components/OfflineBanner';
 import { isNativeApp, isIosApp, hasNativeLayout } from '../utils/platform';
@@ -39,7 +40,7 @@ const evaluatePasswordStrength = (pwd) => {
   if (!pwd) {
     return {
       score: 0,
-      label: 'Too Short',
+      label: 'short',
       textColor: 'text-muted',
       barColor: 'bg-subtle',
       hasMinLength: false,
@@ -60,20 +61,20 @@ const evaluatePasswordStrength = (pwd) => {
   if (hasNumber) score += 1;
   if (hasSpecial) score += 1;
 
-  let label = 'Weak';
+  let label = 'weak';
   let textColor = 'text-rose-500';
   let barColor = 'bg-rose-500';
 
   if (score === 2) {
-    label = 'Fair';
+    label = 'fair';
     textColor = 'text-amber-500';
     barColor = 'bg-amber-500';
   } else if (score === 3) {
-    label = 'Good';
+    label = 'good';
     textColor = 'text-indigo-500';
     barColor = 'bg-indigo-500';
   } else if (score >= 4) {
-    label = 'Strong';
+    label = 'strong';
     textColor = 'text-emerald-500';
     barColor = 'bg-emerald-500';
   }
@@ -103,12 +104,17 @@ export const Auth = () => {
 
   const { login, register, loginWithGoogle } = useAuth();
   const { effectiveTheme } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const navigate = useNavigate();
 
   const googleBtnContainerRef = useRef(null);
   const tokenClientRef = useRef(null);
   const isGoogleIdInitializedRef = useRef(false);
+  // Google's callbacks are set up once, but should answer in the language chosen now.
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   // Google blocks its web sign-in inside the Android WebView, so the app opens
   // the phone's own account picker instead. Both use the web client ID.
@@ -123,14 +129,9 @@ export const Auth = () => {
   // Handle detailed auth errors with actionable messages
   const handleAuthError = (err) => {
     console.error('Authentication Error:', err);
-    let msg = 'Google sign-in failed. Please try again.';
-    if (err.response?.data?.message) {
-      msg = err.response.data.message;
-    } else if (err.code === 'ERR_NETWORK' || !err.response) {
-      msg = 'Unable to connect to backend server. Please check your network connection or server status.';
-    } else if (err.message) {
-      msg = err.message;
-    }
+    const msg = err.response
+      ? serverMessage(language, err.response.data?.message) || t('auth.failed')
+      : t('auth.offline');
     setError(msg);
     showErrorToast(msg, t('toast.signInFailed'));
   };
@@ -173,13 +174,8 @@ export const Auth = () => {
             callback: async (tokenResponse) => {
               if (tokenResponse?.error) {
                 console.warn('[Google OAuth Response Error]:', tokenResponse);
-                if (tokenResponse.error === 'popup_closed_by_user') {
-                  setError('Google sign-in popup was closed.');
-                } else if (tokenResponse.error === 'access_denied') {
-                  setError('Google sign-in was denied.');
-                } else {
-                  setError(`Google sign-in error: ${tokenResponse.error_description || tokenResponse.error}`);
-                }
+                const closed = ['popup_closed_by_user', 'access_denied'].includes(tokenResponse.error);
+                setError(tRef.current(closed ? 'auth.googleClosed' : 'auth.googleFailed'));
                 setGoogleLoading(false);
                 return;
               }
@@ -202,11 +198,7 @@ export const Auth = () => {
             error_callback: (err) => {
               console.warn('[Google OAuth Error Callback]:', err);
               setGoogleLoading(false);
-              if (err?.type === 'popup_closed') {
-                setError('Google sign-in window was closed.');
-              } else {
-                setError('Could not open Google sign-in window. Check popup permissions.');
-              }
+              setError(tRef.current(err?.type === 'popup_closed' ? 'auth.googleClosed' : 'auth.googleBlocked'));
             },
           });
         } catch (e) {
@@ -237,6 +229,7 @@ export const Auth = () => {
               shape: 'rectangular',
               text: isLogin ? 'signin_with' : 'signup_with',
               logo_alignment: 'left',
+              locale: language,
             });
           }
         } catch (e) {
@@ -256,7 +249,7 @@ export const Auth = () => {
       }, 300);
       return () => clearInterval(timer);
     }
-  }, [googleClientId, isLogin, effectiveTheme]);
+  }, [googleClientId, isLogin, effectiveTheme, language]);
 
   // Android app: get an ID token from the phone's account picker
   const handleNativeGoogleSignIn = async () => {
@@ -278,7 +271,7 @@ export const Auth = () => {
   const handleGoogleClick = () => {
     setError('');
     if (!googleClientId) {
-      setError('Google Sign-In is not currently available. Please sign in with email.');
+      setError(t('auth.googleOff'));
       return;
     }
 
@@ -307,7 +300,7 @@ export const Auth = () => {
     if (window.google?.accounts?.id) {
       window.google.accounts.id.prompt();
     } else {
-      setError('Google Sign-In service is initializing. Please wait a moment.');
+      setError(t('auth.googleWait'));
     }
   };
 
@@ -319,11 +312,11 @@ export const Auth = () => {
     // Strong password confirmation on registration
     if (!isLogin) {
       if (!pwdStrength.hasMinLength) {
-        setError('Password must be at least 8 characters long.');
+        setError(t('auth.passwordShort'));
         return;
       }
       if (pwdStrength.score < 3) {
-        setError('Please create a stronger password (must include uppercase, numbers, and symbols).');
+        setError(t('auth.passwordWeak'));
         return;
       }
     }
@@ -351,7 +344,7 @@ export const Auth = () => {
       <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-4 relative z-10">
       {/* Brand tile (desktop) */}
       <div className="hidden lg:flex flex-col justify-between rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-8 xl:p-10">
-        <div className="flex items-center gap-2.5"><Logo size="md" /><span className="font-heading text-lg font-extrabold">Life OS</span></div>
+        <div className="flex items-center gap-2.5"><Logo size="md" /><span className="font-heading text-lg font-extrabold">{t('common.appName')}</span></div>
         <div className="space-y-6">
           <h2 className="font-heading text-4xl xl:text-5xl font-extrabold leading-[1.05] tracking-tight">
             {t('auth.heroTitle', 'Keep track of your day.')}
@@ -457,7 +450,7 @@ export const Auth = () => {
 
                 <span className="font-semibold tracking-tight text-primary">
                   {googleLoading
-                    ? 'Connecting to Google...'
+                    ? t('auth.googleOpening')
                     : t('auth.googleSignIn')}
                 </span>
               </button>
@@ -474,7 +467,7 @@ export const Auth = () => {
             <div className="relative my-5 flex items-center justify-center">
               <div className="w-full border-t border-theme" />
               <span className="absolute bg-surface px-3 text-[13px] font-semibold text-muted">
-                or continue with email
+                {t('auth.orEmail')}
               </span>
             </div>
           </>
@@ -492,7 +485,7 @@ export const Auth = () => {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Alex Morgan"
+                  placeholder={t('auth.namePlaceholder')}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="input-base input-with-icon-left"
@@ -511,7 +504,7 @@ export const Auth = () => {
               <input
                 type="email"
                 required
-                placeholder="name@example.com"
+                placeholder={t('auth.emailPlaceholder')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="input-base input-with-icon-left"
@@ -541,7 +534,8 @@ export const Auth = () => {
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary cursor-pointer p-1 z-10"
-                title={showPassword ? 'Hide password' : 'Show password'}
+                title={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+                aria-label={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -551,9 +545,9 @@ export const Auth = () => {
             {!isLogin && (password.length > 0 || isPasswordFocused) && (
               <div className="mt-2.5 p-3 rounded-2xl bg-subtle space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
                 <div className="flex items-center justify-between text-[13px] font-semibold">
-                  <span className="text-secondary">Password Strength:</span>
+                  <span className="text-secondary">{t('auth.strength')}</span>
                   <span className={`font-bold transition-colors duration-200 ${pwdStrength.textColor}`}>
-                    {pwdStrength.label}
+                    {t(`auth.strengths.${pwdStrength.label}`)}
                   </span>
                 </div>
 
@@ -575,7 +569,7 @@ export const Auth = () => {
                       }`}
                   >
                     <Check className={`w-3 h-3 ${pwdStrength.hasMinLength ? 'text-emerald-500 stroke-[3]' : 'opacity-30'}`} />
-                    <span>8+ characters</span>
+                    <span>{t('auth.rules.length')}</span>
                   </div>
 
                   <div
@@ -583,7 +577,7 @@ export const Auth = () => {
                       }`}
                   >
                     <Check className={`w-3 h-3 ${pwdStrength.hasUppercase ? 'text-emerald-500 stroke-[3]' : 'opacity-30'}`} />
-                    <span>Uppercase (A-Z)</span>
+                    <span>{t('auth.rules.uppercase')}</span>
                   </div>
 
                   <div
@@ -591,7 +585,7 @@ export const Auth = () => {
                       }`}
                   >
                     <Check className={`w-3 h-3 ${pwdStrength.hasNumber ? 'text-emerald-500 stroke-[3]' : 'opacity-30'}`} />
-                    <span>Number (0-9)</span>
+                    <span>{t('auth.rules.number')}</span>
                   </div>
 
                   <div
@@ -599,7 +593,7 @@ export const Auth = () => {
                       }`}
                   >
                     <Check className={`w-3 h-3 ${pwdStrength.hasSpecial ? 'text-emerald-500 stroke-[3]' : 'opacity-30'}`} />
-                    <span>Special symbol (!@#)</span>
+                    <span>{t('auth.rules.symbol')}</span>
                   </div>
                 </div>
               </div>
@@ -628,11 +622,11 @@ export const Auth = () => {
             onClick={() => navigate('/dashboard')}
             className="w-full h-11 px-4 rounded-full bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] hover:opacity-90 active:scale-[0.99] font-semibold text-sm transition-colors duration-200 flex items-center justify-center gap-2 group cursor-pointer"
           >
-            <span>Continue without an account</span>
+            <span>{t('auth.withoutAccount')}</span>
             <ArrowRight className="w-4 h-4 rtl:rotate-180" />
           </button>
           <p className="text-[13px] text-muted mt-2 font-medium">
-            Nothing you add will be saved
+            {t('auth.notSaved')}
           </p>
         </div>
       </div>

@@ -51,7 +51,7 @@ const pickQuestion = (current) => {
 const EMPTY = { answer: '', moods: [], highlights: '', gratitude: '', tomorrow: '' };
 
 export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuccess }) => {
-  const { t, language } = useLanguage();
+  const { t, language, name } = useLanguage();
   const { user } = useAuth();
   const [question, setQuestion] = useState(GUIDED_QUESTIONS[0]);
   const [form, setForm] = useState(EMPTY);
@@ -117,7 +117,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
       onClose();
     } catch (err) {
       console.error('Failed to save reflection', err);
-      notifyError(err, 'Failed to save reflection');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -125,7 +125,7 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
     <Modal isOpen={isOpen} onClose={onClose} title={t('reflection.guidedReflection', 'Answer a question')} subtitle={formatLongDate(selectedDate, language)} icon={PenLine} size="md">
       <ModalForm onSubmit={handleSubmit}>
         <div className="p-5 rounded-[22px] bg-[var(--tone-indigo-bg)]">
-          <p id="guided-question" className="font-heading text-xl font-bold leading-snug text-[var(--tone-indigo-fg)] text-wrap-balance">{question}</p>
+          <p id="guided-question" className="font-heading text-xl font-bold leading-snug text-[var(--tone-indigo-fg)] text-wrap-balance">{name(question)}</p>
           <textarea
             aria-labelledby="guided-question"
             value={form.answer}

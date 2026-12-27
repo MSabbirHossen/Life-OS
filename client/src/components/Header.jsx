@@ -34,16 +34,19 @@ const menuClass = (isRTL) =>
 const iconButton =
   'w-11 h-11 flex items-center justify-center rounded-full text-secondary hover:text-primary hover:bg-surface transition-colors cursor-pointer';
 
-export const Wordmark = ({ className = '' }) => (
+export const Wordmark = ({ className = '' }) => {
+  const { t, language } = useLanguage();
+  return (
   <Link
     to="/dashboard"
     className={`inline-flex items-center gap-2 font-heading font-extrabold text-[22px] tracking-tight text-primary no-underline ${className}`}
-    aria-label="Life OS"
+    aria-label={t('common.appName')}
   >
     <Logo size={30} />
-    <span>life<span className="text-amber-500">.</span>os</span>
+    <span>{language === 'en' ? <>life<span className="text-amber-500">.</span>os</> : t('common.appName')}</span>
   </Link>
-);
+  );
+};
 
 export const Header = ({ onOpenLog }) => {
   const { user, logout } = useAuth();
@@ -110,7 +113,7 @@ export const Header = ({ onOpenLog }) => {
                     >
                       <span className="flex flex-col items-start">
                         <span>{lang.nativeName}</span>
-                        <span className="text-xs text-muted font-medium">{lang.label}</span>
+                        {lang.code !== language && <span className="text-xs text-muted font-medium">{t(`common.languages.${lang.code}`)}</span>}
                       </span>
                       {isActive && <Check className="w-4 h-4 shrink-0" />}
                     </button>
@@ -125,8 +128,8 @@ export const Header = ({ onOpenLog }) => {
             type="button"
             onClick={toggleTheme}
             className={iconButton}
-            aria-label={`${t('common.theme', 'Theme')}: ${theme}`}
-            title={`${t('common.theme', 'Theme')}: ${theme}`}
+            aria-label={`${t('common.theme', 'Theme')}: ${t(`common.themes.${theme}`)}`}
+            title={`${t('common.theme', 'Theme')}: ${t(`common.themes.${theme}`)}`}
           >
             {theme === 'system' ? (
               <Monitor className="w-[18px] h-[18px]" />

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
+import { formatLongDate, formatDuration } from '../utils/hijri';
 import { LogHeader, LogList, LogRow } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, SuggestField, Summary } from '../components/FormKit';
@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { showTime } from '../utils/eventTime';
+import { PickerInput } from '../components/LocalInputs';
 import {
   Clock,
   Plus,
@@ -38,8 +39,7 @@ const CATEGORY_HEX = {
 };
 
 export const TimeTracker = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num } = useLanguage();
   const { user } = useAuth();
   const currentDate = selectedDate || getFormattedDate();
 
@@ -272,7 +272,7 @@ export const TimeTracker = ({ selectedDate }) => {
       fetchLogs(false);
     } catch (err) {
       console.error('Failed to save time log', err);
-      notifyError(err, 'Failed to save time log');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -294,7 +294,7 @@ export const TimeTracker = ({ selectedDate }) => {
       fetchLogs(false);
     } catch (err) {
       console.error('Failed to delete time log', err);
-      notifyError(err, 'Failed to delete time log');
+      notifyError(err, t('toast.deleteFailed'));
       fetchLogs(false);
     }
   };
@@ -340,7 +340,7 @@ export const TimeTracker = ({ selectedDate }) => {
                 {usedCategories.map(([name, mins]) => (
                   <li key={name} className="flex items-center gap-2 min-w-0">
                     <span className="w-2.5 h-2.5 rounded-[4px] shrink-0" style={{ background: CATEGORY_HEX[name] || CATEGORY_HEX.Other }} aria-hidden="true" />
-                    <span className="font-semibold truncate">{name}</span>
+                    <span className="font-semibold truncate">{t(`logs.categories.${name}`, name)}</span>
                     <span className="text-[var(--tile-ink-muted)] ms-auto">{formatDuration(mins, language)}</span>
                   </li>
                 ))}
@@ -363,7 +363,7 @@ export const TimeTracker = ({ selectedDate }) => {
           <Meta className="mt-auto">{t('growth.gapsHint', '{n} gaps between blocks').replace('{n}', num(timeBlockAnalysis.totalGaps || 0))}</Meta>
         </Tile>
         <Tile title={t('growth.topCategory', 'Top category')}>
-          <Big className="text-[1.75rem]">{usedCategories[0]?.[0] || '—'}</Big>
+          <Big className="text-[1.75rem]">{usedCategories[0] ? t(`logs.categories.${usedCategories[0][0]}`, usedCategories[0][0]) : '—'}</Big>
           <Meta className="mt-auto text-muted">{t('growth.topCategoryHint', 'Where most time went')}</Meta>
         </Tile>
       </div>
@@ -457,14 +457,14 @@ export const TimeTracker = ({ selectedDate }) => {
             required
           />
 
-          <Choices label={t('common.category', 'Category')} value={category} onChange={setCategory} options={CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]} />
+          <Choices label={t('common.category', 'Category')} value={category} onChange={setCategory} options={(CATEGORIES.includes(category) ? CATEGORIES : [category, ...CATEGORIES]).map((c) => ({ value: c, label: t(`logs.categories.${c}`, c) }))} />
 
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('time.startTime', 'Start')} action={<LabelAction onClick={() => setStartTime(getCurrentTimeString())}>{t('form.now')}</LabelAction>}>
-              <input type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="input-base" required />
+              <PickerInput type="time" value={startTime} onChange={(e) => setStartTime(e.target.value)} className="input-base" required />
             </Field>
             <Field label={t('time.endTime', 'End')} action={<LabelAction onClick={() => setEndTime(getCurrentTimeString())}>{t('form.now')}</LabelAction>}>
-              <input type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="input-base" required />
+              <PickerInput type="time" value={endTime} onChange={(e) => setEndTime(e.target.value)} className="input-base" required />
             </Field>
           </div>
 

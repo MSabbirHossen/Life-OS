@@ -120,7 +120,7 @@ export const Reflect = () => {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 min-h-11 text-sm font-bold text-accent"
               >
-                {t('verses.readOn').replace('{site}', link.site)}
+                {t('verses.readOn').replace('{site}', t(`verses.sites.${link.site}`))}
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>

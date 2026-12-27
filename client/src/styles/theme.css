@@ -529,13 +529,35 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Multilingual Font Families */
+/* Multilingual Font Families. The variables cover text and numbers styled with
+   font-sans or font-heading: the English fonts have no Bangla or Arabic digits. */
+html[lang="bn"] {
+  --font-sans: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-sans);
+}
+html[lang="ar"] {
+  --font-sans: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: var(--font-sans);
+}
+
 body.font-bengali, [lang="bn"] {
   font-family: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
 body.font-arabic, [lang="ar"], [dir="rtl"] {
   font-family: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* Bangla and Arabic letters reach above and below the line: cut long text off at
+   the side only. */
+html:is([lang="bn"], [lang="ar"]) .truncate {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+@layer base {
+  .truncate {
+    min-width: 0;
+  }
 }
 
 /* Arabic of the Quran and hadith, with all its marks */
@@ -1327,6 +1349,24 @@ html.modal-open body {
     content: '';
     position: absolute;
     inset: -0.625rem -0.5rem;
+  }
+
+  /* A date or time in the app's language, over the browser's own. */
+  .picker-input { position: relative; display: block; min-width: 0; flex: 1; }
+  .picker-input > input::-webkit-datetime-edit,
+  .picker-input > input::-webkit-date-and-time-value { opacity: 0; }
+  @supports (-moz-appearance: none) {
+    .picker-input > input { color: transparent; }
+  }
+  .picker-text {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 0.875rem 2.25rem;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
   .input-base.date-input {

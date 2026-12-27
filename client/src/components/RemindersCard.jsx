@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { deviceNotifications } from '../utils/notifications';
 import { isNativeApp } from '../utils/platform';
 import { REMINDERS, REMINDERS_CHANGED, loadReminders, saveReminders, syncReminders } from '../utils/reminders';
+import { PickerInput } from './LocalInputs';
 
 // Choose which reminders this device sends, and when. Only when `canNotify`.
 export const RemindersCard = () => {
@@ -65,7 +66,7 @@ export const RemindersCard = () => {
             <li key={r.id} className="flex items-center gap-3 min-h-14 px-4 py-2 rounded-2xl bg-subtle">
               <span className="flex-1 min-w-0 text-sm font-bold text-primary">{label}</span>
               {on && (
-                <input
+                <PickerInput
                   type="time"
                   value={time}
                   onChange={(e) => e.target.value && change(r.id, { time: e.target.value })}

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">لايف أو إس</string>
+    <string name="title_activity_main">لايف أو إس</string>
+    <string name="widget_description">التاريخ الهجري ومواقيت الصلاة والتذكيرات</string>
+    <string name="clock_name">ساعة الصلاة</string>
+    <string name="clock_description">الوقت المتبقي للصلاة الحالية</string>
+    <string name="widget_setup">افتح لايف أو إس لإعداد هذه الأداة</string>
+</resources>

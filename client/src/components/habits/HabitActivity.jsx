@@ -85,7 +85,7 @@ export const HabitActivity = ({ heatmap, period, onPeriod, years, longestRun }) 
           }}
           options={[
             { value: 'past_year', label: t('habits.lastYear') },
-            ...years.map((y) => ({ value: String(y), label: Number(y).toLocaleString(language, { useGrouping: false }) })),
+            ...years.map((y) => ({ value: String(y), label: formatNumber(y, language, { useGrouping: false }) })),
             { value: 'lifetime', label: t('habits.allTime') },
           ]}
         />

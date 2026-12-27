@@ -20,6 +20,8 @@ import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessTo
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
+import { serverMessage } from '../i18n/serverMessages';
+import { localeOf } from '../utils/locale';
 import { categoryOf, DAY_CODES, groupHabits, HABIT_CATEGORIES, isDone, weekProgress } from '../utils/habits';
 
 // 4 January 2026 was a Sunday.
@@ -183,7 +185,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to toggle habit', err);
-      notifyError(err, 'Failed to toggle habit');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
@@ -280,8 +282,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to save habit', err);
-      const errMsg = err.response?.data?.message || err.message || 'Failed to save habit';
-      setCreateError(errMsg);
+      setCreateError(serverMessage(language, err.response?.data?.message) || t('toast.saveFailed'));
     }
   };
 
@@ -304,7 +305,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete habit', err);
-      notifyError(err, 'Failed to delete habit');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -448,8 +449,8 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
                 onChange={handleToggleDay}
                 options={DAYS_OF_WEEK.map(({ id, date }) => ({
                   value: id,
-                  label: <span className="truncate text-[13px]">{date.toLocaleDateString(language, { weekday: 'short' })}</span>,
-                  title: date.toLocaleDateString(language, { weekday: 'long' }),
+                  label: <span className="truncate text-[13px]">{date.toLocaleDateString(localeOf(language), { weekday: 'short' })}</span>,
+                  title: date.toLocaleDateString(localeOf(language), { weekday: 'long' }),
                 }))}
               />
               <Choices

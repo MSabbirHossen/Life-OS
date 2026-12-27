@@ -1,5 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import { translations, getTranslation, SUPPORTED_LANGUAGES } from '../i18n';
+import { nameOf } from '../i18n/names';
+import { formatQuantity } from '../utils/hijri';
+import { formatNumber, formatPercent, toDigits } from '../utils/locale';
+import { translateFormMessages } from '../utils/validity';
 import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 
 const LanguageContext = createContext(null);
@@ -34,6 +38,7 @@ export const LanguageProvider = ({ children }) => {
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
+    document.title = getTranslation(language, 'common.appName');
     
     // Set appropriate font class for the language
     if (language === 'bn') {
@@ -61,6 +66,8 @@ export const LanguageProvider = ({ children }) => {
     }
   }, []);
 
+  useEffect(translateFormMessages, []);
+
   // Chosen on another device.
   useEffect(() => {
     const reload = () => {
@@ -78,6 +85,20 @@ export const LanguageProvider = ({ children }) => {
     [language]
   );
 
+  // `num`, `percent` and `qty` write amounts in the reader's digits and units;
+  // `digits` swaps the digits in a text; `name` translates what the app itself
+  // named (foods, categories …) and leaves the user's own words alone.
+  const write = useMemo(
+    () => ({
+      num: (n, options) => formatNumber(n, language, options),
+      percent: (n) => formatPercent(n, language),
+      qty: (n, unit, options) => formatQuantity(n, unit, language, options),
+      digits: (text) => toDigits(text, language),
+      name: (text) => nameOf(language, text),
+    }),
+    [language]
+  );
+
   const value = useMemo(
     () => ({
       language,
@@ -88,8 +109,9 @@ export const LanguageProvider = ({ children }) => {
       currentLangObj,
       supportedLanguages: SUPPORTED_LANGUAGES,
       t,
+      ...write,
     }),
-    [language, direction, currentLangObj, setLanguage, t]
+    [language, direction, currentLangObj, setLanguage, t, write]
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

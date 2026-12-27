@@ -4,6 +4,7 @@ import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes }
 import { CITIES, DEFAULT_CITY } from '../config/cities.js';
 import { addDays } from './calendar.js';
 import { hijriParts } from './hijri.js';
+import { formatNumber, formatTime, formatTimeSpan } from './locale.js';
 
 export const PRAYER_KEY = 'lifeos_prayer';
 export const PRAYER_CHANGED = 'lifeos-prayer-changed';
@@ -121,7 +122,7 @@ export const dayFraction = (at, timeZone) => {
 // Time left as h:mm:ss, in the reader's digits.
 export const formatCountdown = (ms, language) => {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
-  const digits = (n, length) => new Intl.NumberFormat(language, { minimumIntegerDigits: length }).format(n);
+  const digits = (n, length) => formatNumber(n, language, { minimumIntegerDigits: length });
   return [digits(Math.floor(seconds / 3600), 1), digits(Math.floor(seconds / 60) % 60, 2), digits(seconds % 60, 2)].join(':');
 };
 
@@ -162,10 +163,10 @@ export const clockPrayer = (now, settings) => {
 };
 
 export const formatPrayerTime = (at, language, timeZone) =>
-  new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone }).format(at);
+  formatTime(at, language, timeZone);
 
 export const formatTimeRange = ({ from, to }, language, timeZone) =>
-  new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone }).formatRange(from, to);
+  formatTimeSpan(new Date(from), new Date(to), language, timeZone);
 
 const NAME_KEYS = {
   fajr: 'dashboard.salahFajr', sunrise: 'prayer.sunrise', dhuhr: 'dashboard.salahDhuhr',

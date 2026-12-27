@@ -9,8 +9,8 @@ struct PrayerClock: Widget {
         StaticConfiguration(kind: "PrayerClock", provider: ClockProvider()) { entry in
             PrayerClockView(entry: entry).clockSurface()
         }
-        .configurationDisplayName("Prayer clock")
-        .description("Time left for the current prayer.")
+        .configurationDisplayName(inPhoneLanguage("Prayer clock", bn: "সালাতের ঘড়ি", ar: "ساعة الصلاة"))
+        .description(inPhoneLanguage("Time left for the current prayer.", bn: "এই ওয়াক্তের বাকি সময়।", ar: "الوقت المتبقي للصلاة الحالية."))
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
@@ -59,7 +59,7 @@ struct PrayerClockView: View {
     }
 
     private var message: String {
-        guard let data = entry.data else { return "Open Life OS to set up this widget" }
+        guard let data = entry.data else { return setupText }
         return data.city.isEmpty ? data.labels.chooseCity : data.labels.open
     }
 

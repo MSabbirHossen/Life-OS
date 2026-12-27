@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlignLeft, Bell, CalendarClock, MapPin, Repeat } from 'lucide-react';
+import { comma } from '../../utils/locale';
 import { useLanguage } from '../../context/LanguageContext';
 import { weekOf } from '../../utils/calendar';
 import { formatDay } from '../../utils/eventTime';
@@ -33,7 +34,7 @@ export const EventDetails = ({ occurrence }) => {
         <span className="text-sm text-secondary">
           {event.allDay || start === end
             ? timeLabel(occurrence, start, language, t)
-            : `${timeLabel(occurrence, start, language, t)}, ${timeLabel(occurrence, end, language, t)}`}
+            : `${timeLabel(occurrence, start, language, t)}${comma(language)}${timeLabel(occurrence, end, language, t)}`}
         </span>
         <span className="text-sm text-muted">{formatHijri(start, language)}</span>
       </Row>

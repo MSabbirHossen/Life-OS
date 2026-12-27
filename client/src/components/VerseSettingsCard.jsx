@@ -7,6 +7,7 @@ import { isNativeApp } from '../utils/platform';
 import { COUNTS, SOURCES, VERSES_CHANGED, loadVerseSettings, saveVerseSettings } from '../utils/verses';
 import { Button } from './Button';
 import { Card } from './Card';
+import { PickerInput } from './LocalInputs';
 
 // How often, when and from where this device sends a verse or hadith. Only when
 // `canNotify`.
@@ -88,7 +89,7 @@ export const VerseSettingsCard = () => {
               {['from', 'to'].map((edge) => (
                 <label key={edge} className="flex flex-col gap-1.5 min-w-0">
                   <span className="text-sm font-semibold text-secondary">{t(`verses.${edge}`)}</span>
-                  <input
+                  <PickerInput
                     type="time"
                     // iOS gives time fields a width of their own.
                     className="input-base w-full min-w-0 max-w-full box-border appearance-none"

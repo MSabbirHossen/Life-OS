@@ -3,7 +3,7 @@ import { BookOpen, Quote } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { LogList, LogRow } from './Log';
 import { ShowMore } from './ShowMore';
-import { formatNumber } from '../utils/hijri';
+import { comma, dateFormatter, formatNumber, formatTime } from '../utils/locale';
 import { titleOf } from '../utils/verseLog';
 import { VERSES_PATH, parseItem } from '../utils/verses';
 import { Meta, Tile } from './Bento';
@@ -15,7 +15,7 @@ export const VerseLog = ({ entries, signedIn, onRemove }) => {
   const { t, language } = useLanguage();
   const [count, setCount] = useState(STEP);
   const verses = entries.filter((e) => parseItem(e.item).source === 'quran').length;
-  const when = (at) => new Date(at).toLocaleString(language, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  const when = (at) => `${dateFormatter(language, { day: 'numeric', month: 'short' }).format(new Date(at))}${comma(language)}${formatTime(new Date(at), language)}`;
 
   return (
     <Tile title={t('verses.log.title')} link={signedIn ? '/islamic' : undefined} linkLabel={t('verses.log.open')}>

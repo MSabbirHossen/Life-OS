@@ -4,7 +4,7 @@ import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
+import { formatLongDate, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { LogHeader, LogList, LogRow } from '../components/Log';
 import { showTime } from '../utils/eventTime';
@@ -20,6 +20,7 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
+import { PickerInput } from '../components/LocalInputs';
 import {
   GraduationCap,
   Plus,
@@ -34,8 +35,7 @@ import {
 } from 'lucide-react';
 
 export const StudyTracker = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, percent } = useLanguage();
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -304,7 +304,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to log study session', err);
-      notifyError(err, 'Failed to save study session');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -375,7 +375,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to plan topic', err);
-      notifyError(err, 'Failed to save topic');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -405,7 +405,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to update chapter count', err);
-      notifyError(err, 'Failed to update chapter progress');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
@@ -434,7 +434,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to update subtopic', err);
-      notifyError(err, 'Failed to update subtopic');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
@@ -456,7 +456,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to update topic status', err);
-      notifyError(err, 'Failed to update topic status');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
@@ -478,7 +478,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete study session', err);
-      notifyError(err, 'Failed to delete study session');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -500,7 +500,7 @@ export const StudyTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete study topic', err);
-      notifyError(err, 'Failed to delete study topic');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -585,18 +585,18 @@ export const StudyTracker = ({ selectedDate }) => {
       {/* Chapter & Topic Backlog Planning Section */}
       <Card
         hover
-        title="Chapters and topics"
-        subtitle="Tick off topics as you finish them"
+        title={t('study.topics')}
+        subtitle={t('study.topicsHint')}
         icon={ListTodo}
         action={
           <Button variant="outline" size="xs" icon={Plus} onClick={openCreateTopicModal} className="text-xs font-bold">
-            Add
+            {t('common.add')}
           </Button>
         }
       >
         {topics.length === 0 ? (
           <div className="p-3.5 sm:p-4 text-center text-xs text-secondary bg-subtle/50 rounded-2xl border border-dashed border-theme mt-1">
-            No topics planned yet. Tap "Add" to plan what you want to study.
+            {t('study.noTopics')}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 mt-2">
@@ -623,7 +623,7 @@ export const StudyTracker = ({ selectedDate }) => {
                         {top.subject}
                       </Badge>
                       <Badge variant={statusColors[top.status] || 'neutral'} size="xs" dot>
-                        {{ backlog: 'To do', in_progress: 'In progress', completed: 'Done' }[top.status] || top.status}
+                        {t({ in_progress: 'study.inProgress', completed: 'study.completed' }[top.status] || 'study.backlog')}
                       </Badge>
                     </div>
 
@@ -633,16 +633,16 @@ export const StudyTracker = ({ selectedDate }) => {
                     {/* Chapter Counter & Steppers */}
                     <div className="p-2.5 rounded-2xl bg-subtle space-y-2">
                       <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-secondary">Chapters</span>
+                        <span className="text-secondary">{t('study.chapters')}</span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-extrabold text-primary">
-                            {compCh} / {totalCh}
+                            {num(compCh)} / {num(totalCh)}
                           </span>
                           <span className={`text-xs px-1.5 py-0.5 rounded font-bold ${remainingCh === 0
                             ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400'
                             : 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
                             }`}>
-                            {remainingCh === 0 ? 'Completed' : `${remainingCh} left`}
+                            {remainingCh === 0 ? t('study.completed') : t('study.left').replace('{n}', num(remainingCh))}
                           </span>
                         </div>
                       </div>
@@ -663,18 +663,18 @@ export const StudyTracker = ({ selectedDate }) => {
                             disabled={compCh <= 0}
                             onClick={() => handleDeltaChapter(top._id, -1)}
                             className="justify-center px-2 py-1 rounded-xl bg-surface hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title="One chapter fewer"
+                            title={t('study.chapterLess')}
                           >
-                            <Minus className="w-3 h-3" /> 1 chapter
+                            <Minus className="w-3 h-3" /> {t('study.oneChapter')}
                           </button>
                           <button
                             type="button"
                             disabled={compCh >= totalCh}
                             onClick={() => handleDeltaChapter(top._id, 1)}
                             className="justify-center px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title="One chapter more"
+                            title={t('study.chapterMore')}
                           >
-                            <Plus className="w-3 h-3" /> 1 chapter
+                            <Plus className="w-3 h-3" /> {t('study.oneChapter')}
                           </button>
                         </div>
                       </div>
@@ -684,7 +684,7 @@ export const StudyTracker = ({ selectedDate }) => {
                     {top.subtopics && top.subtopics.length > 0 && (
                       <div className="space-y-1.5 pt-1">
                         <div className="text-[13px] font-bold text-secondary">
-                          Parts ({top.subtopics.filter((s) => s.completed).length}/{top.subtopics.length})
+                          {t('study.subtopicsChecklist')} ({num(top.subtopics.filter((s) => s.completed).length)}/{num(top.subtopics.length)})
                         </div>
                         <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
                           {top.subtopics.map((sub, sIdx) => (
@@ -720,7 +720,7 @@ export const StudyTracker = ({ selectedDate }) => {
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
-                        To do
+                        {t('study.backlog')}
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'in_progress')}
@@ -729,7 +729,7 @@ export const StudyTracker = ({ selectedDate }) => {
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
-                        In progress
+                        {t('study.inProgress')}
                       </button>
                       <button
                         onClick={() => handleUpdateTopicStatus(top._id, 'completed')}
@@ -738,7 +738,7 @@ export const StudyTracker = ({ selectedDate }) => {
                           : 'bg-surface text-secondary hover:text-primary'
                           }`}
                       >
-                        Done
+                        {t('study.completed')}
                       </button>
                     </div>
 
@@ -747,8 +747,8 @@ export const StudyTracker = ({ selectedDate }) => {
                         type="button"
                         onClick={() => handleEditTopic(top)}
                         className="icon-btn"
-                        title="Edit Topic"
-                        aria-label="Edit Topic"
+                        title={t('common.edit')}
+                        aria-label={t('common.edit')}
                       >
                         <Edit2 className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -756,8 +756,8 @@ export const StudyTracker = ({ selectedDate }) => {
                         type="button"
                         onClick={() => handleDeleteTopic(top._id)}
                         className="icon-btn icon-btn-danger"
-                        title="Delete Topic"
-                        aria-label="Delete Topic"
+                        title={t('common.delete')}
+                        aria-label={t('common.delete')}
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -795,7 +795,7 @@ export const StudyTracker = ({ selectedDate }) => {
                 meta={[
                   sess.topicId?.title,
                   sess.startTime && sess.endTime && `${showTime(sess.startTime, language)} – ${showTime(sess.endTime, language)}`,
-                  sess.progressPercent > 0 && t('logs.percentDone').replace('{n}', num(sess.progressPercent)),
+                  sess.progressPercent > 0 && t('logs.percentDone').replace('{n}', percent(sess.progressPercent)),
                 ]}
                 value={formatDuration(sess.durationMinutes, language)}
                 note={sess.notes}
@@ -860,10 +860,10 @@ export const StudyTracker = ({ selectedDate }) => {
 
           <div className="grid grid-cols-2 gap-3">
             <Field label={t('study.startTime')} optional action={<LabelAction onClick={handleSetStartNow}>{t('form.now')}</LabelAction>}>
-              <input type="time" value={startTime} onChange={(e) => handleStartTimeChange(e.target.value)} className="input-base" />
+              <PickerInput type="time" value={startTime} onChange={(e) => handleStartTimeChange(e.target.value)} className="input-base" />
             </Field>
             <Field label={t('study.endTime')} optional action={<LabelAction onClick={handleSetEndNow}>{t('form.now')}</LabelAction>}>
-              <input type="time" value={endTime} onChange={(e) => handleEndTimeChange(e.target.value)} className="input-base" />
+              <PickerInput type="time" value={endTime} onChange={(e) => handleEndTimeChange(e.target.value)} className="input-base" />
             </Field>
           </div>
 
@@ -874,7 +874,7 @@ export const StudyTracker = ({ selectedDate }) => {
           <DateInput label={t('study.sessionDate')} value={sessionDate} onChange={setSessionDate} required />
 
           <More open={Boolean(editingSessionId && (resource || selectedGoalId))}>
-            <Field label={`${t('form.progressDone')}: ${num(progressPercent)}%`}>
+            <Field label={`${t('form.progressDone')}: ${percent(progressPercent)}`}>
               <input type="range" min="0" max="100" step="5" value={progressPercent} onChange={(e) => setProgressPercent(e.target.value)} className="w-full h-6 accent-[var(--color-accent)] cursor-pointer" />
             </Field>
             <Field label={t('study.resourceLink')} optional>

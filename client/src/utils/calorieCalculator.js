@@ -1,121 +1,82 @@
 // Calorie budget and macro calculations.
-// Based on the clinically validated Mifflin-St Jeor Equation & USDA AMDR guidelines
+// The Mifflin-St Jeor formula, with the USDA's ranges for protein, carbs and fat.
+// Texts are in i18n under `calculatorModal` and `macroCard`.
 
 import { notePreference } from './preferences.js';
 
 const STORAGE_KEY = 'lifeos_macro_settings';
 
 export const ACTIVITY_MULTIPLIERS = [
-  { id: 'sedentary', label: 'Sedentary', multiplier: 1.2, desc: 'Desk job, little to no exercise' },
-  { id: 'light', label: 'Lightly Active', multiplier: 1.375, desc: 'Light exercise / sports 1–3 days/wk' },
-  { id: 'moderate', label: 'Moderately Active', multiplier: 1.55, desc: 'Moderate exercise 3–5 days/wk' },
-  { id: 'heavy', label: 'Very Active', multiplier: 1.725, desc: 'Hard exercise 6–7 days/wk' },
-  { id: 'athlete', label: 'Extremely Active', multiplier: 1.9, desc: 'Heavy physical training / dual sessions' },
+  { id: 'sedentary', multiplier: 1.2 },
+  { id: 'light', multiplier: 1.375 },
+  { id: 'moderate', multiplier: 1.55 },
+  { id: 'heavy', multiplier: 1.725 },
+  { id: 'athlete', multiplier: 1.9 },
 ];
 
 export const GOAL_OFFSETS = [
-  { id: 'cut_aggressive', label: 'Aggressive Fat Loss (-20%)', offsetPercent: -0.20, desc: '~500 kcal deficit for rapid weight loss' },
-  { id: 'cut_moderate', label: 'Moderate Fat Loss (-10%)', offsetPercent: -0.10, desc: '~250 kcal deficit for sustainable fat loss' },
-  { id: 'maintain', label: 'Weight Maintenance', offsetPercent: 0, desc: 'Maintain current body weight & vitality' },
-  { id: 'bulk_lean', label: 'Lean Muscle Gain (+10%)', offsetPercent: 0.10, desc: '~250 kcal surplus with minimal fat gain' },
-  { id: 'bulk_aggressive', label: 'Aggressive Bulking (+20%)', offsetPercent: 0.20, desc: '~500 kcal surplus for maximum muscle growth' },
+  { id: 'cut_aggressive', offsetPercent: -0.20 },
+  { id: 'cut_moderate', offsetPercent: -0.10 },
+  { id: 'maintain', offsetPercent: 0 },
+  { id: 'bulk_lean', offsetPercent: 0.10 },
+  { id: 'bulk_aggressive', offsetPercent: 0.20 },
 ];
 
 export const MACRO_SPLIT_PRESETS = [
   {
     id: 'balanced',
-    label: 'Balanced Athletic (30P / 40C / 30F)',
     proteinPercent: 30,
     carbsPercent: 40,
     fatPercent: 30,
-    desc: 'Standard athletic split for daily performance & vitality',
   },
   {
     id: 'high_protein',
-    label: 'High Protein / Lean Muscle (40P / 35C / 25F)',
     proteinPercent: 40,
     carbsPercent: 35,
     fatPercent: 25,
-    desc: 'Optimal for muscle preservation, fat loss satiety, & hypertrophy',
   },
   {
     id: 'low_carb',
-    label: 'Low Carb / High Fat (35P / 20C / 45F)',
     proteinPercent: 35,
     carbsPercent: 20,
     fatPercent: 45,
-    desc: 'Insulin sensitivity focus & metabolic flexibility',
   },
   {
     id: 'keto',
-    label: 'Ketogenic Adaptation (25P / 5C / 70F)',
     proteinPercent: 25,
     carbsPercent: 5,
     fatPercent: 70,
-    desc: 'Deep nutritional ketosis with very low carbohydrate intake',
   },
   {
     id: 'endurance',
-    label: 'High Carb / Endurance (20P / 55C / 25F)',
     proteinPercent: 20,
     carbsPercent: 55,
     fatPercent: 25,
-    desc: 'Glycogen loading for marathon, cycling, and intense cardio',
   },
   {
     id: 'custom',
-    label: 'Custom Macro Distribution',
     proteinPercent: 30,
     carbsPercent: 40,
     fatPercent: 30,
-    desc: 'User-tailored percentage distribution',
   },
 ];
 
 export const DOCUMENTATION_LINKS = [
   {
     id: 'usda',
-    title: 'USDA Dietary Guidelines & Macronutrient Ranges',
-    organization: 'USDA National Agricultural Library & HHS',
     url: 'https://www.nal.usda.gov/human-nutrition-and-food-safety/macronutrients',
-    summary: 'Official Acceptable Macronutrient Distribution Ranges (AMDR): Protein 10–35%, Carbs 45–65%, Fat 20–35%.',
-    badge: 'Government Standard',
-    badgeVariant: 'primary',
-    theme: 'blue',
-    icon: 'Landmark',
   },
   {
     id: 'mifflin',
-    title: 'Mifflin-St Jeor Clinical Energy Equation Study',
-    organization: 'National Library of Medicine (NIH / PubMed)',
     url: 'https://pubmed.ncbi.nlm.nih.gov/2305711/',
-    summary: 'The clinically validated standard for predicting Basal Metabolic Rate (BMR) with the highest accuracy.',
-    badge: 'Clinical Evidence',
-    badgeVariant: 'purple',
-    theme: 'purple',
-    icon: 'Microscope',
   },
   {
     id: 'mayo',
-    title: 'Mayo Clinic: Carbohydrates, Protein & Fat Guidelines',
-    organization: 'Mayo Clinic Health Information',
     url: 'https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/carbohydrates/art-20045705',
-    summary: 'Medical guidance on energy balance, daily caloric allowances, and balancing macronutrient ratios.',
-    badge: 'Medical Guidance',
-    badgeVariant: 'danger',
-    theme: 'rose',
-    icon: 'HeartPulse',
   },
   {
     id: 'harvard',
-    title: 'Harvard T.H. Chan School of Public Health Nutrition Guide',
-    organization: 'Harvard University Dept of Nutrition',
     url: 'https://www.hsph.harvard.edu/nutritionsource/what-should-you-eat/protein/',
-    summary: 'Comprehensive scientific review of dietary protein, essential amino acids, and long-term metabolic health.',
-    badge: 'Academic Research',
-    badgeVariant: 'warning',
-    theme: 'amber',
-    icon: 'GraduationCap',
   },
 ];
 
@@ -157,8 +118,6 @@ export const calculateCalorieBudget = ({
     bmr,
     tdee,
     budgetKcal,
-    activityLabel: activity.label,
-    goalLabel: goalSetting.label,
   };
 };
 

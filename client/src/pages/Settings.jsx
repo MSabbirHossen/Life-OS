@@ -4,6 +4,9 @@ import { BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { Card } from '../components/Card';
 import { Button } from '../components/Button';
+import { NumberBox } from '../components/LocalInputs';
+import { currencyLabel, currencyName } from '../utils/locale';
+import { formatDuration, formatMoney } from '../utils/hijri';
 import { Badge } from '../components/Badge';
 import { PrayerSettingsCard } from '../components/PrayerSettingsCard';
 import { RemindersCard } from '../components/RemindersCard';
@@ -39,39 +42,35 @@ import {
 } from 'lucide-react';
 
 const CURRENCY_OPTIONS = [
-  { code: 'USD', symbol: '$', name: 'US Dollar', region: 'Global / USA', flag: '🇺🇸' },
-  { code: 'BDT', symbol: '৳', name: 'Bangladeshi Taka', region: 'Bangladesh', flag: '🇧🇩' },
-  { code: 'SAR', symbol: '﷼', name: 'Saudi Riyal', region: 'Saudi Arabia', flag: '🇸🇦' },
-  { code: 'EUR', symbol: '€', name: 'Euro', region: 'European Union', flag: '🇪🇺' },
-  { code: 'GBP', symbol: '£', name: 'British Pound', region: 'United Kingdom', flag: '🇬🇧' },
-  { code: 'AED', symbol: 'د.إ', name: 'UAE Dirham', region: 'UAE', flag: '🇦🇪' },
-  { code: 'INR', symbol: '₹', name: 'Indian Rupee', region: 'India', flag: '🇮🇳' },
-  { code: 'CAD', symbol: '$', name: 'Canadian Dollar', region: 'Canada', flag: '🇨🇦' },
-  { code: 'AUD', symbol: '$', name: 'Australian Dollar', region: 'Australia', flag: '🇦🇺' },
-  { code: 'QAR', symbol: '﷼', name: 'Qatari Riyal', region: 'Qatar', flag: '🇶🇦' },
-  { code: 'MYR', symbol: 'RM', name: 'Malaysian Ringgit', region: 'Malaysia', flag: '🇲🇾' },
-  { code: 'TRY', symbol: '₺', name: 'Turkish Lira', region: 'Turkey', flag: '🇹🇷' },
-  { code: 'JPY', symbol: '¥', name: 'Japanese Yen', region: 'Japan', flag: '🇯🇵' },
-  { code: 'KWD', symbol: 'د.ك', name: 'Kuwaiti Dinar', region: 'Kuwait', flag: '🇰🇼' },
-  { code: 'OMR', symbol: '﷼', name: 'Omani Rial', region: 'Oman', flag: '🇴🇲' },
-  { code: 'PKR', symbol: '₨', name: 'Pakistani Rupee', region: 'Pakistan', flag: '🇵🇰' },
+  { code: 'USD', symbol: '$', flag: '🇺🇸' },
+  { code: 'BDT', symbol: '৳', flag: '🇧🇩' },
+  { code: 'SAR', symbol: '﷼', flag: '🇸🇦' },
+  { code: 'EUR', symbol: '€', flag: '🇪🇺' },
+  { code: 'GBP', symbol: '£', flag: '🇬🇧' },
+  { code: 'AED', symbol: 'د.إ', flag: '🇦🇪' },
+  { code: 'INR', symbol: '₹', flag: '🇮🇳' },
+  { code: 'CAD', symbol: '$', flag: '🇨🇦' },
+  { code: 'AUD', symbol: '$', flag: '🇦🇺' },
+  { code: 'QAR', symbol: '﷼', flag: '🇶🇦' },
+  { code: 'MYR', symbol: 'RM', flag: '🇲🇾' },
+  { code: 'TRY', symbol: '₺', flag: '🇹🇷' },
+  { code: 'JPY', symbol: '¥', flag: '🇯🇵' },
+  { code: 'KWD', symbol: 'د.ك', flag: '🇰🇼' },
+  { code: 'OMR', symbol: '﷼', flag: '🇴🇲' },
+  { code: 'PKR', symbol: '₨', flag: '🇵🇰' },
 ];
 
 const LANGUAGE_OPTIONS = [
   {
     code: 'en',
-    label: 'English',
     nativeLabel: 'English',
-    subtitle: 'Default (LTR)',
     badgeCode: 'EN',
     badgeBg: 'bg-blue-500/10 dark:bg-blue-500/15',
     badgeText: 'text-blue-600 dark:text-blue-400',
   },
   {
     code: 'bn',
-    label: 'Bengali',
     nativeLabel: 'বাংলা',
-    subtitle: 'Bengali (LTR)',
     fontClass: 'font-bengali',
     badgeCode: 'বাং',
     badgeBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
@@ -79,9 +78,7 @@ const LANGUAGE_OPTIONS = [
   },
   {
     code: 'ar',
-    label: 'Arabic',
     nativeLabel: 'العربية',
-    subtitle: 'Arabic (RTL)',
     fontClass: 'font-arabic',
     badgeCode: 'ع',
     badgeBg: 'bg-amber-500/10 dark:bg-amber-500/15',
@@ -90,7 +87,7 @@ const LANGUAGE_OPTIONS = [
 ];
 
 export const Settings = () => {
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language, setLanguage, num } = useLanguage();
   const { user, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
 
@@ -185,7 +182,7 @@ export const Settings = () => {
       setTimeout(() => setSaveSuccess(false), 3000);
     } catch (err) {
       console.error('Failed to update settings', err);
-      notifyError(err, 'Failed to update settings');
+      notifyError(err, t('toast.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -214,7 +211,7 @@ export const Settings = () => {
       showSuccessToast(t('toast.backupReady'));
     } catch (err) {
       console.error('Failed to export data', err);
-      notifyError(err, 'Failed to export backup data');
+      notifyError(err, t('toast.exportFailed'));
     } finally {
       setExportLoading(false);
     }
@@ -335,7 +332,7 @@ export const Settings = () => {
                             {lang.nativeLabel}
                           </span>
                           <span className="text-xs text-secondary block truncate">
-                            {lang.label}
+                            {t(`common.languages.${lang.code}`)}
                           </span>
                         </div>
                       </div>
@@ -378,23 +375,22 @@ export const Settings = () => {
                       <h4 className="text-sm font-bold">
                         {t('settings.calorieBudget')}
                       </h4>
-                      <span className="text-[13px] opacity-80">Calories per day</span>
+                      <span className="text-[13px] opacity-80">{t('settings.perDay')}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
-                      <input
-                        type="number"
-                        min="0"
+                      <NumberBox
+                                                min="0"
                         max="10000"
                         step="1"
                         value={calorieGoal}
-                        onChange={(e) => setCalorieGoal(e.target.value)}
+                        onChange={setCalorieGoal}
                         className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
                       <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        kcal
+                        {t('units.kcalShort')}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -409,7 +405,7 @@ export const Settings = () => {
                               : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
-                          {preset}
+                          {num(preset)}
                         </button>
                       ))}
                     </div>
@@ -426,23 +422,22 @@ export const Settings = () => {
                       <h4 className="text-sm font-bold">
                         {t('settings.targetWeight')}
                       </h4>
-                      <span className="text-[13px] opacity-80">Your goal weight</span>
+                      <span className="text-[13px] opacity-80">{t('settings.targetWeightHint')}</span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
-                      <input
-                        type="number"
-                        step="0.1"
+                      <NumberBox
+                                                step="0.1"
                         min="0"
                         max="500"
                         value={weightGoal}
-                        onChange={(e) => setWeightGoal(e.target.value)}
+                        onChange={setWeightGoal}
                         className="input-base !bg-surface text-sm font-extrabold pe-10 text-end"
                       />
                       <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        kg
+                        {t('units.kgShort')}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -457,7 +452,7 @@ export const Settings = () => {
                               : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
-                          {preset}
+                          {num(preset)}
                         </button>
                       ))}
                     </div>
@@ -475,24 +470,23 @@ export const Settings = () => {
                         {t('settings.dailyStudyTarget')}
                       </h4>
                       <span className="text-[13px] opacity-80">
-                        {Math.floor(Number(studyMinutesGoal || 0) / 60)}h {Number(studyMinutesGoal || 0) % 60}m daily
+                        {t('settings.studyPerDay').replace('{time}', formatDuration(studyMinutesGoal, language))}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
-                      <input
-                        type="number"
-                        min="0"
+                      <NumberBox
+                                                min="0"
                         max="1440"
                         step="1"
                         value={studyMinutesGoal}
-                        onChange={(e) => setStudyMinutesGoal(e.target.value)}
+                        onChange={setStudyMinutesGoal}
                         className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
                       />
                       <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        mins
+                        {t('common.minutes')}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
@@ -507,7 +501,7 @@ export const Settings = () => {
                               : 'bg-surface/70 hover:bg-surface'
                           }`}
                         >
-                          {preset === 60 ? '1h' : preset === 120 ? '2h' : '3h'}
+                          {formatDuration(preset, language)}
                         </button>
                       ))}
                     </div>
@@ -536,10 +530,10 @@ export const Settings = () => {
                       </span>
                       <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
                         <span className="font-heading text-xl font-extrabold">
-                          2,500.00 <span>{effectiveCurrency}</span>
+                          {formatMoney(2500, effectiveCurrency, language)}
                         </span>
                         <span className="text-xs font-bold text-[var(--tone-coral-fg)] bg-[var(--tone-coral-bg)] px-2 py-0.5 rounded-full">
-                          {t('settings.expenseSample')} -150.00 {effectiveCurrency}
+                          {t('settings.expenseSample')} {formatMoney(150, effectiveCurrency, language)}
                         </span>
                       </div>
                     </div>
@@ -547,14 +541,14 @@ export const Settings = () => {
 
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-surface/70 shrink-0">
                     <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                    {effectiveCurrency}
+                    {currencyName(effectiveCurrency, language)}
                   </span>
                 </div>
 
                 {/* Quick Currency Selection 4x2 Grid */}
                 <div>
                   <label className="block text-[13px] font-semibold text-secondary mb-1.5">
-                    Common currencies
+                    {t('settings.commonCurrencies')}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {CURRENCY_OPTIONS.slice(0, 8).map((curr) => {
@@ -575,20 +569,22 @@ export const Settings = () => {
                         >
                           <div className="flex items-center justify-between gap-1 mb-1">
                             <div className="flex items-center gap-1">
-                              <span className="text-sm leading-none" role="img" aria-label={curr.name}>
+                              <span className="text-sm leading-none" role="img" aria-hidden="true">
                                 {curr.flag}
                               </span>
                               <span className={`text-sm font-extrabold ${isSelected ? '' : 'text-primary'}`}>
-                                {curr.code}
+                                {language === 'en' ? curr.code : curr.symbol}
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-secondary">
-                              {curr.symbol}
-                            </span>
+                            {language === 'en' && (
+                              <span className="text-xs font-bold text-secondary">
+                                {curr.symbol}
+                              </span>
+                            )}
                           </div>
 
                           <span className="text-xs text-secondary font-medium block truncate">
-                            {curr.name}
+                            {currencyName(curr.code, language)}
                           </span>
 
                           {isSelected && (
@@ -624,7 +620,7 @@ export const Settings = () => {
                       >
                         {CURRENCY_OPTIONS.map((c) => (
                           <option key={c.code} value={c.code}>
-                            {c.flag} {c.code} ({c.symbol}) — {c.name}
+                            {c.flag} {currencyLabel(c.code, language)}
                           </option>
                         ))}
                         <option value="CUSTOM">{t('settings.customCurrencyOption')}</option>
@@ -639,7 +635,7 @@ export const Settings = () => {
                         <input
                           type="text"
                           maxLength={6}
-                          placeholder="e.g. CHF, SGD, NZD"
+                          placeholder={t('settings.customCurrencyPlaceholder')}
                           value={customCurrency}
                           onChange={(e) => setCustomCurrency(e.target.value.toUpperCase())}
                           className="input-base !bg-surface font-mono uppercase font-bold"
@@ -648,10 +644,10 @@ export const Settings = () => {
                     ) : (
                       <div className="flex flex-col justify-center">
                         <span className="text-[13px] font-bold text-secondary">
-                          Shown as:
+                          {t('settings.shownAs')}
                         </span>
                         <span className="text-[13px] text-muted mt-0.5">
-                          Amounts are shown in <strong className="text-primary">{effectiveCurrency}</strong>.
+                          <strong className="text-primary">{currencyName(effectiveCurrency, language)}</strong>
                         </span>
                       </div>
                     )}
@@ -687,7 +683,7 @@ export const Settings = () => {
                       {t('settings.emailAddress')}
                     </label>
                     <span className="text-xs font-bold text-muted flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> Read-only
+                      <Lock className="w-3 h-3" /> {t('settings.readOnly')}
                     </span>
                   </div>
                   <input
@@ -703,7 +699,7 @@ export const Settings = () => {
             <div className="hidden lg:flex p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] items-center justify-between gap-4">
               <div>
                 <span className="font-heading text-lg font-bold block">{t('settings.saveChanges', 'Save changes')}</span>
-                <span className="text-sm text-[var(--tile-ink-muted)]">Saves your targets and currency to your account</span>
+                <span className="text-sm text-[var(--tile-ink-muted)]">{t('settings.saveHint')}</span>
               </div>
               {saveButton}
             </div>
@@ -746,11 +742,11 @@ export const Settings = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
-                    MS
+                    {t('developer.initials')}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-primary">MS Hossen</span>
+                      <span className="text-sm font-extrabold text-primary">{t('developer.name')}</span>
                       <Badge variant="purple" size="xs">{t('settings.partTimeCoder')}</Badge>
                     </div>
                     <p className="text-[13px] text-secondary mt-0.5">
