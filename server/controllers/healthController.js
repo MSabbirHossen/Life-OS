@@ -6,7 +6,8 @@ import { WaterLog } from '../models/WaterLog.js';
 import { FoodItem } from '../models/FoodItem.js';
 import { User } from '../models/User.js';
 import { CURATED_EXERCISES, calculateWorkoutCalories } from '../config/workoutDataset.js';
-import { CURATED_FOODS, calculateFoodNutrients } from '../config/nutritionDataset.js';
+import { QUICK_FOODS, calculateFoodNutrients } from '../config/nutritionDataset.js';
+import { foodById, foodByName, searchLibrary } from '../utils/foodLibrary.js';
 
 // --- Meals & Nutrition ---
 
@@ -566,104 +567,13 @@ export const getFrequentFoodItems = async (req, res) => {
     }
 
     // 3. If still < 6 (e.g., new user), fill with starter staples
-    const starterStaples = [
-      {
-        name: 'Chicken Breast',
-        category: 'Protein',
-        unitType: 'gram',
-        unit: 'gram',
-        caloriesPer100g: 165,
-        proteinPer100g: 31,
-        carbsPer100g: 0,
-        fatPer100g: 3.6,
-        caloriesPerUnit: 165,
-        proteinPerUnit: 31,
-        carbsPerUnit: 0,
-        fatPerUnit: 3.6,
-        source: 'Starter Staple',
-        icon: '🍗',
-      },
-      {
-        name: 'Boiled Egg',
-        category: 'Protein',
-        unitType: 'piece',
-        unit: 'piece',
-        caloriesPerPiece: 78,
-        proteinPerPiece: 6.3,
-        carbsPerPiece: 0.6,
-        fatPerPiece: 5.3,
-        caloriesPerUnit: 78,
-        proteinPerUnit: 6.3,
-        carbsPerUnit: 0.6,
-        fatPerUnit: 5.3,
-        source: 'Starter Staple',
-        icon: '🥚',
-      },
-      {
-        name: 'Brown Rice',
-        category: 'Grains',
-        unitType: 'gram',
-        unit: 'gram',
-        caloriesPer100g: 112,
-        proteinPer100g: 2.6,
-        carbsPer100g: 24,
-        fatPer100g: 0.9,
-        caloriesPerUnit: 112,
-        proteinPerUnit: 2.6,
-        carbsPerUnit: 24,
-        fatPerUnit: 0.9,
-        source: 'Starter Staple',
-        icon: '🍚',
-      },
-      {
-        name: 'Banana',
-        category: 'Fruits',
-        unitType: 'piece',
-        unit: 'piece',
-        caloriesPerPiece: 105,
-        proteinPerPiece: 1.3,
-        carbsPerPiece: 27,
-        fatPerPiece: 0.3,
-        caloriesPerUnit: 105,
-        proteinPerUnit: 1.3,
-        carbsPerUnit: 27,
-        fatPerUnit: 0.3,
-        source: 'Starter Staple',
-        icon: '🍌',
-      },
-      {
-        name: 'Oatmeal',
-        category: 'Grains',
-        unitType: 'gram',
-        unit: 'gram',
-        caloriesPer100g: 389,
-        proteinPer100g: 16.9,
-        carbsPer100g: 66,
-        fatPer100g: 6.9,
-        caloriesPerUnit: 389,
-        proteinPerUnit: 16.9,
-        carbsPerUnit: 66,
-        fatPerUnit: 6.9,
-        source: 'Starter Staple',
-        icon: '🥣',
-      },
-      {
-        name: 'Avocado',
-        category: 'Healthy Fats',
-        unitType: 'piece',
-        unit: 'piece',
-        caloriesPerPiece: 240,
-        proteinPerPiece: 3.0,
-        carbsPerPiece: 12,
-        fatPerPiece: 22,
-        caloriesPerUnit: 240,
-        proteinPerUnit: 3.0,
-        carbsPerUnit: 12,
-        fatPerUnit: 22,
-        source: 'Starter Staple',
-        icon: '🥑',
-      },
-    ];
+    const starterStaples = QUICK_FOODS.map(foodById).map((food) => ({
+      ...food,
+      unitType: food.unit,
+      table: food.source,
+      source: 'Starter Staple',
+      icon: getFoodIcon(food.name),
+    }));
 
     for (const staple of starterStaples) {
       const key = staple.name.toLowerCase().trim();
@@ -682,26 +592,27 @@ export const getFrequentFoodItems = async (req, res) => {
 export const searchFoodItems = async (req, res) => {
   try {
     const { q } = req.query;
-    const queryStr = (q || '').trim().toLowerCase();
+    const queryStr = String(q || '').trim().toLowerCase().slice(0, 100);
 
-    // 1. User saved food items
+    // 1. The built-in foods, found by their English, Bangla or Arabic name
+    const libraryFoods = queryStr
+      ? searchLibrary(queryStr, { limit: 12 }).foods
+      : searchLibrary('', { cuisine: 'everyday', limit: 8 }).foods;
+
+    // 2. The user's own foods, also when a built-in one was logged under its English name
     const userFilter = { userId: req.user._id };
-    if (queryStr) userFilter.name = { $regex: queryStr, $options: 'i' };
+    if (queryStr) {
+      const text = queryStr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      userFilter.$or = [
+        { name: { $regex: text, $options: 'i' } },
+        { name: { $in: libraryFoods.map((f) => f.name) } },
+      ];
+    }
     const userFoods = await FoodItem.find(userFilter).sort({ timesUsed: -1, lastUsedAt: -1 }).limit(10);
 
-    // 2. Curated nutritional database
-    let curatedMatches = [];
-    if (queryStr) {
-      curatedMatches = CURATED_FOODS.filter((f) =>
-        f.name.toLowerCase().includes(queryStr) || f.category.toLowerCase().includes(queryStr)
-      ).slice(0, 10);
-    } else {
-      curatedMatches = CURATED_FOODS.slice(0, 8);
-    }
-
-    // 3. Online Open Food Facts search fallback (if query >= 2 chars)
+    // 3. Packaged products from Open Food Facts, only when few foods were found here
     let onlineFoods = [];
-    if (queryStr.length >= 2) {
+    if (queryStr.length >= 2 && userFoods.length + libraryFoods.length < 5) {
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 1500);
@@ -741,58 +652,42 @@ export const searchFoodItems = async (req, res) => {
       const key = (item.name || '').toLowerCase().trim();
       if (!seenNames.has(key)) {
         seenNames.add(key);
+        const builtIn = foodByName(item.name);
         const itemUnit = item.unit || item.unitType || 'gram';
         const isGramOrMl = itemUnit === 'gram' || itemUnit === 'g' || itemUnit === 'ml';
 
-        const calPerUnit = item.caloriesPerUnit !== undefined
-          ? Number(item.caloriesPerUnit)
-          : isGramOrMl
-          ? Number(item.caloriesPer100g ?? 100)
-          : Number(item.caloriesPerPiece ?? 100);
-
-        const pPerUnit = item.proteinPerUnit !== undefined
-          ? Number(item.proteinPerUnit)
-          : isGramOrMl
-          ? Number(item.proteinPer100g ?? 0)
-          : Number(item.proteinPerPiece ?? 0);
-
-        const cPerUnit = item.carbsPerUnit !== undefined
-          ? Number(item.carbsPerUnit)
-          : isGramOrMl
-          ? Number(item.carbsPer100g ?? 0)
-          : Number(item.carbsPerPiece ?? 0);
-
-        const fPerUnit = item.fatPerUnit !== undefined
-          ? Number(item.fatPerUnit)
-          : isGramOrMl
-          ? Number(item.fatPer100g ?? 0)
-          : Number(item.fatPerPiece ?? 0);
+        const grams = builtIn?.servingG;
+        const values = {};
+        for (const macro of ['calories', 'protein', 'carbs', 'fat']) {
+          const [per100, perPiece] = [item[`${macro}Per100g`], item[`${macro}PerPiece`]];
+          const perUnit = Number(item[`${macro}PerUnit`] ?? (isGramOrMl ? per100 : perPiece) ?? 0);
+          values[`${macro}PerUnit`] = perUnit;
+          // The other measure needs the weight of a piece. Without it the value stays unknown.
+          values[`${macro}Per100g`] = per100 ?? (isGramOrMl ? perUnit : grams && Math.round((perUnit / grams) * 1000) / 10);
+          values[`${macro}PerPiece`] = perPiece ?? (isGramOrMl ? grams && Math.round((perUnit * grams) / 10) / 10 : perUnit);
+        }
+        const asBuiltIn = builtIn && builtIn.unit === itemUnit
+          && ['calories', 'protein', 'carbs', 'fat'].every((m) => builtIn[`${m}PerUnit`] === values[`${m}PerUnit`]);
 
         combined.push({
           _id: item._id,
           name: item.name,
-          category: item.category || 'General',
+          category: item.category || builtIn?.category || 'General',
           unit: itemUnit,
           unitType: itemUnit,
-          caloriesPerUnit: calPerUnit,
-          proteinPerUnit: pPerUnit,
-          carbsPerUnit: cPerUnit,
-          fatPerUnit: fPerUnit,
-          caloriesPer100g: item.caloriesPer100g || (isGramOrMl ? calPerUnit : 100),
-          proteinPer100g: item.proteinPer100g !== undefined ? item.proteinPer100g : (isGramOrMl ? pPerUnit : 0),
-          carbsPer100g: item.carbsPer100g !== undefined ? item.carbsPer100g : (isGramOrMl ? cPerUnit : 0),
-          fatPer100g: item.fatPer100g !== undefined ? item.fatPer100g : (isGramOrMl ? fPerUnit : 0),
-          caloriesPerPiece: item.caloriesPerPiece || (!isGramOrMl ? calPerUnit : 100),
-          proteinPerPiece: item.proteinPerPiece !== undefined ? item.proteinPerPiece : (!isGramOrMl ? pPerUnit : 0),
-          carbsPerPiece: item.carbsPerPiece !== undefined ? item.carbsPerPiece : (!isGramOrMl ? cPerUnit : 0),
-          fatPerPiece: item.fatPerPiece !== undefined ? item.fatPerPiece : (!isGramOrMl ? fPerUnit : 0),
+          ...values,
+          servingG: grams,
+          photo: builtIn?.photo,
+          cuisine: builtIn?.cuisine,
+          // Where the numbers come from, unless the user has changed them.
+          table: asBuiltIn ? builtIn.source : undefined,
           source,
         });
       }
     };
 
     userFoods.forEach((f) => addFood(f, 'user'));
-    curatedMatches.forEach((f) => addFood(f, 'verified'));
+    libraryFoods.forEach((f) => addFood(f, 'verified'));
     onlineFoods.forEach((f) => addFood(f, 'online'));
 
     res.json(combined.slice(0, 15));

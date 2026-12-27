@@ -2,52 +2,16 @@
 // journal questions. They are saved in English, so that a record means the same
 // in every language, and translated only when shown: English: [Bangla, Arabic].
 import { formatMoney } from '../utils/hijri.js';
+import { FOOD_NAMES } from './foodNames.js';
 
+// Short names of everyday foods. The food database brings the rest (foodNames.js).
 const FOODS = {
   'Chicken Breast': ['মুরগির বুকের মাংস', 'صدر دجاج'],
-  'Chicken Breast (Cooked, Skinless)': ['মুরগির বুকের মাংস (রান্না করা, চামড়া ছাড়া)', 'صدر دجاج (مطبوخ، بلا جلد)'],
-  'Chicken Thigh (Cooked)': ['মুরগির রান (রান্না করা)', 'فخذ دجاج (مطبوخ)'],
-  'Boiled Egg': ['সিদ্ধ ডিম', 'بيض مسلوق'],
-  'Egg White (Boiled)': ['ডিমের সাদা অংশ (সিদ্ধ)', 'بياض البيض (مسلوق)'],
-  'Salmon Fillet (Grilled)': ['স্যামন মাছ (গ্রিল করা)', 'فيليه سلمون (مشوي)'],
-  'Tuna Canned in Water': ['পানিতে রাখা টিনজাত টুনা', 'تونة معلبة بالماء'],
-  'Lean Beef Steak (Cooked)': ['চর্বি ছাড়া গরুর মাংস (রান্না করা)', 'لحم بقري قليل الدهن (مطبوخ)'],
-  'Ground Beef (90/10 Lean)': ['গরুর কিমা (কম চর্বির)', 'لحم بقري مفروم (قليل الدهن)'],
-  'Whey Protein Scoop': ['এক স্কুপ হুই প্রোটিন', 'مغرفة بروتين مصل اللبن'],
-  'Greek Yogurt (Plain, Non-fat)': ['গ্রিক দই (চিনি ও চর্বি ছাড়া)', 'زبادي يوناني (سادة، بلا دسم)'],
-  'Cottage Cheese (Low-fat)': ['ছানা (কম চর্বির)', 'جبن قريش (قليل الدسم)'],
-  'Tofu (Firm)': ['টফু (শক্ত)', 'توفو (متماسك)'],
-  'White Rice (Cooked)': ['সাদা ভাত', 'أرز أبيض (مطبوخ)'],
+  'Chicken Thigh (Cooked)': ['মুরগির রান (রান্না করা)', 'فخذ دجاج (مطبوخ)'], // its name in older records
   'Brown Rice': ['লাল চালের ভাত', 'أرز بني'],
-  'Brown Rice (Cooked)': ['লাল চালের ভাত', 'أرز بني (مطبوخ)'],
-  'Rolled Oats (Raw)': ['ওটস (কাঁচা)', 'شوفان (نيء)'],
   Oatmeal: ['ওটমিল', 'عصيدة الشوفان'],
-  'Oatmeal (Cooked with water)': ['ওটমিল (পানিতে রান্না)', 'عصيدة الشوفان (بالماء)'],
-  'Sweet Potato (Baked)': ['মিষ্টি আলু (পোড়ানো)', 'بطاطا حلوة (مشوية)'],
-  'Boiled Potato': ['সিদ্ধ আলু', 'بطاطس مسلوقة'],
-  'Whole Wheat Roti / Chapati': ['আটার রুটি', 'خبز شباتي من القمح الكامل'],
-  'Whole Grain Bread Slice': ['এক টুকরা লাল পাউরুটি', 'شريحة خبز حبوب كاملة'],
-  'Pasta (Cooked)': ['পাস্তা (রান্না করা)', 'معكرونة (مطبوخة)'],
-  'Quinoa (Cooked)': ['কিনোয়া (রান্না করা)', 'كينوا (مطبوخة)'],
-  Avocado: ['অ্যাভোকাডো', 'أفوكادو'],
-  'Almonds (Raw)': ['কাঠবাদাম', 'لوز (نيء)'],
-  Walnuts: ['আখরোট', 'جوز'],
-  'Olive Oil': ['জলপাই তেল', 'زيت زيتون'],
-  'Peanut Butter (Natural)': ['চিনাবাদামের মাখন', 'زبدة الفول السوداني (طبيعية)'],
-  Banana: ['কলা', 'موز'],
-  'Apple (Medium)': ['আপেল (মাঝারি)', 'تفاحة (متوسطة)'],
-  Orange: ['কমলা', 'برتقال'],
-  Blueberries: ['ব্লুবেরি', 'توت أزرق'],
-  Strawberries: ['স্ট্রবেরি', 'فراولة'],
-  'Watermelon Slice': ['এক ফালি তরমুজ', 'شريحة بطيخ'],
-  'Medjool Date': ['মেদজুল খেজুর', 'تمر مجدول'],
-  'Piaju (Lentil Fritter)': ['পেঁয়াজু', 'بياجو (فطائر عدس مقلية)'],
-  'Beguni (Eggplant Fritter)': ['বেগুনি', 'بيغوني (باذنجان مقلي)'],
-  'Chola Bhuna (Chickpea Curry)': ['ছোলা ভুনা', 'حمص مطبوخ بالبهارات'],
-  'Haleem (Mixed Meat & Lentils)': ['হালিম', 'حليم (لحم وعدس)'],
-  'Rooh Afza with Water': ['রুহ আফজা শরবত', 'شراب روح أفزا بالماء'],
-  'Milk (Whole, Cow)': ['গরুর দুধ (সর তোলা নয়)', 'حليب بقري (كامل الدسم)'],
   'Food Item': ['খাবার', 'طعام'],
+  ...FOOD_NAMES,
 };
 
 const EXERCISES = {
@@ -342,14 +306,13 @@ export const nameOf = (language, name) => {
 export const englishName = (language, text) => byName[language]?.get(squash(text)) || text;
 
 /**
- * The words to search for: what the reader typed and the English names it
- * stands for, as the foods and exercises are listed in English. `kind` is
- * 'foods' or 'exercises'.
+ * The words to search exercises for: what the reader typed and the English names
+ * it stands for, as they are listed in English. The server knows foods by all names.
  */
-export const searchWords = (language, text, kind) => {
+export const searchWords = (language, text) => {
   const query = squash(text);
   if (!(language in COLUMN)) return [text.trim()];
-  const names = Object.entries(kind === 'foods' ? FOODS : EXERCISES)
+  const names = Object.entries(EXERCISES)
     .filter(([, translated]) => squash(translated[COLUMN[language]]).includes(query))
     .map(([en]) => en);
   return [text.trim(), ...names.slice(0, 4)];

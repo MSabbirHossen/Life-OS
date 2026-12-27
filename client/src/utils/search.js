@@ -1,10 +1,18 @@
 import api from './api';
 import { searchWords } from '../i18n/names';
 
-/** Foods or exercises that match what was typed, in any of the app's languages. */
-export const searchLibrary = async (path, text, language, kind) => {
+/** Foods that match what was typed, in any of the app's languages. Guests search the built-in foods only. */
+export const searchFoods = async (text, user) => {
+  const q = encodeURIComponent(text.trim());
+  if (user) return (await api.get(`/food-items/search?q=${q}`)).data || [];
+  const { foods = [] } = (await api.get(`/foods?limit=12&q=${q}`)).data || {};
+  return foods.map((food) => ({ ...food, unitType: food.unit, table: food.source }));
+};
+
+/** Exercises that match what was typed, in any of the app's languages. */
+export const searchExercises = async (text, language) => {
   const answers = await Promise.allSettled(
-    searchWords(language, text, kind).map((q) => api.get(`${path}?q=${encodeURIComponent(q)}`))
+    searchWords(language, text).map((q) => api.get(`/workout-types/search?q=${encodeURIComponent(q)}`))
   );
   const failed = answers.find((a) => a.status === 'rejected');
   if (failed && answers.every((a) => a.status === 'rejected')) throw failed.reason;

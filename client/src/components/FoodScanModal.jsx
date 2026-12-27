@@ -2,10 +2,13 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, ScanLine, Trash2, TriangleAlert } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
-import { isReady, portionOf, shrinkPhoto, toMeal, totalOf } from '../utils/foodScan';
+import { canReplace, isReady, portionOf, replaceFood, shrinkPhoto, toMeal, totalOf } from '../utils/foodScan';
+import { searchFoods } from '../utils/search';
+import { englishName } from '../i18n/names';
 import { NumberBox } from './LocalInputs';
 import { Modal, ModalFooter, ModalForm } from './Modal';
-import { Choices, FormError, Summary } from './FormKit';
+import { Choices, FormError, SuggestField, Summary } from './FormKit';
+import { FoodSource, FoodThumb } from './FoodInfo';
 import { Button } from './Button';
 import { DateInput } from './DateInput';
 import { Logo } from './Logo';
@@ -15,9 +18,70 @@ const ERRORS = ['empty', 'unreadable', 'limit', 'busy', 'unavailable', 'signIn']
 // Without a touch screen "take a photo" would only open the same file picker.
 const hasCamera = () => window.matchMedia('(pointer: coarse)').matches;
 
+// The food's name. Typing a new one offers foods from the database, whose numbers replace the guess.
+const ScannedName = ({ food, user, onChange }) => {
+  const { t, name, qty } = useLanguage();
+  const [typed, setTyped] = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (typed.trim().length < 2) {
+      setSuggestions([]);
+      return undefined;
+    }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      try {
+        const found = await searchFoods(typed, user);
+        if (!stale) setSuggestions(found.filter(canReplace));
+      } catch (err) {
+        console.error('Failed food search', err);
+      }
+    }, 150);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [typed, user]);
+
+  return (
+    <SuggestField
+      className="flex-1 min-w-0"
+      label={t('foodScan.food')}
+      maxLength={100}
+      required
+      value={food.name}
+      onChange={(text) => {
+        setTyped(text);
+        // The old food's photo and source no longer fit.
+        onChange({ ...food, name: text, table: undefined, photo: undefined });
+      }}
+      suggestions={suggestions}
+      open={open}
+      onOpenChange={setOpen}
+      onPick={(picked) => {
+        setTyped('');
+        onChange({ ...replaceFood(food, picked), name: name(picked.name) });
+      }}
+      renderItem={(item) => (
+        <span className="flex items-center gap-3 min-w-0">
+          <FoodThumb photo={item.photo} />
+          <span className="block min-w-0">
+            <span className="block text-sm font-semibold text-primary">{name(item.name)}</span>
+            <span className="block text-[13px] text-muted">
+              {qty(item.caloriesPer100g, 'kcal')} {t('form.per100').replace('{unit}', t('form.units.gram'))}
+            </span>
+          </span>
+        </span>
+      )}
+    />
+  );
+};
+
 // Mounted only while open, so every scan starts clean.
 export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onSaved }) => {
-  const { t, language, num, qty } = useLanguage();
+  const { t, language, num, qty, name } = useLanguage();
   const [photo, setPhoto] = useState('');
   const [foods, setFoods] = useState(null);
   const [error, setError] = useState('');
@@ -54,7 +118,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
       setPhoto(image);
       const res = await api.post('/meals/scan', { image, language }, { signal: controller.signal });
       const found = res.data?.foods || [];
-      if (found.length) setFoods(found.map((food, id) => ({ ...food, id })));
+      if (found.length) setFoods(found.map((food, id) => ({ ...food, id, name: name(food.name) })));
       else setError('empty');
     } catch (err) {
       if (controller.signal.aborted) return;
@@ -80,7 +144,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
     const saved = [];
     try {
       for (const food of foods) {
-        await api.post('/meals', toMeal(food, date, mealType));
+        await api.post('/meals', toMeal({ ...food, name: englishName(language, food.name) }, date, mealType));
         saved.push(food.id);
       }
       onSaved(true);
@@ -161,15 +225,9 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                 const unit = t(food.unit === 'ml' ? 'units.ml' : 'units.g');
                 return (
                   <li key={food.id} className="p-3 rounded-[22px] bg-subtle space-y-2">
-                    <div className="flex items-center gap-2">
-                      <input
-                        value={food.name}
-                        onChange={(e) => change(food.id, { name: e.target.value })}
-                        aria-label={t('foodScan.food')}
-                        maxLength={100}
-                        required
-                        className="input-base !bg-surface flex-1 min-w-0 font-semibold"
-                      />
+                    <div className="flex items-end gap-2">
+                      <FoodThumb photo={food.photo} size="md" />
+                      <ScannedName food={food} user={user} onChange={(values) => change(food.id, values)} />
                       <button
                         type="button"
                         onClick={() => remove(food.id)}
@@ -198,6 +256,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                       <span className="text-lg font-extrabold text-primary">{qty(portion.calories, 'kcal')}</span>
                     </div>
                     <p className="text-xs font-semibold text-secondary">{macros(portion)}</p>
+                    <FoodSource table={food.table || 'guess'} photo={food.photo} />
                     {food.confidence === 'low' && (
                       <p className="flex items-center gap-1.5 text-xs font-bold text-primary">
                         <TriangleAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

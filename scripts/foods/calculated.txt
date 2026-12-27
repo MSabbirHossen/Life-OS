@@ -1,0 +1,62 @@
+# Dishes that no official table lists, worked out from their ingredients (FAO/INFOODS recipe method):
+# energy and macros of the raw ingredients, divided by the weight of the cooked dish.
+# Cuisine: b Bangladeshi, s Saudi, f fast food, e everyday.
+# Fried foods count only the oil they soak up. Codes are the Bangladesh table's; f… are USDA FDC ids.
+# English | Bangla | Arabic | cuisine | category | serving or piece g | unit | cooked weight g | code=g … | photo search
+Kacchi Biryani|কাচ্চি বিরিয়ানি|برياني كاتشي|b|Meal|350|gram|4300|01_0025=1000 10_0012=1000 05_0005=500 12_0008=250 13_0004=100 13_0012=80 03_0024=250 07_0011=30|Kacchi biryani
+Chicken Biryani, Bangladeshi Style|বাংলাদেশি চিকেন বিরিয়ানি|برياني دجاج بنغالي|b|Meal|350|gram|4000|01_0025=1000 10_0007=1000 05_0005=300 12_0008=200 13_0004=50 13_0012=120 03_0024=250 07_0011=25|Chicken biryani
+Beef Tehari|গরুর তেহারি|تهاري لحم بقري|b|Meal|350|gram|3700|01_0025=1000 10_0003=800 13_0008=150 03_0024=200 12_0008=150 03_0010=30|Tehari
+Morog Polao (Chicken Polao)|মোরগ পোলাও|بولاو الدجاج|b|Meal|350|gram|4200|01_0025=1000 10_0007=1200 13_0004=100 13_0012=80 03_0024=250 12_0008=250|Morog polao
+Bhuna Khichuri|ভুনা খিচুড়ি|كيتشوري بهونا|b|Meal|300|gram|2300|01_0025=500 02_0005=300 13_0012=100 13_0004=30 03_0024=150 07_0011=20|Bhuna khichuri
+Beef Bhuna|গরুর মাংস ভুনা|لحم بقري بهونا|b|Meat|150|gram|1250|10_0003=1000 13_0012=100 03_0024=300 03_0014=30 07_0011=30 07_0003=10 07_0007=10 07_0008=10|Beef bhuna
+Kala Bhuna (Chattogram Black Beef)|কালা ভুনা|كالا بهونا|b|Meat|120|gram|1000|10_0003=1000 13_0008=80 03_0024=250 03_0014=30 07_0011=30 07_0003=10 07_0008=10|Kala bhuna
+Mutton Rezala|খাসির রেজালা|ريزالا لحم الضأن|b|Meat|180|gram|1400|10_0012=1000 12_0008=300 13_0012=60 13_0004=40 03_0024=200 06_0002=40 15_0008=10|Mutton rezala
+Chicken Curry (Murgir Jhol)|মুরগির ঝোল|كاري دجاج بنغالي|b|Meat|200|gram|1700|10_0007=1000 05_0005=300 13_0012=70 03_0024=200 03_0014=20 07_0011=20 07_0007=10 07_0008=10|Murgir jhol
+Hilsa in Mustard (Shorshe Ilish)|সরষে ইলিশ|هلسا بالخردل|b|Fish|150|gram|750|09_0033=600 13_0008=50 06_0012=40 03_0024=50 03_0010=10|Shorshe ilish
+Fried Hilsa (Ilish Bhaja)|ইলিশ ভাজা|هلسا مقلي|b|Fish|85|gram|420|09_0033=500 13_0012=35|Ilish bhaja
+Rui Fish Curry (Macher Jhol)|রুই মাছের ঝোল|كاري سمك الروهو|b|Fish|200|gram|1300|09_0060=600 05_0005=200 13_0012=50 03_0024=80 03_0031=80 07_0007=8 07_0008=7|Macher jhol
+Fried Rui Fish (Rui Bhaja)|রুই মাছ ভাজা|سمك روهو مقلي|b|Fish|80|gram|410|09_0060=500 13_0012=35|Rui fish fry
+Prawn Malai Curry (Chingri Malaikari)|চিংড়ি মালাইকারি|كاري الروبيان بجوز الهند|b|Fish|180|gram|900|09_0054=500 06_0004=300 13_0012=40 03_0024=100 07_0011=10|Chingri malai curry
+Egg Curry (Dimer Jhol)|ডিমের ঝোল|كاري البيض|b|Egg|150|gram|720|11_0001=300 05_0005=200 13_0012=45 03_0024=120 03_0031=50 07_0007=5 07_0008=5|Egg curry
+Eggplant Fry (Begun Bhaja)|বেগুন ভাজা|باذنجان مقلي|b|Vegetable|60|gram|380|03_0005=500 13_0012=60|Begun bhaja
+Eggplant Mash (Begun Bhorta)|বেগুন ভর্তা|باذنجان مهروس|b|Vegetable|80|gram|430|03_0005=500 13_0008=15 03_0024=40 03_0010=5|Begun bhorta
+Potato Fry (Alu Bhaji)|আলু ভাজি|بطاطس مقلية بنغالية|b|Vegetable|100|gram|430|05_0005=500 13_0012=35 03_0024=50|Alu bhaji
+Mixed Vegetables (Shobji)|মিক্সড সবজি|خضار مشكلة بنغالية|b|Vegetable|150|gram|620|05_0005=150 03_0025=150 03_0008=100 03_0009=150 03_0028=100 13_0012=35 03_0024=50|Labra mixed vegetable
+Red Amaranth Fry (Lal Shak Bhaji)|লালশাক ভাজি|سبانخ حمراء مقلية|b|Vegetable|80|gram|330|04_0004=500 13_0012=25 03_0014=10 03_0024=30|Lal shak bhaji
+Thin Lentil Dal (Patla Dal)|পাতলা ডাল|دال عدس خفيف|b|Pulse|200|gram|800|02_0008=100 13_0012=15 03_0024=20 03_0014=5|Masoor dal
+Mung Dal with Fish Head (Murighonto)|মুড়িঘণ্ট|دال المونغ برأس السمك|b|Fish|180|gram|900|09_0060=200 02_0005=150 13_0012=50 03_0024=80|Muri ghonto
+Dried Fish Bhuna (Shutki Bhuna)|শুঁটকি ভুনা|سمك مجفف بهونا|b|Fish|60|gram|400|09_0001=100 03_0024=200 03_0014=40 13_0012=60 03_0010=20|Shutki
+Shami Kebab|শামি কাবাব|شامي كباب|b|Meat|45|piece|720|10_0002=500 02_0001=150 11_0001=50 03_0024=80 13_0012=60|Shami kebab
+Porota (Fried Flatbread)|পরোটা|باراتا بنغالية|b|Bread|80|piece|770|01_0032=500 13_0012=90 15_0008=10|Porota
+Mughlai Porota|মোগলাই পরোটা|باراتا مغلاي|b|Snack|250|piece|490|01_0032=200 11_0001=120 10_0003=100 03_0024=80 13_0012=60|Mughlai paratha
+Luchi (Puffed Fried Bread)|লুচি|لوتشي (خبز مقلي منفوخ)|b|Bread|25|piece|800|01_0032=500 13_0012=110|Luchi
+Dal Puri|ডালপুরি|بوري بالعدس|b|Snack|50|piece|1000|01_0032=500 02_0008=150 13_0012=110 03_0024=30|Dal puri
+Bakarkhani|বাকরখানি|باقرخاني|b|Bread|45|piece|620|01_0032=500 13_0005=150|Bakarkhani
+Shingara|সিঙ্গাড়া|شينغارا (سمبوسة بطاطس)|b|Snack|60|piece|980|01_0032=300 13_0012=130 05_0005=500 06_0007=30 03_0026=50 03_0024=50|Singara
+Somucha (Beef Samosa)|সমুচা|سمبوسة لحم بنغالية|b|Snack|30|piece|650|01_0032=250 03_0024=200 10_0004=200 13_0012=100|Samosa
+Fuchka|ফুচকা|فوتشكا|b|Snack|22|piece|880|01_0026=100 01_0032=50 13_0012=45 05_0005=300 02_0016=200 03_0024=40 11_0001=30 08_0041=30 15_0008=15|Fuchka
+Chotpoti|চটপটি|تشوتبوتي|b|Snack|250|gram|1100|02_0016=500 05_0005=250 11_0001=60 03_0024=50 08_0041=25|Chotpoti
+Jhalmuri|ঝালমুড়ি|جال موري (أرز منفوخ حار)|b|Snack|70|gram|136|01_0023=50 06_0007=15 03_0024=20 13_0008=8 03_0031=20 03_0012=20 03_0010=3|Jhalmuri
+Panta Bhat (Soaked Rice)|পান্তাভাত|بانتا بهات (أرز منقوع)|b|Rice|300|gram|350|01_0037=200|Panta bhat
+Roshogolla|রসগোল্লা|روشوغولا|b|Dessert|50|piece|450|12_0002=130 01_0026=10 15_0008=110|Rasgulla
+Chomchom|চমচম|تشوم تشوم|b|Dessert|50|piece|430|12_0002=200 01_0032=10 15_0008=160 12_0006=20|Chomchom
+Sandesh|সন্দেশ|سانديش|b|Dessert|25|piece|390|12_0002=300 15_0008=120|Sandesh sweet
+Gulab Jamun (Kalojam Sweet)|গোলাপজাম / কালোজাম মিষ্টি|غلاب جامن|b|Dessert|45|piece|460|12_0006=100 01_0032=40 13_0004=15 13_0012=35 15_0008=150|Gulab jamun
+Jilapi|জিলাপি|جلابي (زلابية)|b|Dessert|40|piece|330|01_0032=100 02_0001=10 13_0012=45 15_0008=150|Jalebi
+Milk Semai (Vermicelli Pudding)|দুধ সেমাই|شعيرية بالحليب|b|Dessert|150|gram|950|01_0029=100 12_0008=1000 15_0008=120 13_0004=20|Shemai
+Firni|ফিরনি|فيرني|b|Dessert|150|gram|850|01_0025=60 12_0008=1000 15_0008=100|Firni
+Suji Halwa|সুজির হালুয়া|حلاوة السميد|b|Dessert|80|gram|400|01_0026=100 15_0008=100 13_0004=50|Suji halwa
+Carrot Halwa|গাজরের হালুয়া|حلاوة الجزر|b|Dessert|80|gram|520|03_0008=500 12_0008=500 15_0008=120 13_0004=40|Gajar halwa
+Bhapa Pitha|ভাপা পিঠা|بهابا بيتا (كعك أرز بالبخار)|b|Dessert|90|piece|460|01_0025=200 06_0006=80 15_0005=100|Bhapa pitha
+Chitoi Pitha|চিতই পিঠা|تشيتوي بيتا (كعك أرز)|b|Snack|60|piece|390|01_0025=200|Chitoi pitha
+Patishapta Pitha|পাটিসাপটা পিঠা|باتيشابتا (كريب بجوز الهند)|b|Dessert|70|piece|560|01_0025=150 01_0032=50 06_0006=100 15_0005=100 12_0008=200 13_0012=15|Patishapta
+Borhani|বোরহানি|بورهاني (لبن متبل)|b|Drink|250|ml|1030|12_0001=1000 15_0008=30|Borhani
+Sweet Lassi|মিষ্টি লাচ্ছি|لاسي حلو|b|Drink|250|ml|770|12_0003=500 15_0008=20|Lassi
+Chicken Shawarma Wrap|চিকেন শর্মা র‍্যাপ|شاورما دجاج|f|Sandwich|220|piece|220|f2707616=70 f2705937=100 f2709461=25 f2710169=12 03_0012=13|Shawarma
+Chicken Mandi|চিকেন মান্দি|مندي دجاج|s|Meal|400|gram|4000|01_0025=1000 10_0007=1200 13_0012=70 03_0024=150 07_0011=10|Mandi chicken
+Lamb Mandi|ভেড়ার মান্দি|مندي لحم|s|Meal|400|gram|3900|01_0025=1000 10_0012=1200 13_0012=60 03_0024=150 07_0011=10|Mandi lamb
+Piaju (Lentil Fritter)|পেঁয়াজু|بياجو (فطائر عدس مقلية)|e|Ramadan Snack|30|piece|480|02_0008=200 03_0024=200 03_0010=15 13_0012=55|
+Beguni (Eggplant Fritter)|বেগুনি|بيغوني (باذنجان مقلي)|e|Ramadan Snack|40|piece|500|03_0005=300 02_0001=130 13_0012=55|
+Chola Bhuna (Chickpea Curry)|ছোলা ভুনা|حمص مطبوخ بالبهارات|e|Ramadan Snack|100|gram|650|02_0012=500 03_0024=150 03_0014=10 07_0011=10 13_0012=40|
+Haleem (Mixed Meat & Lentils)|হালিম|حليم (لحم وعدس)|e|Meal|250|bowl|2500|10_0003=600 02_0008=100 02_0005=75 02_0001=75 01_0032=100 03_0024=250 07_0011=20 13_0012=90|
+Rooh Afza with Water|রুহ আফজা শরবত|شراب روح أفزا بالماء|e|Beverage|250|cup|250|15_0008=23|

@@ -9,7 +9,7 @@ import { Workout } from './models/Workout.js';
 import { BodyMetric } from './models/BodyMetric.js';
 import { Meal } from './models/Meal.js';
 import { calculateWorkoutCalories, CURATED_EXERCISES } from './config/workoutDataset.js';
-import { calculateFoodNutrients, CURATED_FOODS } from './config/nutritionDataset.js';
+import { calculateFoodNutrients } from './config/nutritionDataset.js';
 import * as habitsCtrl from './controllers/habitsController.js';
 import * as goalsCtrl from './controllers/goalsController.js';
 import * as studyCtrl from './controllers/studyController.js';

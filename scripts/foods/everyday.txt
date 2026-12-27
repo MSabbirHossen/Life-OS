@@ -1,0 +1,36 @@
+# Everyday foods. Code (USDA id, or the Bangladesh table's) | English | Bangla | Arabic | category | serving or piece g | unit
+2705956|Chicken Breast (Cooked, Skinless)|মুরগির বুকের মাংস (রান্না করা, চামড়া ছাড়া)|صدر دجاج (مطبوخ، بلا جلد)|Protein|120|gram
+2706030|Chicken Thigh (Cooked, Skinless)|মুরগির রান (রান্না করা, চামড়া ছাড়া)|فخذ دجاج (مطبوخ، بلا جلد)|Protein|70|gram
+2707154|Boiled Egg|সিদ্ধ ডিম|بيض مسلوق|Protein|50|piece
+2707170|Egg White (Boiled)|ডিমের সাদা অংশ (সিদ্ধ)|بياض البيض (مسلوق)|Protein|33|piece
+2706287|Salmon Fillet (Grilled)|স্যামন মাছ (গ্রিল করা)|فيليه سلمون (مشوي)|Protein|140|gram
+2706311|Tuna Canned in Water|পানিতে রাখা টিনজাত টুনা|تونة معلبة بالماء|Protein|85|gram
+2705834|Lean Beef Steak (Cooked)|চর্বি ছাড়া গরুর মাংস (রান্না করা)|لحم بقري قليل الدهن (مطبوخ)|Protein|160|gram
+171794|Ground Beef (90/10 Lean)|গরুর কিমা (কম চর্বির)|لحم بقري مفروم (قليل الدهن)|Protein|85|gram
+2710742|Whey Protein Scoop|এক স্কুপ হুই প্রোটিন|مغرفة بروتين مصل اللبن|Protein|30|piece
+2705424|Greek Yogurt (Plain, Non-fat)|গ্রিক দই (চিনি ও চর্বি ছাড়া)|زبادي يوناني (سادة، بلا دسم)|Dairy|150|gram
+2705756|Cottage Cheese (Low-fat)|ছানা (কম চর্বির)|جبن قريش (قليل الدسم)|Dairy|113|gram
+172448|Tofu (Firm)|টফু (শক্ত)|توفو (متماسك)|Protein|120|gram
+2708408|White Rice (Cooked)|সাদা ভাত|أرز أبيض (مطبوخ)|Carbohydrate|158|gram
+2708414|Brown Rice (Cooked)|লাল চালের ভাত|أرز بني (مطبوخ)|Carbohydrate|195|gram
+173904|Rolled Oats (Raw)|ওটস (কাঁচা)|شوفان (نيء)|Carbohydrate|40|gram
+2708381|Oatmeal (Cooked with water)|ওটমিল (পানিতে রান্না)|عصيدة الشوفان (بالماء)|Carbohydrate|240|gram
+2709699|Sweet Potato (Baked)|মিষ্টি আলু (পোড়ানো)|بطاطا حلوة (مشوية)|Carbohydrate|150|gram
+2709388|Boiled Potato|সিদ্ধ আলু|بطاطس مسلوقة|Carbohydrate|170|gram
+01_0042|Whole Wheat Roti / Chapati|আটার রুটি|خبز شباتي من القمح الكامل|Carbohydrate|45|piece
+2707709|Whole Grain Bread Slice|এক টুকরা লাল পাউরুটি|شريحة خبز حبوب كاملة|Carbohydrate|36|piece
+2708357|Pasta (Cooked)|পাস্তা (রান্না করা)|معكرونة (مطبوخة)|Carbohydrate|140|gram
+2708400|Quinoa (Cooked)|কিনোয়া (রান্না করা)|كينوا (مطبوخة)|Carbohydrate|170|gram
+2709224|Banana|কলা|موز|Fruit|126|piece
+2709215|Apple (Medium)|আপেল (মাঝারি)|تفاحة (متوسطة)|Fruit|200|piece
+168191|Medjool Date|মেদজুল খেজুর|تمر مجدول|Fruit|24|piece
+2709171|Orange|বড় কমলা (মাল্টা)|برتقال|Fruit|154|piece
+2709275|Blueberries|ব্লুবেরি|توت أزرق|Fruit|75|gram
+2709283|Strawberries|স্ট্রবেরি|فراولة|Fruit|150|gram
+2709270|Watermelon Slice|এক ফালি তরমুজ|شريحة بطيخ|Fruit|325|gram
+2710186|Olive Oil|জলপাই তেল|زيت زيتون|Fat|14|tablespoon
+2707486|Almonds (Raw)|কাঠবাদাম|لوز (نيء)|Fat|28|gram
+2707531|Walnuts|আখরোট|جوز|Fat|28|gram
+2707539|Peanut Butter (Natural)|চিনাবাদামের মাখন|زبدة الفول السوداني (طبيعية)|Fat|16|tablespoon
+2709223|Avocado|অ্যাভোকাডো|أفوكادو|Fat|150|piece
+2705385|Milk (Whole, Cow)|গরুর দুধ (সর তোলা নয়)|حليب بقري (كامل الدسم)|Dairy|244|ml
