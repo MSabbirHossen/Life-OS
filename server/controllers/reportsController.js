@@ -7,6 +7,7 @@ import { StudyTopic } from '../models/StudyTopic.js';
 import { Meal } from '../models/Meal.js';
 import { Workout } from '../models/Workout.js';
 import { WorkoutType } from '../models/WorkoutType.js';
+import { WorkoutPlan, WorkoutPlanWeek } from '../models/WorkoutPlan.js';
 import { BodyMetric } from '../models/BodyMetric.js';
 import { WaterLog } from '../models/WaterLog.js';
 import { FoodItem } from '../models/FoodItem.js';
@@ -91,6 +92,8 @@ export const exportUserDataJson = async (req, res) => {
       goals,
       reviews,
       calendarEvents,
+      workoutPlans,
+      workoutPlanWeeks,
     ] = await Promise.all([
       Journal.find({ userId }),
       TimeLog.find({ userId }),
@@ -115,6 +118,8 @@ export const exportUserDataJson = async (req, res) => {
       Goal.find({ userId }),
       Review.find({ userId }),
       CalendarEvent.find({ userId }),
+      WorkoutPlan.find({ userId }),
+      WorkoutPlanWeek.find({ userId }),
     ]);
 
     const fullBackupPayload = {
@@ -148,6 +153,8 @@ export const exportUserDataJson = async (req, res) => {
       goals,
       reviews,
       calendarEvents,
+      workoutPlans,
+      workoutPlanWeeks,
     };
 
     res.setHeader('Content-Type', 'application/json');

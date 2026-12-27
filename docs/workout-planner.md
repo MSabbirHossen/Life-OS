@@ -1,0 +1,42 @@
+# Workout planner
+
+`/planner` in the app, `/api/workout-plan` on the server. The user gives a goal and gets one week. When the week is over, the next one is worked out from what was really done.
+
+- `server/config/workoutPlanData.js`: the exercises to choose from, splits and day types.
+- `server/utils/workoutPlanner.js`: `buildWeek` (state → week) and `reviewWeek` (week + results + weigh-ins + check-in → next state). Plain functions, no database.
+- `server/models/WorkoutPlan.js`: the plan, and one document per week with the `state` it was built from.
+- `server/testWorkoutPlanner.js`: the checks, with long simulated runs.
+
+## What the numbers rest on
+
+"Read" means the page itself was read. "Summary" means the site blocked it and only a search summary was seen, so check it before relying on the exact figure.
+
+| Rule in the planner | Based on | Seen as |
+| --- | --- | --- |
+| About 10 sets a week or more for a muscle, big muscles twice a week, no need to train to failure | [ACSM 2026](https://acsm.org/resistance-training-guidelines-update-2026/) | Summary |
+| 8–12 reps for beginners, raise the weight by 2–10% | [ACSM 2009](https://pubmed.ncbi.nlm.nih.gov/19204579/) | Summary |
+| A helping muscle counts as half a set, and extra sets help less and less | [Pelland et al., preprint](https://sportrxiv.org/index.php/server/preprint/view/460) | Summary |
+| 150–300 minutes of cardio a week, strength on 2+ days, balance work from 65 | [WHO](https://www.who.int/news-room/fact-sheets/detail/physical-activity) | Read |
+| An easy week every 4–8 weeks, with fewer sets | [Bell et al. 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/), agreement between coaches, not a trial | Read |
+| More cardio for fat loss | [Jayedi et al. 2024](https://pubmed.ncbi.nlm.nih.gov/39724371/) | Summary |
+| Lose 0.5–1% of body weight a week | [Helms et al. 2014](https://pubmed.ncbi.nlm.nih.gov/24864135/) | Summary |
+| Gain 0.25–0.5% a week | [Iraki et al. 2019](https://pubmed.ncbi.nlm.nih.gov/31247944/) | Summary |
+| About 1.6 g of protein per kg | [Morton et al. 2018](https://pubmed.ncbi.nlm.nih.gov/28698222/) | Summary |
+
+## Our own choices
+
+No study gives these exact numbers. They are careful guesses and may be changed.
+
+- Sets per muscle by experience: 8, 11 or 14, times a factor for the goal.
+- After a good week 7% more sets; after a poor one 15% less; after a long break 20% less, with 10% lighter weights.
+- Half the sets in an easy week, after 5 weeks (7 for beginners).
+- First weights, marked "guess" in the app.
+- Reps go up first, then the weight. This is common practice, but we found no study that tests it directly.
+- Body weight changes the plan only after 3 weigh-ins over at least 12 days.
+
+## Safety
+
+- From 16 years. No fat-loss plan under 18, and no target below a BMI of 18.5.
+- A health condition or age 65+ gives a gentler plan.
+- A painful joint removes the exercises that load it. A muscle can then get no sets at all.
+- This is general advice, not medical care, and the app says so.

@@ -57,6 +57,14 @@ const workoutSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    // Set when the entry came from a day of the workout planner.
+    planWeekId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'WorkoutPlanWeek',
+    },
+    planDate: {
+      type: String,
+    },
   },
   {
     timestamps: true,
