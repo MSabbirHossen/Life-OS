@@ -98,7 +98,10 @@ const lines = (list) => `[\n${list.map((item) => JSON.stringify(item)).join(',\n
 const names = foods.map((f) => `  ${JSON.stringify(f.name)}: ${JSON.stringify([f.bn, f.ar])},`).join('\n');
 
 // Only what the app has to show next to a photo; photos.json keeps the full record.
-const credits = Object.entries(photos).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify({ artist: p.artist, licence: p.licence, page: p.page })},`).join('\n');
+const credit = ({ artist, licence, page, similar }) => ({ artist, licence, page, ...(similar && { similar: true }) });
+const without = foods.filter((f) => !photos[f.id]).map((f) => f.id);
+if (without.length) throw new Error(`No photo in photos.json for: ${without.join(', ')}`);
+const credits = Object.entries(photos).map(([id, p]) => `  ${JSON.stringify(id)}: ${JSON.stringify(credit(p))},`).join('\n');
 
 // The page shows these before the server has answered, and to guests.
 const quick = QUICK_FOODS.map((id) => {
@@ -110,7 +113,7 @@ const quick = QUICK_FOODS.map((id) => {
     const perPiece = (macro === 'calories' ? Math.round : round1)((per100 * f.servingG) / 100);
     Object.assign(values, { [`${macro}Per100g`]: per100, [`${macro}PerPiece`]: perPiece, [`${macro}PerUnit`]: ['gram', 'ml'].includes(f.unit) ? per100 : perPiece });
   }
-  const photo = photos[id] && { url: `/foods/${id}.webp`, artist: photos[id].artist, licence: photos[id].licence, page: photos[id].page };
+  const photo = photos[id] && { url: `/foods/${id}.webp`, ...credit(photos[id]) };
   return { name: f.name, category: f.category, unit: f.unit, servingG: f.servingG, ...values, table: f.source, photo };
 });
 

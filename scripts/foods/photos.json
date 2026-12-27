@@ -1,4 +1,52 @@
 {
+ "abayla-with-chicken-baha-style": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "abayla-with-meat-baha-style": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "abeelah-with-chicken": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "abeelah-with-meat": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "aish-dajaj-chicken-flatbread": {
+  "file": "Sfiha.jpg",
+  "artist": "Carioca",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Sfiha.jpg",
+  "similar": true
+ },
+ "aish-laham-meat-flatbread": {
+  "file": "Лахмаджу́н.jpg",
+  "artist": "Xisler",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D1%85%D0%BC%D0%B0%D0%B4%D0%B6%D1%83%CC%81%D0%BD.jpg",
+  "similar": true
+ },
  "almonds-raw": {
   "file": "Almonds - in shell, shell cracked open, shelled, blanched.jpg",
   "artist": "Ivar Leidus",
@@ -26,12 +74,27 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:%22Apples_of_Salem%22.jpg"
  },
+ "areekah-dates-bread-and-ghee": {
+  "file": "Arika, a Saudi dish.jpg",
+  "artist": "sayom",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Arika,_a_Saudi_dish.jpg"
+ },
  "asian-pear-nashpati": {
   "file": "Shinko Yali and Whangkeum.JPG",
   "artist": "Jjok",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shinko_Yali_and_Whangkeum.JPG"
+ },
+ "athan-al-shayeb-meat-dumplings-in-yogurt": {
+  "file": "Shish barak.jpg",
+  "artist": "Peteravivangel",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shish_barak.jpg",
+  "similar": true
  },
  "avocado": {
   "file": "Persea americana fruit 2.JPG",
@@ -75,6 +138,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Banana-Peeled_31545-480x360_(4792081994).jpg"
  },
+ "beef-bhuna": {
+  "file": "গরুর ঝাল ভুনা.jpg",
+  "artist": "Munni Akter Mim",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%97%E0%A6%B0%E0%A7%81%E0%A6%B0_%E0%A6%9D%E0%A6%BE%E0%A6%B2_%E0%A6%AD%E0%A7%81%E0%A6%A8%E0%A6%BE.jpg"
+ },
  "beef-burger": {
   "file": "RedDot Burger.jpg",
   "artist": "Hongreddotbrewhouse",
@@ -95,12 +165,49 @@
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger.jpg"
  },
+ "beef-handi-kebab": {
+  "file": "Bangladeshi Beef curry.jpg",
+  "artist": "Masum-al-Hasan Rocky",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bangladeshi_Beef_curry.jpg",
+  "similar": true
+ },
  "beef-lasagna": {
   "file": "Lasagne - stonesoup.jpg",
   "artist": "jules / stonesoup",
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Lasagne_-_stonesoup.jpg"
+ },
+ "beef-liver-raw": {
+  "file": "Raw veal liver, 2010.jpg",
+  "artist": "Javier Lastras",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Raw_veal_liver,_2010.jpg",
+  "similar": true
+ },
+ "beef-nachos": {
+  "file": "NachosWithBeefAndBeans.jpg",
+  "artist": "Renee Comet (photographer)",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:NachosWithBeefAndBeans.jpg"
+ },
+ "beef-taco": {
+  "file": "NCI Visuals Food Taco.jpg",
+  "artist": "Renee Comet (photographer)",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Taco.jpg"
+ },
+ "beef-tehari": {
+  "file": "Tehari.jpg",
+  "artist": "Ferdous",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tehari.jpg"
  },
  "beef-with-fat-raw": {
   "file": "Standing-rib-roast.jpg",
@@ -123,12 +230,35 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Bhapa_Pitha.jpg"
  },
+ "bhuna-khichuri": {
+  "file": "ভুনা খিচুড়ি 1.jpg",
+  "artist": "Dolon Prova",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AD%E0%A7%81%E0%A6%A8%E0%A6%BE_%E0%A6%96%E0%A6%BF%E0%A6%9A%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A6%BF_1.jpg"
+ },
  "big-mac-mcdonald-s": {
   "file": "Big Mac hamburger.jpg",
   "artist": "Evan-Amos",
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Big_Mac_hamburger.jpg"
+ },
+ "bitter-gourd-fry-korola-bhaji": {
+  "file": "মাছের ডিম দিয়ে উচ্ছে ভাজি.jpg",
+  "artist": "Ferdous",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A6%BE%E0%A6%9B%E0%A7%87%E0%A6%B0_%E0%A6%A1%E0%A6%BF%E0%A6%AE_%E0%A6%A6%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87_%E0%A6%89%E0%A6%9A%E0%A7%8D%E0%A6%9B%E0%A7%87_%E0%A6%AD%E0%A6%BE%E0%A6%9C%E0%A6%BF.jpg",
+  "similar": true
+ },
+ "black-eyed-pea-stew": {
+  "file": "Lobia Curry.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Lobia_Curry.JPG",
+  "similar": true
  },
  "black-tea-with-sugar-lal-cha": {
   "file": "Black Tea from Kerala IMG 20200924 201237.jpg",
@@ -142,6 +272,52 @@
   "artist": "The original Uploader was Oven Fresh at English Wikipedia",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Blueberries.jpg"
+ },
+ "boiled-aromatic-rice": {
+  "file": "09486jfCuisine of Bulacan foodsfvf 01.jpg",
+  "artist": "Judgefloro",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:09486jfCuisine_of_Bulacan_foodsfvf_01.jpg",
+  "similar": true
+ },
+ "boiled-bitter-gourd-korola": {
+  "file": "Bitter gourd (Momordica charantia).jpg",
+  "artist": "Salil Kumar Mukherjee",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bitter_gourd_(Momordica_charantia).jpg",
+  "similar": true
+ },
+ "boiled-cabbage": {
+  "file": "క్యాబేజీ మరియు పెసరపప్పు కూర (2).jpg",
+  "artist": "JVRKPRASAD",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%B0%95%E0%B1%8D%E0%B0%AF%E0%B0%BE%E0%B0%AC%E0%B1%87%E0%B0%9C%E0%B1%80_%E0%B0%AE%E0%B0%B0%E0%B0%BF%E0%B0%AF%E0%B1%81_%E0%B0%AA%E0%B1%86%E0%B0%B8%E0%B0%B0%E0%B0%AA%E0%B0%AA%E0%B1%8D%E0%B0%AA%E0%B1%81_%E0%B0%95%E0%B1%82%E0%B0%B0_(2).jpg",
+  "similar": true
+ },
+ "boiled-carrot": {
+  "file": "Vegetable-Carrot-Bundle-wStalks.jpg",
+  "artist": "Evan-Amos",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetable-Carrot-Bundle-wStalks.jpg",
+  "similar": true
+ },
+ "boiled-cauliflower": {
+  "file": "Chou-fleur 02.jpg",
+  "artist": "Coyau",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chou-fleur_02.jpg",
+  "similar": true
+ },
+ "boiled-chickpeas-chola": {
+  "file": "Chana masala.jpg",
+  "artist": "Simon Law (sfllaw) from Montréal, QC, Canada",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chana_masala.jpg",
+  "similar": true
  },
  "boiled-duck-egg": {
   "file": "Balutjf9900 13.JPG",
@@ -157,11 +333,51 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Soft-boiled-egg.jpg"
  },
+ "boiled-eggplant": {
+  "file": "Eleven long purple eggplants.jpg",
+  "artist": "JVRKPRASAD",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Eleven_long_purple_eggplants.jpg",
+  "similar": true
+ },
  "boiled-green-banana-kancha-kola": {
   "file": "AraTi kaayalu.JPG",
   "artist": "Bhaskaranaidu",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:AraTi_kaayalu.JPG"
+ },
+ "boiled-green-papaya": {
+  "file": "Carica Papaya Thoran DSC 4459.jpg",
+  "artist": "Ranjithsiji",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Carica_Papaya_Thoran_DSC_4459.jpg",
+  "similar": true
+ },
+ "boiled-lentils-thick-masoor": {
+  "file": "Dal soup (Indian lentil dish).jpg",
+  "artist": "Pelican",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dal_soup_(Indian_lentil_dish).jpg",
+  "similar": true
+ },
+ "boiled-mung-dal-thick": {
+  "file": "Dal curry 20230930.jpg",
+  "artist": "Vis M",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dal_curry_20230930.jpg",
+  "similar": true
+ },
+ "boiled-okra-dheros": {
+  "file": "Plate of okra.jpg",
+  "artist": "Yuvalif",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Plate_of_okra.jpg",
+  "similar": true
  },
  "boiled-peas-motor": {
   "file": "Ghugni.jpg",
@@ -189,6 +405,14 @@
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Patates.jpg"
  },
+ "boiled-pumpkin": {
+  "file": "Nimono of japanese pumpkin 2014.jpg",
+  "artist": "Kentin",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nimono_of_japanese_pumpkin_2014.jpg",
+  "similar": true
+ },
  "boiled-radish-mula": {
   "file": "Different kinds of White Radish.png",
   "artist": "KimYunmi",
@@ -196,11 +420,42 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Different_kinds_of_White_Radish.png"
  },
+ "boiled-red-amaranth-lal-shak": {
+  "file": "Lal shak01.JPG",
+  "artist": "Mamun2a",
+  "licence": "CC BY-SA 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Lal_shak01.JPG",
+  "similar": true
+ },
+ "boiled-red-rice-lal-bhat": {
+  "file": "Riz rouge de Madagascar cuit 1.jpg",
+  "artist": "Artvill",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Riz_rouge_de_Madagascar_cuit_1.jpg"
+ },
  "boiled-rice-bhat": {
   "file": "09486jfCuisine of Bulacan foodsfvf 01.jpg",
   "artist": "Judgefloro",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:09486jfCuisine_of_Bulacan_foodsfvf_01.jpg"
+ },
+ "boiled-spinach-palong-shak": {
+  "file": "Shak.jpg",
+  "artist": "Bellayet",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shak.jpg",
+  "similar": true
+ },
+ "boiled-taro-kochur-mukhi": {
+  "file": "Peeled taro corms.jpg",
+  "artist": "국립국어원",
+  "licence": "CC BY-SA 2.0 kr",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Peeled_taro_corms.jpg",
+  "similar": true
  },
  "boiled-teasle-gourd-kakrol": {
   "file": "Erumapaval.JPG",
@@ -208,6 +463,14 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Erumapaval.JPG"
+ },
+ "boiled-yardlong-beans-borboti": {
+  "file": "Achinga - asparagus bean.jpg",
+  "artist": "Vis M",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Achinga_-_asparagus_bean.jpg",
+  "similar": true
  },
  "borhani": {
   "file": "A Glass of Borhani.jpg",
@@ -223,6 +486,14 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Courge_encore_verte.jpg"
  },
+ "bottle-gourd-leaves-fry-lau-shak": {
+  "file": "Shak.jpg",
+  "artist": "Bellayet",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shak.jpg",
+  "similar": true
+ },
  "brown-rice-cooked": {
   "file": "Bowl of Cooked Brown Rice.jpg",
   "artist": "Ceeseven",
@@ -236,6 +507,29 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Buffalo_wings-01.jpg"
+ },
+ "bukayla-date-and-flour-sweet": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
+ },
+ "bukhari-rice-with-chicken": {
+  "file": "Bukhari Rice ارز بخاري بالدجاج.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Bukhari_Rice_%D8%A7%D8%B1%D8%B2_%D8%A8%D8%AE%D8%A7%D8%B1%D9%8A_%D8%A8%D8%A7%D9%84%D8%AF%D8%AC%D8%A7%D8%AC.JPG"
+ },
+ "bukhari-rice-with-meat": {
+  "file": "Mandi Lamb Shank, Lepak @ Sultan, 62 Bussorah St, Singapore (02).jpg",
+  "artist": "Moheen Reeyad",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mandi_Lamb_Shank,_Lepak_@_Sultan,_62_Bussorah_St,_Singapore_(02).jpg",
+  "similar": true
  },
  "bun": {
   "file": "Sesame seed hamburger buns.jpg",
@@ -264,6 +558,14 @@
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Caffe_Latte_at_Pulse_Cafe.jpg"
+ },
+ "camel-meat-kabsa": {
+  "file": "Cholistani Camel Meat Pulao.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Cholistani_Camel_Meat_Pulao.JPG",
+  "similar": true
  },
  "cappuccino": {
   "file": "A Cappuccino at Amante.jpg",
@@ -313,6 +615,20 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:K%C3%BCnefe.jpg"
  },
+ "cheese-pizza-thick-crust-slice": {
+  "file": "Sicilian slice - Carmine's Original Pizza.jpg",
+  "artist": "Jason Lam",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sicilian_slice_-_Carmine%27s_Original_Pizza.jpg"
+ },
+ "cheese-pizza-thin-crust-slice": {
+  "file": "NewYorkSlice.jpg",
+  "artist": "Avedis at English Wikipedia",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:NewYorkSlice.jpg"
+ },
  "cheeseburger-burger-king": {
   "file": "2019-02-28 21 43 08 A Burger King cheeseburger in Oak Hill, Fairfax County, Virginia.jpg",
   "artist": "Famartin",
@@ -348,6 +664,14 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Hyderabadi_Chicken_Biryani.jpg"
  },
+ "chicken-bormah-soup": {
+  "file": "Chicken soup 2.jpg",
+  "artist": "Dr. Asif Md. Rezaur Rahman",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_soup_2.jpg",
+  "similar": true
+ },
  "chicken-breast-cooked-skinless": {
   "file": "Grilled Chicken Breasts (28905381261).jpg",
   "artist": "Sharon Chen from Austin, United States",
@@ -361,6 +685,14 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Chicken_chow_mein_by_roland_in_Vancouver.jpg"
+ },
+ "chicken-curry-murgir-jhol": {
+  "file": "Bhuna chicken.JPG",
+  "artist": "Subhankar.c",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bhuna_chicken.JPG",
+  "similar": true
  },
  "chicken-fried-rice": {
   "file": "Chicken Fried Rice.JPG",
@@ -389,6 +721,21 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Chicken_Nuggets.jpg"
  },
+ "chicken-quesadilla": {
+  "file": "Dinner at Friendlys restaurant quesedillas.jpg",
+  "artist": "Tomwsulcer",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Dinner_at_Friendlys_restaurant_quesedillas.jpg",
+  "similar": true
+ },
+ "chicken-roast-wedding-style-biye-barir-roast": {
+  "file": "Chicken roast in a table 01.jpg",
+  "artist": "Afifa Afrin",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_roast_in_a_table_01.jpg"
+ },
  "chicken-shawarma-wrap": {
   "file": "Shawarma 2.jpg",
   "artist": "Vis M",
@@ -403,12 +750,36 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Spring_Rolls_(3357696061).jpg"
  },
+ "chicken-sub-sandwich": {
+  "file": "BK Original Chicken Sandwich.JPG",
+  "artist": "BrokenSphere",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:BK_Original_Chicken_Sandwich.JPG",
+  "similar": true
+ },
  "chicken-tenders": {
   "file": "Crispy Chicken Strips - FotoosVanRobin.jpg",
   "artist": "FotoosVanRobin from Netherlands",
   "licence": "CC BY-SA 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Crispy_Chicken_Strips_-_FotoosVanRobin.jpg"
+ },
+ "chicken-thigh-cooked-skinless": {
+  "file": "Grilled Chicken Breasts (28905381261).jpg",
+  "artist": "Sharon Chen from Austin, United States",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Breasts_(28905381261).jpg",
+  "similar": true
+ },
+ "chickpea-rice-with-meat": {
+  "file": "Mandi Lamb Shank, Lepak @ Sultan, 62 Bussorah St, Singapore (02).jpg",
+  "artist": "Moheen Reeyad",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mandi_Lamb_Shank,_Lepak_@_Sultan,_62_Bussorah_St,_Singapore_(02).jpg",
+  "similar": true
  },
  "chitoi-pitha": {
   "file": "চিতই পিঠা, ভর্তা ও ঝাল চাপটি.jpg",
@@ -472,12 +843,26 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Club_sandwich_at_Caf%C3%A9_Picnic.jpg"
  },
+ "coconut-fresh": {
+  "file": "Coconuts - single and cracked open.jpg",
+  "artist": "Ivar Leidus",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Coconuts_-_single_and_cracked_open.jpg"
+ },
  "coconut-milk": {
   "file": "Cononut milk.JPG",
   "artist": "S Sepp",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Cononut_milk.JPG"
+ },
+ "cola": {
+  "file": "Coca-Cola Glas mit Eis.jpg",
+  "artist": "Summi from German Wikipedia",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Coca-Cola_Glas_mit_Eis.jpg"
  },
  "coleslaw": {
   "file": "2015-12-20 Spitzkohlsalat mit Möhren anagoria.JPG",
@@ -493,12 +878,59 @@
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Corn_dog_001.jpg"
  },
+ "corn-masoubah-with-chicken-broth": {
+  "file": "Yemeni Masoob 1.jpg",
+  "artist": "AhmadElq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yemeni_Masoob_1.jpg",
+  "similar": true
+ },
+ "corn-masoubah-with-meat-broth": {
+  "file": "Yemeni Masoob 1.jpg",
+  "artist": "AhmadElq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yemeni_Masoob_1.jpg",
+  "similar": true
+ },
+ "cornbread-najran-style": {
+  "file": "Skillet cornbread (cropped).jpg",
+  "artist": "Zankopedia",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Skillet_cornbread_(cropped).jpg",
+  "similar": true
+ },
  "cottage-cheese-low-fat": {
   "file": "Cottagecheese200px.jpg",
   "artist": "FASTILY (TALK)",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Cottagecheese200px.jpg"
+ },
+ "couscous-with-chicken-saudi-style": {
+  "file": "Couscous algérien.jpg",
+  "artist": "ABDERRAHMANE benamer",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Couscous_alg%C3%A9rien.jpg",
+  "similar": true
+ },
+ "couscous-with-meat-saudi-style": {
+  "file": "Thiere Senegalese couscous with lamb.jpg",
+  "artist": "Marshiayers",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Thiere_Senegalese_couscous_with_lamb.jpg",
+  "similar": true
+ },
+ "cream-kunafah": {
+  "file": "EgyptianKonafaWithCream PhotoByWaelNawaraKonafa.jpg",
+  "artist": "Wael Nawara",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:EgyptianKonafaWithCream_PhotoByWaelNawaraKonafa.jpg"
  },
  "croissant": {
   "file": "Croissant-Petr Kratochvil.jpg",
@@ -521,6 +953,14 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:1901jfAnnona_squamosa_Tarlacfvf_03.JPG"
  },
+ "daghabees-dumplings-in-broth": {
+  "file": "Manti 20100213 010.JPG",
+  "artist": "Sterilgutassistentin",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Manti_20100213_010.JPG",
+  "similar": true
+ },
  "dal-puri": {
   "file": "Dal Puri.JPG",
   "artist": "Vsigamany",
@@ -528,12 +968,58 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dal_Puri.JPG"
  },
+ "daleekah-dates-and-dried-yogurt": {
+  "file": "محض وسمن،.jpg",
+  "artist": "نزار عبدالله الجمالي",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B6_%D9%88%D8%B3%D9%85%D9%86%D8%8C.jpg",
+  "similar": true
+ },
+ "date-and-samh-paste": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
+ },
+ "date-aseedah": {
+  "file": "عصيدة-قطيفية.jpg",
+  "artist": "Mustafa Al-Elq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9-%D9%82%D8%B7%D9%8A%D9%81%D9%8A%D8%A9.jpg"
+ },
+ "date-palm-jaggery-khejur-gur": {
+  "file": "Jaggery, bd.jpg",
+  "artist": "Ferdous",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jaggery,_bd.jpg"
+ },
+ "desert-truffles-in-ghee-khumee-ah": {
+  "file": "Al-Khumay'ah dish.jpg",
+  "artist": "Alrafidain TV",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Al-Khumay%27ah_dish.jpg",
+  "similar": true
+ },
  "diet-cola": {
   "file": "Diet Coke - 48585011302.jpg",
   "artist": "Brett Jordan",
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Diet_Coke_-_48585011302.jpg"
+ },
+ "double-cheeseburger-mcdonald-s": {
+  "file": "McDonald's McDouble burger.jpg",
+  "artist": "Evan-Amos",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_McDouble_burger.jpg",
+  "similar": true
  },
  "doughnut": {
   "file": "2020-03-14 04 27 05 A glazed doughnut in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
@@ -549,6 +1035,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dried_dates_1.jpg"
  },
+ "dried-fish-bhuna-shutki-bhuna": {
+  "file": "Shutki(Dried Fish) Kosha - Home Made - Howrah - West Bengal - 008.jpg",
+  "artist": "Debasree1983",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shutki(Dried_Fish)_Kosha_-_Home_Made_-_Howrah_-_West_Bengal_-_008.jpg"
+ },
  "drumstick-pods-sajna-raw": {
   "file": "2301Moringa oleifera pod (seedpod) textures 02.jpg",
   "artist": "Judgefloro",
@@ -563,12 +1056,36 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Duck_Breasts_(4365872672).jpg"
  },
+ "duweifah-light-vegetable-stew": {
+  "file": "Ratatouille home cooked.jpg",
+  "artist": "Jack145945",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Ratatouille_home_cooked.jpg",
+  "similar": true
+ },
  "egg-curry-dimer-jhol": {
   "file": "Egg curry pic.jpg",
   "artist": "Ekabhishek",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Egg_curry_pic.jpg"
+ },
+ "egg-korma": {
+  "file": "Egg curry pic.jpg",
+  "artist": "Ekabhishek",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Egg_curry_pic.jpg",
+  "similar": true
+ },
+ "egg-white-boiled": {
+  "file": "Boiled Egg - Crossection.jpg",
+  "artist": "Ramesh NG",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Boiled_Egg_-_Crossection.jpg",
+  "similar": true
  },
  "eggplant-fry-begun-bhaja": {
   "file": "Begun Bhaja.jpg",
@@ -598,6 +1115,30 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Actually,_its_falafel!.jpg"
  },
+ "fateet-bread-in-broth": {
+  "file": "Fatut.jpg",
+  "artist": "Or Hiltch",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatut.jpg",
+  "similar": true
+ },
+ "fattah-with-ghee": {
+  "file": "Fatootsamneh.jpg",
+  "artist": "Yallayallaletsgo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatootsamneh.jpg",
+  "similar": true
+ },
+ "fazli-mango": {
+  "file": "Mango Bangladesh (6).JPG",
+  "artist": "Shahnoor Habib Munmun",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mango_Bangladesh_(6).JPG",
+  "similar": true
+ },
  "firni": {
   "file": "Firni Or Phirni.jpg",
   "artist": "Sumit Surai",
@@ -610,6 +1151,14 @@
   "artist": "Evan-Amos",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Filet-O-Fish_sandwich_(1).jpg"
+ },
+ "fish-kofta-macher-kopta": {
+  "file": "কাঁচা কলা ও মাছের বড়া.jpg",
+  "artist": "Galib Tufan",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%95%E0%A6%BE%E0%A6%81%E0%A6%9A%E0%A6%BE_%E0%A6%95%E0%A6%B2%E0%A6%BE_%E0%A6%93_%E0%A6%AE%E0%A6%BE%E0%A6%9B%E0%A7%87%E0%A6%B0_%E0%A6%AC%E0%A6%A1%E0%A6%BC%E0%A6%BE.jpg",
+  "similar": true
  },
  "flattened-rice-chira": {
   "file": "Poha.jpg",
@@ -632,6 +1181,21 @@
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:French_Fries.JPG"
  },
+ "fresh-dates-khejur": {
+  "file": "Dates005.jpg",
+  "artist": "Nepenthes",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dates005.jpg"
+ },
+ "fried-chicken-breast": {
+  "file": "Classic Fried Chicken.jpg",
+  "artist": "TheCulinaryGeek",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Classic_Fried_Chicken.jpg",
+  "similar": true
+ },
  "fried-chicken-burger": {
   "file": "BK Original Chicken Sandwich.JPG",
   "artist": "BrokenSphere",
@@ -639,12 +1203,50 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:BK_Original_Chicken_Sandwich.JPG"
  },
+ "fried-chicken-burger-with-cheese": {
+  "file": "BK Original Chicken Sandwich.JPG",
+  "artist": "BrokenSphere",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:BK_Original_Chicken_Sandwich.JPG",
+  "similar": true
+ },
+ "fried-chicken-drumstick": {
+  "file": "Fried Chicken Legs (16237574569).jpg",
+  "artist": "Willis Lam",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried_Chicken_Legs_(16237574569).jpg"
+ },
+ "fried-chicken-thigh": {
+  "file": "Drumstick chicken.JPG",
+  "artist": "BrokenSphere",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Drumstick_chicken.JPG",
+  "similar": true
+ },
  "fried-chicken-wing": {
   "file": "Chicken wings at Hesburger.jpg",
   "artist": "JIP",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Chicken_wings_at_Hesburger.jpg"
+ },
+ "fried-chicken-wrap": {
+  "file": "Classic Crispy Jack Wrap - January 2024 - Sarah Stierch.jpg",
+  "artist": "Missvain",
+  "licence": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Classic_Crispy_Jack_Wrap_-_January_2024_-_Sarah_Stierch.jpg"
+ },
+ "fried-fish-saudi-style": {
+  "file": "A Plate of Fried Fish.jpg",
+  "artist": "Much Ramblings",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Plate_of_Fried_Fish.jpg",
+  "similar": true
  },
  "fried-hilsa-ilish-bhaja": {
   "file": "Hilsa Fry.jpg",
@@ -737,6 +1339,13 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Doperwt_rijserwt_peulen_Pisum_sativum.jpg"
  },
+ "grilled-chicken-burger": {
+  "file": "麥當勞(台灣)板烤雞腿堡.jpg",
+  "artist": "Grantabc99",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E9%BA%A5%E7%95%B6%E5%8B%9E(%E5%8F%B0%E7%81%A3)%E6%9D%BF%E7%83%A4%E9%9B%9E%E8%85%BF%E5%A0%A1.jpg"
+ },
  "grilled-chicken-with-skin-rotisserie": {
   "file": "Donauinselfest2007 Grillhendl.jpg",
   "artist": "Tsui",
@@ -744,12 +1353,36 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Donauinselfest2007_Grillhendl.jpg"
  },
+ "grilled-chicken-wrap": {
+  "file": "Smoked chicken and avocado wrap.jpg",
+  "artist": "Takeaway",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Smoked_chicken_and_avocado_wrap.jpg",
+  "similar": true
+ },
+ "grilled-watermelon-dish": {
+  "file": "03189jfWatermelons pizza barbecuefvf 03.jpg",
+  "artist": "Judgefloro",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:03189jfWatermelons_pizza_barbecuefvf_03.jpg",
+  "similar": true
+ },
  "ground-beef-90-10-lean": {
   "file": "Hackfleisch-1.jpg",
   "artist": "No machine-readable author provided. Rainer Zenz assumed (based on copyright cla",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Hackfleisch-1.jpg"
+ },
+ "guar-beans-stew": {
+  "file": "Guar Chibhad ji bhaaji.jpg",
+  "artist": "Vikram Nankani",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Guar_Chibhad_ji_bhaaji.jpg",
+  "similar": true
  },
  "guava-peyara": {
   "file": "Guava pink fruit.jpg",
@@ -772,12 +1405,36 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Gyro_meat_on_pita.jpg"
  },
+ "haisah-date-and-bread-sweet": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
+ },
  "haleem-mixed-meat-lentils": {
   "file": "Pakistani Haleem served with garnish.jpg",
   "artist": "Halt123halt",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Pakistani_Haleem_served_with_garnish.jpg"
+ },
+ "hamashah-rich-ghee-sauce": {
+  "file": "Fijis Choice Ghee.jpg",
+  "artist": "Tucoxn",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fijis_Choice_Ghee.jpg",
+  "similar": true
+ },
+ "hamburger-mcdonald-s": {
+  "file": "2019-01-29 13 21 37 A McDonald's Cheeseburger in Chantilly, Fairfax County, Virginia.jpg",
+  "artist": "Famartin",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2019-01-29_13_21_37_A_McDonald%27s_Cheeseburger_in_Chantilly,_Fairfax_County,_Virginia.jpg",
+  "similar": true
  },
  "haneeth-slow-roasted-lamb": {
   "file": "Overhead view, haneeth, Marib restaurant, Springfield, Virginia.jpg",
@@ -792,6 +1449,22 @@
   "licence": "CC BY-SA 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:A%26W_Hashbrown_(405039031).jpg"
+ },
+ "hassawi-red-bread": {
+  "file": "Uy non.jpg",
+  "artist": "Dilmurod Rashidov",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Uy_non.jpg",
+  "similar": true
+ },
+ "hassawi-rice-with-meat": {
+  "file": "Machboos.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Machboos.JPG",
+  "similar": true
  },
  "henaini-date-and-bread-mash": {
   "file": "Hininy Vestival in Unayzah 2020-1.jpg",
@@ -834,6 +1507,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Hotdog_-_Evan_Swigart.jpg"
  },
+ "hot-fudge-sundae": {
+  "file": "Luger's Special \"Holy Cow\" Hot Fudge Sundae with Homemade \"Schlag\".jpg",
+  "artist": "Gatorfan252525",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Luger%27s_Special_%22Holy_Cow%22_Hot_Fudge_Sundae_with_Homemade_%22Schlag%22.jpg"
+ },
  "hummus": {
   "file": "Lebanese style hummus.jpg",
   "artist": "Beyrouthhh at English Wikipedia",
@@ -848,6 +1528,21 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Cone_ice_cream.jpg"
  },
+ "indian-gooseberry-amloki": {
+  "file": "Amla in Bangladesh 4.jpg",
+  "artist": "Salim_Khandoker",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Amla_in_Bangladesh_4.jpg"
+ },
+ "jabreg-dumplings-in-meat-broth": {
+  "file": "1مطازيز.jpg",
+  "artist": "MrJoker07 cropped photo fom the original work by Ali from Riyadh : )",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:1%D9%85%D8%B7%D8%A7%D8%B2%D9%8A%D8%B2.jpg",
+  "similar": true
+ },
  "jackfruit-kathal": {
   "file": "India - Sights & Culture - Jackfruit 2 (6321448885).jpg",
   "artist": "McKay Savage from London, UK",
@@ -861,6 +1556,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Artocarpus_heterophyllus_Seeds_(2).jpg"
+ },
+ "jareesh-cracked-wheat-porridge": {
+  "file": "Jarish SaudiCuisine.JPG",
+  "artist": "Sayom",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jarish_SaudiCuisine.JPG"
  },
  "java-plum-kalojam": {
   "file": "091538jfCuisine of Bulacan Foods and fruitsfvf 12.JPG",
@@ -882,12 +1584,28 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Basavanagudi_Kadalekai_Parishe_(2025)_Bangalore_(86).jpg"
  },
+ "jubniyah-hijazi-cheese-sweet": {
+  "file": "Künefe.jpg",
+  "artist": "elif ayse",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:K%C3%BCnefe.jpg",
+  "similar": true
+ },
  "jujube-boroi": {
   "file": "Zizip maurit 110717-16059 Fr sntong.jpg",
   "artist": "Wibowo Djatmiko (Wie146)",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Zizip_maurit_110717-16059_Fr_sntong.jpg"
+ },
+ "jute-leaves-fry-pat-shak-bhaji": {
+  "file": "Shak.jpg",
+  "artist": "Bellayet",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shak.jpg",
+  "similar": true
  },
  "kacchi-biryani": {
   "file": "Basmati Kacchi Biryani (1).jpg",
@@ -917,6 +1635,46 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ketchup_20160918_181342_(cropped).jpg"
  },
+ "khameea-bread-with-milk-and-ghee": {
+  "file": "Fatootsamneh.jpg",
+  "artist": "Yallayallaletsgo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatootsamneh.jpg",
+  "similar": true
+ },
+ "khameer-bread-aseer-style": {
+  "file": "أقراص-خبز-عربي.jpg",
+  "artist": "Mustafa Al-Elq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%A3%D9%82%D8%B1%D8%A7%D8%B5-%D8%AE%D8%A8%D8%B2-%D8%B9%D8%B1%D8%A8%D9%8A.jpg",
+  "similar": true
+ },
+ "khameer-qurs-bread": {
+  "file": "قرص الغطوة.jpg",
+  "artist": "Muna attia",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%82%D8%B1%D8%B5_%D8%A7%D9%84%D8%BA%D8%B7%D9%88%D8%A9.jpg",
+  "similar": true
+ },
+ "khawadhah-saweeq": {
+  "file": "عصيدة-قطيفية.jpg",
+  "artist": "Mustafa Al-Elq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9-%D9%82%D8%B7%D9%8A%D9%81%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "kingfish-mkashan": {
+  "file": "Fish Curry.JPG",
+  "artist": "Miansari66",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Fish_Curry.JPG",
+  "similar": true
+ },
  "kleja-date-filled-cookie": {
   "file": "Kleicha (كليجة).jpg",
   "artist": "Faisal1904",
@@ -924,12 +1682,43 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Kleicha_(%D9%83%D9%84%D9%8A%D8%AC%D8%A9).jpg"
  },
+ "labaniyah-milk-sweet": {
+  "file": "لبنية.jpg",
+  "artist": "موسى",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%84%D8%A8%D9%86%D9%8A%D8%A9.jpg"
+ },
  "lahouh-spongy-flatbread": {
   "file": "Canjeero (Laxoox) breakfast.jpg",
   "artist": "SimplyHafsa",
   "licence": "CC BY 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Canjeero_(Laxoox)_breakfast.jpg"
+ },
+ "lakhoufah-meat-porridge": {
+  "file": "Harees.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Harees.JPG",
+  "similar": true
+ },
+ "lamb-hamees-riyadh-style": {
+  "file": "খাসির মাংস ভুনা.jpg",
+  "artist": "রিজওয়ান আহমেদ",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%96%E0%A6%BE%E0%A6%B8%E0%A6%BF%E0%A6%B0_%E0%A6%AE%E0%A6%BE%E0%A6%82%E0%A6%B8_%E0%A6%AD%E0%A7%81%E0%A6%A8%E0%A6%BE.jpg",
+  "similar": true
+ },
+ "lamb-kabsa": {
+  "file": "كبسة.jpg",
+  "artist": "Saraabdallat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%83%D8%A8%D8%B3%D8%A9.jpg",
+  "similar": true
  },
  "lamb-mandi": {
   "file": "Mandi Lamb Shank, Lepak @ Sultan, 62 Bussorah St, Singapore (02).jpg",
@@ -994,12 +1783,75 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Original_Mac_n_Cheese_.jpg"
  },
+ "madini-rice-with-chicken": {
+  "file": "Kabsa.jpg",
+  "artist": "Basel15 at en.wikipedia",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Kabsa.jpg",
+  "similar": true
+ },
+ "madini-rice-with-meat": {
+  "file": "Mandi Lamb Shank, Lepak @ Sultan, 62 Bussorah St, Singapore (02).jpg",
+  "artist": "Moheen Reeyad",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mandi_Lamb_Shank,_Lepak_@_Sultan,_62_Bussorah_St,_Singapore_(02).jpg",
+  "similar": true
+ },
+ "mafroukah-rubbed-bread-in-ghee": {
+  "file": "Fatootsamneh.jpg",
+  "artist": "Yallayallaletsgo",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fatootsamneh.jpg",
+  "similar": true
+ },
+ "mahshoush-fried-lamb-in-fat": {
+  "file": "Overhead view, haneeth, Marib restaurant, Springfield, Virginia.jpg",
+  "artist": "Ser Amantio di Nicolao",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Overhead_view,_haneeth,_Marib_restaurant,_Springfield,_Virginia.jpg",
+  "similar": true
+ },
+ "makhameer-bread": {
+  "file": "Tandoor bread 2.jpg",
+  "artist": "Dronqqo",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tandoor_bread_2.jpg",
+  "similar": true
+ },
+ "malabar-spinach-fry-pui-shak-bhaji": {
+  "file": "Pui shak.JPG",
+  "artist": "Mamun2a",
+  "licence": "CC BY-SA 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Pui_shak.JPG",
+  "similar": true
+ },
  "malabar-spinach-pui-shak-raw": {
   "file": "Basella alba-2.JPG",
   "artist": "",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Basella_alba-2.JPG"
+ },
+ "malla-bread-ember-baked": {
+  "file": "Salfit Khubz 006.jpg",
+  "artist": "أمين",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Salfit_Khubz_006.jpg",
+  "similar": true
+ },
+ "mamroos-date-and-flour-mash": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
  },
  "mandarin-orange-komola": {
   "file": "Citrus reticulata April 2013 Nordbaden.JPG",
@@ -1022,6 +1874,75 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Manti_20100213_010.JPG"
  },
+ "maqshush-pancakes-with-ghee": {
+  "file": "طبق المقشوش السعودي.jpg",
+  "artist": "هيئة فنون الطهي في السعودية",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D8%A7%D9%84%D9%85%D9%82%D8%B4%D9%88%D8%B4_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A.jpg"
+ },
+ "maqtoutah-with-meat": {
+  "file": "LambTharid2.jpg",
+  "artist": "Munvar.shaik",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LambTharid2.jpg",
+  "similar": true
+ },
+ "marasee-mini-pancakes": {
+  "file": "طبق المقشوش السعودي.jpg",
+  "artist": "هيئة فنون الطهي في السعودية",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D8%A7%D9%84%D9%85%D9%82%D8%B4%D9%88%D8%B4_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A.jpg",
+  "similar": true
+ },
+ "mardhoufah-bread-dates-and-ghee": {
+  "file": "Arika, a Saudi dish.jpg",
+  "artist": "sayom",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Arika,_a_Saudi_dish.jpg",
+  "similar": true
+ },
+ "margoog-dough-and-vegetable-stew": {
+  "file": "مطازيز.jpg",
+  "artist": "Ali from Riyadh : )",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B7%D8%A7%D8%B2%D9%8A%D8%B2.jpg",
+  "similar": true
+ },
+ "marsah-banana-and-bread-mash": {
+  "file": "مرسه.JPG",
+  "artist": "MrJoker07",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B1%D8%B3%D9%87.JPG"
+ },
+ "masabeeb-savoury-pancakes": {
+  "file": "طبق المقشوش السعودي.jpg",
+  "artist": "هيئة فنون الطهي في السعودية",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D8%A7%D9%84%D9%85%D9%82%D8%B4%D9%88%D8%B4_%D8%A7%D9%84%D8%B3%D8%B9%D9%88%D8%AF%D9%8A.jpg",
+  "similar": true
+ },
+ "masali-bread": {
+  "file": "Afghan bread.jpg",
+  "artist": "User Paulscf on en.wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Afghan_bread.jpg",
+  "similar": true
+ },
+ "mashed-dried-yogurt-iqt": {
+  "file": "Eqt.jpg",
+  "artist": "Mahmoudalrawi",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Eqt.jpg"
+ },
  "mashed-potato-alu-bhorta": {
   "file": "আলু ভর্তা - alu vorrta.jpg",
   "artist": "Masum-al-hasan",
@@ -1036,6 +1957,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Sous_vide_mashed_potatoes.jpg"
  },
+ "mashghuthah-milk-and-flour-porridge": {
+  "file": "المشغوثة.png",
+  "artist": "انس الكوفي",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D9%85%D8%B4%D8%BA%D9%88%D8%AB%D8%A9.png"
+ },
  "masoub-banana-bread-mash": {
   "file": "Yemeni Masoob.jpg",
   "artist": "SharabSalam",
@@ -1043,12 +1971,43 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Yemeni_Masoob.jpg"
  },
+ "matazeez-dough-and-vegetable-soup": {
+  "file": "1مطازيز.jpg",
+  "artist": "MrJoker07 cropped photo fom the original work by Ali from Riyadh : )",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:1%D9%85%D8%B7%D8%A7%D8%B2%D9%8A%D8%B2.jpg"
+ },
+ "matboukhah-cooked-wheat-with-meat": {
+  "file": "Freek in Hininy Festival.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Freek_in_Hininy_Festival.jpg",
+  "similar": true
+ },
+ "mathlouthah-dates-and-bread": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
+ },
  "mayonnaise": {
   "file": "Mayonnaise (1).jpg",
   "artist": "jules",
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mayonnaise_(1).jpg"
+ },
+ "mbassal-onion-flatbread": {
+  "file": "Cebularz zamojski.jpg",
+  "artist": "MaKa~commonswiki",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cebularz_zamojski.jpg",
+  "similar": true
  },
  "mcdouble-mcdonald-s": {
   "file": "McDonald's McDouble burger.jpg",
@@ -1064,12 +2023,68 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:P365x52-346_Oreo-caramel_Solutions_(11349610634).jpg"
  },
+ "meat-and-vegetable-pizza-slice": {
+  "file": "Pizza slice (1).jpg",
+  "artist": "Renee Comet (Photographer)",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_slice_(1).jpg",
+  "similar": true
+ },
+ "meat-bormah-soup": {
+  "file": "Shaki piti.jpg",
+  "artist": "Самый древний",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Shaki_piti.jpg",
+  "similar": true
+ },
+ "meat-hamees-jawf-style": {
+  "file": "খাসির মাংস ভুনা.jpg",
+  "artist": "রিজওয়ান আহমেদ",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%96%E0%A6%BE%E0%A6%B8%E0%A6%BF%E0%A6%B0_%E0%A6%AE%E0%A6%BE%E0%A6%82%E0%A6%B8_%E0%A6%AD%E0%A7%81%E0%A6%A8%E0%A6%BE.jpg",
+  "similar": true
+ },
+ "meat-hameesa-hail-style": {
+  "file": "Overhead view, haneeth, Marib restaurant, Springfield, Virginia.jpg",
+  "artist": "Ser Amantio di Nicolao",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Overhead_view,_haneeth,_Marib_restaurant,_Springfield,_Virginia.jpg",
+  "similar": true
+ },
+ "meat-maghsh-stone-pot-meat": {
+  "file": "Fahsa.jpg",
+  "artist": "غسان السقاف",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fahsa.jpg",
+  "similar": true
+ },
  "medjool-date": {
   "file": "DATES MEDJOOL.jpg",
   "artist": "ORGANIChouse",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:DATES_MEDJOOL.jpg"
+ },
+ "melon-kunafah": {
+  "file": "Kunafah.jpg",
+  "artist": "دانية دروبي",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kunafah.jpg",
+  "similar": true
+ },
+ "mifa-bread": {
+  "file": "Iraqi Tanoor Bread 01.jpg",
+  "artist": "Abdulsalam Al Dabbagh",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Iraqi_Tanoor_Bread_01.jpg",
+  "similar": true
  },
  "milk-coffee-with-sugar": {
   "file": "Coffee with milk (563800) (cropped).jpg",
@@ -1099,6 +2114,14 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:A_Glass_of_Milk.jpg"
  },
+ "miro-kabab-camel-kebab": {
+  "file": "Camel skewer melting Pot 01.jpg",
+  "artist": "Nomadedj",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Camel_skewer_melting_Pot_01.jpg",
+  "similar": true
+ },
  "mishti-doi-sweet-yogurt": {
   "file": "Mishti Doi.jpg",
   "artist": "Kirti Poddar",
@@ -1120,6 +2143,21 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mourala_(Mola_carplet).jpg"
  },
+ "morog-polao-chicken-polao": {
+  "file": "বিয়ে বাড়ির শাহী মোরগ পোলাও.jpg",
+  "artist": "Amana Hossain",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%AC%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87_%E0%A6%AC%E0%A6%BE%E0%A6%A1%E0%A6%BC%E0%A6%BF%E0%A6%B0_%E0%A6%B6%E0%A6%BE%E0%A6%B9%E0%A7%80_%E0%A6%AE%E0%A7%8B%E0%A6%B0%E0%A6%97_%E0%A6%AA%E0%A7%8B%E0%A6%B2%E0%A6%BE%E0%A6%93.jpg"
+ },
+ "mouflag-with-shrimp": {
+  "file": "Fish Sayadieh.jpg",
+  "artist": "young shanahan",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fish_Sayadieh.jpg",
+  "similar": true
+ },
  "mughlai-porota": {
   "file": "Mughlai Kheema Paratha.JPG",
   "artist": "Vsigamany",
@@ -1127,12 +2165,60 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mughlai_Kheema_Paratha.JPG"
  },
+ "muhalla-sweet-bread-pudding": {
+  "file": "Umm Ali.JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Umm_Ali.JPG",
+  "similar": true
+ },
+ "muhammar-sweet-rice-with-fried-fish": {
+  "file": "Sayadiyah Fish.jpg",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Sayadiyah_Fish.jpg",
+  "similar": true
+ },
+ "mulayhiya-meat-in-yogurt-broth": {
+  "file": "Mansaf1 cropped.jpg",
+  "artist": "Nickfraser, Hikma",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Mansaf1_cropped.jpg",
+  "similar": true
+ },
  "mung-dal-with-fish-head-murighonto": {
   "file": "Muri ghonto -3.jpg",
   "artist": "Pranab Saikia",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Muri_ghonto_-3.jpg"
+ },
+ "muqana-bread": {
+  "file": "Tandoori-roti.jpg",
+  "artist": "Ravi Dwivedi",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tandoori-roti.jpg",
+  "similar": true
+ },
+ "mushabbak-fried-syrup-sweet": {
+  "file": "Basavanagudi Kadalekai Parishe (2025) Bangalore (86).jpg",
+  "artist": "Gpkp",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Basavanagudi_Kadalekai_Parishe_(2025)_Bangalore_(86).jpg",
+  "similar": true
+ },
+ "musharmal-spiced-fried-fish": {
+  "file": "A fried fish, cox's bazar.jpg",
+  "artist": "Ferdous",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_fried_fish,_cox%27s_bazar.jpg",
+  "similar": true
  },
  "muskmelon-bangi": {
   "file": "08947jfPhilippine Fruits Foods Bulacanfvf 20.jpg",
@@ -1148,6 +2234,21 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dune_Aura_Mustard_oil_bottle_picture.jpg"
  },
+ "mutabbaq-with-chicken": {
+  "file": "Mutabbaq.jpg",
+  "artist": "AhmadElq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mutabbaq.jpg",
+  "similar": true
+ },
+ "mutabbaq-with-meat": {
+  "file": "Murtabak.jpg",
+  "artist": "Mojackjutaily",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Murtabak.jpg"
+ },
  "mutton-rezala": {
   "file": "Mutton Rezala bengali style.JPG",
   "artist": "Arijitp83",
@@ -1161,6 +2262,13 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Annapurna_Naan.jpg"
+ },
+ "oatmeal-cooked-with-water": {
+  "file": "Rolled oats.jpg",
+  "artist": "en:user:Hankwang",
+  "licence": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Rolled_oats.jpg",
+  "similar": true
  },
  "okra-and-tomato-bhuna": {
   "file": "BamiesLaderes(RobertK).JPG",
@@ -1204,6 +2312,14 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:A_glass_of_orange_juice_(2015-10-10).JPG"
  },
+ "osab-stuffed-lamb-offal": {
+  "file": "Osban عصبان.JPG",
+  "artist": "Salma oh",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Osban_%D8%B9%D8%B5%D8%A8%D8%A7%D9%86.JPG",
+  "similar": true
+ },
  "pabda-raw": {
   "file": "Ompok pabda 20020400.jpg",
   "artist": "Biswarup Ganguly",
@@ -1245,6 +2361,20 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Panta_Ilish.jpg"
  },
+ "pasta-cooked": {
+  "file": "Spaghetti draining.jpg",
+  "artist": "Bodhi Peace",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_draining.jpg"
+ },
+ "patishapta-pitha": {
+  "file": "Patisapta pitha, Kolkata.jpg",
+  "artist": "Salil Kumar Mukherjee",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Patisapta_pitha,_Kolkata.jpg"
+ },
  "payesh-rice-pudding": {
   "file": "Kheer.jpg",
   "artist": "stu spivack",
@@ -1252,12 +2382,33 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Kheer.jpg"
  },
+ "peanut-butter-natural": {
+  "file": "Heart Shaped Peanut Butter (16480073677).jpg",
+  "artist": "Willis Lam",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Heart_Shaped_Peanut_Butter_(16480073677).jpg"
+ },
  "peanuts-china-badam": {
   "file": "A granel (142983393).jpg",
   "artist": "ruurmo",
   "licence": "CC BY-SA 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:A_granel_(142983393).jpg"
+ },
+ "peas-polao-motor-polao": {
+  "file": "Matar Pulao, boondi raita, dry roasted-papad.JPG",
+  "artist": "Hartej.hundal",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Matar_Pulao,_boondi_raita,_dry_roasted-papad.JPG"
+ },
+ "pepperoni-pizza-slice": {
+  "file": "Pizza 18.jpg",
+  "artist": "Kurt Kaiser",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_18.jpg"
  },
  "piaju-lentil-fritter": {
   "file": "ডাল পিয়াজু.jpg",
@@ -1292,6 +2443,14 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dall_Khichdi.jpg"
+ },
+ "plain-polao": {
+  "file": "Polo rice.jpg",
+  "artist": "Idbanm",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Polo_rice.jpg",
+  "similar": true
  },
  "pomegranate-bedana": {
   "file": "030 Granatapfel.JPG",
@@ -1335,12 +2494,35 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%86%E0%A6%B2%E0%A7%81_%E0%A6%AD%E0%A6%BE%E0%A6%9C%E0%A6%BE.jpg"
  },
+ "prawn-malai-curry-chingri-malaikari": {
+  "file": "Prawn Malai Curry.jpg",
+  "artist": "Prads2189",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Prawn_Malai_Curry.jpg"
+ },
  "puffed-rice-muri": {
   "file": "PuffedRice.jpg",
   "artist": "＋－ at Japanese Wikipedia",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:PuffedRice.jpg"
+ },
+ "purslane-stew": {
+  "file": "Lebanesemulukhiyih.JPG",
+  "artist": "Deed89 at English Wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lebanesemulukhiyih.JPG",
+  "similar": true
+ },
+ "qishd-date-and-flour-sweet": {
+  "file": "Hininy Vestival in Unayzah 2020-1.jpg",
+  "artist": "Slayym",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hininy_Vestival_in_Unayzah_2020-1.jpg",
+  "similar": true
  },
  "quarter-pounder-mcdonald-s": {
   "file": "McDonald's Quarter Pounder with Cheese, United States.jpg",
@@ -1355,6 +2537,51 @@
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:McDonald%27s_Quarter_Pounder_with_Cheese,_United_States.jpg"
+ },
+ "quinoa-cooked": {
+  "file": "Quinoa cuit.JPG",
+  "artist": "Vi..Cult...",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Quinoa_cuit.JPG"
+ },
+ "qurs-aqeeli-spiced-cake": {
+  "file": "Kruidkoek op bord met close-up.jpg",
+  "artist": "Pudding4brains",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Kruidkoek_op_bord_met_close-up.jpg",
+  "similar": true
+ },
+ "qursan-bread-in-meat-broth": {
+  "file": "Tharid..JPG",
+  "artist": "Miansari66",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Tharid..JPG",
+  "similar": true
+ },
+ "raghfan-with-meat": {
+  "file": "ثريد مع فتات خبز.jpg",
+  "artist": "Mustafa Al-Elq",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%AB%D8%B1%D9%8A%D8%AF_%D9%85%D8%B9_%D9%81%D8%AA%D8%A7%D8%AA_%D8%AE%D8%A8%D8%B2.jpg",
+  "similar": true
+ },
+ "red-amaranth-fry-lal-shak-bhaji": {
+  "file": "Lal shak bhaja DSCN2795.jpg",
+  "artist": "Atudu",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lal_shak_bhaja_DSCN2795.jpg"
+ },
+ "red-bull": {
+  "file": "Red Bull in Israel.jpg",
+  "artist": "MoserB",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Bull_in_Israel.jpg"
  },
  "ripe-papaya": {
   "file": "330Carica papaya seeds 02.jpg",
@@ -1390,12 +2617,56 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Bengali_Sponge_Roshogolla_in_date_palm_jaggery_syrup.jpg"
  },
+ "rui-fish-curry-macher-jhol": {
+  "file": "আলু টমেটো দিয়ে রুই মাছের ঝোল.jpg",
+  "artist": "Nawshin Saiyara",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%A6%86%E0%A6%B2%E0%A7%81_%E0%A6%9F%E0%A6%AE%E0%A7%87%E0%A6%9F%E0%A7%8B_%E0%A6%A6%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A7%87_%E0%A6%B0%E0%A7%81%E0%A6%87_%E0%A6%AE%E0%A6%BE%E0%A6%9B%E0%A7%87%E0%A6%B0_%E0%A6%9D%E0%A7%8B%E0%A6%B2.jpg"
+ },
+ "ruqsh-thin-bread-in-broth": {
+  "file": "الرقش،،،.jpg",
+  "artist": "نزار عبدالله الجمالي",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B1%D9%82%D8%B4%D8%8C%D8%8C%D8%8C.jpg"
+ },
  "ruti-flatbread": {
   "file": "Back to basics.JPG",
   "artist": "Subhajit",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Back_to_basics.JPG"
+ },
+ "ruwakah-wheat-porridge": {
+  "file": "Al fanar harees (7797136886).jpg",
+  "artist": "Krista",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Al_fanar_harees_(7797136886).jpg",
+  "similar": true
+ },
+ "sagar-banana": {
+  "file": "Banana-Single.jpg",
+  "artist": "Evan-Amos",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana-Single.jpg",
+  "similar": true
+ },
+ "saleeg-with-chicken": {
+  "file": "Chicken Saleeg.jpg",
+  "artist": "Basil343",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_Saleeg.jpg"
+ },
+ "saleeg-with-meat": {
+  "file": "The Hijazi Saleeg.jpg",
+  "artist": "Sayom",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Hijazi_Saleeg.jpg"
  },
  "salmon-fillet-grilled": {
   "file": "Grilled Salmon (14745629127).jpg",
@@ -1404,12 +2675,59 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Grilled_Salmon_(14745629127).jpg"
  },
+ "salmon-sushi-roll": {
+  "file": "Norwegia Roll Salmon Sushi.jpg",
+  "artist": "Gunawan Kartapranata",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Norwegia_Roll_Salmon_Sushi.jpg"
+ },
+ "salted-citron-trunj": {
+  "file": "Cédrat.jpg",
+  "artist": "CitriCulture",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9drat.jpg",
+  "similar": true
+ },
+ "samh-bread": {
+  "file": "Yufka ekmek.jpg",
+  "artist": "Adem Durdu",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yufka_ekmek.jpg",
+  "similar": true
+ },
  "sandesh": {
   "file": "Aabar khabo sandesh.jpg",
   "artist": "Prianxi",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Aabar_khabo_sandesh.jpg"
+ },
+ "saute-ed-desert-truffles": {
+  "file": "Trueffel Wuesten (1).JPG",
+  "artist": "Thomas Pruß",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Trueffel_Wuesten_(1).JPG",
+  "similar": true
+ },
+ "savoury-aseedah-with-chicken": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
+ },
+ "savoury-aseedah-with-meat": {
+  "file": "عصيدة بالتقلية.jpg",
+  "artist": "Hassan Osman Hassoon",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%B5%D9%8A%D8%AF%D8%A9_%D8%A8%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%A9.jpg",
+  "similar": true
  },
  "sayadiah-fish-and-rice": {
   "file": "Fish Sayadieh.jpg",
@@ -1425,6 +2743,14 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Sa_semolina_far.jpg"
  },
+ "shaathah-dates-with-dried-yogurt": {
+  "file": "محض وسمن،.jpg",
+  "artist": "نزار عبدالله الجمالي",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AD%D8%B6_%D9%88%D8%B3%D9%85%D9%86%D8%8C.jpg",
+  "similar": true
+ },
  "shami-kebab": {
   "file": "4th October 2012 Shami Kebab.jpg",
   "artist": "Murcotipton",
@@ -1439,12 +2765,36 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Homemade_shingara_from_Bangladesh.jpg"
  },
+ "shuraik-bread": {
+  "file": "Çay ve simit.jpg",
+  "artist": "E4024",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%C3%87ay_ve_simit.jpg",
+  "similar": true
+ },
  "shurak-bread-saj-bread": {
   "file": "Yufka ekmek.jpg",
   "artist": "Adem Durdu",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Yufka_ekmek.jpg"
+ },
+ "small-fish-fry-kachki": {
+  "file": "Bianchetti fritti - Fiordilatte 2026-06-15.jpg",
+  "artist": "Andy Li",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Bianchetti_fritti_-_Fiordilatte_2026-06-15.jpg",
+  "similar": true
+ },
+ "soaked-flattened-rice-chira": {
+  "file": "Poha.jpg",
+  "artist": "Sanjay Acharya, aka Sanjay ach at en.wikipedia",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Poha.jpg",
+  "similar": true
  },
  "somucha-beef-samosa": {
   "file": "Samosas, snack food at Wikipedia's 16th Birthday celebration in Chittagong (01).jpg",
@@ -1465,6 +2815,13 @@
   "artist": "",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Averrhoa_carambola_ARS_k5735-7.jpg"
+ },
+ "steak-sandwich": {
+  "file": "Steak sandwich with provolone cheese and garlic aioli.jpg",
+  "artist": "Gatorfan252525",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Steak_sandwich_with_provolone_cheese_and_garlic_aioli.jpg"
  },
  "stinging-catfish-shing-raw": {
   "file": "Heteropneustes fossilis.jpg",
@@ -1501,12 +2858,28 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Sooji_Halwa_(Semolina_Pudding).JPG"
  },
+ "sweet-banana-mutabbaq": {
+  "file": "Mutabak.jpg",
+  "artist": "Christina Garofalo",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mutabak.jpg",
+  "similar": true
+ },
  "sweet-biscuit": {
   "file": "A biscuit selection at Peek Freans Museum 2024-03-23.jpg",
   "artist": "Matt Brown",
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:A_biscuit_selection_at_Peek_Freans_Museum_2024-03-23.jpg"
+ },
+ "sweet-cheese-mutabbaq": {
+  "file": "Mutabak.jpg",
+  "artist": "Christina Garofalo",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mutabak.jpg",
+  "similar": true
  },
  "sweet-lassi": {
   "file": "Banarasi Lassi.jpg",
@@ -1543,6 +2916,70 @@
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Tabouleh_1.JPG"
  },
+ "tasabee-bread-in-broth": {
+  "file": "LambTharid1.jpg",
+  "artist": "Munvar.shaik",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:LambTharid1.jpg",
+  "similar": true
+ },
+ "tashreebah-with-chicken": {
+  "file": "Red Iraqi Tashrib.jpg",
+  "artist": "Abdulsalam Al Dabbagh",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Iraqi_Tashrib.jpg",
+  "similar": true
+ },
+ "tashreebah-with-meat": {
+  "file": "Iraqi Tashrib Guṣ 02.jpg",
+  "artist": "Abdulsalam Al Dabbagh",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Iraqi_Tashrib_Gu%E1%B9%A3_02.jpg",
+  "similar": true
+ },
+ "tatmaj-noodles-in-yogurt": {
+  "file": "Ash-e-doogh.jpg",
+  "artist": "مهرزاد at Persian Wikipedia",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Ash-e-doogh.jpg",
+  "similar": true
+ },
+ "tawah-bread": {
+  "file": "Yufka ekmek.jpg",
+  "artist": "Adem Durdu",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Yufka_ekmek.jpg",
+  "similar": true
+ },
+ "telbanah-savoury-milk-aseedah": {
+  "file": "Talbinah.jpg",
+  "artist": "The original uploader was Ian doang at Indonesian Wikipedia .",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Talbinah.jpg",
+  "similar": true
+ },
+ "thareef-bread": {
+  "file": "Pita Bread.jpg",
+  "artist": "Azure Dragon of the East",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pita_Bread.jpg",
+  "similar": true
+ },
+ "thin-lentil-dal-patla-dal": {
+  "file": "Mashkalai Daal.jpg",
+  "artist": "AshiqJB007",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mashkalai_Daal.jpg",
+  "similar": true
+ },
  "tiger-prawn-bagda-raw": {
   "file": "CSIRO ScienceImage 2992 The Giant Tiger Prawn.jpg",
   "artist": "division, CSIRO",
@@ -1557,6 +2994,21 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Oreo_nilo_071011-0507_F_jtg.jpg"
  },
+ "timman-rice-hail-style": {
+  "file": "Mujaddara.jpg",
+  "artist": "Bazel",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Mujaddara.jpg",
+  "similar": true
+ },
+ "tofu-firm": {
+  "file": "Tahu putih.JPG",
+  "artist": "Sakurai Midori",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tahu_putih.JPG"
+ },
  "tomato": {
   "file": "Tomato je.jpg",
   "artist": "Softeis",
@@ -1564,11 +3016,26 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg"
  },
+ "tuna-canned-in-water": {
+  "file": "Thunfisch (in geöffneter Dose) 1.jpg",
+  "artist": "IgorCalzone1",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Thunfisch_(in_ge%C3%B6ffneter_Dose)_1.jpg"
+ },
  "tuna-sandwich": {
   "file": "Tuna fish sandwiches for the National School Lunch Program.jpg",
   "artist": "U.S. Department of Agriculture",
   "licence": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Tuna_fish_sandwiches_for_the_National_School_Lunch_Program.jpg"
+ },
+ "tuweetat-fried-pastry": {
+  "file": "عوامة.jpg",
+  "artist": "Saraabdallat",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D8%B9%D9%88%D8%A7%D9%85%D8%A9.jpg",
+  "similar": true
  },
  "vanilla-milkshake": {
   "file": "Vanilla milkshake at Lunchbox Laboratories.jpg",
@@ -1597,6 +3064,13 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Waffles_with_Strawberries.jpg"
+ },
+ "walking-catfish-magur-raw": {
+  "file": "Clarias batrachus.jpg",
+  "artist": "\"Image by: Pam Fuller, USGS\"",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Clarias_batrachus.jpg"
  },
  "walnuts": {
   "file": "Walnuts - whole and open with halved kernel.jpg",
@@ -1640,12 +3114,28 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Farina_di_grano_Russello_02.jpg"
  },
+ "whey-protein-scoop": {
+  "file": "Protein shake.jpg",
+  "artist": "Sandstein",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Protein_shake.jpg",
+  "similar": true
+ },
  "white-bread-pauruti": {
   "file": "Bread slices.jpg",
   "artist": "Saral Shots",
   "licence": "CC0",
   "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Bread_slices.jpg"
+ },
+ "white-flour-aseedah": {
+  "file": "Tunisian Assida 2018 2.jpg",
+  "artist": "MedaliKaouaja",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tunisian_Assida_2018_2.jpg",
+  "similar": true
  },
  "white-rice-cooked": {
   "file": "09703jfCuisine Foods Fruits Philippines Baliuag Bulacanfvf 31.jpg",
@@ -1687,6 +3177,21 @@
   "licence": "CC BY-SA 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:2_Chapati_warm_and_ready_to_be_eaten.jpg"
+ },
+ "whopper-burger-king": {
+  "file": "Impossible Whopper 1.jpg",
+  "artist": "Mx. Granger",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Impossible_Whopper_1.jpg",
+  "similar": true
+ },
+ "whopper-with-cheese-burger-king": {
+  "file": "WHOPPER with Cheese, at Burger King (2014.05.04).jpg",
+  "artist": "Lombroso",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:WHOPPER_with_Cheese,_at_Burger_King_(2014.05.04).jpg"
  },
  "wood-apple-kodbel": {
   "file": "Elephant apples in Hyderabad for sale.jpg",

@@ -639,6 +639,7 @@ export const ar = {
   foodInfo: {
     source: 'مصدر الأرقام: {x}',
     photoBy: 'الصورة: {x}',
+    similarPhotoBy: 'صورة طعام مشابه: {x}',
     sfda: 'جدول الأغذية السعودي',
     fctb: 'جدول أغذية بنغلاديش',
     dhaka: 'دراسة جامعة دكا',

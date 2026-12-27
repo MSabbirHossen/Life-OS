@@ -1,6 +1,6 @@
 # Food database
 
-440 Bangladeshi, Saudi, fast and everyday foods with names in English, Bangla and Arabic, energy and macros per 100 g, a usual serving, and a photo where a free one of the right food exists. They feed the food search, the photo scanner and `GET /api/foods`.
+440 Bangladeshi, Saudi, fast and everyday foods with names in English, Bangla and Arabic, energy and macros per 100 g, a usual serving, and a photo. They feed the food search, the photo scanner and `GET /api/foods`.
 
 ```bash
 node scripts/foods/build.mjs          # after changing anything here
@@ -32,7 +32,7 @@ The build writes `server/config/foodDatabase.js`, `server/config/foodPhotos.js`,
 
 - `saudi.txt`, `bangladeshi.txt`, `fast-food.txt`, `everyday.txt`, `calculated.txt`: the foods, one per line. The first lines say what each column is.
 - `sources/`: the values copied from the tables above.
-- `photos.json`: file, artist, licence and page of every photo in `client/public/foods/`. All are from Wikimedia Commons, cropped and made smaller, under CC0, public domain, CC BY or CC BY-SA. The app shows the credit next to the chosen food.
+- `photos.json`: file, artist, licence and page of every photo in `client/public/foods/`. All are from Wikimedia Commons, cropped and made smaller, under CC0, public domain, CC BY or CC BY-SA. The app shows the credit next to the chosen food. Where no free photo of the food itself was found, a photo of a similar food is used and marked `similar`, and the app says so.
 
 ## API
 

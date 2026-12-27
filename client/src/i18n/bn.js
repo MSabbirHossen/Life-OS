@@ -639,6 +639,7 @@ export const bn = {
   foodInfo: {
     source: 'হিসাবের উৎস: {x}',
     photoBy: 'ছবি: {x}',
+    similarPhotoBy: 'একই ধরনের খাবারের ছবি: {x}',
     sfda: 'সৌদি খাদ্য তালিকা',
     fctb: 'বাংলাদেশের খাদ্য তালিকা',
     dhaka: 'ঢাকা বিশ্ববিদ্যালয়ের গবেষণা',
