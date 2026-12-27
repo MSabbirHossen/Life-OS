@@ -37,6 +37,13 @@ const quranLogSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    // Set when it was marked as read in the app: which text, and when (ms).
+    verseItem: {
+      type: String,
+    },
+    readAt: {
+      type: Number,
+    },
   },
   {
     timestamps: true,

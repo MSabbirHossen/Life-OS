@@ -5,6 +5,7 @@ import { Choices, Field } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyDeleted, notifyError, showSuccessToast, confirmDelete } from '../utils/alerts';
 import { DateInput } from '../components/DateInput';
 import { formatDisplayDate, getFormattedDate } from '../utils/dateHelpers';
@@ -53,8 +54,8 @@ export const Reports = ({ selectedDate }) => {
   const [howToImprove, setHowToImprove] = useState('');
   const [actionItems, setActionItems] = useState('');
 
-  const fetchReviews = async () => {
-    setLoading(true);
+  const fetchReviews = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const res = await api.get('/reports/reviews');
       setReviews(res.data || []);
@@ -68,6 +69,7 @@ export const Reports = ({ selectedDate }) => {
   useEffect(() => {
     fetchReviews();
   }, []);
+  useSyncRefresh(() => fetchReviews(false));
 
   // Fills in the review of this period when there is one, so it can be continued.
   const showPeriod = (nextType, start, end) => {

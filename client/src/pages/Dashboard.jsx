@@ -8,6 +8,7 @@ import { LoadingScreen } from '../components/LoadingScreen';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { showSuccessToast, notifyError, notifyGuestAction } from '../utils/alerts';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { showTime } from '../utils/eventTime';
@@ -153,6 +154,7 @@ export const Dashboard = ({ selectedDate }) => {
     window.addEventListener('focus', handleFocus);
     return () => window.removeEventListener('focus', handleFocus);
   }, [fetchDashboardData]);
+  useSyncRefresh(() => fetchDashboardData(true), activeDate);
 
   // One tap moves a prayer to its next status (optimistic).
   const handleCycleSalah = async (prayerName) => {

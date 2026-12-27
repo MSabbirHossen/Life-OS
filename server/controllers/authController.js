@@ -51,6 +51,7 @@ export const registerUser = async (req, res) => {
         dailyCalorieGoal: user.dailyCalorieGoal,
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
+        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
         currency: user.currency || 'USD',
         token: generateToken(user),
       });
@@ -100,6 +101,7 @@ export const loginUser = async (req, res) => {
         dailyCalorieGoal: user.dailyCalorieGoal,
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
+        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
         currency: user.currency || 'USD',
         token: generateToken(user),
       });
@@ -208,6 +210,7 @@ export const googleAuth = async (req, res) => {
       dailyCalorieGoal: user.dailyCalorieGoal,
       weightGoal: user.weightGoal,
       screenTimeGoalMinutes: user.screenTimeGoalMinutes,
+      dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
       currency: user.currency || 'USD',
       token: generateToken(user),
     });
@@ -236,6 +239,7 @@ export const getUserProfile = async (req, res) => {
         dailyCalorieGoal: user.dailyCalorieGoal,
         weightGoal: user.weightGoal,
         screenTimeGoalMinutes: user.screenTimeGoalMinutes,
+        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
         currency: user.currency || 'USD',
         token: generateToken(user),
       });
@@ -263,6 +267,7 @@ export const updateUserProfile = async (req, res) => {
       if (req.body.dailyCalorieGoal) user.dailyCalorieGoal = req.body.dailyCalorieGoal;
       if (req.body.weightGoal) user.weightGoal = req.body.weightGoal;
       if (req.body.screenTimeGoalMinutes) user.screenTimeGoalMinutes = req.body.screenTimeGoalMinutes;
+      if (req.body.dailyStudyMinutesGoal) user.dailyStudyMinutesGoal = req.body.dailyStudyMinutesGoal;
       if (req.body.currency) user.currency = req.body.currency.trim().toUpperCase();
 
       if (req.body.password) {
@@ -282,6 +287,7 @@ export const updateUserProfile = async (req, res) => {
         dailyCalorieGoal: updatedUser.dailyCalorieGoal,
         weightGoal: updatedUser.weightGoal,
         screenTimeGoalMinutes: updatedUser.screenTimeGoalMinutes,
+        dailyStudyMinutesGoal: updatedUser.dailyStudyMinutesGoal,
         currency: updatedUser.currency || 'USD',
         token: generateToken(updatedUser),
       });

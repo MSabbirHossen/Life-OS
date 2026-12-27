@@ -1,11 +1,25 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 
 const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
-  const [theme, setTheme] = useState(() => {
+  const [theme, setThemeState] = useState(() => {
     return localStorage.getItem('lifeos_theme') || 'system';
   });
+
+  const setTheme = useCallback((next) => {
+    localStorage.setItem('lifeos_theme', next);
+    setThemeState(next);
+    notePreference('theme');
+  }, []);
+
+  // Chosen on another device.
+  useEffect(() => {
+    const reload = () => setThemeState(localStorage.getItem('lifeos_theme') || 'system');
+    window.addEventListener(PREFERENCES_APPLIED, reload);
+    return () => window.removeEventListener(PREFERENCES_APPLIED, reload);
+  }, []);
 
   const [effectiveTheme, setEffectiveTheme] = useState('light');
 

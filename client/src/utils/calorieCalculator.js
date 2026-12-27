@@ -1,6 +1,8 @@
 // Calorie budget and macro calculations.
 // Based on the clinically validated Mifflin-St Jeor Equation & USDA AMDR guidelines
 
+import { notePreference } from './preferences.js';
+
 const STORAGE_KEY = 'lifeos_macro_settings';
 
 export const ACTIVITY_MULTIPLIERS = [
@@ -294,6 +296,7 @@ export const saveMacroSettings = (settings) => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
     window.dispatchEvent(new CustomEvent('lifeos_macro_updated', { detail: settings }));
+    notePreference('macros');
   } catch (e) {
     console.error('Failed to save macro settings', e);
   }

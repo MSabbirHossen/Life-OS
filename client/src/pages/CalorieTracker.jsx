@@ -11,6 +11,8 @@ import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
+import { PREFERENCES_APPLIED } from '../utils/preferences';
 import { guestMealsOn, withDayTotals } from '../utils/mealTotals';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
@@ -201,6 +203,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     fetchData(true);
     fetchFrequentFoods();
   }, [fetchData, fetchFrequentFoods]);
+  useSyncRefresh(() => fetchData(false), activeDate);
 
   // Subscribe to live Intermittent Fasting (IF) count and streak updates
   useEffect(() => {
@@ -216,8 +219,14 @@ export const CalorieTracker = ({ selectedDate }) => {
     const handleMacroUpdate = (e) => {
       if (e.detail) setMacroSettings(e.detail);
     };
+    // Chosen on another device.
+    const reload = () => setMacroSettings(getSavedMacroSettings());
     window.addEventListener('lifeos_macro_updated', handleMacroUpdate);
-    return () => window.removeEventListener('lifeos_macro_updated', handleMacroUpdate);
+    window.addEventListener(PREFERENCES_APPLIED, reload);
+    return () => {
+      window.removeEventListener('lifeos_macro_updated', handleMacroUpdate);
+      window.removeEventListener(PREFERENCES_APPLIED, reload);
+    };
   }, []);
 
   // Compute live target macros based on daily calorie goal & selected split

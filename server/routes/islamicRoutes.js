@@ -13,6 +13,7 @@ import {
   createVow,
   updateVow,
   deleteVow,
+  getReadMarks,
   getQuranLogs,
   logQuran,
   updateQuranLog,
@@ -48,6 +49,7 @@ router.route('/vows/:id').put(updateVow).delete(deleteVow);
 // Quran & Adhkar
 router.route('/quran').get(getQuranLogs).post(logQuran);
 router.route('/quran/:id').put(updateQuranLog).delete(deleteQuranLog);
+router.get('/reads', getReadMarks);
 router.route('/adhkar').get(getAdhkarLog).post(logAdhkar);
 
 // Islamic Fasting (Sawm / Siyam)

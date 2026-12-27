@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { getFormattedDate } from '../utils/dateHelpers';
+import { useSyncRefresh } from './useSyncRefresh';
 
 // The 7 dates ending on `endDate` (YYYY-MM-DD), oldest first.
 export const weekDates = (endDate) => {
@@ -44,14 +45,12 @@ export const useWeekSummary = (endDate) => {
     weekDates(endDate).map((d) => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data))
   );
   const [loading, setLoading] = useState(true);
+  const latest = useRef(endDate);
 
-  useEffect(() => {
-    let cancelled = false;
-    const dates = weekDates(endDate);
-    setDays(dates.map((d) => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data)));
-    setLoading(true);
-    Promise.all(
-      dates.map((d) =>
+  const load = useCallback(async () => {
+    latest.current = endDate;
+    const result = await Promise.all(
+      weekDates(endDate).map((d) =>
         api
           .get(`/dashboard/summary?date=${d}`)
           .then((res) => {
@@ -60,16 +59,19 @@ export const useWeekSummary = (endDate) => {
           })
           .catch(() => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data))
       )
-    ).then((result) => {
-      if (!cancelled) {
-        setDays(result);
-        setLoading(false);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
+    );
+    // Ignore an answer for a week the user has already left.
+    if (latest.current !== endDate) return;
+    setDays(result);
+    setLoading(false);
   }, [endDate]);
+
+  useEffect(() => {
+    setDays(weekDates(endDate).map((d) => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data)));
+    setLoading(true);
+    load();
+  }, [endDate, load]);
+  useSyncRefresh(load);
 
   return { days, loading };
 };

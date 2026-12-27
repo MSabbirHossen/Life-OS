@@ -22,6 +22,7 @@ import {
   Star,
 } from 'lucide-react';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { toggle } from '../config/moods';
@@ -122,6 +123,7 @@ export const QadaMatrix = ({ selectedDate }) => {
   useEffect(() => {
     fetchQadaData();
   }, [fetchQadaData]);
+  useSyncRefresh(fetchQadaData, activeDate);
 
   const handleUpdateSalah = async (prayerName, status) => {
     notePrayer(activeDate, prayerName, status);

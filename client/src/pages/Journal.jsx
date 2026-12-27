@@ -13,6 +13,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
@@ -84,8 +85,8 @@ export const Journal = ({ selectedDate }) => {
   // Fetch Journal Entries
   const [loadError, setLoadError] = useState(false);
 
-  const fetchEntries = async () => {
-    setLoading(true);
+  const fetchEntries = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const res = await api.get('/journal');
       setEntries(res.data || []);
@@ -102,6 +103,7 @@ export const Journal = ({ selectedDate }) => {
     fetchEntries();
     fetchPrompt();
   }, [selectedDate]);
+  useSyncRefresh(() => fetchEntries(false));
 
   const openCreateModal = () => {
     // A day has one entry: writing again continues it.

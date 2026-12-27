@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import api from '../utils/api';
 import { fetchFastingData } from '../utils/fastingService';
 import tokenStore from '../utils/authToken';
@@ -38,6 +38,30 @@ export const AuthProvider = ({ children }) => {
     return () => window.removeEventListener('lifeos-session-expired', handleSessionExpired);
   }, []);
 
+  // Loads the profile and resolves to the new token that comes with it. A profile
+  // that is the same stays the same object, so nothing depending on it starts over.
+  const loadProfile = useCallback(async () => {
+    const asked = tokenStore.getToken();
+    const res = await api.get('/auth/profile');
+    // Signed out, or in as someone else, while it was loading.
+    if (tokenStore.getToken() !== asked) return null;
+    const { token, ...profile } = res.data;
+    const userData = {
+      ...profile,
+      currency: profile.currency || localStorage.getItem('lifeos_currency') || 'USD',
+    };
+    setUser((prev) => (JSON.stringify(prev) === JSON.stringify(userData) ? prev : userData));
+    localStorage.setItem('lifeos_user', JSON.stringify(userData));
+    localStorage.setItem('lifeos_currency', userData.currency);
+    return token;
+  }, []);
+
+  // The profile was changed on another device.
+  const refreshUser = useCallback(
+    () => loadProfile().catch((err) => console.warn('Profile refresh notice:', err.message)),
+    [loadProfile]
+  );
+
   useEffect(() => {
     const fetchUser = async () => {
       const token = tokenStore.getToken();
@@ -47,19 +71,9 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       try {
-        const res = await api.get('/auth/profile');
-        const savedCurrency = localStorage.getItem('lifeos_currency');
-        const userData = {
-          ...res.data,
-          currency: res.data?.currency || savedCurrency || 'USD',
-        };
-        setUser(userData);
-        localStorage.setItem('lifeos_user', JSON.stringify(userData));
-        if (res.data?.token) {
-          tokenStore.setToken(res.data.token);
-        }
-        if (userData.currency) {
-          localStorage.setItem('lifeos_currency', userData.currency);
+        const newToken = await loadProfile();
+        if (newToken) {
+          tokenStore.setToken(newToken);
         }
         fetchFastingData();
       } catch (err) {
@@ -78,7 +92,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     fetchUser();
-  }, []);
+  }, [loadProfile]);
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
@@ -146,10 +160,11 @@ export const AuthProvider = ({ children }) => {
     }
     try {
       const res = await api.put('/auth/profile', updatedData);
+      const { token: _token, ...profile } = res.data;
       const savedCurrency = localStorage.getItem('lifeos_currency');
       const merged = {
-        ...res.data,
-        currency: res.data?.currency || updatedData.currency || savedCurrency || 'USD',
+        ...profile,
+        currency: profile.currency || updatedData.currency || savedCurrency || 'USD',
       };
       setUser(merged);
       localStorage.setItem('lifeos_user', JSON.stringify(merged));
@@ -179,6 +194,7 @@ export const AuthProvider = ({ children }) => {
         loginWithGoogle,
         logout,
         updateUser,
+        refreshUser,
       }}
     >
       {children}
