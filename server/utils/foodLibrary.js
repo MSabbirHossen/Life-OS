@@ -1,6 +1,7 @@
 // The built-in foods: Bangladeshi, Saudi and fast food from official tables, and everyday staples.
 import { FOOD_DATABASE } from '../config/foodDatabase.js';
 import { FOOD_PHOTOS } from '../config/foodPhotos.js';
+import { findMatches, plainText } from './textSearch.js';
 
 export const CUISINES = ['bangladeshi', 'saudi', 'fast-food', 'everyday'];
 
@@ -50,49 +51,17 @@ const SPELLINGS = [
   [/\b(saleeq|saliq)\b/g, 'saleeg'],
 ];
 
-const plain = (text) => {
-  let out = String(text ?? '')
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(/[\u064B-\u0652\u0640]/g, '') // Arabic vowel marks
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[’'ʼ]/g, '')
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
-    .trim();
-  for (const [pattern, spelling] of SPELLINGS) out = out.replace(pattern, spelling);
-  return out;
-};
+const plain = (text) => plainText(text, SPELLINGS);
 
 const INDEX = FOOD_LIBRARY.map((food) => ({
-  food,
+  item: food,
   names: [food.name, food.bn, food.ar].filter(Boolean).map(plain),
-  category: plain(`${food.category} ${food.cuisine}`),
+  about: plain(`${food.category} ${food.cuisine}`),
 }));
-
-// Lower is better; null is no match.
-const rank = ({ names, category }, query, words) => {
-  if (names.includes(query)) return 0;
-  if (names.some((n) => n.startsWith(query))) return 1;
-  if (names.some((n) => ` ${n}`.includes(` ${query}`))) return 2;
-  if (names.some((n) => words.every((w) => ` ${n}`.includes(` ${w}`)))) return 3;
-  if (names.some((n) => words.every((w) => n.includes(w)))) return 4;
-  return words.every((w) => category.includes(w)) ? 5 : null;
-};
 
 export const searchLibrary = (text, { cuisine, limit = 10, offset = 0 } = {}) => {
   const query = plain(text);
-  const pool = cuisine ? INDEX.filter(({ food }) => food.cuisine === cuisine) : INDEX;
-  if (!query) return { total: pool.length, foods: pool.slice(offset, offset + limit).map(({ food }) => food) };
-  const ranked = (q) => pool
-    .map((entry) => ({ food: entry.food, score: rank(entry, q, q.split(' ')) }))
-    .filter(({ score }) => score !== null);
-  let found = ranked(query);
-  if (!found.length && /[a-z]{2}s$/.test(query)) found = ranked(query.slice(0, -1)); // eggs -> egg
-  // "cola" is not a search for chocolate: the middle of a word counts only when nothing fits better.
-  if (found.some(({ score }) => score < 4)) found = found.filter(({ score }) => score !== 4);
-  found
-    .sort((a, b) => a.score - b.score || a.food.name.length - b.food.name.length);
-  return { total: found.length, foods: found.slice(offset, offset + limit).map(({ food }) => food) };
+  const pool = cuisine ? INDEX.filter(({ item }) => item.cuisine === cuisine) : INDEX;
+  const found = query ? findMatches(pool, query) : pool.map(({ item }) => item);
+  return { total: found.length, foods: found.slice(offset, offset + limit) };
 };

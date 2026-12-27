@@ -5,9 +5,10 @@ import { BodyMetric } from '../models/BodyMetric.js';
 import { WaterLog } from '../models/WaterLog.js';
 import { FoodItem } from '../models/FoodItem.js';
 import { User } from '../models/User.js';
-import { CURATED_EXERCISES, calculateWorkoutCalories } from '../config/workoutDataset.js';
+import { QUICK_EXERCISES, calculateWorkoutCalories, setsMinutes } from '../config/workoutDataset.js';
 import { QUICK_FOODS, calculateFoodNutrients } from '../config/nutritionDataset.js';
 import { foodById, foodByName, searchLibrary } from '../utils/foodLibrary.js';
+import { exerciseById, exerciseByName, searchExercises } from '../utils/exerciseLibrary.js';
 
 // --- Meals & Nutrition ---
 
@@ -323,7 +324,7 @@ export const createWorkout = async (req, res) => {
       });
     }
 
-    // Determine Calories Burned using verified MET and bodyweight
+    // Not sent: work it out from the exercise and the latest body weight
     let finalCalories = Number(caloriesBurned);
 
     if (!finalCalories || finalCalories <= 0) {
@@ -332,19 +333,12 @@ export const createWorkout = async (req, res) => {
       const user = await User.findById(req.user._id);
       const bodyWeightKg = latestMetric?.weightKg || user?.weightGoal || 70;
 
-      const curatedMatch = CURATED_EXERCISES.find(
-        (e) => e.name.toLowerCase() === exerciseName.toLowerCase()
-      );
-
       finalCalories = calculateWorkoutCalories({
-        exercise: curatedMatch || {
-          met: target === 'Cardio' ? 8.5 : target === 'Sports' ? 7.5 : target === 'Flexibility' ? 3.5 : 5.5,
-          trackingType: type,
-          caloriesPerRep: workoutTypeDoc.caloriesPerRep || 0.8,
-          defaultCaloriesPerMinute: workoutTypeDoc.defaultCaloriesPerMinute || 6,
-        },
+        met: exerciseByName(exerciseName)?.met,
+        target: target || workoutTypeDoc.target,
+        trackingType: type,
         weightKg: bodyWeightKg,
-        durationMinutes: numDuration,
+        durationMinutes: numDuration || 30,
         sets: numSets,
         reps: numReps,
       });
@@ -359,7 +353,7 @@ export const createWorkout = async (req, res) => {
       sets: numSets,
       reps: numReps,
       weight: numWeight,
-      durationMinutes: numDuration || (numSets > 0 ? numSets * 3 : 30),
+      durationMinutes: numDuration || (numSets > 0 ? Math.round(setsMinutes(numSets, numReps)) : 30),
       caloriesBurned: finalCalories || 50,
       target: target || workoutTypeDoc.target || 'Muscle',
       notes: notes?.trim() || '',
@@ -698,90 +692,29 @@ export const searchFoodItems = async (req, res) => {
 
 export const searchWorkoutTypes = async (req, res) => {
   try {
-    const { q } = req.query;
-    const queryStr = (q || '').trim().toLowerCase();
+    const text = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const builtIn = text ? searchExercises(text, { limit: 15 }).exercises : QUICK_EXERCISES.map(exerciseById);
 
-    // 1. User custom workout types
-    const filter = { userId: req.user._id };
-    if (queryStr) filter.name = { $regex: queryStr, $options: 'i' };
-    const userTypes = await WorkoutType.find(filter).sort({ updatedAt: -1 }).limit(10);
+    // The user's own exercises: by what was typed, and those with the name of a built-in one that was found.
+    const names = [{ name: { $in: builtIn.map((e) => e.name) } }];
+    if (text) names.push({ name: { $regex: text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' } });
+    const own = await WorkoutType.find(text ? { userId: req.user._id, $or: names } : { userId: req.user._id })
+      .sort({ updatedAt: -1 })
+      .limit(10);
 
-    // 2. Curated workout dataset
-    let curatedMatches = [];
-    if (queryStr) {
-      curatedMatches = CURATED_EXERCISES.filter((e) =>
-        e.name.toLowerCase().includes(queryStr) ||
-        e.muscle.toLowerCase().includes(queryStr) ||
-        e.target.toLowerCase().includes(queryStr)
-      ).slice(0, 10);
-    } else {
-      curatedMatches = CURATED_EXERCISES.slice(0, 8);
+    const found = new Map();
+    for (const type of own) {
+      const known = exerciseByName(type.name);
+      const { _id, name, target, trackingType, defaultSets, defaultReps, defaultWeight } = type;
+      const id = known?.id ?? name.toLowerCase();
+      if (found.has(id)) continue;
+      // The sets and reps are the user's; what the exercise is comes from the database.
+      const sets = trackingType === 'sets_reps' ? { defaultSets, defaultReps, defaultWeight } : {};
+      found.set(id, { ...known, _id, name: known?.name ?? name, target, trackingType, ...sets, source: 'user' });
     }
+    for (const exercise of builtIn) if (!found.has(exercise.id)) found.set(exercise.id, { ...exercise, source: 'verified' });
 
-    // 3. Online Wger Exercise API query fallback (if query >= 3 chars)
-    let onlineExercises = [];
-    if (queryStr.length >= 3) {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 1500);
-        const url = `https://wger.de/api/v2/exercise/search/?term=${encodeURIComponent(queryStr)}`;
-        const resp = await fetch(url, { signal: controller.signal });
-        clearTimeout(timeoutId);
-        if (resp.ok) {
-          const data = await resp.json();
-          if (Array.isArray(data.suggestions)) {
-            onlineExercises = data.suggestions.slice(0, 5).map((s) => ({
-              name: s.value.trim(),
-              target: 'Muscle',
-              trackingType: 'sets_reps',
-              muscle: s.data?.category || 'General',
-              equipment: 'Gym Equipment',
-              met: 5.5,
-              caloriesPerRep: 0.8,
-              defaultSets: 3,
-              defaultReps: 10,
-              source: 'wger',
-            }));
-          }
-        }
-      } catch (e) {
-        // Silently skip if offline
-      }
-    }
-
-    // Merge & Deduplicate
-    const seenNames = new Set();
-    const combined = [];
-
-    const addWorkout = (item, source) => {
-      const key = (item.name || '').toLowerCase().trim();
-      if (!seenNames.has(key)) {
-        seenNames.add(key);
-        combined.push({
-          _id: item._id,
-          name: item.name,
-          target: item.target || 'Muscle',
-          trackingType: item.trackingType || 'sets_reps',
-          muscle: item.muscle || item.target || 'Full Body',
-          equipment: item.equipment || 'Standard',
-          met: item.met || (item.target === 'Cardio' ? 8.0 : 5.5),
-          caloriesPerSet: item.caloriesPerSet || 8,
-          caloriesPerRep: item.caloriesPerRep || 0.8,
-          defaultCaloriesPerMinute: item.defaultCaloriesPerMinute || 6,
-          defaultSets: item.defaultSets || 3,
-          defaultReps: item.defaultReps || 10,
-          defaultDuration: item.defaultDuration || 30,
-          defaultWeight: item.defaultWeight || 0,
-          source,
-        });
-      }
-    };
-
-    userTypes.forEach((t) => addWorkout(t, 'user'));
-    curatedMatches.forEach((t) => addWorkout(t, 'verified'));
-    onlineExercises.forEach((t) => addWorkout(t, 'online'));
-
-    res.json(combined.slice(0, 15));
+    res.json([...found.values()].slice(0, 15));
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to search workout types' });
   }

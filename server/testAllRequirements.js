@@ -8,7 +8,7 @@ import { StudySession } from './models/StudySession.js';
 import { Workout } from './models/Workout.js';
 import { BodyMetric } from './models/BodyMetric.js';
 import { Meal } from './models/Meal.js';
-import { calculateWorkoutCalories, CURATED_EXERCISES } from './config/workoutDataset.js';
+import { calculateWorkoutCalories } from './config/workoutDataset.js';
 import { calculateFoodNutrients } from './config/nutritionDataset.js';
 import * as habitsCtrl from './controllers/habitsController.js';
 import * as goalsCtrl from './controllers/goalsController.js';
@@ -172,29 +172,28 @@ async function runTests() {
   await healthCtrl.searchWorkoutTypes(mockReq({}, {}, { q: 'Bench Press' }), workoutSearchRes);
   console.log('✓ Workout search returned items:', workoutSearchRes.jsonData.length, 'First item:', workoutSearchRes.jsonData[0]?.name);
 
-  // Calorie calculation check: 75kg person running for 30 minutes (MET 9.8)
+  // Calorie calculation check: 75kg person running for 30 minutes (MET 9.3)
   const cardioBurn = calculateWorkoutCalories({
     trackingType: 'duration',
-    name: 'Running',
+    met: 9.3,
     durationMinutes: 30,
     target: 'Cardio',
-    userWeightKg: 75,
+    weightKg: 75,
   });
   console.log('✓ Running 30 min at 75kg burned:', cardioBurn, 'kcal (Formula: MET * 75 * 0.5h)');
   if (cardioBurn < 300 || cardioBurn > 450) {
     throw new Error(`Unexpected cardio calorie calculation: ${cardioBurn}`);
   }
 
-  // Strength calculation check: 4 sets x 10 reps @ 80kg
+  // Strength calculation check: 4 sets x 10 reps
   const strengthBurn = calculateWorkoutCalories({
     trackingType: 'sets_reps',
-    name: 'Barbell Bench Press',
+    met: 3.5,
     sets: 4,
     reps: 10,
-    weight: 80,
-    userWeightKg: 75,
+    weightKg: 75,
   });
-  console.log('✓ Bench Press 4 sets x 10 reps @ 80kg burned:', strengthBurn, 'kcal');
+  console.log('✓ Bench Press 4 sets x 10 reps at 75kg burned:', strengthBurn, 'kcal');
 
   // Test 8, 9 & 10: Food Item Autocomplete and Gram vs Piece Calorie Calculation
   console.log('\n[Test 8, 9 & 10] Testing Food search and gram vs piece calorie calculation:');

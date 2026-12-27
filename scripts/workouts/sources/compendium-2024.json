@@ -1,0 +1,647 @@
+{
+ "01019": {
+  "met": 5.8,
+  "activity": "Bicycling, leisure, 9.4 mph",
+  "heading": "bicycling"
+ },
+ "01030": {
+  "met": 8.0,
+  "activity": "Bicycling, 12-13.9 mph, leisure, moderate effort",
+  "heading": "bicycling"
+ },
+ "01040": {
+  "met": 10.0,
+  "activity": "Bicycling, 14-15.9 mph, racing or leisure, fast, vigorous effort",
+  "heading": "bicycling"
+ },
+ "01200": {
+  "met": 6.8,
+  "activity": "Bicycling, stationary, general",
+  "heading": "bicycling"
+ },
+ "01270": {
+  "met": 9.0,
+  "activity": "Bicycling, stationary, RPM/Spin bike class",
+  "heading": "bicycling"
+ },
+ "02000": {
+  "met": 7.3,
+  "activity": "Aerobic, general",
+  "heading": "conditioning-exercise"
+ },
+ "02002": {
+  "met": 7.3,
+  "activity": "Aerobic, step, with 6 – 8 inch step",
+  "heading": "conditioning-exercise"
+ },
+ "02005": {
+  "met": 4.8,
+  "activity": "Aerobic dance, low impact, moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02008": {
+  "met": 5.0,
+  "activity": "Army type obstacle course exercise, boot camp training program",
+  "heading": "conditioning-exercise"
+ },
+ "02020": {
+  "met": 7.5,
+  "activity": "Calisthenics (e.g., pushups, sit ups, pull-ups, jumping jacks, burpees, battling ropes), vigorous effort",
+  "heading": "conditioning-exercise"
+ },
+ "02022": {
+  "met": 3.8,
+  "activity": "Calisthenics (e.g., pushups, sit ups, pull-ups, lunges), moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02024": {
+  "met": 2.8,
+  "activity": "Calisthenics (e.g., curl ups, abdominal crunches, plank), light effort",
+  "heading": "conditioning-exercise"
+ },
+ "02030": {
+  "met": 3.5,
+  "activity": "Calisthenics, light or moderate effort, general (e.g., back exercises), going up & down from floor (Taylor Code 150)",
+  "heading": "conditioning-exercise"
+ },
+ "02035": {
+  "met": 5.0,
+  "activity": "Circuit training, moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02040": {
+  "met": 7.5,
+  "activity": "Circuit training, including kettlebells, some aerobic movement with minimal rest, general, vigorous intensity",
+  "heading": "conditioning-exercise"
+ },
+ "02048": {
+  "met": 5.0,
+  "activity": "Elliptical trainer, moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02049": {
+  "met": 9.0,
+  "activity": "Elliptical trainer, vigorous effort",
+  "heading": "conditioning-exercise"
+ },
+ "02050": {
+  "met": 6.0,
+  "activity": "Resistance (weight lifting – free weight, nautilus or universal-type), power lifting or body building, vigorous effort (Taylor Code 210)",
+  "heading": "conditioning-exercise"
+ },
+ "02052": {
+  "met": 5.0,
+  "activity": "Resistance (weight) training, squats, deadlift, slow or explosive effort",
+  "heading": "conditioning-exercise"
+ },
+ "02054": {
+  "met": 3.5,
+  "activity": "Resistance (weight) training, multiple exercises, 8-15 reps at varied resistance",
+  "heading": "conditioning-exercise"
+ },
+ "02056": {
+  "met": 3.0,
+  "activity": "Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), general",
+  "heading": "conditioning-exercise"
+ },
+ "02057": {
+  "met": 6.5,
+  "activity": "Body weight resistance exercises (e.g., squat, lunge, push-up, crunch), high intensity",
+  "heading": "conditioning-exercise"
+ },
+ "02058": {
+  "met": 9.8,
+  "activity": "Kettlebell swings",
+  "heading": "conditioning-exercise"
+ },
+ "02065": {
+  "met": 9.3,
+  "activity": "Stair treadmill ergometer, general",
+  "heading": "conditioning-exercise"
+ },
+ "02068": {
+  "met": 11.0,
+  "activity": "Rope skipping exercise, general",
+  "heading": "conditioning-exercise"
+ },
+ "02070": {
+  "met": 7.3,
+  "activity": "Rowing, stationary ergometer, general, vigorous effort",
+  "heading": "conditioning-exercise"
+ },
+ "02071": {
+  "met": 5.0,
+  "activity": "Rowing, stationary ergometer, general, <100 watts, moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02073": {
+  "met": 11.0,
+  "activity": "Rowing, stationary, 150 to 199 watts, vigorous effort",
+  "heading": "conditioning-exercise"
+ },
+ "02078": {
+  "met": 11.0,
+  "activity": "Shuttle running, forward/backward/lateral",
+  "heading": "conditioning-exercise"
+ },
+ "02080": {
+  "met": 6.8,
+  "activity": "Ski machine, general",
+  "heading": "conditioning-exercise"
+ },
+ "02101": {
+  "met": 2.3,
+  "activity": "Stretching, mild",
+  "heading": "conditioning-exercise"
+ },
+ "02103": {
+  "met": 1.8,
+  "activity": "Pilates, traditional, mat",
+  "heading": "conditioning-exercise"
+ },
+ "02105": {
+  "met": 2.8,
+  "activity": "Pilates, general",
+  "heading": "conditioning-exercise"
+ },
+ "02112": {
+  "met": 2.8,
+  "activity": "Therapeutic exercise ball, Fitball exercise",
+  "heading": "conditioning-exercise"
+ },
+ "02118": {
+  "met": 3.5,
+  "activity": "Arm Ergometer, hand bike, 45W",
+  "heading": "conditioning-exercise"
+ },
+ "02150": {
+  "met": 2.3,
+  "activity": "Yoga, Hatha",
+  "heading": "conditioning-exercise"
+ },
+ "02155": {
+  "met": 3.0,
+  "activity": "Yoga, Hot",
+  "heading": "conditioning-exercise"
+ },
+ "02160": {
+  "met": 4.0,
+  "activity": "Yoga, Power",
+  "heading": "conditioning-exercise"
+ },
+ "02175": {
+  "met": 2.3,
+  "activity": "Yoga, General",
+  "heading": "conditioning-exercise"
+ },
+ "02180": {
+  "met": 3.5,
+  "activity": "Yoga, Surya Namaskar",
+  "heading": "conditioning-exercise"
+ },
+ "02185": {
+  "met": 2.7,
+  "activity": "Yoga, Vinyasa",
+  "heading": "conditioning-exercise"
+ },
+ "02210": {
+  "met": 7.0,
+  "activity": "High intensity interval exercise, moderate effort",
+  "heading": "conditioning-exercise"
+ },
+ "02214": {
+  "met": 11.0,
+  "activity": "High intensity interval exercise, burpees, mountain climbers, squat jumps, Tabata, vigorous effort",
+  "heading": "conditioning-exercise"
+ },
+ "02230": {
+  "met": 5.8,
+  "activity": "Hooping (formerly known as hula® hooping)",
+  "heading": "conditioning-exercise"
+ },
+ "02310": {
+  "met": 6.5,
+  "activity": "Zumba, group class",
+  "heading": "conditioning-exercise"
+ },
+ "03033": {
+  "met": 5.0,
+  "activity": "Folk dancing, moderate effort",
+  "heading": "dancing"
+ },
+ "12020": {
+  "met": 7.5,
+  "activity": "Jogging, general, self-selected pace",
+  "heading": "running"
+ },
+ "12025": {
+  "met": 4.8,
+  "activity": "Jogging, in place",
+  "heading": "running"
+ },
+ "12030": {
+  "met": 8.5,
+  "activity": "Running, 5.0 to 5.2 mph (12 min/mile)",
+  "heading": "running"
+ },
+ "12050": {
+  "met": 9.3,
+  "activity": "Running, 6-6.3 mph (10 min/mile)",
+  "heading": "running"
+ },
+ "12070": {
+  "met": 11.0,
+  "activity": "Running, 7 mph (8.5 min/mile)",
+  "heading": "running"
+ },
+ "12090": {
+  "met": 12.0,
+  "activity": "Running, 8 mph (7.5 min/mile)",
+  "heading": "running"
+ },
+ "12120": {
+  "met": 14.8,
+  "activity": "Running, 10 mph (6 min/mile)",
+  "heading": "running"
+ },
+ "12140": {
+  "met": 9.3,
+  "activity": "Running, cross country",
+  "heading": "running"
+ },
+ "12170": {
+  "met": 15.0,
+  "activity": "Running, stairs, up",
+  "heading": "running"
+ },
+ "12255": {
+  "met": 10.3,
+  "activity": "Running uphill, 4.5mph, 5% incline",
+  "heading": "running"
+ },
+ "15010": {
+  "met": 4.3,
+  "activity": "Archery (non-hunting)",
+  "heading": "sports"
+ },
+ "15020": {
+  "met": 7.0,
+  "activity": "Badminton, competitive (Taylor Code 450)",
+  "heading": "sports"
+ },
+ "15030": {
+  "met": 5.5,
+  "activity": "Badminton, social singles and doubles, general",
+  "heading": "sports"
+ },
+ "15050": {
+  "met": 6.0,
+  "activity": "Basketball, non-game, general (Taylor Code 480)",
+  "heading": "sports"
+ },
+ "15055": {
+  "met": 7.5,
+  "activity": "Basketball, general",
+  "heading": "sports"
+ },
+ "15070": {
+  "met": 5.0,
+  "activity": "Basketball, shooting baskets",
+  "heading": "sports"
+ },
+ "15080": {
+  "met": 2.5,
+  "activity": "Billiards",
+  "heading": "sports"
+ },
+ "15092": {
+  "met": 3.8,
+  "activity": "Bowling, indoor, bowling alley",
+  "heading": "sports"
+ },
+ "15110": {
+  "met": 5.8,
+  "activity": "Boxing, punching bag",
+  "heading": "sports"
+ },
+ "15120": {
+  "met": 7.8,
+  "activity": "Boxing, sparring",
+  "heading": "sports"
+ },
+ "15150": {
+  "met": 4.8,
+  "activity": "Cricket, batting, bowling, fielding",
+  "heading": "sports"
+ },
+ "15195": {
+  "met": 7.8,
+  "activity": "Futsal",
+  "heading": "sports"
+ },
+ "15200": {
+  "met": 6.0,
+  "activity": "Fencing, general",
+  "heading": "sports"
+ },
+ "15240": {
+  "met": 3.0,
+  "activity": "Frisbee playing, general",
+  "heading": "sports"
+ },
+ "15255": {
+  "met": 4.5,
+  "activity": "Golf, general",
+  "heading": "sports"
+ },
+ "15300": {
+  "met": 3.8,
+  "activity": "Gymnastics, general",
+  "heading": "sports"
+ },
+ "15330": {
+  "met": 8.0,
+  "activity": "Handball, team",
+  "heading": "sports"
+ },
+ "15350": {
+  "met": 7.8,
+  "activity": "Hockey, field",
+  "heading": "sports"
+ },
+ "15370": {
+  "met": 5.5,
+  "activity": "Horseback riding, general",
+  "heading": "sports"
+ },
+ "15425": {
+  "met": 5.3,
+  "activity": "Martial Arts, different types, slower pace, novice performers, practice",
+  "heading": "sports"
+ },
+ "15430": {
+  "met": 10.3,
+  "activity": "Martial Arts, different types, moderate pace (e.g., judo, jujitsu, karate, kick boxing, tae kwon do, tai-bo, Muay Thai boxing)",
+  "heading": "sports"
+ },
+ "15457": {
+  "met": 7.3,
+  "activity": "Kickboxing",
+  "heading": "sports"
+ },
+ "15537": {
+  "met": 5.8,
+  "activity": "Rock climbing, ascending or traversing rock, low-to-moderate difficulty",
+  "heading": "sports"
+ },
+ "15552": {
+  "met": 8.3,
+  "activity": "Rope jumping, slow pace, < 100 skips/min, 2 foot skip, rhythm bounce",
+  "heading": "sports"
+ },
+ "15560": {
+  "met": 8.3,
+  "activity": "Rugby, union, team, competitive",
+  "heading": "sports"
+ },
+ "15562": {
+  "met": 6.3,
+  "activity": "Rugby, touch, non-competitive",
+  "heading": "sports"
+ },
+ "15580": {
+  "met": 5.0,
+  "activity": "Skateboarding, general, moderate effort",
+  "heading": "sports"
+ },
+ "15590": {
+  "met": 7.0,
+  "activity": "Skating, roller (Taylor Code 360)",
+  "heading": "sports"
+ },
+ "15605": {
+  "met": 9.5,
+  "activity": "Soccer, competitive",
+  "heading": "sports"
+ },
+ "15610": {
+  "met": 7.0,
+  "activity": "Soccer, casual, general (Taylor Code 540)",
+  "heading": "sports"
+ },
+ "15620": {
+  "met": 5.0,
+  "activity": "Softball or baseball, fast or slow pitch, general, moderate effort (Taylor Code 440)",
+  "heading": "sports"
+ },
+ "15652": {
+  "met": 7.3,
+  "activity": "Squash, general",
+  "heading": "sports"
+ },
+ "15660": {
+  "met": 4.0,
+  "activity": "Table tennis, ping pong (Taylor Code 410)",
+  "heading": "sports"
+ },
+ "15670": {
+  "met": 3.3,
+  "activity": "Tai chi, qi gong, general",
+  "heading": "sports"
+ },
+ "15675": {
+  "met": 6.8,
+  "activity": "Tennis, general, moderate effort",
+  "heading": "sports"
+ },
+ "15685": {
+  "met": 4.5,
+  "activity": "Tennis, doubles",
+  "heading": "sports"
+ },
+ "15700": {
+  "met": 6.3,
+  "activity": "Trampoline, recreational",
+  "heading": "sports"
+ },
+ "15710": {
+  "met": 4.0,
+  "activity": "Volleyball (Taylor Code 400)",
+  "heading": "sports"
+ },
+ "15725": {
+  "met": 8.0,
+  "activity": "Volleyball, beach, in sand",
+  "heading": "sports"
+ },
+ "15730": {
+  "met": 6.0,
+  "activity": "Wrestling, competitive (one match = 5 minutes)",
+  "heading": "sports"
+ },
+ "16002": {
+  "met": 6.8,
+  "activity": "Bicycling for transportation, moderate effort",
+  "heading": "transportation"
+ },
+ "17010": {
+  "met": 7.0,
+  "activity": "Backpacking (Taylor Code 050)",
+  "heading": "walking"
+ },
+ "17018": {
+  "met": 4.5,
+  "activity": "Carrying 15 – 155 lb (6.8 – 70.4 kg) load (e.g. suitcase, boxes, furniture), level ground or downstairs, slow pace",
+  "heading": "walking"
+ },
+ "17035": {
+  "met": 7.0,
+  "activity": "Climbing hills, no load, 6 to 10% grade, moderate-to-brisk pace",
+  "heading": "walking"
+ },
+ "17080": {
+  "met": 6.0,
+  "activity": "Hiking, cross country (Taylor Code 040)",
+  "heading": "walking"
+ },
+ "17131": {
+  "met": 6.8,
+  "activity": "Stair climbing, general",
+  "heading": "walking"
+ },
+ "17134": {
+  "met": 9.3,
+  "activity": "Stair climbing, fast pace, one step at a time",
+  "heading": "walking"
+ },
+ "17152": {
+  "met": 2.8,
+  "activity": "Walking, 2.0 to 2.4 mph, level, slow pace, firm surface",
+  "heading": "walking"
+ },
+ "17165": {
+  "met": 3.0,
+  "activity": "Walking the dog",
+  "heading": "walking"
+ },
+ "17190": {
+  "met": 3.8,
+  "activity": "Walking, 2.8 to 3.4 mph, level, moderate pace, firm surface",
+  "heading": "walking"
+ },
+ "17200": {
+  "met": 4.8,
+  "activity": "Walking, 3.5 to 3.9 mph, level, brisk, firm surface, walking for exercise",
+  "heading": "walking"
+ },
+ "17220": {
+  "met": 5.5,
+  "activity": "Walking, 4.0 to 4.4 mph (6.4 to 7.1 km/h), level, firm surface, very brisk pace",
+  "heading": "walking"
+ },
+ "17304": {
+  "met": 5.3,
+  "activity": "Walking, for exercise, 3.6 to 4.4 mph (5.8 to 7.1 km/h), with ski poles, Nordic walking, level, moderate pace",
+  "heading": "walking"
+ },
+ "17355": {
+  "met": 3.8,
+  "activity": "Walking, treadmill, 3.0 to 3.4 mph (4.8 to 5.5 km/h), 0% grade",
+  "heading": "walking"
+ },
+ "18070": {
+  "met": 3.5,
+  "activity": "Canoeing, rowing, for pleasure, general (Taylor Code 250)",
+  "heading": "water-activities"
+ },
+ "18100": {
+  "met": 5.0,
+  "activity": "Kayaking, moderate effort",
+  "heading": "water-activities"
+ },
+ "18202": {
+  "met": 5.3,
+  "activity": "Scuba diving, general, light effort",
+  "heading": "water-activities"
+ },
+ "18210": {
+  "met": 5.0,
+  "activity": "Snorkeling (Taylor Code 320)",
+  "heading": "water-activities"
+ },
+ "18220": {
+  "met": 3.0,
+  "activity": "Surfing, body or board, general",
+  "heading": "water-activities"
+ },
+ "18224": {
+  "met": 6.5,
+  "activity": "Stand up paddle boarding, general",
+  "heading": "water-activities"
+ },
+ "18230": {
+  "met": 9.8,
+  "activity": "Swimming laps, freestyle, fast, vigorous effort",
+  "heading": "water-activities"
+ },
+ "18240": {
+  "met": 5.8,
+  "activity": "Swimming laps, freestyle, slow, recreational",
+  "heading": "water-activities"
+ },
+ "18255": {
+  "met": 4.8,
+  "activity": "Swimming, backstroke, recreational",
+  "heading": "water-activities"
+ },
+ "18265": {
+  "met": 5.3,
+  "activity": "Swimming breaststroke, recreational",
+  "heading": "water-activities"
+ },
+ "18270": {
+  "met": 13.8,
+  "activity": "Swimming, butterfly, general",
+  "heading": "water-activities"
+ },
+ "18290": {
+  "met": 8.0,
+  "activity": "Swimming, crawl, medium speed, ~50 yards/minute, vigorous effort",
+  "heading": "water-activities"
+ },
+ "18350": {
+  "met": 3.5,
+  "activity": "Swimming, treading water, moderate effort, general",
+  "heading": "water-activities"
+ },
+ "18355": {
+  "met": 5.5,
+  "activity": "Water aerobics, water calisthenics, general",
+  "heading": "water-activities"
+ },
+ "18360": {
+  "met": 10.0,
+  "activity": "Water polo",
+  "heading": "water-activities"
+ },
+ "18368": {
+  "met": 4.8,
+  "activity": "Water walking, moderate effort, moderate pace",
+  "heading": "water-activities"
+ },
+ "19030": {
+  "met": 7.0,
+  "activity": "Skating, ice, general (Taylor Code 360)",
+  "heading": "winter-activities"
+ },
+ "19160": {
+  "met": 6.3,
+  "activity": "Skiing, downhill, alpine or snowboarding, moderate effort, general, active time only",
+  "heading": "winter-activities"
+ },
+ "19201": {
+  "met": 7.5,
+  "activity": "snowboarding, recreational, moderate pace, mountain",
+  "heading": "winter-activities"
+ }
+}

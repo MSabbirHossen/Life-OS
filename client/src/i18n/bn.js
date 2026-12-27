@@ -624,6 +624,15 @@ export const bn = {
     overTimeEmpty: 'চার্ট দেখতে দুটি মাপ যোগ করুন।',
     addMeasurement: 'মাপ যোগ করুন',
   },
+  exerciseInfo: {
+    source: 'ক্যালরির উৎস: শারীরিক পরিশ্রমের আন্তর্জাতিক তালিকা',
+    photoBy: 'ছবি: {x}',
+    works: 'যেখানে কাজ করে: {x}',
+    alsoWorks: 'আরও: {x}',
+    equipment: 'যা লাগবে: {x}',
+    noEquipment: 'কোনো সরঞ্জাম লাগে না',
+    timeNote: 'বিশ্রামসহ সেটগুলোর জন্য প্রায় {n} মিনিট ধরা হয়েছে।',
+  },
   foodInfo: {
     source: 'হিসাবের উৎস: {x}',
     photoBy: 'ছবি: {x}',

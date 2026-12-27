@@ -1,0 +1,9 @@
+# English|Bangla|Arabic|main muscles|also works|equipment|Compendium code|minutes
+Plank (Timed)|প্ল্যাঙ্ক|البلانك|abs|shoulders,glutes|none|02024|3
+Side Plank|পাশ ফিরে প্ল্যাঙ্ক|البلانك الجانبي|obliques|abs,shoulders|none|02024|2
+Wall Sit|দেয়ালে হেলান দিয়ে বসা|الجلوس على الحائط|quads|glutes|none|02056|3
+Kettlebell Swing|কেটলবেল সুইং|أرجحة الكيتل بيل|glutes,hamstrings|lower back,shoulders|kettlebell|02058|10
+Farmer's Walk|ভারী ওজন হাতে হাঁটা|المشي مع حمل الأثقال|forearms,traps|abs,quads|dumbbells|17018|5
+Weight Training Session|ভারোত্তোলনের পুরো সেশন|حصة تمارين أثقال|full body||gym|02054|45
+Weight Training Session (Hard)|ভারোত্তোলনের পুরো সেশন (জোরে)|حصة تمارين أثقال (شديدة)|full body||gym|02050|45
+Bodyweight Workout|খালি হাতে ব্যায়াম|تمارين بوزن الجسم|full body||none|02022|20
