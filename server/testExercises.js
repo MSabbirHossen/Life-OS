@@ -51,12 +51,13 @@ const checks = {
       assert.deepEqual(JSON.parse(JSON.stringify(quick)), JSON.parse(JSON.stringify(known)));
     }
   },
-  'every photo belongs to an exercise, exists and has a credit': () => {
+  'every exercise has a picture, and every photo has a credit': () => {
     const folder = path.resolve(import.meta.dirname, '../client/public/exercises');
+    for (const e of EXERCISE_LIBRARY) assert.ok(EXERCISE_PHOTOS[e.id], `${e.name} has no picture`);
     for (const [id, photo] of Object.entries(EXERCISE_PHOTOS)) {
       assert.ok(EXERCISE_LIBRARY.some((e) => e.id === id), id);
       assert.ok(fs.existsSync(path.join(folder, `${id}.webp`)), id);
-      assert.ok(photo.licence && /^https:\/\/(commons\.wikimedia\.org|wger\.de)\//.test(photo.page), id);
+      assert.ok(photo.drawing || photo.licence && /^https:\/\/(commons\.wikimedia\.org|wger\.de)\//.test(photo.page), id);
     }
   },
   'the calories follow MET × weight × hours, and the page gives the same answer': () => {

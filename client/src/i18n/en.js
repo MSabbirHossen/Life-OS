@@ -629,6 +629,7 @@ export const en = {
   exerciseInfo: {
     source: 'Calories from the Compendium of Physical Activities',
     photoBy: 'Photo: {x}',
+    drawing: 'The picture is a drawing made for Life OS',
     works: 'Works: {x}',
     alsoWorks: 'Also: {x}',
     equipment: 'You need: {x}',

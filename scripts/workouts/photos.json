@@ -1776,5 +1776,86 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Zumba_(8158431916).jpg"
+ },
+ "arm-bike": {
+  "drawing": true
+ },
+ "bicycle-crunches": {
+  "drawing": true
+ },
+ "bodyweight-calf-raises": {
+  "drawing": true
+ },
+ "bulgarian-split-squat": {
+  "drawing": true
+ },
+ "cable-crunch": {
+  "drawing": true
+ },
+ "cable-lateral-raise": {
+  "drawing": true
+ },
+ "cable-woodchoppers": {
+  "drawing": true
+ },
+ "chest-stretch": {
+  "drawing": true
+ },
+ "dead-bug": {
+  "drawing": true
+ },
+ "face-pulls": {
+  "drawing": true
+ },
+ "flutter-kicks": {
+  "drawing": true
+ },
+ "hip-thrust-barbell": {
+  "drawing": true
+ },
+ "knee-push-ups": {
+  "drawing": true
+ },
+ "machine-row": {
+  "drawing": true
+ },
+ "mountain-climbers": {
+  "drawing": true
+ },
+ "nordic-hamstring-curl": {
+  "drawing": true
+ },
+ "pike-push-ups": {
+  "drawing": true
+ },
+ "resistance-band-row": {
+  "drawing": true
+ },
+ "reverse-crunch": {
+  "drawing": true
+ },
+ "reverse-pec-deck": {
+  "drawing": true
+ },
+ "russian-twist": {
+  "drawing": true
+ },
+ "shuttle-runs": {
+  "drawing": true
+ },
+ "single-leg-dumbbell-deadlift": {
+  "drawing": true
+ },
+ "v-ups": {
+  "drawing": true
+ },
+ "wall-push-ups": {
+  "drawing": true
+ },
+ "wall-sit": {
+  "drawing": true
+ },
+ "wide-push-ups": {
+  "drawing": true
  }
 }

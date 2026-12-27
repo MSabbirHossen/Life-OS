@@ -629,6 +629,7 @@ export const bn = {
   exerciseInfo: {
     source: 'ক্যালরির উৎস: শারীরিক পরিশ্রমের আন্তর্জাতিক তালিকা',
     photoBy: 'ছবি: {x}',
+    drawing: 'ছবিটি লাইফ ওএসের জন্য আঁকা',
     works: 'যেখানে কাজ করে: {x}',
     alsoWorks: 'আরও: {x}',
     equipment: 'যা লাগবে: {x}',
