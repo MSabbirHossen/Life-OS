@@ -29,25 +29,16 @@ with the CORS fix (`27395b5`). `life-os-lime-pi.vercel.app` does (checked 2026-1
 
 ## Google sign-in
 
-Hidden on iOS until it is set up; email sign-in is always shown.
+The iOS OAuth client and its URL scheme are set in `client/ios/App/App/Info.plist`. The button shows only when the
+build also has the ID, so add this next to `VITE_GOOGLE_CLIENT_ID` in `client/.env.production.local`:
 
-1. In the Google Cloud project of the web client ID, create an OAuth client of type iOS with the bundle ID above.
-2. Set `VITE_GOOGLE_IOS_CLIENT_ID` next to `VITE_GOOGLE_CLIENT_ID` in `client/.env.production.local`.
-3. Add to `client/ios/App/App/Info.plist`:
+```
+VITE_GOOGLE_IOS_CLIENT_ID=553669610695-2gbvb1lg9hn9on8j24krag85s1v9unre.apps.googleusercontent.com
+```
 
-   ```xml
-   <key>GIDClientID</key>
-   <string>ID.apps.googleusercontent.com</string>
-   <key>CFBundleURLTypes</key>
-   <array>
-     <dict>
-       <key>CFBundleURLSchemes</key>
-       <array>
-         <string>com.googleusercontent.apps.ID</string>
-       </array>
-     </dict>
-   </array>
-   ```
+To use another OAuth client, change the ID here, `GIDClientID` and the URL scheme (the reversed ID) together. The
+client must be of type iOS, with the bundle ID above, in the same Google Cloud project as the web client ID.
+The server needs no change: the token is issued for the web client ID.
 
 ## Widget
 
