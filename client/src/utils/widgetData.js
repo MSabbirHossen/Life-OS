@@ -51,6 +51,7 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
     language,
     rtl,
     city: city ? cityName(city, language) : '',
+    clock: prayer.clock,
     // From yesterday, for phones in another time zone than the city.
     days: Array.from({ length: WIDGET_DAYS + 1 }, (_, i) => {
       const date = addDays(today, i - 1);

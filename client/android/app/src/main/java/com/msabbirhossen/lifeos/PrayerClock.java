@@ -21,8 +21,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The small round clock: the time left for the current prayer (between prayers: until the
- * next one), inside a 24-hour ring
+ * The small round clock: the time left for the current prayer (between prayers, or when
+ * chosen in the app: until the next one), inside a 24-hour ring
  * (midnight at the top) with an arc for each prayer's time and the forbidden times in red.
  * LifeWidget redraws it.
  */
@@ -81,7 +81,7 @@ public class PrayerClock extends AppWidgetProvider {
             views.setImageViewBitmap(R.id.clock_dial, dial(context, pixels, now, at, arcs, forbidden));
         }
 
-        LifeWidget.CurrentPrayer current = LifeWidget.currentPrayer(data, now);
+        LifeWidget.CurrentPrayer current = "next".equals(data.optString("clock")) ? null : LifeWidget.currentPrayer(data, now);
         boolean isNow = current != null;
         long until = isNow ? current.until : at;
         text(views, R.id.clock_heading, LifeWidget.label(data, isNow ? "now" : "next"), side * 0.058f);

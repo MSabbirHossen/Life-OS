@@ -6,7 +6,7 @@ import { CITIES } from '../config/cities';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
 import { canNotify, deviceNotifications } from '../utils/notifications';
 import { isNativeApp } from '../utils/platform';
-import { BEFORE, METHODS, PRAYERS, cityFor, cityName, defaultAsr, defaultMethod, prayerName } from '../utils/prayerTimes';
+import { BEFORE, CLOCKS, METHODS, PRAYERS, cityFor, cityName, defaultAsr, defaultMethod, prayerName } from '../utils/prayerTimes';
 import { Button } from './Button';
 import { Card } from './Card';
 
@@ -102,6 +102,11 @@ export const PrayerSettingsCard = () => {
               </select>
             </Field>
           </div>
+          <Field label={t('prayer.clock')} hint={t('prayer.clockHint')}>
+            <select className="input-base" value={settings.clock} onChange={(e) => change({ clock: e.target.value })}>
+              {CLOCKS.map((id) => <option key={id} value={id}>{t(`prayer.clockOptions.${id}`)}</option>)}
+            </select>
+          </Field>
 
           {canNotify && city && (
             <div className="flex flex-col gap-3">

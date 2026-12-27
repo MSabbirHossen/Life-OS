@@ -2,10 +2,12 @@
 // suggestion for phones in that zone.
 const CITY = (id, country, timeZone, lat, lng, en, bn, ar) => ({ id, country, timeZone, lat, lng, names: { en, bn, ar } });
 
+export const DEFAULT_CITY = 'madinah'; // For time zones without a city here.
+
 export const CITIES = [
+  CITY('madinah', 'SA', 'Asia/Riyadh', 24.4672, 39.6112, 'Madinah', 'মদিনা', 'المدينة المنورة'),
   CITY('riyadh', 'SA', 'Asia/Riyadh', 24.7136, 46.6753, 'Riyadh', 'রিয়াদ', 'الرياض'),
   CITY('makkah', 'SA', 'Asia/Riyadh', 21.4225, 39.8262, 'Makkah', 'মক্কা', 'مكة المكرمة'),
-  CITY('madinah', 'SA', 'Asia/Riyadh', 24.4672, 39.6112, 'Madinah', 'মদিনা', 'المدينة المنورة'),
   CITY('jeddah', 'SA', 'Asia/Riyadh', 21.5433, 39.1728, 'Jeddah', 'জেদ্দা', 'جدة'),
   CITY('dammam', 'SA', 'Asia/Riyadh', 26.4207, 50.0888, 'Dammam', 'দাম্মাম', 'الدمام'),
   CITY('taif', 'SA', 'Asia/Riyadh', 21.2703, 40.4158, 'Taif', 'তায়েফ', 'الطائف'),

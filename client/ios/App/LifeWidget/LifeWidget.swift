@@ -39,6 +39,8 @@ struct WidgetData: Decodable {
     let language: String
     let rtl: Bool
     let city: String
+    /// "next" when the clock should always count down to the next prayer.
+    let clock: String?
     let days: [Day]
     let reminders: [Reminder]
     let labels: Labels

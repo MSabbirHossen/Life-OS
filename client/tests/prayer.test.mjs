@@ -62,9 +62,11 @@ test('countries use their usual method, and Hanafi Asr is later', () => {
 
 test('settings suggest a city by time zone but never notify by themselves', () => {
   const fresh = loadPrayerSettings(store(), 'Asia/Riyadh');
-  assert.equal(fresh.city, 'riyadh');
+  assert.equal(fresh.city, 'madinah');
+  assert.equal(fresh.clock, 'current');
+  assert.equal(loadPrayerSettings(store(), 'Asia/Dhaka').city, 'dhaka');
   assert.equal(fresh.notify, false);
-  assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, '');
+  assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, 'madinah');
   assert.equal(loadPrayerSettings(store({ [PRAYER_KEY]: '{broken' }), 'Asia/Dhaka').city, 'dhaka');
 });
 
@@ -119,6 +121,8 @@ test('the clock shows the time left for the current prayer, or until the next on
   assert.deepEqual(riyadh('17:20:00'), ['maghrib', '2026-12-27', true, '18:43']);
   assert.deepEqual(riyadh('19:00:00').slice(0, 3), ['isha', '2026-12-27', true]);
   assert.deepEqual(riyadh('23:50:00').slice(0, 3), ['fajr', '2026-12-28', false]);
+  const next = clockPrayer(new Date('2026-12-27T12:00:00+03:00'), settings({ city: 'riyadh', clock: 'next' }));
+  assert.deepEqual([next.id, next.isNow, clock(next.until, 'Asia/Riyadh')], ['asr', false, '14:53']);
   // In a London summer Isha lasts past 12 am.
   assert.deepEqual(shown('2026-06-22T00:01:00+01:00', 'london', 'Europe/London').slice(0, 3), ['isha', '2026-06-21', true]);
   assert.equal(clockPrayer(new Date(), { ...settings({}), city: '' }), null);

@@ -1,7 +1,7 @@
 import React from 'react';
 import { MoonStar, Sun } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { cityFor, clockArcs, clockPrayer, dateIn, dayFraction, forbiddenTimes, formatCountdown, formatPrayerTime, nextPrayer, prayerName } from '../utils/prayerTimes';
+import { cityFor, clockArcs, clockPrayer, currentPrayer, dateIn, dayFraction, forbiddenTimes, formatCountdown, formatPrayerTime, nextPrayer, prayerName } from '../utils/prayerTimes';
 
 // The same measures as the home screen widgets (PrayerClock.swift and PrayerClock.java).
 const RADIUS = 41.5;
@@ -18,13 +18,14 @@ const path = (start, sweep) =>
 // Room for the round ends and a gap to the next arc.
 const arcPath = (from, to) => path(from + 6 / 360, Math.max(to - from - 12 / 360, 0.001));
 
-// The time left for the current prayer (between prayers: until the next one),
+// The time left for the current prayer or until the next one (a setting),
 // inside a 24-hour ring (midnight at the top) with an arc for each prayer's time
 // and the forbidden times in red. Needs a chosen city.
 export const PrayerClock = ({ now, settings, className = '' }) => {
   const { t, language } = useLanguage();
   const { timeZone } = cityFor(settings.city);
   const next = nextPrayer(now, settings);
+  const current = currentPrayer(now, settings);
   const shown = clockPrayer(now, settings);
   const [x, y] = point(dayFraction(now, timeZone));
   const today = dateIn(now, timeZone);
@@ -37,7 +38,7 @@ export const PrayerClock = ({ now, settings, className = '' }) => {
         <circle cx="50" cy="50" r={RADIUS} stroke="var(--color-bg-subtle)" strokeWidth={WIDTH} />
         {clockArcs(today, settings).map(({ id, from, to }) => {
           const start = dayFraction(new Date(from), timeZone);
-          const opacity = shown.isNow && id === shown.id ? 1 : from === next.at.getTime() ? 0.5 : 0.2;
+          const opacity = id === current?.id ? 1 : from === next.at.getTime() ? 0.5 : 0.2;
           return (
             <path
               key={from}

@@ -1,8 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-/// The small round clock: the time left for the current prayer (between prayers:
-/// until the next one), inside a 24-hour ring (midnight at the top) with an arc for each prayer's time and the
+/// The small round clock: the time left for the current prayer (between prayers,
+/// or when chosen in the app: until the next one), inside a 24-hour ring (midnight at the top) with an arc for each prayer's time and the
 /// forbidden times in red.
 struct PrayerClock: Widget {
     var body: some WidgetConfiguration {
@@ -48,7 +48,7 @@ struct PrayerClockView: View {
                 let side = min(geo.size.width, geo.size.height)
                 ZStack {
                     Canvas { context, size in draw(&context, size, arcs, today.forbidden ?? [], next.prayer.at) }
-                    center(data, data.current(entry.date), next.prayer, side)
+                    center(data, data.clock == "next" ? nil : data.current(entry.date), next.prayer, side)
                 }
             }
             .environment(\.layoutDirection, .leftToRight)

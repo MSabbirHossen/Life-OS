@@ -1,7 +1,7 @@
 // Prayer times, calculated on the device (no server or location needed: the
 // reader picks a city). No browser imports, so it can be tested with node --test.
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PrayerTimes } from 'adhan';
-import { CITIES } from '../config/cities.js';
+import { CITIES, DEFAULT_CITY } from '../config/cities.js';
 import { addDays } from './calendar.js';
 import { hijriParts } from './hijri.js';
 
@@ -16,6 +16,8 @@ export const METHODS = [
   'Turkey', 'Singapore', 'NorthAmerica', 'MoonsightingCommittee',
 ];
 export const BEFORE = [0, 5, 10, 15, 30];
+// What the round clock counts down: the current prayer's time, or until the next one.
+export const CLOCKS = ['current', 'next'];
 
 const COUNTRY_METHOD = {
   SA: 'UmmAlQura', BH: 'UmmAlQura', BD: 'Karachi', PK: 'Karachi', IN: 'Karachi', AE: 'Dubai', QA: 'Qatar', KW: 'Kuwait',
@@ -26,7 +28,7 @@ const HANAFI = ['BD', 'PK', 'IN'];
 
 export const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const cityFor = (id) => CITIES.find((c) => c.id === id) || null;
-export const suggestCity = (timeZone) => CITIES.find((c) => c.timeZone === timeZone)?.id || '';
+export const suggestCity = (timeZone) => CITIES.find((c) => c.timeZone === timeZone)?.id || DEFAULT_CITY;
 export const defaultMethod = (city) => COUNTRY_METHOD[city?.country] || 'MuslimWorldLeague';
 export const defaultAsr = (city) => (HANAFI.includes(city?.country) ? 'hanafi' : 'standard');
 
@@ -43,6 +45,7 @@ export const loadPrayerSettings = (storage, timeZone = deviceTimeZone()) => {
     city: cityFor(s.city) ? s.city : suggestCity(timeZone),
     method: METHODS.includes(s.method) ? s.method : '',
     asr: ['standard', 'hanafi'].includes(s.asr) ? s.asr : '',
+    clock: CLOCKS.includes(s.clock) ? s.clock : 'current',
     notify: s.notify === true,
     ask: s.ask !== false,
     before: BEFORE.includes(s.before) ? s.before : 0,
@@ -135,19 +138,27 @@ export const nextPrayer = (now, settings) => {
   return null;
 };
 
-// What the clock counts down: the time left for the current prayer or, between
-// prayers, until the next one. { id, date, isNow, until: Date }, or null without a city.
-export const clockPrayer = (now, settings) => {
+// The prayer whose time it is: { id, date, until: Date }, or null between prayers.
+export const currentPrayer = (now, settings) => {
   const city = cityFor(settings.city);
   if (!city) return null;
   const today = dateIn(now, city.timeZone);
   // Isha can last past 12 am, so yesterday counts too.
   for (const date of [addDays(today, -1), today]) {
     const arc = clockArcs(date, settings).find(({ from, to }) => from <= now && now < to);
-    if (arc) return { id: arc.id, date, isNow: true, until: new Date(arc.to) };
+    if (arc) return { id: arc.id, date, until: new Date(arc.to) };
   }
-  const { id, at, date } = nextPrayer(now, settings);
-  return { id, date, isNow: false, until: at };
+  return null;
+};
+
+// What the clock counts down: the time left for the current prayer or, between
+// prayers and for those who chose so, until the next one is due.
+// { id, date, isNow, until: Date }, or null without a city.
+export const clockPrayer = (now, settings) => {
+  const current = settings.clock === 'next' ? null : currentPrayer(now, settings);
+  if (current) return { ...current, isNow: true };
+  const next = nextPrayer(now, settings);
+  return next && { id: next.id, date: next.date, isNow: false, until: next.at };
 };
 
 export const formatPrayerTime = (at, language, timeZone) =>

@@ -1533,6 +1533,12 @@ export const en = {
       standard: 'Standard (Shafi\'i, Maliki, Hanbali)',
       hanafi: 'Hanafi (later)',
     },
+    clock: 'Prayer clock',
+    clockHint: 'In the app and on the home screen widget. Between prayers it always shows the next one.',
+    clockOptions: {
+      current: 'Time left for the current prayer',
+      next: 'When the next prayer is due',
+    },
     notify: 'Prayer notifications',
     notifyHint: 'Sent by your phone, even when offline.',
     notifyHintWeb: 'Sent by this browser while Life OS is open in a tab. For notifications at any time, use the phone app.',
