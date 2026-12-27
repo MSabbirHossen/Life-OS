@@ -1,10 +1,24 @@
 {
+ "ab-wheel-rollout": {
+  "file": "Woman doing exercises with an ab wheel and ankle weights on a yoga mat in the park. (51540571665).jpg",
+  "artist": "Nenad Stojkovic",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Woman_doing_exercises_with_an_ab_wheel_and_ankle_weights_on_a_yoga_mat_in_the_park._(51540571665).jpg"
+ },
  "aerobics": {
   "file": "Aerobic exercise - public demonstration07.jpg",
   "artist": "myself",
   "licence": "CC BY-SA 2.5",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.5",
   "page": "https://commons.wikimedia.org/wiki/File:Aerobic_exercise_-_public_demonstration07.jpg"
+ },
+ "aerobics-low-impact": {
+  "file": "Aerobics class.jpg",
+  "artist": "Bill Branson (Photographer)",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Aerobics_class.jpg"
  },
  "archery": {
   "file": "ArcheryGermanyEarly1980s-2.jpg",
@@ -41,6 +55,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Gordan_Kozulj_Croatia_backstroke_EC.jpg"
  },
+ "badminton": {
+  "file": "Badminton player 2011.jpg",
+  "artist": "mveldhuizen",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Badminton_player_2011.jpg"
+ },
  "badminton-competitive": {
   "file": "Olympics 2012 Mixed Doubles Final.jpg",
   "artist": "Peter",
@@ -75,6 +96,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/91/view/"
+ },
+ "barbell-lunges": {
+  "file": "Lunges-1.png",
+  "artist": "Everkinetic",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Lunges-1.png"
  },
  "barbell-shrugs": {
   "file": "Barbell-shrugs-2.png",
@@ -125,6 +153,20 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/197/view/"
  },
+ "billiards": {
+  "file": "Playing pool. (13926535250).jpg",
+  "artist": "The Finishing Company Richmond Va from Richmond,Virginia, United States",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Playing_pool._(13926535250).jpg"
+ },
+ "bird-dog": {
+  "file": "Bird dog exercise.jpg",
+  "artist": "PTPioneer",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bird_dog_exercise.jpg"
+ },
  "bodyweight-lunges": {
   "file": "Girl doing lunges.jpg",
   "artist": "PTPioneer",
@@ -146,12 +188,26 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Planche.jpg"
  },
+ "boot-camp": {
+  "file": "Exercise at park-2.jpg",
+  "artist": "Port of San Diego",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Exercise_at_park-2.jpg"
+ },
  "bowling": {
   "file": "US Navy 090819-N-2259V-119 A Sailor releases the ball down the lane at a bowling competition during the 2009 San Diego Surface Line Week.jpg",
   "artist": "U.S. Navy photo by Mass Communication Specialist 2nd class Elena Velazquez",
   "licence": "Public domain",
   "licenceUrl": "",
   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_090819-N-2259V-119_A_Sailor_releases_the_ball_down_the_lane_at_a_bowling_competition_during_the_2009_San_Diego_Surface_Line_Week.jpg"
+ },
+ "box-jumps": {
+  "file": "Capt. Jacob Lopez demonstrates a box jump at Joint Base Balad.jpg",
+  "artist": "Sgt. Justin A. Naylor",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Capt._Jacob_Lopez_demonstrates_a_box_jump_at_Joint_Base_Balad.jpg"
  },
  "box-squat": {
   "file": "Squat-to-bench-2-865x1024.png",
@@ -180,6 +236,13 @@
   "licence": "CC BY-SA 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Phelps_400m_IM_Missouri_GP_2008_retouched.jpg"
+ },
+ "brisk-walking": {
+  "file": "Women walking in Hyderabad street.jpg",
+  "artist": "IgorZed",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Women_walking_in_Hyderabad_street.jpg"
  },
  "burpees": {
   "file": "Airborne Burpee.jpg",
@@ -216,6 +279,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/323/view/"
  },
+ "calf-stretch": {
+  "file": "Souplesse exercice du tendon d'Achille.png",
+  "artist": "Vidralta",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Souplesse_exercice_du_tendon_d%27Achille.png"
+ },
  "cat-cow-stretch": {
   "file": "Yoga at Your Park - Bitilasana.jpg",
   "artist": "Mary O'Neill",
@@ -243,6 +313,27 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Small_group_fitness_sessions_bundall.jpg"
+ },
+ "circuit-training-vigorous": {
+  "file": "Group Personal Training at a Gym.JPG",
+  "artist": "www.localfitness.com.au",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Group_Personal_Training_at_a_Gym.JPG"
+ },
+ "clean-and-jerk": {
+  "file": "Clean and jerk.jpg",
+  "artist": "Robert Douglass",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Clean_and_jerk.jpg"
+ },
+ "climbing-stairs": {
+  "file": "Climbing stairs, girona.jpg",
+  "artist": "Emelie Schäfer from The Netherlands",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Climbing_stairs,_girona.jpg"
  },
  "climbing-stairs-fast": {
   "file": "20180610 100612 6S4A6802 CA (28094621947).jpg",
@@ -306,6 +397,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Cycliste_%C3%A0_place_d%27Italie-Paris_crop.jpg"
+ },
+ "cycling-to-work": {
+  "file": "Bicycle commuter, Corso Vittorio Emanuele II, Foggia, Italy (PPL1-Corrected) julesvernex2.jpg",
+  "artist": "Jules Verne Times Two",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bicycle_commuter,_Corso_Vittorio_Emanuele_II,_Foggia,_Italy_(PPL1-Corrected)_julesvernex2.jpg"
  },
  "deadlift-conventional": {
   "file": "Deadlift-phase 1.JPG",
@@ -440,6 +538,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Elliptical_machine.jpg"
  },
+ "elliptical-trainer-vigorous": {
+  "file": "Girl doing elliptical cardio exercise.jpg",
+  "artist": "Tyler Read",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girl_doing_elliptical_cardio_exercise.jpg"
+ },
  "exercise-ball-workout": {
   "file": "Fitball Group Fitness Class.JPG",
   "artist": "www.localfitness.com.au",
@@ -481,6 +586,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Dansa_tradicional_valenciana_-_Museu_Valenci%C3%A0_d%27Etnologia.jpg"
+ },
+ "football-match-competitive": {
+  "file": "Football in Bloomington, Indiana, 1995.jpg",
+  "artist": "Rick Dikeman",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:Football_in_Bloomington,_Indiana,_1995.jpg"
  },
  "football-soccer": {
   "file": "Football in Bloomington, Indiana, 1995.jpg",
@@ -524,6 +636,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:One-legged-kickback-2.png"
  },
+ "goblet-squat": {
+  "file": "Kettle bell squats.jpg",
+  "artist": "Tyler Read",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kettle_bell_squats.jpg"
+ },
  "golf": {
   "file": "Golfer swing.jpg",
   "artist": "Lilrizz",
@@ -552,6 +671,34 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/375/view/"
  },
+ "hamstring-stretch": {
+  "file": "Woman stretching in a park before exercising.jpg",
+  "artist": "Shixart1985",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Woman_stretching_in_a_park_before_exercising.jpg"
+ },
+ "handball": {
+  "file": "London Olympics 2012 Handball 5328.jpg",
+  "artist": "Steve Fair from UK",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:London_Olympics_2012_Handball_5328.jpg"
+ },
+ "hanging-knee-raises": {
+  "file": "Leg-tuck Army Combat Fitness Test.jpg",
+  "artist": "Bo Wriston, Army National Guard",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Leg-tuck_Army_Combat_Fitness_Test.jpg"
+ },
+ "hanging-leg-raises": {
+  "file": "Alexandr Varlamov ,Italia.jpg",
+  "artist": "Alexandr Varlamov",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Alexandr_Varlamov_,Italia.jpg"
+ },
  "hatha-yoga": {
   "file": "Paripurna-Navasana Yoga-Asana Nina-Mel.jpg",
   "artist": "Kennguru",
@@ -560,6 +707,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Paripurna-Navasana_Yoga-Asana_Nina-Mel.jpg"
  },
  "hiit-circuit-burpees-mountain-climbers": {
+  "file": "HIIT Workout.jpg",
+  "artist": "Kiet Le",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:HIIT_Workout.jpg"
+ },
+ "hiit-moderate": {
   "file": "HIIT Workout.jpg",
   "artist": "Kiet Le",
   "licence": "CC BY 2.0",
@@ -586,6 +740,20 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Thigh-adductor-1.gif"
+ },
+ "hip-flexor-stretch": {
+  "file": "Souplesse exercice en fente.png",
+  "artist": "Vidralta",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Souplesse_exercice_en_fente.png"
+ },
+ "horse-riding": {
+  "file": "Horse ride on the beach at dusk (Unsplash).jpg",
+  "artist": "Yudi Susilo yudystein",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Horse_ride_on_the_beach_at_dusk_(Unsplash).jpg"
  },
  "hot-yoga": {
   "file": "Hot Yoga - Wikipedia Profile Picture.jpeg",
@@ -636,6 +804,20 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/537/view/"
  },
+ "incline-push-ups": {
+  "file": "Girl doing push-ups on a rock.jpg",
+  "artist": "PTPioneer",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girl_doing_push-ups_on_a_rock.jpg"
+ },
+ "incline-treadmill-walking": {
+  "file": "A U.S. Airman walks on a treadmill during a gait analysis appointment at the 628th Medical Operations Squadron at Joint Base Charleston, S.C 130108-F-GE255-020.jpg",
+  "artist": "Staff Sgt. Anthony Hyatt",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:A_U.S._Airman_walks_on_a_treadmill_during_a_gait_analysis_appointment_at_the_628th_Medical_Operations_Squadron_at_Joint_Base_Charleston,_S.C_130108-F-GE255-020.jpg"
+ },
  "inverted-row": {
   "file": "Inverted row.jpg",
   "artist": "Colossus Fitness",
@@ -650,12 +832,40 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Girls_jog_along_Morro_Strand_State_Beach.jpg"
  },
+ "jogging-in-place": {
+  "file": "Highknees wbs.gif",
+  "artist": "Wensceslao",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Highknees_wbs.gif"
+ },
  "jump-rope-skipping": {
   "file": "Ghanaian kid (skipping rope) 06 (cropped).jpg",
   "artist": "Pambelle12",
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ghanaian_kid_(skipping_rope)_06_(cropped).jpg"
+ },
+ "jump-rope-slow": {
+  "file": "Ghanaian kid (skipping rope) 06 (cropped).jpg",
+  "artist": "Pambelle12",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ghanaian_kid_(skipping_rope)_06_(cropped).jpg"
+ },
+ "jump-squat": {
+  "file": "Dumbbell weighted jumps 1.png",
+  "artist": "RickyBennison",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dumbbell_weighted_jumps_1.png"
+ },
+ "jumping-jacks": {
+  "file": "Jumping jacks -makethefuture -shellecomarathon (33376808661).JPG",
+  "artist": "Vernon Chan from Kuala Lumpur, Malaysia",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Jumping_jacks_-makethefuture_-shellecomarathon_(33376808661).JPG"
  },
  "karate-judo-taekwondo": {
   "file": "Milad Kharchegani at the 2016 Summer Olympics.jpg",
@@ -677,6 +887,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Kettlebell_workout.jpg"
+ },
+ "kettlebell-swing": {
+  "file": "Kettlebell swing with arms fully extended.jpg",
+  "artist": "Taco fleur",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kettlebell_swing_with_arms_fully_extended.jpg"
  },
  "kickboxing": {
   "file": "USMC-050716-M-1837P-001.jpg",
@@ -727,12 +944,33 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/377/view/"
  },
+ "machine-chest-press": {
+  "file": "Girl doing chest press machine exercise.jpg",
+  "artist": "Tyler Read",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girl_doing_chest_press_machine_exercise.jpg"
+ },
  "machine-shoulder-press": {
   "file": "Shoulder-press-machine-2.png",
   "artist": "Everkinetic",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Shoulder-press-machine-2.png"
+ },
+ "martial-arts-beginner": {
+  "file": "A karate group.JPG",
+  "artist": "Peter van der Sluijs",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_karate_group.JPG"
+ },
+ "mat-pilates": {
+  "file": "Woman doing hip exercises on a yoga mat on the floor.jpg",
+  "artist": "Shixart1985",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Woman_doing_hip_exercises_on_a_yoga_mat_on_the_floor.jpg"
  },
  "medicine-ball-slam": {
   "file": "Soldier tosses a medicine ball while working out DVIDS462753.jpg",
@@ -747,6 +985,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Muscleup.jpg"
+ },
+ "neck-stretch": {
+  "file": "A woman in a pink athletic top is gently stretching her neck indoors, with her back partially turned.jpg",
+  "artist": "Shixart1985",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:A_woman_in_a_pink_athletic_top_is_gently_stretching_her_neck_indoors,_with_her_back_partially_turned.jpg"
  },
  "nordic-walking": {
   "file": "Nordic-Walking-naturale.jpg",
@@ -790,6 +1035,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/135/view/"
  },
+ "pendlay-row": {
+  "file": "Barbell row.jpg",
+  "artist": "embhoo",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Barbell_row.jpg"
+ },
  "pilates": {
   "file": "Pilates 01.jpg",
   "artist": "J. Vílchez",
@@ -797,12 +1049,26 @@
   "licenceUrl": "",
   "page": "https://commons.wikimedia.org/wiki/File:Pilates_01.jpg"
  },
+ "pistol-squat": {
+  "file": "Pistol-squat.jpg",
+  "artist": "Jgcastor",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pistol-squat.jpg"
+ },
  "plank-timed": {
   "file": "Plank.jpg",
   "artist": "Jaykayfit",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Plank.jpg"
+ },
+ "power-clean": {
+  "file": "Power clean and jerk.jpg",
+  "artist": "FunesFacuu",
+  "licence": "CC0",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Power_clean_and_jerk.jpg"
  },
  "power-yoga": {
   "file": "Virabhadrasana I - Warrior Pose I.jpg",
@@ -839,12 +1105,26 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Push-ups-1.png"
  },
+ "quad-stretch": {
+  "file": "Souplesse exercice sur une jambe.png",
+  "artist": "Vidralta",
+  "licence": "CC BY 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Souplesse_exercice_sur_une_jambe.png"
+ },
  "rear-delt-flyes": {
   "file": "Lying-rear-lateral-raise-2.png",
   "artist": "Everkinetic",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Lying-rear-lateral-raise-2.png"
+ },
+ "resistance-band-pull-apart": {
+  "file": "Back-flyes-with-resistance-bands-1.png",
+  "artist": "Everkinetic",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Back-flyes-with-resistance-bands-1.png"
  },
  "reverse-curl": {
   "file": "Biceps-curl-reverse-2.png",
@@ -888,6 +1168,20 @@
   "licenceUrl": "",
   "page": "https://commons.wikimedia.org/wiki/File:Rowing_Machines.jpg"
  },
+ "rowing-machine-vigorous": {
+  "file": "Sõudespinningu treening.jpg",
+  "artist": "Soudespinning",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:S%C3%B5udespinningu_treening.jpg"
+ },
+ "rowing-machine-vigorous-hiit": {
+  "file": "Rowing Machines.jpg",
+  "artist": "Airman 1st Class Erin Currie",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Rowing_Machines.jpg"
+ },
  "rugby": {
   "file": "2014 Women's Six Nations Championship - France Italy (51).jpg",
   "artist": "Caroline Léna Becker",
@@ -895,12 +1189,33 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:2014_Women%27s_Six_Nations_Championship_-_France_Italy_(51).jpg"
  },
+ "running-10-mph-16-km-h": {
+  "file": "London Marathon 24.04.2016 - DSC04997 (26015726153).jpg",
+  "artist": "JULIAN MASON from London, UK",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:London_Marathon_24.04.2016_-_DSC04997_(26015726153).jpg"
+ },
  "running-7-mph-11-km-h": {
   "file": "BSK CSOB MARATON046 (33791445325).jpg",
   "artist": "Bratislavská župa from Bratislava, Slovakia",
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:BSK_CSOB_MARATON046_(33791445325).jpg"
+ },
+ "running-8-mph-13-km-h": {
+  "file": "Fitness training improves run times (8276718).jpg",
+  "artist": "U.S. Air Force photo by Airman 1st Class Eve Daugherty",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Fitness_training_improves_run_times_(8276718).jpg"
+ },
+ "running-up-stairs": {
+  "file": "20180610 100612 6S4A6802 CA (28094621947).jpg",
+  "artist": "ARQUE e.V.",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:20180610_100612_6S4A6802_CA_(28094621947).jpg"
  },
  "scuba-diving": {
   "file": "Underwater photograph of a recreational scuba diver in Playa del Carmen 2006.jpg",
@@ -951,6 +1266,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:NBA_2021_-_Wizards_vs._Hawks,_Oct_29_2021_133_(51637533444).jpg"
  },
+ "shoulder-stretch": {
+  "file": "Man stretches his shoulder in a living room surrounded by framed art.jpg",
+  "artist": "Shixart1985",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Man_stretches_his_shoulder_in_a_living_room_surrounded_by_framed_art.jpg"
+ },
  "side-lunges": {
   "file": "Side-split-squats-2-1024x600.png",
   "artist": "Everkinetic",
@@ -993,12 +1315,33 @@
   "licenceUrl": "",
   "page": "https://commons.wikimedia.org/wiki/File:BackSmithGrind.jpg"
  },
+ "ski-machine": {
+  "file": "CrossFit workout on SkiErg DSC1807.jpg",
+  "artist": "Kiet Le ( photos · photo sets )",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:CrossFit_workout_on_SkiErg_DSC1807.jpg"
+ },
+ "skiing": {
+  "file": "Skier-carving-a-turn.jpg",
+  "artist": "Me",
+  "licence": "CC BY 2.5",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Skier-carving-a-turn.jpg"
+ },
  "skull-crushers-ez-bar": {
   "file": "Lying-close-grip-triceps-press-to-chin-1.png",
   "artist": "Everkinetic",
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/246/view/"
+ },
+ "slow-walking": {
+  "file": "Women walking in Hyderabad street.jpg",
+  "artist": "IgorZed",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Women_walking_in_Hyderabad_street.jpg"
  },
  "smith-machine-bench-press": {
   "file": "Close-grip-bench-press-1.png",
@@ -1013,6 +1356,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Squats-2-2.png"
+ },
+ "snatch": {
+  "file": "Rio 2016 - Weightlifting men's 69 kg (29228768582).jpg",
+  "artist": "Sander van Ginkel",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rio_2016_-_Weightlifting_men%27s_69_kg_(29228768582).jpg"
  },
  "snorkeling": {
   "file": "Reef snorkeler.jpg",
@@ -1063,6 +1413,13 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:Fahrrad-Ergometer_01_KMJ.jpg"
  },
+ "stationary-cycling-vigorous": {
+  "file": "Indoor Cycle Class at a Gym.JPG",
+  "artist": "www.localfitness.com.au",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Indoor_Cycle_Class_at_a_Gym.JPG"
+ },
  "step-aerobics": {
   "file": "Step Aerobics Class at a Gym.JPG",
   "artist": "www.localfitness.com.au",
@@ -1090,6 +1447,20 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Straight-arm-push-down-1.png"
+ },
+ "stretching": {
+  "file": "Girl stretching outdoors.jpg",
+  "artist": "PTPioneer",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girl_stretching_outdoors.jpg"
+ },
+ "sumo-deadlift": {
+  "file": "Deadlift WDFPF.jpg",
+  "artist": "Fitter121",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Deadlift_WDFPF.jpg"
  },
  "sumo-squat": {
   "file": "Pile-squat-2.gif",
@@ -1127,6 +1498,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:2008_LEN_European_Championships_Final_400m_Freestyle_Women.JPG"
  },
  "swimming-freestyle-front-crawl": {
+  "file": "Incheon AsianGames Swimming 19 (15178565298).jpg",
+  "artist": "Republic of Korea from Seoul, Republic of Korea",
+  "licence": "CC BY-SA 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Incheon_AsianGames_Swimming_19_(15178565298).jpg"
+ },
+ "swimming-slow": {
   "file": "Incheon AsianGames Swimming 19 (15178565298).jpg",
   "artist": "Republic of Korea from Seoul, Republic of Korea",
   "licence": "CC BY-SA 2.0",
@@ -1189,6 +1567,20 @@
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:New_Jersey_National_Guard_-_46420386382.jpg"
  },
+ "treading-water": {
+  "file": "Treading water 121206-N-XF571-066.jpg",
+  "artist": "Petty Officer 1st Class Molly Burgess",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Treading_water_121206-N-XF571-066.jpg"
+ },
+ "treadmill-jogging-5-mph-8-km-h": {
+  "file": "50-mile ultra marathoner DVIDS12423.jpg",
+  "artist": "U.S. Army",
+  "licence": "Public domain",
+  "licenceUrl": "",
+  "page": "https://commons.wikimedia.org/wiki/File:50-mile_ultra_marathoner_DVIDS12423.jpg"
+ },
  "treadmill-walking": {
   "file": "Exercise Treadmill Convey Motion.jpg",
   "artist": "Larry D. Moore",
@@ -1203,12 +1595,40 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Triceps-pushdown-with-rope-2.gif"
  },
+ "triceps-kickback": {
+  "file": "Triceps-kickback-1.gif",
+  "artist": "Everkinetic",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Triceps-kickback-1.gif"
+ },
+ "triceps-stretch": {
+  "file": "Girl stretching triceps in a park.jpg",
+  "artist": "Tyler Read",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Girl_stretching_triceps_in_a_park.jpg"
+ },
+ "turkish-get-up": {
+  "file": "Turkish Get Up.jpg",
+  "artist": "robertwilson009",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Turkish_Get_Up.jpg"
+ },
  "uphill-running": {
   "file": "Mountain running.JPG",
   "artist": "Sondrekv",
   "licence": "Public domain",
   "licenceUrl": "",
   "page": "https://commons.wikimedia.org/wiki/File:Mountain_running.JPG"
+ },
+ "upright-row": {
+  "file": "Barbell-upright-rows-1.png",
+  "artist": "Everkinetic",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Barbell-upright-rows-1.png"
  },
  "very-brisk-walking": {
   "file": "1987WorldCupTrials.jpg",
@@ -1258,6 +1678,13 @@
   "licence": "CC BY-SA 2.0 it",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/it/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:WaterPolo.JPG"
+ },
+ "water-walking": {
+  "file": "Water aerobics (20878361741).jpg",
+  "artist": "Carlos Ebert from São Paulo, BrazilGRU",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_aerobics_(20878361741).jpg"
  },
  "weight-training-session": {
   "file": "Young attractive man athlete doing exercise with the barbell in the gym.jpg",
