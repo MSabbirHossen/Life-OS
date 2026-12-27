@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
-import { TIMES, cityFor, cityName, forbiddenTimes, formatPrayerTime, formatTimeRange, nextPrayer, prayerName, prayerTimesOn } from '../utils/prayerTimes';
+import { TIMES, cityFor, cityName, clockPrayer, forbiddenTimes, formatPrayerTime, formatTimeRange, prayerName, prayerTimesOn } from '../utils/prayerTimes';
 import { PrayerClock } from './PrayerClock';
 import { Tile } from './Bento';
 
-// The countdown clock and the day's prayer times for the chosen city, with the next one marked.
+// The countdown clock and the day's prayer times for the chosen city, with the one on the clock marked.
 export const PrayerTimesTile = ({ date, className = '' }) => {
   const { t, language } = useLanguage();
   const [settings] = usePrayerSettings();
@@ -18,7 +18,7 @@ export const PrayerTimesTile = ({ date, className = '' }) => {
 
   const city = cityFor(settings.city);
   const times = prayerTimesOn(date, settings);
-  const next = nextPrayer(now, settings);
+  const shown = clockPrayer(now, settings);
   const show = (at) => formatPrayerTime(at, language, city.timeZone);
 
   return (
@@ -31,9 +31,9 @@ export const PrayerTimesTile = ({ date, className = '' }) => {
           <div className="w-full min-w-0 space-y-3">
             <ul className="grid grid-cols-3 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {TIMES.map((id) => {
-                const isNext = next.date === date && next.id === id;
+                const isShown = shown.date === date && shown.id === id;
                 return (
-                  <li key={id} className={`min-w-0 rounded-2xl px-2 py-2.5 flex flex-col items-center gap-0.5 ${isNext ? 'bg-accent text-[var(--color-on-accent)]' : 'bg-subtle'}`}>
+                  <li key={id} className={`min-w-0 rounded-2xl px-2 py-2.5 flex flex-col items-center gap-0.5 ${isShown ? 'bg-accent text-[var(--color-on-accent)]' : 'bg-subtle'}`}>
                     <span className="text-[13px] font-semibold truncate max-w-full">{prayerName(id, t)}</span>
                     <span className="text-sm font-bold whitespace-nowrap">{show(times[id])}</span>
                   </li>

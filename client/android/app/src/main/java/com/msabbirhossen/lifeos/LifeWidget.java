@@ -132,6 +132,31 @@ public class LifeWidget extends AppWidgetProvider {
         return null;
     }
 
+    static class CurrentPrayer {
+        final String name;
+        final long until;
+
+        CurrentPrayer(String name, long until) {
+            this.name = name;
+            this.until = until;
+        }
+    }
+
+    /** The prayer whose time it is, as its name and end, or null between prayers. Isha can last past 12 am. */
+    static CurrentPrayer currentPrayer(JSONObject data, long now) {
+        JSONArray days = data.optJSONArray("days");
+        for (int d = 0; days != null && d < days.length(); d++) {
+            JSONArray arcs = days.optJSONObject(d).optJSONArray("arcs"), prayers = days.optJSONObject(d).optJSONArray("prayers");
+            for (int i = 0; arcs != null && prayers != null && i < arcs.length() && i < prayers.length(); i++) {
+                long to = arcs.optJSONObject(i).optLong("to");
+                if (arcs.optJSONObject(i).optLong("from") <= now && now < to) {
+                    return new CurrentPrayer(prayers.optJSONObject(i).optString("name"), to);
+                }
+            }
+        }
+        return null;
+    }
+
     static int nextIndex(JSONArray prayers, long now) {
         for (int i = 0; prayers != null && i < prayers.length(); i++) {
             if (prayers.optJSONObject(i).optLong("at") > now) return i;
@@ -213,16 +238,21 @@ public class LifeWidget extends AppWidgetProvider {
         for (int d = 0; days != null && d < days.length(); d++) next = soonest(days.optJSONObject(d).optJSONArray("prayers"), "at", now, next);
         next = soonest(data.optJSONArray("reminders"), "at", now, next);
         if (clock) {
-            next = Math.min(next, now + HAND_STEP); // The clock's hand moves.
             for (int d = 0; days != null && d < days.length(); d++) {
+                next = soonest(days.optJSONObject(d).optJSONArray("arcs"), "to", now, next);
                 JSONArray forbidden = days.optJSONObject(d).optJSONArray("forbidden");
                 next = soonest(forbidden, "to", now, soonest(forbidden, "from", now, next));
             }
         }
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms();
-        if (exact) alarms.setExact(AlarmManager.RTC, next + 500, updateIntent(context));
-        else alarms.set(AlarmManager.RTC, next + 500, updateIntent(context));
+        long at = next + 500;
+        // Other alarms can be late by up to 3/4 of the wait, unless it is under 10 seconds. An earlier
+        // redraw, which plans the next one, keeps a countdown from running past zero.
+        if (!exact && at - now >= 10000) at = now + (at - now) * 4 / 7;
+        if (clock) at = Math.min(at, now + HAND_STEP); // The clock's hand moves.
+        if (exact) alarms.setExact(AlarmManager.RTC, at, updateIntent(context));
+        else alarms.set(AlarmManager.RTC, at, updateIntent(context));
     }
 
     private static long soonest(JSONArray list, String key, long now, long limit) {

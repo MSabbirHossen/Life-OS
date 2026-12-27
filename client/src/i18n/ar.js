@@ -1517,6 +1517,8 @@ export const ar = {
   prayer: {
     title: 'مواقيت الصلاة',
     next: 'الصلاة القادمة',
+    now: 'الآن',
+    remaining: 'متبقية',
     sunrise: 'الشروق',
     forbidden: 'أوقات النهي عن الصلاة',
     settingsSubtitle: 'تُحسب على هذا الجهاز حسب مدينتك.',

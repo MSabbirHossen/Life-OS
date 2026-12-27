@@ -88,7 +88,7 @@ export const clockArcs = (date, settings) => {
   const nextFajr = prayerTimesOn(addDays(date, 1), settings).fajr;
   const midnight = Math.round((times.maghrib.getTime() + nextFajr.getTime()) / 2);
   const ends = { fajr: times.sunrise, dhuhr: times.asr, asr: times.maghrib, maghrib: times.isha, isha: midnight };
-  return PRAYERS.map((id) => ({ from: times[id].getTime(), to: Number(ends[id]) }));
+  return PRAYERS.map((id) => ({ id, from: times[id].getTime(), to: Number(ends[id]) }));
 };
 
 // Awqat al-nahy, when voluntary prayer is forbidden: from sunrise until the sun
@@ -133,6 +133,21 @@ export const nextPrayer = (now, settings) => {
     if (id) return { id, at: times[id], date };
   }
   return null;
+};
+
+// What the clock counts down: the time left for the current prayer or, between
+// prayers, until the next one. { id, date, isNow, until: Date }, or null without a city.
+export const clockPrayer = (now, settings) => {
+  const city = cityFor(settings.city);
+  if (!city) return null;
+  const today = dateIn(now, city.timeZone);
+  // Isha can last past 12 am, so yesterday counts too.
+  for (const date of [addDays(today, -1), today]) {
+    const arc = clockArcs(date, settings).find(({ from, to }) => from <= now && now < to);
+    if (arc) return { id: arc.id, date, isNow: true, until: new Date(arc.to) };
+  }
+  const { id, at, date } = nextPrayer(now, settings);
+  return { id, date, isNow: false, until: at };
 };
 
 export const formatPrayerTime = (at, language, timeZone) =>

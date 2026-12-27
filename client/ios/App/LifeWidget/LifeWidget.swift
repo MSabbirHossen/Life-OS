@@ -32,6 +32,8 @@ struct WidgetData: Decodable {
     }
     struct Labels: Decodable {
         let next, reminders, noReminders, chooseCity, open: String
+        // Missing until the updated app has been opened once.
+        let now, remaining: String?
     }
 
     let language: String
@@ -50,6 +52,18 @@ struct WidgetData: Decodable {
         let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: now)
         let date = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
         return days.first { $0.date == date }
+    }
+
+    /// The prayer whose time it is, and when that ends; nil between prayers.
+    /// Isha can last past 12 am, so every day is checked.
+    func current(_ now: Date) -> (prayer: Prayer, until: Date)? {
+        let time = now.timeIntervalSince1970 * 1000
+        for day in days {
+            for (prayer, arc) in zip(day.prayers, day.arcs ?? []) where arc.from <= time && time < arc.to {
+                return (prayer, Date(timeIntervalSince1970: arc.to / 1000))
+            }
+        }
+        return nil
     }
 
     /// The next prayer and the prayers of its day (tomorrow's after Isha).

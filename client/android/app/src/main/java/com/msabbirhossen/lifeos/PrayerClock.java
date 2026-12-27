@@ -21,7 +21,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * The small round clock: the time left until the next prayer, inside a 24-hour ring
+ * The small round clock: the time left for the current prayer (between prayers: until the
+ * next one), inside a 24-hour ring
  * (midnight at the top) with an arc for each prayer's time and the forbidden times in red.
  * LifeWidget redraws it.
  */
@@ -80,10 +81,14 @@ public class PrayerClock extends AppWidgetProvider {
             views.setImageViewBitmap(R.id.clock_dial, dial(context, pixels, now, at, arcs, forbidden));
         }
 
-        text(views, R.id.clock_name, next.optString("name"), side * 0.095f);
-        text(views, R.id.clock_time, next.optString("time"), side * 0.068f);
+        LifeWidget.CurrentPrayer current = LifeWidget.currentPrayer(data, now);
+        boolean isNow = current != null;
+        long until = isNow ? current.until : at;
+        text(views, R.id.clock_heading, LifeWidget.label(data, isNow ? "now" : "next"), side * 0.058f);
+        text(views, R.id.clock_name, isNow ? current.name : next.optString("name"), side * 0.095f);
+        text(views, R.id.clock_note, isNow ? LifeWidget.label(data, "remaining") : next.optString("time"), side * 0.058f);
         views.setTextViewTextSize(R.id.clock_countdown, TypedValue.COMPLEX_UNIT_DIP, side * 0.13f);
-        views.setChronometer(R.id.clock_countdown, SystemClock.elapsedRealtime() + at - now, null, true);
+        views.setChronometer(R.id.clock_countdown, SystemClock.elapsedRealtime() + until - now, null, true);
         views.setChronometerCountDown(R.id.clock_countdown, true);
         return views;
     }
@@ -125,7 +130,9 @@ public class PrayerClock extends AppWidgetProvider {
             long from = arcs.optJSONObject(i).optLong("from"), to = arcs.optJSONObject(i).optLong("to");
             // Room for the round ends and a gap to the next arc.
             float sweep = Math.max((float) ((to - from) / DAY * 360) - 12, 0.5f);
-            line.setAlpha(from <= now && now < to ? 255 : from == next ? 128 : 51);
+            // Isha can last past 12 am: then the time belongs to yesterday's arc.
+            boolean isNow = from <= now && now < to || from <= now + DAY && now + DAY < to;
+            line.setAlpha(isNow ? 255 : from == next ? 128 : 51);
             canvas.drawArc(ring, degrees(from) + 6, sweep, false, line);
         }
 

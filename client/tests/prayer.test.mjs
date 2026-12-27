@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hijriDay, formatHijriMonths } from '../src/utils/hijri.js';
 import { CITIES } from '../src/config/cities.js';
-import { METHODS, PRAYER_KEY, TIMES, dateIn, defaultMethod, forbiddenTimes, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
+import { METHODS, PRAYER_KEY, TIMES, clockPrayer, dateIn, defaultMethod, forbiddenTimes, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
 import { buildPrayerNotifications, buildPrayerQuestions } from '../src/utils/prayerNotifications.js';
 import { loadLogged, markLogged, saveLogged } from '../src/utils/prayerLog.js';
 import { buildWidgetData, eventReminders } from '../src/utils/widgetData.js';
@@ -104,6 +104,24 @@ test('30 minutes after a prayer starts, the device asks to record it, unless it 
   assert.deepEqual(buildPrayerQuestions({ ...s, ask: false }, now, t, true), []);
   assert.deepEqual(buildPrayerQuestions({ ...s, notify: false }, now, t, true), []);
   assert.equal(pathForReminder({ notification: { extra: { path: '/islamic', record: 'x', date: '2026-12-24' } } }), '/islamic');
+});
+
+test('the clock shows the time left for the current prayer, or until the next one', () => {
+  const shown = (iso, city, timeZone) => {
+    const s = clockPrayer(new Date(iso), settings({ city }));
+    return [s.id, s.date, s.isNow, clock(s.until, timeZone)];
+  };
+  const riyadh = (time) => shown(`2026-12-27T${time}+03:00`, 'riyadh', 'Asia/Riyadh');
+  assert.deepEqual(riyadh('05:30:00'), ['fajr', '2026-12-27', true, '06:36']);
+  assert.deepEqual(riyadh('10:00:00'), ['dhuhr', '2026-12-27', false, '11:54']);
+  assert.deepEqual(riyadh('12:00:00'), ['dhuhr', '2026-12-27', true, '14:53']);
+  assert.deepEqual(riyadh('14:53:00'), ['asr', '2026-12-27', true, '17:13']);
+  assert.deepEqual(riyadh('17:20:00'), ['maghrib', '2026-12-27', true, '18:43']);
+  assert.deepEqual(riyadh('19:00:00').slice(0, 3), ['isha', '2026-12-27', true]);
+  assert.deepEqual(riyadh('23:50:00').slice(0, 3), ['fajr', '2026-12-28', false]);
+  // In a London summer Isha lasts past 12 am.
+  assert.deepEqual(shown('2026-06-22T00:01:00+01:00', 'london', 'Europe/London').slice(0, 3), ['isha', '2026-06-21', true]);
+  assert.equal(clockPrayer(new Date(), { ...settings({}), city: '' }), null);
 });
 
 test('forbidden times follow the city and the day', () => {

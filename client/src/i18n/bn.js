@@ -1517,6 +1517,8 @@ export const bn = {
   prayer: {
     title: 'সালাতের সময়',
     next: 'পরবর্তী সালাত',
+    now: 'এখন',
+    remaining: 'বাকি',
     sunrise: 'সূর্যোদয়',
     forbidden: 'সালাতের নিষিদ্ধ সময়',
     settingsSubtitle: 'আপনার শহর অনুযায়ী এই ডিভাইসেই হিসাব করা হয়।',

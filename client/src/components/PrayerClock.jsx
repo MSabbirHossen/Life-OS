@@ -1,7 +1,7 @@
 import React from 'react';
 import { MoonStar, Sun } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { cityFor, clockArcs, dateIn, dayFraction, forbiddenTimes, formatCountdown, formatPrayerTime, nextPrayer, prayerName } from '../utils/prayerTimes';
+import { cityFor, clockArcs, clockPrayer, dateIn, dayFraction, forbiddenTimes, formatCountdown, formatPrayerTime, nextPrayer, prayerName } from '../utils/prayerTimes';
 
 // The same measures as the home screen widgets (PrayerClock.swift and PrayerClock.java).
 const RADIUS = 41.5;
@@ -18,13 +18,14 @@ const path = (start, sweep) =>
 // Room for the round ends and a gap to the next arc.
 const arcPath = (from, to) => path(from + 6 / 360, Math.max(to - from - 12 / 360, 0.001));
 
-// The time left until the next prayer, inside a 24-hour ring (midnight at the
-// top) with an arc for each prayer's time and the forbidden times in red. Needs
-// a chosen city.
+// The time left for the current prayer (between prayers: until the next one),
+// inside a 24-hour ring (midnight at the top) with an arc for each prayer's time
+// and the forbidden times in red. Needs a chosen city.
 export const PrayerClock = ({ now, settings, className = '' }) => {
   const { t, language } = useLanguage();
   const { timeZone } = cityFor(settings.city);
   const next = nextPrayer(now, settings);
+  const shown = clockPrayer(now, settings);
   const [x, y] = point(dayFraction(now, timeZone));
   const today = dateIn(now, timeZone);
   const forbidden = forbiddenTimes(today, settings);
@@ -34,9 +35,9 @@ export const PrayerClock = ({ now, settings, className = '' }) => {
     <div className={`relative aspect-square ${className}`}>
       <svg viewBox="0 0 100 100" className="w-full h-full" fill="none" aria-hidden="true">
         <circle cx="50" cy="50" r={RADIUS} stroke="var(--color-bg-subtle)" strokeWidth={WIDTH} />
-        {clockArcs(today, settings).map(({ from, to }) => {
+        {clockArcs(today, settings).map(({ id, from, to }) => {
           const start = dayFraction(new Date(from), timeZone);
-          const opacity = from <= now && now < to ? 1 : from === next.at.getTime() ? 0.5 : 0.2;
+          const opacity = shown.isNow && id === shown.id ? 1 : from === next.at.getTime() ? 0.5 : 0.2;
           return (
             <path
               key={from}
@@ -57,12 +58,12 @@ export const PrayerClock = ({ now, settings, className = '' }) => {
       <MoonStar className="absolute left-1/2 top-[16%] w-[8%] h-[8%] -translate-x-1/2 text-muted" aria-hidden="true" />
       <Sun className="absolute left-1/2 bottom-[16%] w-[8%] h-[8%] -translate-x-1/2 text-muted" aria-hidden="true" />
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="sr-only">{t('prayer.next')}</span>
-        <span className="text-lg font-bold leading-tight text-accent">{prayerName(next.id, t)}</span>
+        <span className="text-xs font-semibold leading-tight text-muted">{t(shown.isNow ? 'prayer.now' : 'prayer.next')}</span>
+        <span className="text-lg font-bold leading-tight text-accent">{prayerName(shown.id, t)}</span>
         <span role="timer" dir="ltr" className="font-heading text-[28px] font-extrabold leading-tight tabular-nums">
-          {formatCountdown(next.at - now, language)}
+          {formatCountdown(shown.until - now, language)}
         </span>
-        <span className="text-sm font-semibold text-muted">{formatPrayerTime(next.at, language, timeZone)}</span>
+        <span className="text-xs font-semibold text-muted">{shown.isNow ? t('prayer.remaining') : formatPrayerTime(shown.until, language, timeZone)}</span>
       </div>
     </div>
   );

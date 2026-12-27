@@ -1517,6 +1517,8 @@ export const en = {
   prayer: {
     title: 'Prayer times',
     next: 'Next prayer',
+    now: 'Now',
+    remaining: 'remaining',
     sunrise: 'Sunrise',
     forbidden: 'Forbidden prayer times',
     settingsSubtitle: 'Calculated on this device for your city.',

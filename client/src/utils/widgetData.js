@@ -62,13 +62,15 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
         prayers: times
           ? PRAYERS.map((id) => ({ name: prayerName(id, t), at: times[id].getTime(), time: formatPrayerTime(times[id], language, city.timeZone) }))
           : [],
-        arcs: times ? clockArcs(date, prayer) : [],
+        arcs: times ? clockArcs(date, prayer).map(({ from, to }) => ({ from, to })) : [],
         forbidden: forbiddenTimes(date, prayer).map(({ from, to }) => ({ from, to })),
       };
     }),
     reminders: [...events, ...dailyReminders(daily, today, language, t)].sort((a, b) => a.at - b.at).slice(0, REMINDER_LIMIT),
     labels: {
       next: t('prayer.next'),
+      now: t('prayer.now'),
+      remaining: t('prayer.remaining'),
       reminders: t('reminders.title'),
       noReminders: t('prayer.noReminders'),
       chooseCity: t('prayer.chooseCity'),
