@@ -1517,7 +1517,10 @@ export const en = {
   prayer: {
     title: 'Prayer times',
     next: 'Next prayer',
+    now: 'Now',
+    remaining: 'remaining',
     sunrise: 'Sunrise',
+    forbidden: 'Forbidden prayer times',
     settingsSubtitle: 'Calculated on this device for your city.',
     city: 'City',
     chooseCity: 'Choose your city in Settings to see prayer times.',
@@ -1529,6 +1532,12 @@ export const en = {
     asrOptions: {
       standard: 'Standard (Shafi\'i, Maliki, Hanbali)',
       hanafi: 'Hanafi (later)',
+    },
+    clock: 'Prayer clock',
+    clockHint: 'In the app and on the home screen widget. Between prayers it always shows the next one.',
+    clockOptions: {
+      current: 'Time left for the current prayer',
+      next: 'When the next prayer is due',
     },
     notify: 'Prayer notifications',
     notifyHint: 'Sent by your phone, even when offline.',

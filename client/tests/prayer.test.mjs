@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { hijriDay, formatHijriMonths } from '../src/utils/hijri.js';
 import { CITIES } from '../src/config/cities.js';
-import { METHODS, PRAYER_KEY, TIMES, dateIn, defaultMethod, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
+import { METHODS, PRAYER_KEY, TIMES, clockPrayer, dateIn, defaultMethod, forbiddenTimes, loadPrayerSettings, nextPrayer, prayerTimesOn } from '../src/utils/prayerTimes.js';
 import { buildPrayerNotifications, buildPrayerQuestions } from '../src/utils/prayerNotifications.js';
 import { loadLogged, markLogged, saveLogged } from '../src/utils/prayerLog.js';
 import { buildWidgetData, eventReminders } from '../src/utils/widgetData.js';
@@ -62,9 +62,11 @@ test('countries use their usual method, and Hanafi Asr is later', () => {
 
 test('settings suggest a city by time zone but never notify by themselves', () => {
   const fresh = loadPrayerSettings(store(), 'Asia/Riyadh');
-  assert.equal(fresh.city, 'riyadh');
+  assert.equal(fresh.city, 'madinah');
+  assert.equal(fresh.clock, 'current');
+  assert.equal(loadPrayerSettings(store(), 'Asia/Dhaka').city, 'dhaka');
   assert.equal(fresh.notify, false);
-  assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, '');
+  assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, 'madinah');
   assert.equal(loadPrayerSettings(store({ [PRAYER_KEY]: '{broken' }), 'Asia/Dhaka').city, 'dhaka');
 });
 
@@ -106,6 +108,43 @@ test('30 minutes after a prayer starts, the device asks to record it, unless it 
   assert.equal(pathForReminder({ notification: { extra: { path: '/islamic', record: 'x', date: '2026-12-24' } } }), '/islamic');
 });
 
+test('the clock shows the time left for the current prayer, or until the next one', () => {
+  const shown = (iso, city, timeZone) => {
+    const s = clockPrayer(new Date(iso), settings({ city }));
+    return [s.id, s.date, s.isNow, clock(s.until, timeZone)];
+  };
+  const riyadh = (time) => shown(`2026-12-27T${time}+03:00`, 'riyadh', 'Asia/Riyadh');
+  assert.deepEqual(riyadh('05:30:00'), ['fajr', '2026-12-27', true, '06:36']);
+  assert.deepEqual(riyadh('10:00:00'), ['dhuhr', '2026-12-27', false, '11:54']);
+  assert.deepEqual(riyadh('12:00:00'), ['dhuhr', '2026-12-27', true, '14:53']);
+  assert.deepEqual(riyadh('14:53:00'), ['asr', '2026-12-27', true, '17:13']);
+  assert.deepEqual(riyadh('17:20:00'), ['maghrib', '2026-12-27', true, '18:43']);
+  assert.deepEqual(riyadh('19:00:00').slice(0, 3), ['isha', '2026-12-27', true]);
+  assert.deepEqual(riyadh('23:50:00').slice(0, 3), ['fajr', '2026-12-28', false]);
+  const next = clockPrayer(new Date('2026-12-27T12:00:00+03:00'), settings({ city: 'riyadh', clock: 'next' }));
+  assert.deepEqual([next.id, next.isNow, clock(next.until, 'Asia/Riyadh')], ['asr', false, '14:53']);
+  // In a London summer Isha lasts past 12 am.
+  assert.deepEqual(shown('2026-06-22T00:01:00+01:00', 'london', 'Europe/London').slice(0, 3), ['isha', '2026-06-21', true]);
+  assert.equal(clockPrayer(new Date(), { ...settings({}), city: '' }), null);
+});
+
+test('forbidden times follow the city and the day', () => {
+  const show = (date, patch, timeZone) => forbiddenTimes(date, settings(patch)).map(({ from, to }) => `${clock(from, timeZone)}-${clock(to, timeZone)}`);
+  assert.deepEqual(show('2026-12-27', { city: 'riyadh' }, 'Asia/Riyadh'), ['06:36-06:51', '11:44-11:54', '16:58-17:13']);
+  assert.deepEqual(show('2026-12-27', { city: 'dhaka' }, 'Asia/Dhaka'), ['06:39-06:54', '11:50-12:00', '17:05-17:20']);
+  assert.deepEqual(show('2026-06-21', { city: 'london' }, 'Europe/London'), ['04:43-04:58', '12:57-13:07', '21:07-21:25']);
+  assert.deepEqual(forbiddenTimes('2026-12-27', { ...settings({}), city: '' }), []);
+  for (const city of CITIES) {
+    for (const date of ['2026-06-21', '2026-12-21']) {
+      const s = settings({ city: city.id });
+      const { sunrise, dhuhr, asr, maghrib } = prayerTimesOn(date, s);
+      const [rise, zenith, set] = forbiddenTimes(date, s);
+      assert.ok(rise.from === sunrise.getTime() && rise.to < zenith.from && zenith.to === dhuhr.getTime(), `${city.id} ${date}`);
+      assert.ok(set.from > asr.getTime() && set.to === maghrib.getTime(), `${city.id} ${date}`);
+    }
+  }
+});
+
 test('a late Isha is still asked about after midnight', () => {
   const s = settings({ city: 'london', notify: true });
   const { isha } = prayerTimesOn('2026-06-21', s);
@@ -141,6 +180,8 @@ test('the widget gets Hijri dates, prayers and upcoming reminders in order', () 
   assert.equal(asr.to, maghrib.from);
   assert.equal(clock(fajr.to, 'Asia/Riyadh'), '06:35');
   assert.equal(clock(isha.to, 'Asia/Riyadh'), '23:11');
+  assert.equal(today.forbidden.length, 3);
+  assert.equal(today.forbidden[0].from, fajr.to);
   assert.equal(data.reminders[0].title, 'Class');
   assert.equal(data.reminders[1].title, 'Daily reminder');
   for (const label of Object.values(data.labels)) assert.doesNotMatch(label, /^\w+\.\w+$/);

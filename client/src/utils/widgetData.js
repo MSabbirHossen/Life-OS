@@ -3,7 +3,7 @@
 import { addDays, occurrencesBetween } from './calendar.js';
 import { formatDay, formatEventTime } from './eventTime.js';
 import { formatHijri } from './hijri.js';
-import { PRAYERS, cityFor, cityName, clockArcs, formatPrayerTime, prayerName, prayerTimesOn } from './prayerTimes.js';
+import { PRAYERS, cityFor, cityName, clockArcs, forbiddenTimes, formatPrayerTime, prayerName, prayerTimesOn } from './prayerTimes.js';
 import { REMINDERS } from './reminders.js';
 
 export const WIDGET_DAYS = 30;
@@ -51,6 +51,7 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
     language,
     rtl,
     city: city ? cityName(city, language) : '',
+    clock: prayer.clock,
     // From yesterday, for phones in another time zone than the city.
     days: Array.from({ length: WIDGET_DAYS + 1 }, (_, i) => {
       const date = addDays(today, i - 1);
@@ -62,12 +63,15 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
         prayers: times
           ? PRAYERS.map((id) => ({ name: prayerName(id, t), at: times[id].getTime(), time: formatPrayerTime(times[id], language, city.timeZone) }))
           : [],
-        arcs: times ? clockArcs(date, prayer) : [],
+        arcs: times ? clockArcs(date, prayer).map(({ from, to }) => ({ from, to })) : [],
+        forbidden: forbiddenTimes(date, prayer).map(({ from, to }) => ({ from, to })),
       };
     }),
     reminders: [...events, ...dailyReminders(daily, today, language, t)].sort((a, b) => a.at - b.at).slice(0, REMINDER_LIMIT),
     labels: {
       next: t('prayer.next'),
+      now: t('prayer.now'),
+      remaining: t('prayer.remaining'),
       reminders: t('reminders.title'),
       noReminders: t('prayer.noReminders'),
       chooseCity: t('prayer.chooseCity'),
