@@ -1,0 +1,131 @@
+# Saudi Food Composition Tables (SFDA, 2026): page | English | Bangla | Arabic | category | serving g (blank: worked out) | photo search
+15|Qursan (Bread in Meat Broth)|কুরসান (মাংসের ঝোলে রুটি)|قرصان|Meal||Qursan Saudi dish
+17|Jareesh (Cracked Wheat Porridge)|জারিশ (ভাঙা গমের জাউ)|جريش|Meal||Jareesh
+19|Margoog (Dough and Vegetable Stew)|মারগুগ (খামির ও সবজির ঝোল)|مرقوق|Meal||Margoog
+21|Khameer Qurs Bread|খামির কুরস রুটি|قرص خمير|Bread|100|
+23|Qishd (Date and Flour Sweet)|কিশদ (খেজুর ও আটার মিষ্টি)|قشد|Dessert|100|
+25|Muhalla (Sweet Bread Pudding)|মুহাল্লা (মিষ্টি রুটির পুডিং)|محلى|Dessert|100|
+27|Lamb Hamees, Riyadh Style|রিয়াদের ভেড়ার মাংস ভাজা (হামিস)|حميس الرياض|Meat|150|
+29|Henaini (Date and Bread Mash)|হানিনি (খেজুর ও রুটির মিশ্রণ)|حنيني|Dessert|100|Hininy Saudi
+31|Shaathah (Dates with Dried Yogurt)|শাআসা (শুকনো দই ও খেজুর)|شعثة|Dessert|100|
+33|Makhameer Bread|মাখামির রুটি|مخامير|Bread|100|
+37|Bukhari Rice with Meat|মাংসের বুখারি ভাত|رز بخاري باللحم|Meal||Bukhari rice meat
+39|Bukhari Rice with Chicken|মুরগির বুখারি ভাত|رز بخاري بالدجاج|Meal||Bukhari rice chicken
+41|Thareef Bread|সারিফ রুটি|ثريف|Bread|100|
+43|Khawadhah (Saweeq)|সাবিক (খাওয়াদা)|خواضة (سويق)|Dessert|50|
+45|Aish Laham (Meat Flatbread)|আইশ লাহাম (মাংসের রুটি)|عيش باللحم|Bread|150|Aish bel-lahm
+47|Aish Dajaj (Chicken Flatbread)|আইশ দাজাজ (মুরগির রুটি)|عيش بالدجاج|Bread|150|
+49|Jubniyah (Hijazi Cheese Sweet)|জুবনিয়া (পনিরের মিষ্টি)|جبنية|Dessert|100|
+51|Saleeg with Chicken|মুরগির সালিগ (দুধ-ভাত)|سليق بالدجاج|Meal||Saleeg
+53|Saleeg with Meat|মাংসের সালিগ (দুধ-ভাত)|سليق باللحم|Meal||
+55|Fried Fish, Saudi Style|সৌদি ভাজা মাছ|سمك مقلي|Fish|150|Fried fish Jeddah
+57|Whole Wheat Aseedah|লাল আটার আসিদা|عصيدة بر|Dessert|150|Asida
+59|White Flour Aseedah|সাদা আটার আসিদা|عصيدة دقيق أبيض|Dessert|150|
+61|Miro Kabab (Camel Kebab)|মিরো কাবাব (উটের মাংস)|كباب ميرو|Meat|45|
+63|Mushabbak (Fried Syrup Sweet)|মুশাব্বাক (জিলাপির মতো মিষ্টি)|مشبك|Dessert|50|Mushabbak sweet
+65|Musharmal (Spiced Fried Fish)|মুশারমাল (মসলা মাখানো মাছ)|مشرمل|Fish|150|
+67|Sweet Banana Mutabbaq|কলার মিষ্টি মুতাব্বাক|مطبق بالموز|Dessert|150|
+69|Sweet Cheese Mutabbaq|পনিরের মিষ্টি মুতাব্বাক|مطبق بالجبن|Dessert|150|
+71|Mutabbaq with Meat|মাংসের মুতাব্বাক|مطبق باللحم|Meal|200|Mutabbaq
+73|Mutabbaq with Chicken|মুরগির মুতাব্বাক|مطبق بالدجاج|Meal|200|
+75|Masoub (Banana Bread Mash)|মাসুব (কলা ও রুটির মিশ্রণ)|معصوب|Dessert|200|Masoub
+77|Maamoul (Date Cookie)|মামুল (খেজুরের বিস্কুট)|معمول|Dessert|30|Maamoul dates
+79|Mantu (Meat Dumplings)|মান্তু (মাংসের পুলি)|منتو باللحم|Meal|200|Manti dumplings
+83|Chickpea Rice with Meat|মাংস ও ছোলার ভাত|رز بالحمص|Meal||
+85|Lentil Rice, Saudi Style|সৌদি ডাল-ভাত|رز بالعدس|Meal|300|Mujaddara
+88|Madini Rice with Meat|মাংসের মাদানি ভাত|رز مديني باللحم|Meal||
+91|Madini Rice with Chicken|মুরগির মাদানি ভাত|رز مديني بالدجاج|Meal||
+93|Mathlouthah (Dates and Bread)|মাসলুসা (খেজুর ও রুটি)|مثلوثة|Dessert|100|
+95|Shuraik Bread|শুরাইক রুটি|شريك|Bread|80|Shureik bread
+97|Tuweetat (Fried Pastry)|তুয়াইতাত (ভাজা পিঠা)|تويتات|Dessert|50|
+99|Haisah (Date and Bread Sweet)|হাইসা (খেজুরের মিষ্টি)|حيسة|Dessert|100|
+101|Daleekah (Dates and Dried Yogurt)|দালিকা (খেজুর ও শুকনো দই)|دليكة|Dessert|100|
+103|Melon Kunafah|খরমুজের কুনাফা|كنافة بالشمام|Dessert|120|
+105|Cream Kunafah|ক্রিম কুনাফা|كنافة بالقشطة|Dessert|120|Kunafa cream
+107|Cheese Kunafah|পনিরের কুনাফা|كنافة بالجبن|Dessert|120|Knafeh
+109|Labaniyah (Milk Sweet)|লাবানিয়া (দুধের মিষ্টি)|لبنية|Dessert|30|
+113|Hassawi Rice with Meat|মাংসের হাসাবি ভাত|رز حساوي باللحم|Meal||Hassawi rice
+115|Balaleet (Sweet Noodles with Egg)|বালালিত (ডিম-সেমাই)|بلاليط|Meal|200|Balaleet
+117|Hassawi Red Bread|হাসাবি লাল রুটি|خبز أحمر حساوي|Bread|100|
+119|Date Aseedah|খেজুরের আসিদা|عصيدة تمر|Dessert|150|
+121|Mbassal (Onion Flatbread)|মুবাসসাল (পেঁয়াজের রুটি)|مبصل|Bread|100|
+123|Muhammar (Sweet Rice with Fried Fish)|মুহাম্মার (মিষ্টি ভাত ও ভাজা মাছ)|محمر بالسمك المقلي|Meal||Muhammar rice
+125|Mouflag with Shrimp|চিংড়ির মুফাল্লাক|مفلق بالروبيان|Meal||
+127|Mamroos (Date and Flour Mash)|মামরুস (খেজুর ও আটার মিশ্রণ)|ممروس|Dessert|100|
+131|Tawah Bread|তাওয়া রুটি|تاوة|Bread|100|
+133|Duweifah (Light Vegetable Stew)|দুয়াইফা (হালকা সবজির ঝোল)|ضويفة|Soup|300|
+135|Maraseeʼ (Mini Pancakes)|মারাসি (ছোট প্যানকেক)|مراصيع|Dessert|100|
+137|Masabeeb (Savoury Pancakes)|মাসাবিব (নোনতা প্যানকেক)|مصابيب|Bread|100|
+139|Qurs Aqeeli (Spiced Cake)|কুরস আকিলি (মসলার কেক)|قرص عقيلي|Dessert|60|Qurs aqili
+141|Kleja (Date-Filled Cookie)|ক্লেজা (খেজুরের পুর ভরা বিস্কুট)|كليجا|Dessert|40|Kleicha
+143|Matazeez (Dough and Vegetable Soup)|মাতাজিজ (খামির ও সবজির স্যুপ)|مطازيز|Meal||
+147|Hamashah (Rich Ghee Sauce)|হামাশা (ঘিয়ের ঘন সস)|حماشة|Fat|15|
+149|Tasabeeʼ (Bread in Broth)|তাসাবি (ঝোলে রুটি)|تصابيع|Meal||
+151|Haneeth (Slow-Roasted Lamb)|হানিজ (ধীরে রোস্ট করা ভেড়া)|حنيذ|Meat|200|Haneeth
+153|Mifa Bread|মিফা রুটি|خبز ميفا|Bread|100|
+155|Khameer Bread, Aseer Style|আসিরের খামির রুটি|خمير عسيري|Bread|100|
+157|Ruwakah (Wheat Porridge)|রুওয়াকা (গমের জাউ)|رواكة|Meal|250|
+159|Mashghuthah (Milk and Flour Porridge)|মাশগুসা (দুধ-আটার জাউ)|مشغوثة|Meal|250|
+163|Timman Rice, Hail Style|হাইলের তিম্মান ভাত|تمن|Meal||
+165|Meat Hameesa, Hail Style|হাইলের মাংসের হামিসা|حميسة لحم|Meat|200|
+167|Desert Truffles in Ghee (Khumeeʼah)|ঘিয়ে রান্না মরুর ট্রাফল|كمأة بالسمن|Vegetable|150|Terfezia truffle dish
+169|Kebaibat Hail (Stuffed Grape Leaves)|কুবাইবাত হাইল (আঙুর পাতার পুর)|كبيبة حايل|Meal|200|Stuffed grape leaves
+171|Maqshush (Pancakes with Ghee)|মাকশুশ (ঘিয়ে মাখা প্যানকেক)|مقشوش|Dessert|100|
+175|Abeelah with Meat|মাংসের আবিলা|عبيلة باللحم|Meal|250|
+177|Abeelah with Chicken|মুরগির আবিলা|عبيلة بالدجاج|Meal|250|
+179|Telbanah (Savoury Milk Aseedah)|তেলবানা (নোনতা দুধের আসিদা)|تلبانة|Meal|250|
+181|Khameea (Bread with Milk and Ghee)|খামিয়া (দুধ ও ঘিয়ে রুটি)|خميعة|Meal|200|
+183|Matboukhah (Cooked Wheat with Meat)|মাতবুখা (মাংস দিয়ে গম)|مطبوخة|Meal||
+185|Mafroukah (Rubbed Bread in Ghee)|মাফরুকা (ঘিয়ে মাখা রুটি)|مفروكة|Meal|200|
+187|Maqtoutah with Meat|মাংসের মাকতুতা|مقطوطة باللحم|Meat|200|
+189|Mansaf, Saudi Style|সৌদি মানসাফ|منسف سعودي|Meal||Mansaf
+191|Malla Bread (Ember-Baked)|মাল্লা রুটি (কয়লায় সেঁকা)|خبز الملة|Bread|100|Bedouin ash bread
+193|Raghfan with Meat|মাংসের রাগফান|رغفان|Meal||
+195|Sayadiah (Fish and Rice)|সায়াদিয়া (মাছ-ভাত)|صيادية|Meal||Sayadieh
+199|Purslane Stew|নুনিয়া শাকের ঝোল|إيدام الرجلة|Vegetable|200|
+201|Muqana Bread|মুকান্না রুটি|خبز مقنى|Bread|100|
+203|Daghabees (Dumplings in Broth)|দাগাবিস (ঝোলে পুলি)|دغابيس|Meal||
+205|Abayla with Meat, Baha Style|আল-বাহার মাংসের আবিলা|عبيلة الباحة باللحم|Meat|200|
+207|Abayla with Chicken, Baha Style|আল-বাহার মুরগির আবিলা|عبيلة الباحة بالدجاج|Meat|200|
+209|Areekah (Dates, Bread and Ghee)|আরিকা (খেজুর, রুটি ও ঘি)|عريكة|Dessert|150|Areekah
+211|Savoury Aseedah with Meat|মাংসের আসিদা|عصيدة باللحم|Meal|300|
+213|Savoury Aseedah with Chicken|মুরগির আসিদা|عصيدة بالدجاج|Meal|300|
+216|Couscous with Meat, Saudi Style|মাংসের সৌদি কুসকুস|كسكسية باللحم|Meal||Couscous meat vegetables
+219|Couscous with Chicken, Saudi Style|মুরগির সৌদি কুসকুস|كسكسية بالدجاج|Meal||Couscous chicken
+221|Lamb Kabsa|ভেড়ার কাবসা|كبسة لحم|Meal||Kabsa lamb
+223|Camel Meat Kabsa|উটের মাংসের কাবসা|كبسة حاشي|Meal||
+225|Chicken Kabsa|মুরগির কাবসা|كبسة دجاج|Meal||Kabsa chicken
+229|Tashreebah with Meat|মাংসের তাশরিবা (ঝোলে রুটি)|تشريبة باللحم|Meal||Tashreeb
+231|Tashreebah with Chicken|মুরগির তাশরিবা (ঝোলে রুটি)|تشريبة بالدجاج|Meal||
+233|Lakhoufah (Meat Porridge)|লাখুফা (মাংসের জাউ)|لخوفة|Meal||
+235|Masali Bread|মাসালি রুটি|خبز مصلي|Bread|100|
+238|Mulayhiya (Meat in Yogurt Broth)|মুলাইহিয়া (দইয়ের ঝোলে মাংস)|مليحية|Meal||
+244|Athan Al-Shayeb (Meat Dumplings in Yogurt)|আযান আশ-শায়েব (দইয়ে মাংসের পুলি)|آذان الشايب|Meal||Shish barak
+246|Bukayla (Date and Flour Sweet)|বুকাইলা (খেজুর ও আটার মিষ্টি)|بكيلة|Dessert|100|
+248|Tatmaj (Noodles in Yogurt)|তাতমাজ (দইয়ে নুডলস)|ططماج|Meal||
+251|Jabreg (Dumplings in Meat Broth)|জাবরেগ (মাংসের ঝোলে পুলি)|جبرق|Meal||
+253|Meat Hamees, Jawf Style|আল-জাওফের মাংসের হামিস|حميس الجوف|Meat|150|
+255|Fateet (Bread in Broth)|ফাতিত (ঝোলে ভেজা রুটি)|فتيت|Meal|250|
+257|Sautéed Desert Truffles|ভাজা মরুর ট্রাফল|حمسة فقع|Vegetable|150|
+259|Samh Bread|সামহ রুটি|خبز السمح|Bread|100|
+261|Shurak Bread (Saj Bread)|শুরাক রুটি (সাজ রুটি)|خبز شراك|Bread|80|Shrak bread
+263|Date and Samh Paste|খেজুর ও সামহের পেস্ট|غموس التمر والسمح|Dessert|50|
+265|Mashed Dried Yogurt (Iqt)|শুকনো দই মাখা (ইকত)|مريس الإقط|Dairy|100|
+267|Salted Citron (Trunj)|লবণ মাখা জামির|ترنج مملح|Fruit|100|Citron fruit
+271|Marsah (Banana and Bread Mash)|মারসা (কলা ও রুটির মিশ্রণ)|مرسة|Dessert|150|
+273|Grilled Watermelon Dish|পোড়া তরমুজের পদ|بطيخ مشوي|Vegetable|200|
+275|Mahshoush (Fried Lamb in Fat)|মাহশুশ (চর্বিতে ভাজা মাংস)|محشوش|Meat|50|
+277|Black-Eyed Pea Stew|বরবটি বিচির ঝোল|إيدام الدجر|Vegetable|200|Black-eyed pea stew
+279|Guar Beans Stew|গুয়ার শিমের ঝোল|إيدام القوار|Vegetable|200|
+281|Lahouh (Spongy Flatbread)|লাহুহ (নরম ছিদ্রযুক্ত রুটি)|لحوح|Bread|80|Lahoh
+283|Meat Maghsh (Stone-Pot Meat)|মাগাশ (পাথরের পাত্রে মাংস)|مغش لحم|Meat|200|
+285|Kingfish Mkashan|সুরমা মাছের মুকাশশান|كنعد مكشن|Fish|150|
+289|Fattah with Ghee|ঘি দিয়ে ফাত্তা|فتة بر بالسمن|Meal|200|
+291|Osab (Stuffed Lamb Offal)|উসাব (ভেড়ার নাড়িভুঁড়ির পদ)|عصب (معصيب)|Meat|100|
+293|Meat Bormah Soup|মাংসের বুরমা স্যুপ|برمة لحم|Soup|300|
+295|Chicken Bormah Soup|মুরগির বুরমা স্যুপ|برمة دجاج|Soup|300|
+297|Cornbread, Najran Style|নাজরানের ভুট্টার রুটি|خبز ذرة|Bread|100|
+299|Ruqsh (Thin Bread in Broth)|রুকশ (ঝোলে পাতলা রুটি)|رقش|Meal|200|
+301|Mardhoufah (Bread, Dates and Ghee)|মারদুফা (রুটি, খেজুর ও ঘি)|مرضوفة|Dessert|100|
+303|Corn Masoubah with Meat Broth|মাংসের ঝোলে ভুট্টার মাসুবা|معصوبة ذرة بمرق اللحم|Meal|300|
+305|Corn Masoubah with Chicken Broth|মুরগির ঝোলে ভুট্টার মাসুবা|معصوبة ذرة بمرق الدجاج|Meal|300|

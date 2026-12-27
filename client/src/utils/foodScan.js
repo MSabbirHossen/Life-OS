@@ -57,3 +57,20 @@ export const toMeal = (food, date, mealType) => ({
   mealType,
   items: [{ name: food.name.trim(), quantity: Number(food.amount), unit: food.unit, ...portionOf(food) }],
 });
+
+/** The scanned food after the user picked the right one: that food's numbers, the same amount. */
+export const replaceFood = (food, picked) => ({
+  ...food,
+  name: picked.name,
+  caloriesPer100: picked.caloriesPer100g,
+  proteinPer100: picked.proteinPer100g,
+  carbsPer100: picked.carbsPer100g,
+  fatPer100: picked.fatPer100g,
+  table: picked.table || 'own',
+  photo: picked.photo,
+  confidence: 'high',
+});
+
+/** The scan is in grams, so only foods with values per 100 g can replace a scanned one. */
+export const canReplace = (picked) =>
+  ['calories', 'protein', 'carbs', 'fat'].every((macro) => Number.isFinite(picked[`${macro}Per100g`]));

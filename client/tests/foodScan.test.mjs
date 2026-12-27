@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isReady, portionOf, toMeal, totalOf } from '../src/utils/foodScan.js';
+import { canReplace, isReady, portionOf, replaceFood, toMeal, totalOf } from '../src/utils/foodScan.js';
 import { en } from '../src/i18n/en.js';
 import { bn } from '../src/i18n/bn.js';
 import { ar } from '../src/i18n/ar.js';
@@ -33,4 +33,18 @@ test('the log entry has the portion, and nothing that changes the food library',
 
 test('every language has all scanner texts', () => {
   for (const lang of [bn, ar]) assert.deepEqual(Object.keys(lang.foodScan), Object.keys(en.foodScan));
+});
+
+test('picking the right food takes its numbers and keeps the amount', () => {
+  const kabsa = { name: 'Chicken Kabsa', caloriesPer100g: 187, proteinPer100g: 9, carbsPer100g: 22, fatPer100g: 7, table: 'sfda' };
+  const fixed = replaceFood({ ...rice, confidence: 'low' }, kabsa);
+  assert.deepEqual([fixed.name, fixed.amount, fixed.table, portionOf(fixed).calories], ['Chicken Kabsa', 150, 'sfda', 281]);
+  assert.equal(replaceFood(rice, { ...kabsa, table: undefined }).table, 'own'); // no longer a guess
+  assert.equal(canReplace(kabsa), true);
+  assert.equal(canReplace({ ...kabsa, caloriesPer100g: undefined }), false); // only known per piece
+});
+
+test('every source the database uses has a text', async () => {
+  const { FOOD_DATABASE } = await import('../../server/config/foodDatabase.js');
+  for (const table of new Set(FOOD_DATABASE.map((f) => f.source))) for (const lang of [en, bn, ar]) assert.ok(lang.foodInfo[table], table);
 });

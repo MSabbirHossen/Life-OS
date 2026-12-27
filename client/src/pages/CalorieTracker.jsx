@@ -34,83 +34,16 @@ import {
   getSavedMacroSettings,
 } from '../utils/calorieCalculator';
 import { CalorieCalculatorModal } from '../components/CalorieCalculatorModal';
-import { searchLibrary } from '../utils/search';
+import { searchFoods } from '../utils/search';
 import { englishName } from '../i18n/names';
+import { QUICK_FOODS } from '../config/quickFoods';
+import { FoodSource, FoodThumb } from '../components/FoodInfo';
 import { FoodScanModal } from '../components/FoodScanModal';
 import { MacroDocumentationModal } from '../components/MacroDocumentationModal';
 import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
-const POPULAR_STAPLES = [
-  {
-    name: 'Chicken Breast',
-    category: 'Protein',
-    unitType: 'gram',
-    unit: 'gram',
-    caloriesPer100g: 165,
-    proteinPer100g: 31,
-    carbsPer100g: 0,
-    fatPer100g: 3.6,
-    source: 'USDA',
-  },
-  {
-    name: 'Boiled Egg',
-    category: 'Protein',
-    unitType: 'piece',
-    unit: 'piece',
-    caloriesPerPiece: 72,
-    proteinPerPiece: 6.3,
-    carbsPerPiece: 0.4,
-    fatPerPiece: 4.8,
-    source: 'USDA',
-  },
-  {
-    name: 'Brown Rice',
-    category: 'Grains',
-    unitType: 'gram',
-    unit: 'gram',
-    caloriesPer100g: 112,
-    proteinPer100g: 2.6,
-    carbsPer100g: 24,
-    fatPer100g: 0.9,
-    source: 'USDA',
-  },
-  {
-    name: 'Banana',
-    category: 'Fruits',
-    unitType: 'piece',
-    unit: 'piece',
-    caloriesPerPiece: 105,
-    proteinPerPiece: 1.3,
-    carbsPerPiece: 27,
-    fatPerPiece: 0.3,
-    source: 'USDA',
-  },
-  {
-    name: 'Oatmeal',
-    category: 'Grains',
-    unitType: 'gram',
-    unit: 'gram',
-    caloriesPer100g: 389,
-    proteinPer100g: 16.9,
-    carbsPer100g: 66.3,
-    fatPer100g: 6.9,
-    source: 'USDA',
-  },
-  {
-    name: 'Avocado',
-    category: 'Healthy Fats',
-    unitType: 'piece',
-    unit: 'piece',
-    caloriesPerPiece: 240,
-    proteinPerPiece: 3,
-    carbsPerPiece: 12,
-    fatPerPiece: 22,
-    source: 'USDA',
-  },
-];
-
 const UNITS = ['piece', 'gram', 'ml', 'cup', 'bowl', 'tablespoon', 'teaspoon'];
 // Grams and ml are counted per 100, everything else per one.
 const isPer100 = (unit) => ['gram', 'g', 'ml'].includes(unit);
@@ -141,7 +74,7 @@ export const CalorieTracker = ({ selectedDate }) => {
   const [showCalculatorModal, setShowCalculatorModal] = useState(false);
   const [showDocsModal, setShowDocsModal] = useState(false);
   const [loading, setLoading] = useState(() => !getLocalCache(`/meals?date=${activeDate}`));
-  const [frequentFoods, setFrequentFoods] = useState(POPULAR_STAPLES);
+  const [frequentFoods, setFrequentFoods] = useState(QUICK_FOODS);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -252,7 +185,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const found = await searchLibrary('/food-items/search', itemName, language, 'foods');
+        const found = await searchFoods(itemName, user);
         if (stale) return;
         setSuggestions(found);
         setShowSuggestions(true);
@@ -268,14 +201,15 @@ export const CalorieTracker = ({ selectedDate }) => {
       clearTimeout(timer);
       setSearchingSuggestions(false);
     };
-  }, [itemName, selectedFoodItem, language]);
+  }, [itemName, selectedFoodItem, user]);
 
   const handleSelectFoodItem = (item) => {
     setSelectedFoodItem(item);
     setItemName(name(item.name));
     const itemUnit = item.unit || item.unitType || 'piece';
     setUnit(itemUnit === 'g' ? 'gram' : itemUnit);
-    setQuantity(isPer100(itemUnit) ? '100' : '1');
+    // A usual serving, so that one tap already gives a sensible number.
+    setQuantity(isPer100(itemUnit) ? String(item.servingG || 100) : '1');
 
     const isGramOrMl = itemUnit === 'gram' || itemUnit === 'g' || itemUnit === 'ml';
     const cal = item.caloriesPerUnit !== undefined
@@ -312,22 +246,16 @@ export const CalorieTracker = ({ selectedDate }) => {
   const handleUnitChange = (newUnit) => {
     setUnit(newUnit);
     // 100 grams must not become 100 pieces.
-    if (isPer100(newUnit) !== isPerHundred) setQuantity(isPer100(newUnit) ? '100' : '1');
+    if (isPer100(newUnit) !== isPerHundred) setQuantity(isPer100(newUnit) ? String(selectedFoodItem?.servingG || 100) : '1');
     const isNewGramOrMl = newUnit === 'gram' || newUnit === 'g' || newUnit === 'ml';
 
-    if (selectedFoodItem) {
-      if (isNewGramOrMl && selectedFoodItem.caloriesPer100g !== undefined) {
-        setCalPerUnit(Number(selectedFoodItem.caloriesPer100g) || 100);
-        setProteinPerUnit(Number(selectedFoodItem.proteinPer100g) || 0);
-        setCarbsPerUnit(Number(selectedFoodItem.carbsPer100g) || 0);
-        setFatPerUnit(Number(selectedFoodItem.fatPer100g) || 0);
-      } else if (!isNewGramOrMl && selectedFoodItem.caloriesPerPiece !== undefined) {
-        setCalPerUnit(Number(selectedFoodItem.caloriesPerPiece) || 100);
-        setProteinPerUnit(Number(selectedFoodItem.proteinPerPiece) || 0);
-        setCarbsPerUnit(Number(selectedFoodItem.carbsPerPiece) || 0);
-        setFatPerUnit(Number(selectedFoodItem.fatPerPiece) || 0);
-      }
-    }
+    // Only a food picked from a list has values; a typed one keeps what is in the form.
+    if (selectedFoodItem?.caloriesPerUnit === undefined) return;
+    const value = (macro) => selectedFoodItem[`${macro}${isNewGramOrMl ? 'Per100g' : 'PerPiece'}`] ?? '';
+    setCalPerUnit(value('calories'));
+    setProteinPerUnit(value('protein'));
+    setCarbsPerUnit(value('carbs'));
+    setFatPerUnit(value('fat'));
   };
 
   const openCreateModal = (mealType = 'Breakfast') => {
@@ -809,14 +737,23 @@ export const CalorieTracker = ({ selectedDate }) => {
               custom={`${t('calories.setCustomNutrition')} “${itemName.trim()}”`}
               onCustom={() => setSelectedFoodItem({ name: itemName.trim() })}
               renderItem={(food) => (
-                <span className="block min-w-0">
-                  <span className="block text-sm font-semibold text-primary">{name(food.name)}</span>
-                  <span className="block text-[13px] text-muted">
-                    {qty(food.caloriesPerUnit || 0, 'kcal')} {perUnit(food.unitType || 'piece')}
+                <span className="flex items-center gap-3 min-w-0">
+                  <FoodThumb photo={food.photo} />
+                  <span className="block min-w-0">
+                    <span className="block text-sm font-semibold text-primary">{name(food.name)}</span>
+                    <span className="block text-[13px] text-muted">
+                      {qty(food.caloriesPerUnit || 0, 'kcal')} {perUnit(food.unitType || 'piece')}
+                    </span>
                   </span>
                 </span>
               )}
             />
+            {(selectedFoodItem?.photo || selectedFoodItem?.table) && (
+              <div className="flex items-center gap-3">
+                <FoodThumb photo={selectedFoodItem.photo} size="md" />
+                <FoodSource table={selectedFoodItem.table} photo={selectedFoodItem.photo} />
+              </div>
+            )}
             {!editingMealId && (
               <Choices
                 as="strip"

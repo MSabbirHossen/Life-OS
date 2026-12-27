@@ -1,0 +1,87 @@
+# USDA FoodData Central, survey foods 2021-2023: FDC id | English | Bangla | Arabic | category | piece g | photo search | unit (blank: piece)
+2706916|Big Mac (McDonald's)|বিগ ম্যাক (ম্যাকডোনাল্ডস)|بيج ماك (ماكدونالدز)|Burger|205|Big Mac hamburger
+2706924|Hamburger (McDonald's)|হ্যামবার্গার (ম্যাকডোনাল্ডস)|همبرغر (ماكدونالدز)|Burger|100|McDonald's hamburger
+2706892|Cheeseburger (McDonald's)|চিজবার্গার (ম্যাকডোনাল্ডস)|تشيز برغر (ماكدونالدز)|Burger|110|McDonald's cheeseburger
+2706914|Double Cheeseburger (McDonald's)|ডাবল চিজবার্গার (ম্যাকডোনাল্ডস)|دبل تشيز برغر (ماكدونالدز)|Burger|165|McDonald's double cheeseburger
+2706915|McDouble (McDonald's)|ম্যাকডাবল (ম্যাকডোনাল্ডস)|ماك دبل (ماكدونالدز)|Burger|140|McDouble
+2706898|Quarter Pounder (McDonald's)|কোয়ার্টার পাউন্ডার (ম্যাকডোনাল্ডস)|كوارتر باوندر (ماكدونالدز)|Burger|170|Quarter Pounder
+2706900|Quarter Pounder with Cheese (McDonald's)|চিজ কোয়ার্টার পাউন্ডার (ম্যাকডোনাল্ডস)|كوارتر باوندر بالجبن (ماكدونالدز)|Burger|200|Quarter Pounder with cheese
+2706931|Whopper (Burger King)|হুপার (বার্গার কিং)|وابر (برجر كنج)|Burger|270|Whopper Burger King
+2706899|Whopper with Cheese (Burger King)|চিজ হুপার (বার্গার কিং)|وابر بالجبن (برجر كنج)|Burger|290|Whopper with cheese
+2706890|Cheeseburger (Burger King)|চিজবার্গার (বার্গার কিং)|تشيز برغر (برجر كنج)|Burger|110|Burger King cheeseburger
+2706929|Beef Burger|বিফ বার্গার|برغر لحم|Burger|145|Hamburger sandwich
+2706897|Beef Cheeseburger|বিফ চিজবার্গার|برغر لحم بالجبن|Burger|165|Cheeseburger
+2707003|Fried Chicken Burger|ফ্রায়েড চিকেন বার্গার|برغر دجاج مقلي|Burger|140|Fried chicken sandwich
+2707004|Fried Chicken Burger with Cheese|চিজ দেওয়া ফ্রায়েড চিকেন বার্গার|برغر دجاج مقلي بالجبن|Burger|161|Chicken burger cheese
+2707005|Grilled Chicken Burger|গ্রিলড চিকেন বার্গার|برغر دجاج مشوي|Burger|140|Grilled chicken sandwich
+2707020|Fish Burger|ফিশ বার্গার|برغر سمك|Burger|130|Filet-O-Fish
+2707016|Fried Chicken Wrap|ফ্রায়েড চিকেন র‍্যাপ|راب دجاج مقلي|Sandwich|161|Chicken wrap
+2707017|Grilled Chicken Wrap|গ্রিলড চিকেন র‍্যাপ|راب دجاج مشوي|Sandwich|161|Grilled chicken wrap
+2706962|Gyro Sandwich (Doner Wrap)|গাইরো স্যান্ডউইচ (ডোনার র‍্যাপ)|ساندويتش جيرو (دونر)|Sandwich|200|Doner kebab wrap
+2706997|Club Sandwich|ক্লাব স্যান্ডউইচ|كلوب ساندويتش|Sandwich|145|Club sandwich
+2706988|Chicken Sub Sandwich|চিকেন সাব স্যান্ডউইচ|ساندويتش صب دجاج|Sandwich|130|Submarine sandwich chicken
+2707034|Tuna Sandwich|টুনা স্যান্ডউইচ|ساندويتش تونة|Sandwich|180|Tuna sandwich
+2706958|Steak Sandwich|স্টেক স্যান্ডউইচ|ساندويتش ستيك|Sandwich|115|Steak sandwich
+2707060|Hot Dog (Beef)|হট ডগ (গরুর মাংস)|هوت دوغ (لحم بقري)|Sandwich|102|Hot dog bun
+2707044|Corn Dog|কর্ন ডগ|كورن دوغ|Snack|88|Corn dog
+2706023|Fried Chicken Drumstick|ফ্রায়েড চিকেন (লেগ পিস)|دبوس دجاج مقلي|Chicken|85|Fried chicken drumstick
+2706050|Fried Chicken Thigh|ফ্রায়েড চিকেন (রানের পিস)|فخذ دجاج مقلي|Chicken|110|Fried chicken pieces
+2705978|Fried Chicken Breast|ফ্রায়েড চিকেন (বুকের পিস)|صدر دجاج مقلي|Chicken|175|Fried chicken breast
+2706067|Fried Chicken Wing|ফ্রায়েড চিকেন উইং|جناح دجاج مقلي|Chicken|55|Fried chicken wings
+2706070|Buffalo Wings (Hot Sauce)|বাফেলো উইংস (ঝাল সস)|أجنحة بافلو (صوص حار)|Chicken|35|Buffalo wings
+2706093|Chicken Nuggets|চিকেন নাগেট|ناجتس دجاج|Chicken|16|Chicken nuggets
+2706099|Chicken Tenders|চিকেন টেন্ডার|أصابع دجاج|Chicken|50|Chicken fingers
+2705936|Grilled Chicken with Skin (Rotisserie)|গ্রিল চিকেন (চামড়াসহ)|دجاج شواية بالجلد|Chicken|245|Rotisserie chicken
+2708615|Cheese Pizza, Thin Crust (Slice)|চিজ পিৎজা, পাতলা (এক টুকরা)|بيتزا جبن رقيقة (شريحة)|Pizza|86|Cheese pizza slice
+2708617|Cheese Pizza, Thick Crust (Slice)|চিজ পিৎজা, মোটা (এক টুকরা)|بيتزا جبن سميكة (شريحة)|Pizza|132|Pan pizza cheese
+2708639|Pepperoni Pizza (Slice)|পেপারোনি পিৎজা (এক টুকরা)|بيتزا بيبروني (شريحة)|Pizza|91|Pepperoni pizza slice
+2708663|Meat and Vegetable Pizza (Slice)|মাংস ও সবজির পিৎজা (এক টুকরা)|بيتزا لحم وخضار (شريحة)|Pizza|113|Supreme pizza
+2708626|Vegetable Pizza (Slice)|সবজি পিৎজা (এক টুকরা)|بيتزا خضار (شريحة)|Pizza|100|Vegetable pizza
+2707631|Garlic Bread with Cheese|চিজ গার্লিক ব্রেড|خبز بالثوم والجبن|Snack|40|Garlic bread cheese
+2709461|French Fries|ফ্রেঞ্চ ফ্রাই|بطاطس مقلية|Snack|110|French fries|gram
+2709465|Cheese Fries|চিজ ফ্রাই|بطاطس مقلية بالجبن|Snack|150|Cheese fries|gram
+2709478|Hash Brown|হ্যাশ ব্রাউন|هاش براون|Snack|55|Hash brown patty
+2710055|Onion Rings|অনিয়ন রিং|حلقات بصل|Snack|120|Onion rings|gram
+2709814|Coleslaw|কোলস্ল|كول سلو|Snack|150|Coleslaw|gram
+2709493|Mashed Potato (Fast Food)|ম্যাশড পটেটো|بطاطس مهروسة|Snack|150|Mashed potato|gram
+2708578|Beef Nachos|বিফ নাচোস|ناتشوز باللحم|Snack|200|Nachos beef|gram
+2708515|Beef Taco|বিফ টাকো|تاكو لحم|Sandwich|105|Taco beef
+2708538|Beef Burrito|বিফ বুরিতো|بوريتو لحم|Sandwich|220|Burrito
+2708593|Chicken Quesadilla|চিকেন কেসাডিয়া|كيساديا دجاج|Sandwich|140|Quesadilla chicken
+2708703|Chicken Spring Roll (Egg Roll)|চিকেন স্প্রিং রোল|سبرنغ رول دجاج|Snack|64|Spring rolls
+2708953|Chicken Fried Rice|চিকেন ফ্রায়েড রাইস|أرز مقلي بالدجاج|Meal|200|Chicken fried rice|gram
+2708803|Chicken Chow Mein (Noodles)|চিকেন চাউমিন|نودلز بالدجاج|Meal|200|Chow mein chicken|gram
+2708867|Chicken Alfredo Pasta|চিকেন হোয়াইট সস পাস্তা|باستا دجاج بالصوص الأبيض|Meal|250|Chicken alfredo|gram
+2708752|Beef Lasagna|বিফ লাজানিয়া|لازانيا لحم|Meal|250|Lasagna|gram
+2708812|Macaroni and Cheese|ম্যাকারনি ও চিজ|مكرونة بالجبن|Meal|200|Macaroni and cheese|gram
+2708963|Salmon Sushi Roll|স্যামন সুশি রোল|سوشي رول سلمون|Meal|30|Salmon sushi roll|gram
+2707408|Falafel|ফালাফেল|فلافل|Snack|17|Falafel
+2707483|Falafel Sandwich|ফালাফেল স্যান্ডউইচ|ساندويتش فلافل|Sandwich|215|Falafel sandwich
+2707402|Hummus|হুমুস|حمص|Side|70|Hummus|gram
+2709131|Tabbouleh|তাব্বুলে|تبولة|Side|160|Tabbouleh|gram
+2707616|Pita Bread (Khubz)|পিটা রুটি (খুবজ)|خبز عربي|Bread|60|Pita bread
+2707613|Naan|নান রুটি|خبز نان|Bread|177|Naan
+2708044|Baklava|বাকলাভা|بقلاوة|Dessert|80|Baklava
+2708072|Doughnut|ডোনাট|دونات|Dessert|60|Glazed doughnut
+2707678|Croissant|ক্রোয়াসাঁ|كرواسون|Bread|57|Croissant
+2708299|Pancakes|প্যানকেক|بان كيك|Dessert|100|Pancakes stack|gram
+2708320|Waffle|ওয়াফল|وافل|Dessert|100|Waffle|gram
+2707996|Apple Pie (Fast Food)|আপেল পাই|فطيرة تفاح|Dessert|77|McDonald's apple pie
+2707861|Cheesecake|চিজকেক|تشيز كيك|Dessert|125|Cheesecake slice|gram
+2707866|Chocolate Cake|চকলেট কেক|كيكة شوكولاتة|Dessert|100|Chocolate cake slice|gram
+2707909|Chocolate Chip Cookie|চকলেট চিপ কুকি|كوكيز برقائق الشوكولاتة|Dessert|15|Chocolate chip cookie
+2705650|Ice Cream Cone|কোন আইসক্রিম|آيس كريم بسكويت|Dessert|125|Soft serve ice cream cone
+2705661|Hot Fudge Sundae|হট ফাজ সানডে|صنداي شوكولاتة|Dessert|160|Hot fudge sundae|gram
+2705667|McFlurry-Style Ice Cream|ম্যাকফ্লারি ধরনের আইসক্রিম|آيس كريم ماك فلوري|Dessert|200|McFlurry|gram
+2705508|Chocolate Milkshake|চকলেট মিল্কশেক|ميلك شيك شوكولاتة|Drink|405|Chocolate milkshake|ml
+2705509|Vanilla Milkshake|ভ্যানিলা মিল্কশেক|ميلك شيك فانيليا|Drink|405|Vanilla milkshake|ml
+2710541|Cola|কোলা|كولا|Drink|330|Cola glass ice|ml
+2710542|Diet Cola|ডায়েট কোলা|كولا دايت|Drink|330|Diet Coke can|ml
+2710386|Caffe Latte|ক্যাফে লাটে|لاتيه|Drink|350|Caffe latte|ml
+2710472|Cappuccino|ক্যাপুচিনো|كابتشينو|Drink|240|Cappuccino cup|ml
+2710401|Frappuccino-Style Coffee|ফ্র্যাপুচিনো ধরনের কফি|فرابتشينو|Drink|350|Frappuccino|ml
+2710752|Red Bull|রেড বুল|ريد بول|Drink|250|Red Bull can|ml
+2709187|Orange Juice (Fresh)|তাজা কমলার রস|عصير برتقال طازج|Drink|250|Orange juice glass|ml
+2709733|Ketchup|কেচাপ|كاتشب|Sauce|15|Ketchup|gram
+2710204|Mayonnaise|মেয়োনেজ|مايونيز|Sauce|15|Mayonnaise|gram
+2710169|Garlic Sauce (Toum)|গার্লিক সস (তুম)|ثومية|Sauce|15|Toum garlic sauce|gram

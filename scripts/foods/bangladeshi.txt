@@ -1,0 +1,134 @@
+# Food Composition Table for Bangladesh (INFS, University of Dhaka / FAO, 2013): code | English | Bangla | Arabic | category | serving or piece g | photo search | unit (blank: gram)
+# DU-…: Mondol & Rahim, Bioresearch Communications (2026), laboratory-analysed dishes
+01_0035|Plain Khichuri|সাদা খিচুড়ি|كيتشوري سادة|Meal|250|Khichuri
+01_0036|Plain Polao|সাদা পোলাও|بولاو سادة|Meal|200|Polao rice Bangladesh
+01_0037|Boiled Rice (Bhat)|ভাত|أرز مسلوق (بهات)|Rice|200|Steamed rice plate
+01_0039|Boiled Red Rice (Lal Bhat)|লাল চালের ভাত (সিদ্ধ চাল)|أرز أحمر مسلوق|Rice|200|Red rice cooked
+01_0040|Boiled Aromatic Rice|সুগন্ধি চালের ভাত|أرز عطري مسلوق|Rice|200|
+01_0042|Ruti (Flatbread)|রুটি|روتي (خبز رقيق)|Bread|40|Roti bread|piece
+01_0002|Bun|বনরুটি|خبز صغير (بن)|Bread|50|Bread bun|piece
+01_0003|White Bread (Pauruti)|পাউরুটি|خبز أبيض (توست)|Bread|25|White bread slice|piece
+01_0034|Sweet Biscuit|মিষ্টি বিস্কুট|بسكويت حلو|Snack|8|Biscuit tea|piece
+01_0010|Flattened Rice (Chira)|চিড়া|أرز مفلطح (تشيرا)|Rice|40|Flattened rice
+01_0011|Soaked Flattened Rice (Chira)|ভেজানো চিড়া|أرز مفلطح منقوع|Rice|150|
+01_0022|Popped Rice (Khoi)|খই|أرز منفوش (خوي)|Rice|20|Khoi popped rice
+01_0023|Puffed Rice (Muri)|মুড়ি|أرز منفوخ (موري)|Rice|30|Puffed rice
+01_0009|Popcorn (Salted)|পপকর্ন (লবণ দেওয়া)|فشار مملح|Snack|25|Popcorn
+01_0026|Semolina, Dry (Suji)|সুজি (শুকনা)|سميد جاف|Grain|50|Semolina
+01_0029|Vermicelli, Dry (Semai)|সেমাই (শুকনা)|شعيرية جافة|Grain|50|Vermicelli dry
+01_0031|Wheat Flour, Dry (Ata)|আটা (শুকনা)|دقيق قمح جاف|Grain|50|Wheat flour
+02_0012|Boiled Chickpeas (Chola)|সিদ্ধ ছোলা|حمص مسلوق|Pulse|100|Boiled chickpeas
+02_0013|Boiled Mung Dal, Thick|সিদ্ধ মুগ ডাল (ঘন)|عدس المونغ مسلوق|Pulse|150|Moong dal cooked
+02_0015|Boiled Lentils, Thick (Masoor)|সিদ্ধ মসুর ডাল (ঘন)|عدس مسلوق كثيف|Pulse|150|Masoor dal cooked
+02_0016|Boiled Peas (Motor)|সিদ্ধ মটর|بازلاء جافة مسلوقة|Pulse|100|Ghugni
+03_0033|Boiled Eggplant|সিদ্ধ বেগুন|باذنجان مسلوق|Vegetable|100|
+03_0034|Boiled Cabbage|সিদ্ধ বাঁধাকপি|ملفوف مسلوق|Vegetable|100|Cooked cabbage
+03_0035|Boiled Carrot|সিদ্ধ গাজর|جزر مسلوق|Vegetable|100|Cooked carrots
+03_0036|Boiled Cauliflower|সিদ্ধ ফুলকপি|قرنبيط مسلوق|Vegetable|100|Steamed cauliflower
+03_0037|Boiled Yardlong Beans (Borboti)|সিদ্ধ বরবটি|لوبيا خضراء مسلوقة|Vegetable|100|Yardlong beans
+03_0047|Boiled Bitter Gourd (Korola)|সিদ্ধ করলা|قرع مر مسلوق|Vegetable|100|
+03_0048|Bitter Gourd Fry (Korola Bhaji)|করলা ভাজি|قرع مر مقلي|Vegetable|80|Bitter gourd fry
+03_0038|Boiled Pointed Gourd (Potol)|সিদ্ধ পটল|قرع مدبب مسلوق|Vegetable|100|Pointed gourd
+03_0039|Boiled Teasle Gourd (Kakrol)|সিদ্ধ কাঁকরোল|كاكرول مسلوق|Vegetable|100|Momordica dioica
+03_0040|Boiled Okra (Dheros)|সিদ্ধ ঢেঁড়স|بامية مسلوقة|Vegetable|100|Okra
+03_0046|Okra and Tomato Bhuna|ঢেঁড়স-টমেটো ভুনা|بامية بالطماطم بهونا|Vegetable|120|Bhindi masala
+03_0041|Boiled Green Papaya|সিদ্ধ কাঁচা পেঁপে|بابايا خضراء مسلوقة|Vegetable|100|Green papaya
+03_0042|Boiled Green Banana (Kancha Kola)|সিদ্ধ কাঁচকলা|موز أخضر مسلوق|Vegetable|100|Green banana cooking
+03_0043|Boiled Pumpkin|সিদ্ধ মিষ্টিকুমড়া|يقطين مسلوق|Vegetable|100|Pumpkin slices
+03_0044|Boiled Radish (Mula)|সিদ্ধ মুলা|فجل أبيض مسلوق|Vegetable|100|Daikon radish
+03_0012|Cucumber|শসা|خيار|Vegetable|100|Cucumber slices
+03_0031|Tomato|টমেটো|طماطم|Vegetable|100|Tomato
+03_0008|Carrot (Raw)|গাজর (কাঁচা)|جزر نيء|Vegetable|60|Carrots
+03_0024|Onion (Raw)|পেঁয়াজ (কাঁচা)|بصل نيء|Vegetable|50|Onion
+03_0026|Green Peas (Raw)|মটরশুঁটি (কাঁচা)|بازلاء خضراء نيئة|Vegetable|80|Green peas
+03_0017|Bottle Gourd (Lau, Raw)|লাউ (কাঁচা)|قرع طويل نيء|Vegetable|100|Bottle gourd
+03_0013|Drumstick Pods (Sajna, Raw)|সজনে ডাঁটা (কাঁচা)|قرون المورينغا نيئة|Vegetable|100|Moringa pods
+04_0032|Boiled Red Amaranth (Lal Shak)|সিদ্ধ লালশাক|سبانخ حمراء مسلوقة|Vegetable|100|Red amaranth leaves
+04_0035|Boiled Spinach (Palong Shak)|সিদ্ধ পালংশাক|سبانخ مسلوقة|Vegetable|100|Cooked spinach
+04_0020|Malabar Spinach (Pui Shak, Raw)|পুঁইশাক (কাঁচা)|سبانخ مالابار نيئة|Vegetable|100|Basella alba
+04_0030|Water Spinach (Kolmi Shak, Raw)|কলমি শাক (কাঁচা)|سبانخ الماء نيئة|Vegetable|100|Ipomoea aquatica leaves
+05_0011|Boiled Taro (Kochur Mukhi)|সিদ্ধ কচুরমুখি|قلقاس مسلوق|Vegetable|100|Taro corms
+05_0012|Boiled Potato (Gol Alu)|সিদ্ধ গোল আলু|بطاطس مسلوقة (صغيرة)|Vegetable|100|Boiled potatoes
+05_0021|Mashed Potato (Alu Bhorta)|আলু ভর্তা|بطاطس مهروسة (ألو بهورتا)|Vegetable|80|Aloo bharta
+05_0009|Sweet Potato (Raw)|মিষ্টি আলু (কাঁচা)|بطاطا حلوة نيئة|Vegetable|130|Sweet potato
+06_0002|Cashew Nuts|কাজুবাদাম|كاجو|Nuts|30|Cashew nuts
+06_0004|Coconut Milk|নারকেলের দুধ|حليب جوز الهند|Drink|100|Coconut milk|ml
+06_0006|Coconut (Fresh)|নারকেল|جوز هند طازج|Nuts|40|Coconut halves
+06_0007|Peanuts (China Badam)|চিনাবাদাম|فول سوداني|Nuts|30|Peanuts
+06_0013|Pistachios|পেস্তাবাদাম|فستق|Nuts|30|Pistachios
+06_0008|Jackfruit Seeds|কাঁঠালের বিচি|بذور الجاك فروت|Nuts|50|Jackfruit seeds
+08_0002|Apple with Skin|আপেল (খোসাসহ)|تفاح بقشره|Fruit|150|Red apple|piece
+08_0003|Asian Pear (Nashpati)|নাশপাতি|كمثرى آسيوية|Fruit|150|Asian pear|piece
+08_0004|Sagar Banana|সাগর কলা|موز ساغار|Fruit|90|Banana|piece
+08_0007|Star Fruit (Kamranga)|কামরাঙা|كارامبولا|Fruit|90|Carambola
+08_0008|Custard Apple (Ata)|আতাফল|قشطة (فاكهة)|Fruit|100|Custard apple
+08_0009|Dried Dates (Khorma)|খোরমা|تمر جاف|Fruit|8|Dried dates|piece
+08_0010|Fresh Dates (Khejur)|তাজা খেজুর|رطب|Fruit|15|Fresh dates|piece
+08_0011|Wood Apple (Kodbel)|কদবেল|تفاح الخشب (كودبيل)|Fruit|100|Limonia acidissima
+08_0012|Indian Gooseberry (Amloki)|আমলকী|أملج|Fruit|25|Phyllanthus emblica fruit|piece
+08_0014|Green Grapes|সবুজ আঙুর|عنب أخضر|Fruit|100|Green grapes
+08_0015|Guava (Peyara)|পেয়ারা|جوافة|Fruit|150|Guava|piece
+08_0016|Hog Plum (Amra)|আমড়া|أمبرة (برقوق هندي)|Fruit|60|Spondias dulcis|piece
+08_0017|Jackfruit (Kathal)|কাঁঠাল|جاك فروت|Fruit|150|Jackfruit bulbs
+08_0018|Java Plum (Kalojam)|কালোজাম (ফল)|برقوق جافا|Fruit|80|Syzygium cumini fruit
+08_0019|Wax Apple (Jamrul)|জামরুল|تفاح الشمع|Fruit|50|Syzygium samarangense fruit|piece
+08_0021|Jujube (Boroi)|বরই|نبق|Fruit|15|Jujube fruit|piece
+08_0024|Lychee (Lichu)|লিচু|ليتشي|Fruit|12|Lychee|piece
+08_0025|Fazli Mango|ফজলি আম|مانجو فازلي|Fruit|200|Fazli mango
+08_0026|Langra Mango|ল্যাংড়া আম|مانجو لانغرا|Fruit|200|Langra mango
+08_0031|Mandarin Orange (Komola)|কমলা|يوسفي|Fruit|100|Mandarin orange|piece
+08_0032|Sweet Orange (Malta)|মাল্টা|برتقال مالطا|Fruit|130|Sweet orange|piece
+08_0034|Palmyra Fruit (Taal)|পাকা তাল|ثمر نخيل البالميرا|Fruit|100|Borassus flabellifer fruit
+08_0035|Ripe Papaya|পাকা পেঁপে|بابايا ناضجة|Fruit|150|Papaya cut
+08_0038|Pineapple (Anaros)|আনারস|أناناس|Fruit|150|Pineapple slices
+08_0039|Pomegranate (Bedana)|বেদানা|رمان|Fruit|100|Pomegranate seeds
+08_0040|Pomelo (Jambura)|জাম্বুরা|بوملي|Fruit|150|Pomelo
+08_0042|Watermelon (Tormuj)|তরমুজ|بطيخ|Fruit|250|Watermelon slices
+08_0029|Muskmelon (Bangi)|বাঙ্গি|شمام|Fruit|200|Muskmelon
+08_0043|Bael Fruit (Bel)|বেল|ثمر البيل|Fruit|100|Aegle marmelos fruit
+09_0072|Fish Kofta (Macher Kopta)|মাছের কোফতা|كفتة سمك|Fish|80|Fish kofta curry
+09_0071|Small Fish Fry (Kachki)|কাচকি মাছ ভাজা|سمك صغير مقلي|Fish|80|Small fish fry Bangladesh
+09_0033|Hilsa (Ilish, Raw)|ইলিশ মাছ (কাঁচা)|سمك الهلسا نيء|Fish|100|Hilsa fish
+09_0060|Rohu (Rui, Raw)|রুই মাছ (কাঁচা)|سمك الروهو نيء|Fish|100|Rohu fish
+09_0015|Catla (Katla, Raw)|কাতলা মাছ (কাঁচা)|سمك الكاتلا نيء|Fish|100|Catla fish
+09_0047|Pangas (Raw)|পাঙাশ মাছ (কাঁচা)|سمك البنغاسيوس نيء|Fish|100|Pangasius fish market
+09_0068|Tilapia (Raw)|তেলাপিয়া মাছ (কাঁচা)|سمك البلطي نيء|Fish|100|Tilapia fish
+09_0014|Pabda (Raw)|পাবদা মাছ (কাঁচা)|سمك البابدا نيء|Fish|100|Pabda fish
+09_0017|Climbing Perch (Koi, Raw)|দেশি কই মাছ (কাঁচা)|سمك الكوي نيء|Fish|100|Anabas testudineus
+09_0065|Stinging Catfish (Shing, Raw)|শিং মাছ (কাঁচা)|سمك الشينغ نيء|Fish|100|Heteropneustes fossilis
+09_0070|Walking Catfish (Magur, Raw)|মাগুর মাছ (কাঁচা)|سمك الماغور نيء|Fish|100|Clarias batrachus
+09_0043|Mola Fish (Raw)|মলা মাছ (কাঁচা)|سمك المولا نيء|Fish|60|Mola carplet
+09_0054|Giant Prawn (Golda, Raw)|গলদা চিংড়ি (কাঁচা)|روبيان عملاق نيء|Fish|100|Macrobrachium rosenbergii
+09_0055|Tiger Prawn (Bagda, Raw)|বাগদা চিংড়ি (কাঁচা)|روبيان نمري نيء|Fish|100|Penaeus monodon
+10_0016|Beef Handi Kebab|গরুর হাঁড়ি কাবাব|كباب لحم بالقدر|Meat|100|Beef kebab Bangladesh
+10_0003|Beef with Fat (Raw)|গরুর মাংস (চর্বিসহ, কাঁচা)|لحم بقري بالدهن نيء|Meat|100|Raw beef
+10_0001|Beef Liver (Raw)|গরুর কলিজা (কাঁচা)|كبدة بقري نيئة|Meat|100|Beef liver
+10_0011|Goat Meat (Raw)|খাসির মাংস (কাঁচা)|لحم ماعز نيء|Meat|100|Goat meat raw
+10_0009|Duck Meat (Raw)|হাঁসের মাংস (কাঁচা)|لحم بط نيء|Meat|100|Raw duck
+11_0007|Boiled Duck Egg|সিদ্ধ হাঁসের ডিম|بيض بط مسلوق|Egg|60|Boiled duck egg|piece
+12_0003|Mishti Doi (Sweet Yogurt)|মিষ্টি দই|زبادي حلو (مشتي دوي)|Dairy|150|Mishti doi
+12_0013|Payesh (Rice Pudding)|পায়েস|أرز بالحليب (بايش)|Dessert|150|Payesh
+12_0001|Buttermilk (Ghol)|ঘোল|لبن مخيض (غول)|Drink|250|Buttermilk glass|ml
+12_0002|Paneer|পনির|جبن بانير|Dairy|40|Paneer
+12_0006|Whole Milk Powder|গুঁড়া দুধ|حليب بودرة كامل الدسم|Dairy|25|Powdered milk
+12_0010|Goat Milk|ছাগলের দুধ|حليب ماعز|Drink|250|Goat milk|ml
+13_0004|Ghee|ঘি|سمن|Fat|14|Ghee jar
+13_0001|Butter (Salted)|মাখন (লবণযুক্ত)|زبدة مملحة|Fat|14|Butter
+13_0008|Mustard Oil|সরিষার তেল|زيت الخردل|Fat|14|Mustard oil
+13_0012|Soybean Oil|সয়াবিন তেল|زيت الصويا|Fat|14|Vegetable oil bottle
+14_0001|Green Coconut Water (Daber Pani)|ডাবের পানি|ماء جوز الهند|Drink|300|Coconut water|ml
+14_0002|Milk Coffee with Sugar|দুধ-চিনি দেওয়া কফি|قهوة بالحليب والسكر|Drink|200|Milk coffee cup|ml
+14_0007|Milk Tea with Sugar (Dudh Cha)|দুধ চা|شاي بالحليب والسكر|Drink|150|Milk tea Bangladesh|ml
+14_0008|Black Tea with Sugar (Lal Cha)|রং চা (চিনিসহ)|شاي أحمر بالسكر|Drink|150|Black tea cup|ml
+14_0006|Sugarcane Juice|আখের রস|عصير قصب السكر|Drink|250|Sugarcane juice|ml
+15_0003|Honey|মধু|عسل|Sugar|20|Honey
+15_0004|Sugarcane Jaggery (Gur)|আখের গুড়|سكر قصب خام (غور)|Sugar|20|Jaggery
+15_0005|Date Palm Jaggery (Khejur Gur)|খেজুরের গুড়|سكر نخيل التمر (غور)|Sugar|20|Nolen gur
+15_0008|White Sugar|চিনি|سكر أبيض|Sugar|4|Sugar
+DU-roast|Chicken Roast, Wedding Style (Biye Barir Roast)|বিয়েবাড়ির মুরগির রোস্ট|روست دجاج بنغالي|Meat|200|Bangladeshi chicken roast
+DU-korma|Egg Korma|ডিমের কোরমা|قورما البيض|Egg|120|Egg korma
+DU-polao|Peas Polao (Motor Polao)|মটর পোলাও|بولاو بالبازلاء|Meal|200|Matar pulao
+DU-daal|Lentil and Tomato Dal|টমেটো দিয়ে মসুর ডাল|دال العدس بالطماطم|Pulse|150|Tomato dal
+DU-lau|Bottle Gourd Leaves Fry (Lau Shak)|লাউশাক ভাজি|أوراق القرع المقلية|Vegetable|80|
+DU-pui|Malabar Spinach Fry (Pui Shak Bhaji)|পুঁইশাক ভাজি|سبانخ مالابار مقلية|Vegetable|80|Pui shak
+DU-pat|Jute Leaves Fry (Pat Shak Bhaji)|পাটশাক ভাজি|ملوخية مقلية|Vegetable|80|Jute leaves dish

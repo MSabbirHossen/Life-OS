@@ -28,6 +28,7 @@ const { default: app } = await import('./server.js');
 const { User } = await import('./models/User.js');
 const { Meal } = await import('./models/Meal.js');
 const { FoodItem } = await import('./models/FoodItem.js');
+const { foodByName } = await import('./utils/foodLibrary.js');
 const server = app.listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 
@@ -70,8 +71,26 @@ const checks = {
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.foods, [{ ...rice, amount: 180 }]);
     assert.deepEqual(calls[0].body.messages[0].content[0].source, { type: 'base64', media_type: 'image/jpeg', data: '/9j/4AAQ' });
-    assert.match(calls[0].body.system, /Bangla/);
+    const [shared, own] = calls[0].body.system;
+    assert.match(shared.text, /Kacchi Biryani: 350/);
+    assert.deepEqual(shared.cache_control, { type: 'ephemeral' });
+    assert.doesNotMatch(shared.text, /Bangla\b/); // the cached part is the same in every language
+    assert.match(own.text, /Bangla/);
     assert.equal(await Meal.countDocuments(), 0);
+  },
+  'takes the numbers of a known food from the database and keeps the amount': async () => {
+    reply = answer([
+      { ...rice, name: 'কাচ্চি', listName: 'Kacchi Biryani', amount: 420 },
+      { ...rice, name: 'Zebra stew', listName: 'Zebra Stew' },
+      { ...rice, listName: '' },
+    ]);
+    const { foods } = (await post('/meals/scan', { image })).body;
+    const kacchi = foodByName('Kacchi Biryani');
+    assert.deepEqual(
+      [foods[0].name, foods[0].amount, foods[0].caloriesPer100, foods[0].fatPer100, foods[0].table],
+      ['Kacchi Biryani', 420, kacchi.caloriesPer100g, kacchi.fatPer100g, 'calculated']
+    );
+    assert.deepEqual(foods.slice(1).map((f) => [f.name, f.caloriesPer100, f.table]), [['Zebra stew', 130, undefined], ['Rice', 130, undefined]]);
   },
   'drops unusable foods and impossible values': async () => {
     reply = answer([{ ...rice, name: ' ' }, { ...rice, amount: 0 }, { ...rice, caloriesPer100: 5000, fatPer100: -3, confidence: 'sure' }]);

@@ -18,7 +18,7 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { searchLibrary } from '../utils/search';
+import { searchExercises } from '../utils/search';
 import { englishName } from '../i18n/names';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import {
@@ -305,7 +305,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const found = await searchLibrary('/workout-types/search', wName, language, 'exercises');
+        const found = await searchExercises(wName, language);
         if (stale) return;
         setWSuggestions(found);
         setShowWSuggestions(true);
