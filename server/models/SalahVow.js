@@ -22,6 +22,15 @@ const salahVowSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    targetDate: {
+      type: String,
+      default: '',
+    },
+    // 'Completed' once it is kept.
+    status: {
+      type: String,
+      default: 'Active',
+    },
     active: {
       type: Boolean,
       default: true,

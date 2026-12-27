@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
+import { LogList, LogRow } from '../components/Log';
+import { ShowMore } from '../components/ShowMore';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, FormError, More } from '../components/FormKit';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -21,7 +22,6 @@ import {
   Plus,
   Minus,
   Trash2,
-  Edit2,
   Check,
   CheckCircle2,
   Compass,
@@ -222,6 +222,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
   const [fastIftarTime, setFastIftarTime] = useState('');
   const [fastNotes, setFastNotes] = useState('');
   const [fastFilter, setFastFilter] = useState('all');
+  const [visibleCount, setVisibleCount] = useState(10);
   const [modalError, setModalError] = useState('');
 
   const fetchData = useCallback(async (showLoading = true) => {
@@ -623,157 +624,62 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         title={t('islamic.fastHistory', 'Fasting History & Logs')}
         subtitle={t('islamic.fastHistorySubtitle', 'Newest first')}
         icon={Calendar}
-        action={
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full">
-            {[
-              { id: 'all', label: t('islamic.filterAll', 'All Fasts'), count: filterCounts.all },
-              { id: 'ramadan', label: t('islamic.fastTypesShort.ramadan', 'Ramadan'), count: filterCounts.ramadan },
-              { id: 'sunnah', label: 'Sunnah / Nafl', count: filterCounts.sunnah },
-              { id: 'ayyam_al_beed', label: t('islamic.fastTypesShort.ayyam_al_beed', 'Ayyam al-Beed (13–15)'), count: filterCounts.ayyam_al_beed },
-              { id: 'qada', label: t('islamic.fastTypesShort.qada', 'Qada Make-up'), count: filterCounts.qada },
-            ].map((flt) => (
-              <button
-                key={flt.id}
-                type="button"
-                onClick={() => setFastFilter(flt.id)}
-                className={`px-3 py-1.5 text-xs font-bold rounded-2xl transition-all duration-150 cursor-pointer border flex items-center gap-1.5 shrink-0 ${fastFilter === flt.id
-                  ? 'bg-accent text-[var(--color-on-accent)] border-accent shadow-sm shadow-accent/20'
-                  : 'bg-surface text-secondary hover:text-primary hover:bg-subtle border-theme'
-                  }`}
-              >
-                <span>{flt.label}</span>
-                {flt.count > 0 && (
-                  <span
-                    className={`text-xs px-1.5 py-0.2 rounded-full font-extrabold ${fastFilter === flt.id ? 'bg-white/20 text-white' : 'bg-subtle text-secondary '
-                      }`}
-                  >
-                    {flt.count}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        }
       >
-        {filteredFasts.length === 0 ? (
-          <div className="p-8 sm:p-12 rounded-[22px] bg-subtle/40 text-center flex flex-col items-center justify-center mt-2">
-            <div className="w-16 h-16 rounded-[28px] bg-amber-500/10 text-amber-500 flex items-center justify-center mb-3.5">
-              <Moon className="w-8 h-8" />
-            </div>
-            <h4 className="text-base font-bold text-primary mb-1">
-              {t('islamic.noFastsRecorded', 'No fasts yet')}
-            </h4>
-            <p className="text-xs text-secondary max-w-md mx-auto mb-4 leading-relaxed">
-              {t(
-                'islamic.noFastsDesc',
-                'Log your Ramadan, Monday/Thursday Sunnah, Ayyam al-Beed, or Qada fasts to keep track of your spiritual journey.'
-              )}
-            </p>
-            <Button
-              variant="primary"
-              size="sm"
-              icon={Plus}
-              onClick={() => handleOpenCreateFastModal('nafl')}
-            >
+        {fastLogs.length === 0 ? (
+          <div className="py-6 text-center">
+            <p className="text-sm text-muted mb-4">{t('islamic.noFastsDesc')}</p>
+            <Button variant="primary" size="sm" icon={Plus} onClick={() => handleOpenCreateFastModal('nafl')}>
               {t('islamic.logFirstFast', 'Log a fast')}
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 mt-2">
-            {filteredFasts.map((fast) => {
-              const cat = FAST_CATEGORIES.find((c) => c.id === fast.type) || FAST_CATEGORIES[0];
-              const IconComp = cat.icon;
-              const theme = cat.colorClasses;
-
-              return (
-                <div
-                  key={fast._id}
-                  className="p-5 rounded-[22px] bg-surface card-shadow transition-all duration-200 flex flex-col justify-between space-y-3 relative group"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${theme.iconBox}`}
-                      >
-                        <IconComp className="w-5 h-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-sm font-bold text-primary block truncate">
-                          {t(cat.shortKey, cat.defaultName)}
-                        </span>
-                        <span className="text-xs text-secondary font-medium block truncate mt-0.5">
-                          {formatDisplayDate(fast.date)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <Badge
-                      variant={
-                        fast.status === 'completed'
-                          ? 'success'
-                          : fast.status === 'fasting'
-                            ? 'amber'
-                            : 'danger'
-                      }
-                      size="sm"
-                    >
-                      {fast.status === 'completed'
-                        ? 'Completed'
-                        : fast.status === 'fasting'
-                          ? 'In Progress'
-                          : 'Broken'}
-                    </Badge>
-                  </div>
-
-                  {fast.notes && (
-                    <p className="text-xs text-secondary italic line-clamp-2 bg-subtle/80 p-3 rounded-2xl /60">
-                      "{fast.notes}"
-                    </p>
-                  )}
-
-                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-theme/40 text-xs">
-                    {(fast.suhoorTime || fast.iftarTime) ? (
-                      <div className="flex items-center gap-3 text-[13px] text-muted flex-wrap">
-                        {fast.suhoorTime && (
-                          <span className="flex items-center gap-1 font-medium">
-                            <Sunrise className="w-3.5 h-3.5 text-amber-500" /> {showTime(fast.suhoorTime, language)}
-                          </span>
-                        )}
-                        {fast.iftarTime && (
-                          <span className="flex items-center gap-1 font-medium">
-                            <Sunset className="w-3.5 h-3.5 text-indigo-400" /> {showTime(fast.iftarTime, language)}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-[13px] text-muted">{cat.desc}</span>
-                    )}
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleEditFast(fast)}
-                        className="icon-btn"
-                        title="Edit fast"
-                        aria-label="Edit fast"
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteFast(fast._id)}
-                        className="icon-btn icon-btn-danger"
-                        title="Delete fast log"
-                        aria-label="Delete fast log"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <>
+            <Choices
+              as="strip"
+              className="mb-3"
+              value={fastFilter}
+              onChange={(next) => {
+                setFastFilter(next);
+                setVisibleCount(10);
+              }}
+              options={[
+                { value: 'all', label: t('common.all') },
+                { value: 'ramadan', label: t('islamic.fastTypesShort.ramadan') },
+                { value: 'sunnah', label: t('logs.sunnah') },
+                { value: 'ayyam_al_beed', label: t('islamic.fastTypesShort.ayyam_al_beed') },
+                { value: 'qada', label: t('islamic.fastTypesShort.qada') },
+              ].filter(({ value }) => value === 'all' || value === fastFilter || filterCounts[value] > 0)}
+            />
+            {filteredFasts.length === 0 ? (
+              <p className="text-sm text-muted py-6 text-center">{t('logs.noFastsOfKind')}</p>
+            ) : (
+              <LogList inCard>
+                {filteredFasts.slice(0, visibleCount).map((fast) => {
+                  const cat = FAST_CATEGORIES.find((c) => c.id === fast.type) || FAST_CATEGORIES[0];
+                  const status = FAST_STATUSES.find((s) => s.value === fast.status) || FAST_STATUSES[0];
+                  return (
+                    <LogRow
+                      key={fast._id}
+                      icon={cat.icon}
+                      tone={fast.status === 'completed' ? 'teal' : fast.status === 'fasting' ? 'indigo' : 'coral'}
+                      title={t(cat.shortKey, cat.defaultName)}
+                      meta={[
+                        formatDisplayDate(fast.date),
+                        fast.suhoorTime && t('logs.suhoor').replace('{t}', showTime(fast.suhoorTime, language)),
+                        fast.iftarTime && t('logs.iftar').replace('{t}', showTime(fast.iftarTime, language)),
+                      ]}
+                      value={<span className="text-[13px]">{t(status.labelKey, status.defaultLabel)}</span>}
+                      valueTone={fast.status === 'completed' ? 'teal' : fast.status === 'fasting' ? 'indigo' : 'coral'}
+                      note={fast.notes}
+                      onEdit={() => handleEditFast(fast)}
+                      onDelete={() => handleDeleteFast(fast._id)}
+                    />
+                  );
+                })}
+              </LogList>
+            )}
+            <ShowMore total={filteredFasts.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 10)} />
+          </>
         )}
       </Card>
 

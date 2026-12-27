@@ -4,11 +4,12 @@ import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
+import { LogHeader, LogList, LogRow } from '../components/Log';
+import { ShowMore } from '../components/ShowMore';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, More, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
@@ -18,12 +19,9 @@ import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import {
   Dumbbell,
   Plus,
-  Trash2,
-  Edit2,
   Activity,
   Scale,
   LineChart as LineChartIcon,
-  Zap,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -110,13 +108,6 @@ const POPULAR_WORKOUT_STAPLES = [
   },
 ];
 
-const TARGET_COLORS = {
-  Muscle: 'indigo',
-  Cardio: 'rose',
-  Flexibility: 'purple',
-  Sports: 'emerald',
-};
-
 // Metric Configuration with Colors, Units, and Icons
 const METRIC_CONFIG = {
   weight: { key: 'weight', label: 'Weight', color: '#6366F1', unitMetric: 'kg', unitImperial: 'lbs' },
@@ -142,6 +133,19 @@ const lbsToKg = (lbs) => (lbs !== undefined && lbs !== null && lbs !== '' ? Numb
 const cmToIn = (cm) => (cm !== undefined && cm !== null && cm !== '' ? Number((Number(cm) * CM_TO_IN).toFixed(1)) : '');
 const inToCm = (inches) => (inches !== undefined && inches !== null && inches !== '' ? Number((Number(inches) * IN_TO_CM).toFixed(1)) : '');
 
+// What a measurement can hold besides weight and body fat: field, label key.
+const MEASURES = [
+  ['waistCm', 'waist'],
+  ['chestCm', 'chest'],
+  ['armCm', 'arms'],
+  ['shouldersCm', 'shoulders'],
+  ['hipsCm', 'hips'],
+  ['thighsCm', 'thighs'],
+  ['calvesCm', 'calves'],
+  ['neckCm', 'neck'],
+  ['heightCm', 'height'],
+];
+
 export const FitnessTracker = ({ selectedDate }) => {
   const { t, language } = useLanguage();
   const num = (n) => formatNumber(n, language);
@@ -157,6 +161,9 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [unitSystem, setUnitSystem] = useState(
     () => localStorage.getItem('lifeos_fitness_unit_system') || 'metric'
   );
+  const [metricCount, setMetricCount] = useState(5);
+  const inWeight = (kg) => (unitSystem === 'metric' ? `${num(kg)} kg` : `${num(kgToLbs(kg))} lbs`);
+  const inLength = (cm) => (unitSystem === 'metric' ? `${num(cm)} cm` : `${num(cmToIn(cm))} in`);
 
   const handleUnitSystemChange = (newUnit) => {
     setUnitSystem(newUnit);
@@ -744,12 +751,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
       {/* Workouts Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-primary tracking-tight">
-            {t('fitness.todaysExercises', "Today's Exercises & Workouts")}
-          </h2>
-          <span className="text-xs font-semibold text-secondary">{workouts.length} logged</span>
-        </div>
+        <LogHeader title={t('logs.workouts')} count={workouts.length} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
@@ -762,71 +764,32 @@ export const FitnessTracker = ({ selectedDate }) => {
             onAction={openCreateWorkoutModal}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            {workouts.map((w) => (
-              <Card
-                key={w._id}
-                hover
-                bottomMeta={
-                  <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
-                    {w.trackingType === 'sets_reps' || w.sets > 0 ? (
-                      <>
-                        <Zap className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-                        {w.sets} sets × {w.reps} reps{w.weight > 0 ? ` at ${w.weight} kg` : ''}
-                      </>
-                    ) : (
-                      <>
-                        <Activity className="w-3.5 h-3.5 text-accent shrink-0" aria-hidden="true" />
-                        {w.durationMinutes} minutes
-                      </>
-                    )}
-                  </span>
-                }
-                bottomAction={
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleEditWorkout(w)}
-                      className="icon-btn"
-                      title="Edit Workout"
-                      aria-label="Edit Workout"
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteWorkout(w._id)}
-                      className="icon-btn icon-btn-danger"
-                      title="Delete Workout"
-                      aria-label="Delete Workout"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                }
-              >
-                <div className="space-y-3 pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant={TARGET_COLORS[w.target] || 'neutral'} size="sm" dot>
-                      {w.target}
-                    </Badge>
-                    <span className="text-xs font-extrabold text-rose-600 dark:text-rose-400">
-                      {w.caloriesBurned} kcal
-                    </span>
-                  </div>
-
-                  <h4 className="text-base font-bold text-primary tracking-tight">{w.name}</h4>
-
-
-                  {w.notes && (
-                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2 rounded-2xl">
-                      {w.notes}
-                    </p>
-                  )}
-                </div>
-              </Card>
-            ))}
-          </div>
+          <LogList>
+            {workouts.map((w) => {
+              const inSets = w.trackingType === 'sets_reps' || w.sets > 0;
+              return (
+                <LogRow
+                  key={w._id}
+                  icon={inSets ? Dumbbell : Activity}
+                  tone="coral"
+                  title={w.name}
+                  meta={[
+                    t(`form.workoutTypes.${w.target}`, w.target),
+                    inSets
+                      ? t(w.weight > 0 ? 'logs.setsWeight' : 'logs.sets')
+                          .replace('{s}', num(w.sets))
+                          .replace('{r}', num(w.reps))
+                          .replace('{w}', num(w.weight))
+                      : formatDuration(w.durationMinutes, language),
+                  ]}
+                  value={`${num(w.caloriesBurned)} ${t('common.calories')}`}
+                  note={w.notes}
+                  onEdit={() => handleEditWorkout(w)}
+                  onDelete={() => handleDeleteWorkout(w._id)}
+                />
+              );
+            })}
+          </LogList>
         )}
       </div>
 
@@ -991,118 +954,43 @@ export const FitnessTracker = ({ selectedDate }) => {
         {/* Recent Past measurements History Card */}
         <Card
           hover
-          title="Past measurements"
-          subtitle="Newest first"
+          title={t('logs.measurements')}
+          subtitle={t('islamic.fastHistorySubtitle')}
           icon={Scale}
           action={
             <Button variant="ghost" size="xs" icon={Plus} onClick={openCreateMetricModal}>
-              Log
+              {t('log.button')}
             </Button>
           }
         >
           {bodyMetrics.length === 0 ? (
-            <p className="text-xs text-secondary italic py-4">No measurements logged yet.</p>
+            <p className="text-sm text-muted py-2">{t('logs.noMeasurements')}</p>
           ) : (
-            <div className="space-y-3 mt-1 max-h-[380px] overflow-y-auto pr-1">
-              {bodyMetrics
-                .slice()
-                .reverse()
-                .slice(0, 10)
-                .map((m, idx) => (
-                  <div
-                    key={m._id || idx}
-                    className="p-3.5 rounded-[22px] bg-subtle flex flex-col justify-between gap-2.5 transition-all hover:border-theme-strong"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-primary block">{formatDisplayDate(m.date)}</span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleEditMetric(m)}
-                          className="icon-btn"
-                          title="Edit Measurement"
-                          aria-label="Edit Measurement"
-                        >
-                          <Edit2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteMetric(m._id)}
-                          className="icon-btn icon-btn-danger"
-                          title="Delete Measurement"
-                          aria-label="Delete Measurement"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 text-[13px]">
-                      {m.weightKg && (
-                        <span className="px-2 py-0.5 rounded-xl bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 font-bold">
-                          Weight: {unitSystem === 'metric' ? `${m.weightKg} kg` : `${kgToLbs(m.weightKg)} lbs`}
-                        </span>
-                      )}
-                      {m.heightCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-cyan-500/10 text-cyan-800 dark:text-cyan-400 font-semibold">
-                          Height: {unitSystem === 'metric' ? `${m.heightCm} cm` : `${cmToIn(m.heightCm)} in`}
-                        </span>
-                      )}
-                      {m.waistCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 font-semibold">
-                          Waist: {unitSystem === 'metric' ? `${m.waistCm} cm` : `${cmToIn(m.waistCm)} in`}
-                        </span>
-                      )}
-                      {m.bodyFatPercent !== undefined && m.bodyFatPercent !== null && (
-                        <span className="px-2 py-0.5 rounded-xl bg-amber-500/10 text-amber-800 dark:text-amber-400 font-semibold">
-                          BF: {m.bodyFatPercent}%
-                        </span>
-                      )}
-                      {m.chestCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-pink-500/10 text-pink-800 dark:text-pink-400 font-semibold">
-                          Chest: {unitSystem === 'metric' ? `${m.chestCm} cm` : `${cmToIn(m.chestCm)} in`}
-                        </span>
-                      )}
-                      {m.armCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-purple-500/10 text-purple-800 dark:text-purple-400 font-semibold">
-                          Arms: {unitSystem === 'metric' ? `${m.armCm} cm` : `${cmToIn(m.armCm)} in`}
-                        </span>
-                      )}
-                      {m.shouldersCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-blue-500/10 text-blue-800 dark:text-blue-400 font-semibold">
-                          Shoulders: {unitSystem === 'metric' ? `${m.shouldersCm} cm` : `${cmToIn(m.shouldersCm)} in`}
-                        </span>
-                      )}
-                      {m.hipsCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-teal-500/10 text-teal-800 dark:text-teal-400 font-semibold">
-                          Hips: {unitSystem === 'metric' ? `${m.hipsCm} cm` : `${cmToIn(m.hipsCm)} in`}
-                        </span>
-                      )}
-                      {m.thighsCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-orange-500/10 text-orange-800 dark:text-orange-400 font-semibold">
-                          Thighs: {unitSystem === 'metric' ? `${m.thighsCm} cm` : `${cmToIn(m.thighsCm)} in`}
-                        </span>
-                      )}
-                      {m.calvesCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-lime-500/10 text-lime-800 dark:text-lime-400 border border-lime-500/20 font-semibold">
-                          Calves: {unitSystem === 'metric' ? `${m.calvesCm} cm` : `${cmToIn(m.calvesCm)} in`}
-                        </span>
-                      )}
-                      {m.neckCm && (
-                        <span className="px-2 py-0.5 rounded-xl bg-violet-500/10 text-violet-800 dark:text-violet-400 font-semibold">
-                          Neck: {unitSystem === 'metric' ? `${m.neckCm} cm` : `${cmToIn(m.neckCm)} in`}
-                        </span>
-                      )}
-                    </div>
-
-                    {m.notes && (
-                      <p className="text-[13px] text-secondary italic border-t border-subtle/80 pt-1.5">
-                        "{m.notes}"
-                      </p>
-                    )}
-                  </div>
-                ))}
-            </div>
+            <>
+              <LogList inCard>
+                {bodyMetrics
+                  .slice()
+                  .reverse()
+                  .slice(0, metricCount)
+                  .map((m, idx) => (
+                    <LogRow
+                      key={m._id || idx}
+                      icon={Scale}
+                      tone="indigo"
+                      title={formatDisplayDate(m.date)}
+                      value={m.weightKg ? inWeight(m.weightKg) : null}
+                      meta={[
+                        ...MEASURES.map(([field, label]) => m[field] && `${t(`fitness.${label}`)} ${inLength(m[field])}`),
+                        m.bodyFatPercent != null && `${t('fitness.bodyFat').replace(/\s*%/, '')} ${num(m.bodyFatPercent)}%`,
+                      ]}
+                      note={m.notes}
+                      onEdit={() => handleEditMetric(m)}
+                      onDelete={() => handleDeleteMetric(m._id)}
+                    />
+                  ))}
+              </LogList>
+              <ShowMore total={bodyMetrics.length} visible={metricCount} onMore={() => setMetricCount((n) => n + 10)} />
+            </>
           )}
         </Card>
       </div>

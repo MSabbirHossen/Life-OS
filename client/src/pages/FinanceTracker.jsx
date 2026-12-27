@@ -6,23 +6,22 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatMoney } from '../utils/hijri';
 import { Card } from '../components/Card';
+import { LogDays, LogRow } from '../components/Log';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, More, NumberField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import {
   Wallet,
   Plus,
-  Trash2,
-  Edit2,
+  ArrowDownLeft,
   ArrowUpRight,
   ArrowRightLeft,
   CreditCard,
@@ -185,8 +184,6 @@ const CurrencySelectorInput = ({ value, onChange, label, availableCurrencies, cl
     </Field>
   );
 };
-
-const TX_LABELS = { income: 'Income', expense: 'Expense', transfer: 'Transfer' };
 
 export const FinanceTracker = ({ selectedDate }) => {
   const { user } = useAuth();
@@ -730,259 +727,86 @@ export const FinanceTracker = ({ selectedDate }) => {
 
       {/* Filter Bar & Transactions List */}
       <Card
-        title="Transactions"
-        subtitle="Newest first"
+        title={t('logs.transactions')}
+        subtitle={t('islamic.fastHistorySubtitle')}
         icon={CreditCard}
         allowBlur={true}
         isBlurred={isCardBlurred('ledger')}
         onToggleBlur={() => toggleCardBlur('ledger')}
-        action={
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <select
-              value={filterCurrency}
-              onChange={(e) => setFilterCurrency(e.target.value)}
-              className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 sm:w-36 font-medium"
-            >
-              <option value="all">All Currencies</option>
-              {availableCurrencies.map((c) => (
-                <option key={c} value={c}>
-                  {c} {CURRENCY_SYMBOLS[c] ? `(${CURRENCY_SYMBOLS[c]})` : ''}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 sm:w-36 font-medium"
-            >
-              <option value="all">All Types</option>
-              <option value="income">Income</option>
-              <option value="expense">Expense</option>
-              <option value="transfer">Transfer & Exchange</option>
-            </select>
-          </div>
-        }
       >
+        <div className="flex items-center gap-2 mb-4">
+          <select
+            value={filterCurrency}
+            onChange={(e) => setFilterCurrency(e.target.value)}
+            aria-label={t('logs.currency')}
+            className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
+          >
+            <option value="all">{t('logs.allCurrencies')}</option>
+            {availableCurrencies.map((c) => (
+              <option key={c} value={c}>
+                {c} {CURRENCY_SYMBOLS[c] ? `(${CURRENCY_SYMBOLS[c]})` : ''}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            aria-label={t('logs.type')}
+            className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
+          >
+            <option value="all">{t('logs.allTypes')}</option>
+            <option value="income">{t('money.income')}</option>
+            <option value="expense">{t('money.expense')}</option>
+            <option value="transfer">{t('money.transfer')}</option>
+          </select>
+        </div>
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
         ) : filteredTransactions.length === 0 ? (
-          <EmptyState
-            icon={Wallet}
-            title="No transactions found"
-            description="Add your first income, expense or transfer."
-            actionText="Log Transaction"
-            onAction={() => openTransactionModal('expense')}
-          />
+          transactions.length > 0 ? (
+            <p className="text-sm text-muted py-6 text-center">{t('logs.noMatch')}</p>
+          ) : (
+            <EmptyState
+              icon={Wallet}
+              title={t('logs.noTransactions')}
+              description={t('logs.noTransactionsHint')}
+              actionText={t('money.expense')}
+              onAction={() => openTransactionModal('expense')}
+            />
+          )
         ) : (
           <>
-            {/* Mobile View: High-Design Touch Cards (Visible on screens < 640px) */}
-            <div className="block sm:hidden space-y-2.5 mt-2">
-              {filteredTransactions.slice(0, visibleCount).map((tx) => {
+            <LogDays entries={filteredTransactions.slice(0, visibleCount)} inCard>
+              {(tx) => {
                 const isTransfer = tx.type === 'transfer';
                 const isExchange = isTransfer && tx.toCurrency && tx.currency !== tx.toCurrency;
-
+                const isIncome = tx.type === 'income';
+                const method = tx.paymentMethod || 'Debit Card';
+                const amount = txMoney(tx.amount, tx.currency);
                 return (
-                  <div
+                  <LogRow
                     key={tx._id}
-                    className="p-3 rounded-2xl bg-subtle/40 hover:bg-subtle/80 space-y-2 transition-all"
-                  >
-                    {/* Top Row: Date + Badge + Amount */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                        <span className="text-[13px] font-bold text-secondary">
-                          {formatDisplayDate(tx.date)}
-                        </span>
-                        <Badge
-                          variant={
-                            tx.type === 'income'
-                              ? 'success'
-                              : isExchange
-                                ? 'cyan'
-                                : isTransfer
-                                  ? 'purple'
-                                  : 'neutral'
-                          }
-                          size="xs"
-                          dot
-                        >
-                          {isExchange ? 'Exchange' : TX_LABELS[tx.type] || tx.type}
-                        </Badge>
-                      </div>
-
-                      <div
-                        className={`text-xs font-extrabold tracking-tight shrink-0 text-right ${
-                          tx.type === 'income'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : isTransfer
-                              ? 'text-indigo-600 dark:text-indigo-400'
-                              : 'text-[var(--color-danger)]'
-                        }`}
-                      >
-                        {tx.type === 'income' && <span dir="ltr">+{txMoney(tx.amount, tx.currency)}</span>}
-                        {tx.type === 'expense' && <span dir="ltr">-{txMoney(tx.amount, tx.currency)}</span>}
-                        {isTransfer &&
-                          (isExchange ? (
-                            <div className="leading-tight">
-                              <div>{tx.amount.toFixed(2)} {tx.currency}</div>
-                              <div className="text-xs text-accent font-semibold">
-                                → {(tx.toAmount !== undefined ? tx.toAmount : tx.amount).toFixed(2)} {tx.toCurrency}
-                              </div>
-                            </div>
-                          ) : (
-                            <span>⇄ {tx.amount.toFixed(2)} {tx.currency || displayCurrency}</span>
-                          ))}
-                      </div>
-                    </div>
-
-                    <div className="font-bold text-sm text-primary break-words">{tx.title || tx.category}</div>
-
-                    {/* Notes & Action Buttons */}
-                    <div className="flex items-center justify-between gap-2 -mb-1 -me-1">
-                      <div className="flex items-center gap-2 min-w-0 flex-1 text-[13px] text-secondary">
-                        <span className="text-xs font-semibold shrink-0 bg-surface px-2 py-0.5 rounded-lg">
-                          {isTransfer && tx.toPaymentMethod ? `${tx.paymentMethod} → ${tx.toPaymentMethod}` : tx.paymentMethod || 'Debit Card'}
-                        </span>
-                        <span className="truncate">{tx.notes}</span>
-                      </div>
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => handleEditTransaction(tx)}
-                          className="icon-btn"
-                          title="Edit Transaction"
-                          aria-label="Edit Transaction"
-                        >
-                          <Edit2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteTransaction(tx._id)}
-                          className="icon-btn icon-btn-danger"
-                          title="Delete Transaction"
-                          aria-label="Delete Transaction"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                    icon={isTransfer ? ArrowRightLeft : isIncome ? ArrowDownLeft : ArrowUpRight}
+                    tone={isTransfer ? 'indigo' : isIncome ? 'teal' : 'coral'}
+                    title={tx.title || tx.category || t(`money.${tx.type}`)}
+                    meta={[
+                      isExchange ? t('logs.exchange') : t(`money.${tx.type}`),
+                      tx.category !== tx.title && tx.title && !isTransfer && tx.category,
+                      isTransfer && tx.toPaymentMethod
+                        ? t('logs.transferBetween').replace('{a}', method).replace('{b}', tx.toPaymentMethod)
+                        : method,
+                    ]}
+                    value={<span dir="ltr">{isTransfer ? amount : `${isIncome ? '+' : '−'}${amount}`}</span>}
+                    valueNote={isExchange && <span dir="ltr">→ {txMoney(tx.toAmount ?? tx.amount, tx.toCurrency)}</span>}
+                    valueTone={isTransfer ? 'indigo' : isIncome ? 'teal' : 'plain'}
+                    note={tx.notes}
+                    onEdit={() => handleEditTransaction(tx)}
+                    onDelete={() => handleDeleteTransaction(tx._id)}
+                  />
                 );
-              })}
-            </div>
-
-            {/* Desktop View: Full Table (Visible on screens >= 640px) */}
-            <div className="hidden sm:block touch-scroll-x overflow-x-auto mt-3 -mx-2 sm:mx-0 px-2 sm:px-0">
-              <table className="w-full min-w-[660px] text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-theme text-secondary font-bold">
-                    <th className="pb-3 px-3">Date</th>
-                    <th className="pb-3 px-3">Title</th>
-                    <th className="pb-3 px-3">Type</th>
-                    <th className="pb-3 px-3">Account</th>
-                    <th className="pb-3 px-3">Notes</th>
-                    <th className="pb-3 px-3 text-right">Amount</th>
-                    <th className="pb-3 px-3 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-subtle font-medium">
-                  {filteredTransactions.slice(0, visibleCount).map((tx) => {
-                    const isTransfer = tx.type === 'transfer';
-                    const isExchange = isTransfer && tx.toCurrency && tx.currency !== tx.toCurrency;
-
-                    return (
-                      <tr key={tx._id} className="hover:bg-subtle/50 transition-colors">
-                        <td className="py-3 px-3 text-primary font-bold whitespace-nowrap">
-                          {formatDisplayDate(tx.date)}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <span className="font-bold text-primary block">
-                            {tx.title || tx.category}
-                          </span>
-                          {isTransfer && tx.toPaymentMethod && (
-                            <span className="text-[13px] text-secondary">
-                              {tx.paymentMethod} ({tx.currency}) → {tx.toPaymentMethod} ({tx.toCurrency || tx.currency})
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          <Badge
-                            variant={
-                              tx.type === 'income'
-                                ? 'success'
-                                : isExchange
-                                  ? 'cyan'
-                                  : isTransfer
-                                    ? 'purple'
-                                    : 'neutral'
-                            }
-                            size="xs"
-                            dot
-                          >
-                            {isExchange ? 'Exchange' : TX_LABELS[tx.type] || tx.type}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-3 text-secondary whitespace-nowrap font-medium">
-                          {isTransfer && tx.toPaymentMethod ? (
-                            <span>{tx.paymentMethod} → {tx.toPaymentMethod}</span>
-                          ) : (
-                            tx.paymentMethod || 'Debit Card'
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-secondary max-w-xs truncate">
-                          {tx.notes || '—'}
-                        </td>
-                        <td
-                          className={`py-3 px-3 text-right font-extrabold whitespace-nowrap ${tx.type === 'income'
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : isTransfer
-                              ? 'text-indigo-600 dark:text-indigo-400'
-                              : 'text-[var(--color-danger)]'
-                            }`}
-                        >
-                          {tx.type === 'income' && <span dir="ltr">+{txMoney(tx.amount, tx.currency)}</span>}
-                          {tx.type === 'expense' && <span dir="ltr">-{txMoney(tx.amount, tx.currency)}</span>}
-                          {isTransfer && (
-                            isExchange ? (
-                              <div className="flex flex-col items-end leading-tight">
-                                <span>{tx.amount.toFixed(2)} {tx.currency}</span>
-                                <span className="text-[13px] text-accent font-semibold">
-                                  → {(tx.toAmount !== undefined ? tx.toAmount : tx.amount).toFixed(2)} {tx.toCurrency}
-                                </span>
-                              </div>
-                            ) : (
-                              <span>⇄ {tx.amount.toFixed(2)} {tx.currency || displayCurrency}</span>
-                            )
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-right whitespace-nowrap">
-                          <div className="flex items-center justify-end gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleEditTransaction(tx)}
-                              className="icon-btn"
-                              title="Edit Transaction"
-                              aria-label="Edit Transaction"
-                            >
-                              <Edit2 className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTransaction(tx._id)}
-                              className="icon-btn icon-btn-danger"
-                              title="Delete Transaction"
-                              aria-label="Delete Transaction"
-                            >
-                              <Trash2 className="w-4 h-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+              }}
+            </LogDays>
             <ShowMore total={filteredTransactions.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 15)} />
           </>
         )}

@@ -4,10 +4,10 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Card } from '../components/Card';
+import { LogHeader, LogList, LogRow } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
@@ -19,8 +19,6 @@ import {
   Utensils,
   Plus,
   Minus,
-  Trash2,
-  Edit2,
   PieChart as PieChartIcon,
   Calculator,
   BookOpen,
@@ -647,80 +645,50 @@ export const CalorieTracker = ({ selectedDate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
         {/* Meals List */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-primary tracking-tight">Today's Meals</h2>
-            <span className="text-xs font-semibold text-secondary">{meals.length} {meals.length === 1 ? 'meal' : 'meals'}</span>
-          </div>
+          <LogHeader title={t('logs.meals')} count={meals.length} />
 
           {loading ? (
             <LoadingScreen fullScreen={false} size="md" />
           ) : meals.length === 0 ? (
             <EmptyState
               icon={Utensils}
-              title="No meals logged today"
-              description="Add a meal to see your calories and macros."
-              actionText="Log Meal"
+              title={t('logs.noMeals')}
+              description={t('logs.noMealsHint')}
+              actionText={t('calories.logMeal')}
               onAction={() => openCreateModal('Breakfast')}
             />
           ) : (
-            <div className="space-y-3.5">
-              {meals.map((meal) => (
-                <Card
-                  key={meal._id}
-                  hover
-                  bottomAction={
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => handleEditMeal(meal)}
-                        className="icon-btn"
-                        title="Edit Meal"
-                        aria-label="Edit Meal"
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteMeal(meal._id)}
-                        className="icon-btn icon-btn-danger"
-                        title="Delete Meal"
-                        aria-label="Delete Meal"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  }
-                >
-                  <div className="space-y-3 pb-2">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="primary" size="sm" dot>
-                        {meal.mealType}
-                      </Badge>
-                      <span className="text-sm font-extrabold text-primary">
-                        {meal.totalCalories} kcal
-                      </span>
-                    </div>
-
-                    {/* Meal Items List */}
-                    <div className="space-y-1.5 pt-1">
-                      {meal.items?.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 text-[13px] p-2.5 rounded-2xl bg-subtle"
-                        >
-                          <span className="font-bold text-primary">
-                            {item.quantity} {item.unit} {item.name}
+            <LogList>
+              {meals.map((meal) => {
+                const items = meal.items || [];
+                const sum = (field) => num(Math.round(items.reduce((total, item) => total + (Number(item[field]) || 0), 0)));
+                return (
+                  <LogRow
+                    key={meal._id}
+                    icon={Utensils}
+                    tone="teal"
+                    title={t(`calories.${(meal.mealType || '').toLowerCase()}`, meal.mealType)}
+                    value={`${num(meal.totalCalories)} ${t('common.calories')}`}
+                    onEdit={() => handleEditMeal(meal)}
+                    onDelete={() => handleDeleteMeal(meal._id)}
+                  >
+                    <ul className="m-0 p-0 list-none text-sm text-secondary">
+                      {items.map((item, idx) => (
+                        <li key={idx} className="flex justify-between gap-3">
+                          <span className="min-w-0 break-words">
+                            <bdi>{item.name}</bdi> <span className="text-muted">· {num(item.quantity)} {t(`form.units.${item.unit}`, item.unit)}</span>
                           </span>
-                          <span className="text-secondary font-semibold">
-                            {item.calories} kcal · protein {item.protein}g · carbs {item.carbs}g · fat {item.fat}g
-                          </span>
-                        </div>
+                          {items.length > 1 && <span className="shrink-0 tabular-nums text-muted">{num(item.calories)}</span>}
+                        </li>
                       ))}
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+                    </ul>
+                    <p className="text-[13px] text-muted">
+                      {t('logs.macros').replace('{p}', sum('protein')).replace('{c}', sum('carbs')).replace('{f}', sum('fat'))}
+                    </p>
+                  </LogRow>
+                );
+              })}
+            </LogList>
           )}
         </div>
 
