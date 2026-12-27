@@ -13,6 +13,8 @@ const t = (key) => key;
 
 test('app identity matches the approved values', () => {
   assert.match(plist, /<key>CFBundleDisplayName<\/key>\s*<string>Life OS<\/string>/);
+  // iOS shows this one when it asks to open Google's sign-in page.
+  assert.match(plist, /<key>CFBundleName<\/key>\s*<string>Life OS<\/string>/);
   const ids = [...project.matchAll(/PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);/g)].map((m) => m[1]);
   const [app, widget] = ['com.msabbirhossen.lifeos', 'com.msabbirhossen.lifeos.widget'];
   assert.deepEqual(ids, [app, app, widget, widget]);
@@ -23,6 +25,12 @@ test('the app and its widget share data through the same app group', () => {
   for (const file of ['App/App.entitlements', 'LifeWidget/LifeWidget.entitlements', 'App/WidgetPlugin.swift', 'LifeWidget/LifeWidget.swift']) {
     assert.ok(readFileSync(url(file), 'utf8').includes(group), file);
   }
+});
+
+test('Google sign-in returns to the app: the URL scheme is the reversed iOS client ID', () => {
+  const id = plist.match(/<key>GIDClientID<\/key>\s*<string>([\w-]+)\.apps\.googleusercontent\.com<\/string>/)?.[1];
+  assert.ok(id, 'GIDClientID is missing');
+  assert.ok(plist.includes(`<string>com.googleusercontent.apps.${id}</string>`));
 });
 
 test('insecure connections stay off', () => {
