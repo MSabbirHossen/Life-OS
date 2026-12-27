@@ -28,6 +28,8 @@ const api = axios.create({
 // Fast In-Memory & Session Storage Stale-While-Revalidate Cache
 const memoryCache = new Map();
 const CACHE_PREFIX = 'lifeos_cache_';
+// GETs still waiting for an answer. Dropped after every change, like the cache.
+const inFlight = new Map();
 
 export const getLocalCache = (key) => {
   if (memoryCache.has(key)) {
@@ -63,6 +65,7 @@ export const setLocalCache = (key, data, ttlMs = 120000) => {
 export const clearApiCache = (filterPrefix = '') => {
   if (!filterPrefix) {
     memoryCache.clear();
+    inFlight.clear();
     try {
       const keys = Object.keys(sessionStorage);
       keys.forEach((k) => {
@@ -82,6 +85,17 @@ export const clearApiCache = (filterPrefix = '') => {
       });
     } catch (e) {}
   }
+};
+
+// For data that two parts of the screen load at the same moment: they share one request.
+api.getShared = (url) => {
+  if (!inFlight.has(url)) {
+    const request = api.get(url).finally(() => {
+      if (inFlight.get(url) === request) inFlight.delete(url);
+    });
+    inFlight.set(url, request);
+  }
+  return inFlight.get(url);
 };
 
 // SWR (Stale-While-Revalidate) fetch helper: returns instant cache if available, then updates in background

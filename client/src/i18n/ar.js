@@ -343,6 +343,8 @@ export const ar = {
     blur: 'إخفاء الأرقام',
     unblur: 'إظهار الأرقام',
     refresh: 'تحديث',
+    savedUpdating: 'هذه آخر صفحة محفوظة. جارٍ التحديث…',
+    savedOnly: 'هذه آخر صفحة محفوظة.',
     show: 'إظهار',
     hide: 'إخفاء',
     rings: 'يومك',
