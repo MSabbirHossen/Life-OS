@@ -1518,6 +1518,7 @@ export const en = {
     title: 'Prayer times',
     next: 'Next prayer',
     sunrise: 'Sunrise',
+    forbidden: 'Forbidden prayer times',
     settingsSubtitle: 'Calculated on this device for your city.',
     city: 'City',
     chooseCity: 'Choose your city in Settings to see prayer times.',

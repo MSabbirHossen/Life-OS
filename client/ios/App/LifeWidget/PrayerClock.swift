@@ -2,7 +2,8 @@ import SwiftUI
 import WidgetKit
 
 /// The small round clock: the time left until the next prayer, inside a 24-hour
-/// ring (midnight at the top) with an arc for each prayer's time.
+/// ring (midnight at the top) with an arc for each prayer's time and the
+/// forbidden times in red.
 struct PrayerClock: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PrayerClock", provider: ClockProvider()) { entry in
@@ -22,14 +23,18 @@ struct ClockProvider: TimelineProvider {
         completion(placeholder(in: context))
     }
 
-    // The hand moves every 10 minutes and the text at each prayer; the
-    // countdown runs by itself.
+    // The hand moves every 10 minutes and when a forbidden time starts or ends,
+    // and the text at each prayer; the countdown runs by itself.
     func getTimeline(in context: Context, completion: @escaping (Timeline<LifeEntry>) -> Void) {
         let now = Date()
         let end = now.addingTimeInterval(12 * 3600)
         let data = WidgetData.load()
         var moments = Set(stride(from: 0.0, through: 12 * 3600, by: 600).map { now.addingTimeInterval($0) })
         data?.days.flatMap(\.prayers).forEach { if $0.date > now && $0.date < end { moments.insert($0.date) } }
+        data?.days.flatMap { $0.forbidden ?? [] }.flatMap { [$0.from, $0.to] }.forEach {
+            let date = Date(timeIntervalSince1970: $0 / 1000)
+            if date > now && date < end { moments.insert(date) }
+        }
         completion(Timeline(entries: moments.sorted().map { LifeEntry(date: $0, data: data) }, policy: .atEnd))
     }
 }
@@ -38,11 +43,11 @@ struct PrayerClockView: View {
     let entry: LifeEntry
 
     var body: some View {
-        if let data = entry.data, let next = data.next(entry.date), let arcs = data.today(entry.date)?.arcs {
+        if let data = entry.data, let next = data.next(entry.date), let today = data.today(entry.date), let arcs = today.arcs {
             GeometryReader { geo in
                 let side = min(geo.size.width, geo.size.height)
                 ZStack {
-                    Canvas { context, size in draw(&context, size, arcs, next.prayer.at) }
+                    Canvas { context, size in draw(&context, size, arcs, today.forbidden ?? [], next.prayer.at) }
                     center(data, next.prayer, side)
                 }
             }
@@ -74,7 +79,7 @@ struct PrayerClockView: View {
     }
 
     // The same measures as PrayerClock.java.
-    private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ arcs: [WidgetData.Arc], _ next: Double) {
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ arcs: [WidgetData.Arc], _ forbidden: [WidgetData.Arc], _ next: Double) {
         let side = min(size.width, size.height)
         let middle = CGPoint(x: size.width / 2, y: size.height / 2)
         let radius = side * 0.415, thickness = side * 0.07
@@ -99,6 +104,13 @@ struct PrayerClockView: View {
             context.stroke(path, with: .color(accent.opacity(strength)), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
         }
 
+        for time in forbidden {
+            let start = angle(time.from)
+            var path = Path()
+            path.addArc(center: middle, radius: radius, startAngle: .degrees(start), endAngle: .degrees(start + (time.to - time.from) / 86_400_000 * 360), clockwise: false)
+            context.stroke(path, with: .color(Color("WidgetForbidden")), lineWidth: thickness)
+        }
+
         // Midnight at the top, noon at the bottom.
         for (symbol, angle) in [("moon.fill", -90.0), ("sun.max.fill", 90.0)] {
             context.draw(
@@ -109,7 +121,8 @@ struct PrayerClockView: View {
 
         let dot = point(angle(now), radius)
         context.fill(circle(dot, side * 0.052), with: .color(Color("WidgetBackground")))
-        context.fill(circle(dot, side * 0.034), with: .color(accent))
+        let isForbidden = forbidden.contains { $0.from <= now && now < $0.to }
+        context.fill(circle(dot, side * 0.034), with: .color(isForbidden ? Color("WidgetForbidden") : accent))
     }
 
     /// Where a moment is on the ring, in degrees.

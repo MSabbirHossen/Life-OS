@@ -210,19 +210,25 @@ public class LifeWidget extends AppWidgetProvider {
         midnight.set(Calendar.MILLISECOND, 0);
         long next = midnight.getTimeInMillis();
         JSONArray days = data.optJSONArray("days");
-        for (int d = 0; days != null && d < days.length(); d++) next = soonest(days.optJSONObject(d).optJSONArray("prayers"), now, next);
-        next = soonest(data.optJSONArray("reminders"), now, next);
-        if (clock) next = Math.min(next, now + HAND_STEP); // The clock's hand moves.
+        for (int d = 0; days != null && d < days.length(); d++) next = soonest(days.optJSONObject(d).optJSONArray("prayers"), "at", now, next);
+        next = soonest(data.optJSONArray("reminders"), "at", now, next);
+        if (clock) {
+            next = Math.min(next, now + HAND_STEP); // The clock's hand moves.
+            for (int d = 0; days != null && d < days.length(); d++) {
+                JSONArray forbidden = days.optJSONObject(d).optJSONArray("forbidden");
+                next = soonest(forbidden, "to", now, soonest(forbidden, "from", now, next));
+            }
+        }
         AlarmManager alarms = context.getSystemService(AlarmManager.class);
         boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms();
         if (exact) alarms.setExact(AlarmManager.RTC, next + 500, updateIntent(context));
         else alarms.set(AlarmManager.RTC, next + 500, updateIntent(context));
     }
 
-    private static long soonest(JSONArray list, long now, long limit) {
+    private static long soonest(JSONArray list, String key, long now, long limit) {
         long result = limit;
         for (int i = 0; list != null && i < list.length(); i++) {
-            long at = list.optJSONObject(i).optLong("at");
+            long at = list.optJSONObject(i).optLong(key);
             if (at > now && at < result) result = at;
         }
         return result;

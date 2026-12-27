@@ -65,7 +65,7 @@ export const dateIn = (now, timeZone) => {
   return `${get('year')}-${get('month')}-${get('day')}`;
 };
 
-// { fajr: Date, sunrise: Date, … } for one day, or null without a city.
+// { fajr: Date, sunrise: Date, …, sunset: Date } for one day, or null without a city.
 export const prayerTimesOn = (date, settings) => {
   const city = cityFor(settings.city);
   if (!city) return null;
@@ -78,7 +78,7 @@ export const prayerTimesOn = (date, settings) => {
   if (method === 'UmmAlQura' && hijriParts(date)?.month === 9) params.ishaInterval = 120;
   const [y, m, d] = date.split('-').map(Number);
   const times = new PrayerTimes(coordinates, new Date(y, m - 1, d), params);
-  return Object.fromEntries(TIMES.map((id) => [id, times[id]]));
+  return Object.fromEntries([...TIMES, 'sunset'].map((id) => [id, times[id]]));
 };
 
 // The arcs of the round clock: when each prayer can be prayed (Isha until the
@@ -89,6 +89,23 @@ export const clockArcs = (date, settings) => {
   const midnight = Math.round((times.maghrib.getTime() + nextFajr.getTime()) / 2);
   const ends = { fajr: times.sunrise, dhuhr: times.asr, asr: times.maghrib, maghrib: times.isha, isha: midnight };
   return PRAYERS.map((id) => ({ from: times[id].getTime(), to: Number(ends[id]) }));
+};
+
+// Awqat al-nahy, when voluntary prayer is forbidden: from sunrise until the sun
+// is a spear's length high, when it stands at its zenith, and while it sets.
+// The usual estimates in minutes, around the city's own times for the day.
+const NAHY = { sunrise: 15, zenith: 10, sunset: 15 };
+export const forbiddenTimes = (date, settings) => {
+  const times = prayerTimesOn(date, settings);
+  if (!times) return [];
+  const minute = (at) => Math.floor(at / 60000) * 60000;
+  const [sunrise, dhuhr, sunset, maghrib] = [times.sunrise, times.dhuhr, times.sunset, times.maghrib].map((at) => minute(at.getTime()));
+  return [
+    { id: 'sunrise', from: sunrise, to: sunrise + NAHY.sunrise * 60000 },
+    { id: 'zenith', from: dhuhr - NAHY.zenith * 60000, to: dhuhr },
+    // Some methods put Maghrib a few minutes after sunset.
+    { id: 'sunset', from: sunset - NAHY.sunset * 60000, to: Math.max(sunset, maghrib) },
+  ];
 };
 
 // How far into the day it is in a time zone: 0 at midnight, 0.5 at noon.
@@ -120,6 +137,9 @@ export const nextPrayer = (now, settings) => {
 
 export const formatPrayerTime = (at, language, timeZone) =>
   new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone }).format(at);
+
+export const formatTimeRange = ({ from, to }, language, timeZone) =>
+  new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone }).formatRange(from, to);
 
 const NAME_KEYS = {
   fajr: 'dashboard.salahFajr', sunrise: 'prayer.sunrise', dhuhr: 'dashboard.salahDhuhr',

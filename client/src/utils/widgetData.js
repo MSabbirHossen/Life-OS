@@ -3,7 +3,7 @@
 import { addDays, occurrencesBetween } from './calendar.js';
 import { formatDay, formatEventTime } from './eventTime.js';
 import { formatHijri } from './hijri.js';
-import { PRAYERS, cityFor, cityName, clockArcs, formatPrayerTime, prayerName, prayerTimesOn } from './prayerTimes.js';
+import { PRAYERS, cityFor, cityName, clockArcs, forbiddenTimes, formatPrayerTime, prayerName, prayerTimesOn } from './prayerTimes.js';
 import { REMINDERS } from './reminders.js';
 
 export const WIDGET_DAYS = 30;
@@ -63,6 +63,7 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
           ? PRAYERS.map((id) => ({ name: prayerName(id, t), at: times[id].getTime(), time: formatPrayerTime(times[id], language, city.timeZone) }))
           : [],
         arcs: times ? clockArcs(date, prayer) : [],
+        forbidden: forbiddenTimes(date, prayer).map(({ from, to }) => ({ from, to })),
       };
     }),
     reminders: [...events, ...dailyReminders(daily, today, language, t)].sort((a, b) => a.at - b.at).slice(0, REMINDER_LIMIT),

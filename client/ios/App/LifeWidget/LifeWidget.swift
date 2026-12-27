@@ -17,8 +17,9 @@ struct WidgetData: Decodable {
         let gregorian: String
         let prayers: [Prayer]
         let arcs: [Arc]?
+        let forbidden: [Arc]?
     }
-    /// When a prayer can be prayed, on the round clock.
+    /// When a prayer can be prayed, or prayer is forbidden, on the round clock.
     struct Arc: Decodable {
         let from: Double
         let to: Double

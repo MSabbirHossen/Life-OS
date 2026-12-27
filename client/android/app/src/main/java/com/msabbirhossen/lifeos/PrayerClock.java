@@ -22,7 +22,8 @@ import org.json.JSONObject;
 
 /**
  * The small round clock: the time left until the next prayer, inside a 24-hour ring
- * (midnight at the top) with an arc for each prayer's time. LifeWidget redraws it.
+ * (midnight at the top) with an arc for each prayer's time and the forbidden times in red.
+ * LifeWidget redraws it.
  */
 public class PrayerClock extends AppWidgetProvider {
 
@@ -49,6 +50,7 @@ public class PrayerClock extends AppWidgetProvider {
 
         JSONObject today = data == null ? null : LifeWidget.dayOf(data, now);
         JSONArray arcs = today == null ? null : today.optJSONArray("arcs");
+        JSONArray forbidden = today == null ? null : today.optJSONArray("forbidden");
         JSONArray prayers = data == null ? null : LifeWidget.nextPrayers(data, now);
         boolean ready = arcs != null && arcs.length() > 0 && prayers != null;
         views.setViewVisibility(R.id.clock_center, ready ? View.VISIBLE : View.GONE);
@@ -71,11 +73,11 @@ public class PrayerClock extends AppWidgetProvider {
         long at = next.optLong("at");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Both, so the clock follows a change of theme at once.
-            Icon light = Icon.createWithBitmap(dial(themed(context, Configuration.UI_MODE_NIGHT_NO), pixels, now, at, arcs));
-            Icon dark = Icon.createWithBitmap(dial(themed(context, Configuration.UI_MODE_NIGHT_YES), pixels, now, at, arcs));
+            Icon light = Icon.createWithBitmap(dial(themed(context, Configuration.UI_MODE_NIGHT_NO), pixels, now, at, arcs, forbidden));
+            Icon dark = Icon.createWithBitmap(dial(themed(context, Configuration.UI_MODE_NIGHT_YES), pixels, now, at, arcs, forbidden));
             views.setIcon(R.id.clock_dial, "setImageIcon", light, dark);
         } else {
-            views.setImageViewBitmap(R.id.clock_dial, dial(context, pixels, now, at, arcs));
+            views.setImageViewBitmap(R.id.clock_dial, dial(context, pixels, now, at, arcs, forbidden));
         }
 
         text(views, R.id.clock_name, next.optString("name"), side * 0.095f);
@@ -98,7 +100,7 @@ public class PrayerClock extends AppWidgetProvider {
     }
 
     // The same measures as PrayerClock.swift.
-    private static Bitmap dial(Context context, int side, long now, long next, JSONArray arcs) {
+    private static Bitmap dial(Context context, int side, long now, long next, JSONArray arcs, JSONArray forbidden) {
         Bitmap bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         float middle = side / 2f, radius = side * 0.415f;
@@ -127,6 +129,17 @@ public class PrayerClock extends AppWidgetProvider {
             canvas.drawArc(ring, degrees(from) + 6, sweep, false, line);
         }
 
+        int red = context.getColor(R.color.widget_forbidden);
+        boolean isForbidden = false;
+        line.setStrokeCap(Paint.Cap.BUTT);
+        line.setColor(red);
+        for (int i = 0; forbidden != null && i < forbidden.length(); i++) {
+            long from = forbidden.optJSONObject(i).optLong("from"), to = forbidden.optJSONObject(i).optLong("to");
+            canvas.drawArc(ring, degrees(from), (float) ((to - from) / DAY * 360), false, line);
+            isForbidden |= from <= now && now < to;
+        }
+        line.setStrokeCap(Paint.Cap.ROUND);
+
         // Midnight at the top, noon at the bottom.
         float top = middle - side * 0.305f, bottom = middle + side * 0.305f, size = side * 0.03f;
         fill.setColor(muted);
@@ -146,7 +159,7 @@ public class PrayerClock extends AppWidgetProvider {
         double hand = Math.toRadians(degrees(now));
         fill.setColor(surface);
         canvas.drawCircle(x(middle, hand, radius), y(middle, hand, radius), side * 0.052f, fill);
-        fill.setColor(accent);
+        fill.setColor(isForbidden ? red : accent);
         canvas.drawCircle(x(middle, hand, radius), y(middle, hand, radius), side * 0.034f, fill);
         return bitmap;
     }
