@@ -51,6 +51,7 @@ for (const key of ['id', 'name', 'bn', 'ar']) {
     seen.set(e[key], e.name);
   }
 }
+for (const e of exercises) if (!photos[e.id]) throw new Error(`${e.name} has no picture`);
 for (const id of Object.keys(photos)) if (!exercises.some((e) => e.id === id)) throw new Error(`Photo ${id} has no exercise`);
 
 const lines = (items) => `[\n${items.map((item) => JSON.stringify(item)).join(',\n')}\n]`;
@@ -58,7 +59,11 @@ const pairs = (items) => `{\n${items.map(([key, value]) => `  ${JSON.stringify(k
 const note = '// Made by scripts/workouts/build.mjs. Change the lists there, not this file.\n';
 
 // Only what the app has to show next to a photo; photos.json keeps the full record.
-const credit = (id) => photos[id] && { url: `/exercises/${id}.webp`, artist: photos[id].artist, licence: photos[id].licence, page: photos[id].page };
+const credit = (id) => {
+  if (!photos[id]) return undefined;
+  const { artist, licence, page, drawing } = photos[id];
+  return { url: `/exercises/${id}.webp`, ...(drawing ? { drawing } : { artist, licence, page }) };
+};
 
 // The page shows these before the server has answered, and to guests.
 const quick = QUICK_EXERCISES.map((id) => {

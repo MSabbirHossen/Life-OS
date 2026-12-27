@@ -34,6 +34,13 @@
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Arnold-press-2.png"
  },
+ "assisted-pull-ups": {
+  "file": "Francis practicando pullups asistido con liga - Crossfit.JPG",
+  "artist": "Teran61",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Francis_practicando_pullups_asistido_con_liga_-_Crossfit.JPG"
+ },
  "back-extension": {
   "file": "Hyperextensions-1.png",
   "artist": "Everkinetic",
@@ -278,6 +285,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://wger.de/en/exercise/323/view/"
+ },
+ "cable-glute-kickback": {
+  "file": "The gym girl is pulling weight with her leg muscle.jpg",
+  "artist": "Nenad Stojkovic",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_gym_girl_is_pulling_weight_with_her_leg_muscle.jpg"
  },
  "calf-stretch": {
   "file": "Souplesse exercice du tendon d'Achille.png",
@@ -558,6 +572,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Ez-bar-curl-2.gif"
+ },
+ "farmer-s-walk": {
+  "file": "Farmer's Walk.jpg",
+  "artist": "Artur Andrzej",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Farmer%27s_Walk.jpg"
  },
  "fencing": {
   "file": "Final Trophee Monal 2012 n08.jpg",
@@ -1301,6 +1322,13 @@
   "licenceUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "page": "https://commons.wikimedia.org/wiki/File:DumbbellBentOverRow.JPG"
  },
+ "single-leg-glute-bridge": {
+  "file": "Single Leg Bridge.jpg",
+  "artist": "Klewis425",
+  "licence": "CC BY-SA 3.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Single_Leg_Bridge.jpg"
+ },
  "sit-ups": {
   "file": "Abdominal Exercise Training.jpg",
   "artist": "Tyler Read",
@@ -1391,6 +1419,13 @@
   "licence": "CC BY-SA 4.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Semifinal_Squash_SM_2021.jpg"
+ },
+ "stairmaster-stepmill": {
+  "file": "Life Fitness, Stair Climbing, Spain, 2016.JPG",
+  "artist": "Benjamín Núñez González",
+  "licence": "CC BY-SA 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Life_Fitness,_Stair_Climbing,_Spain,_2016.JPG"
  },
  "stand-up-paddleboarding": {
   "file": "Jérémy-Massière stand-up-paddle biscarrosse-2.JPG",
@@ -1538,6 +1573,13 @@
   "licence": "CC BY-SA 3.0",
   "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
   "page": "https://commons.wikimedia.org/wiki/File:2013_Australian_Open_-_Guillaume_Rufin.jpg"
+ },
+ "tennis-doubles": {
+  "file": "RobsonMurray2012Olympics-Wimbledon.jpg",
+  "artist": "Matt Deegan",
+  "licence": "CC BY 2.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:RobsonMurray2012Olympics-Wimbledon.jpg"
  },
  "touch-rugby": {
   "file": "TouchRugbyBedfordRiverFestival.JPG",
@@ -1734,5 +1776,86 @@
   "licence": "CC BY 2.0",
   "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
   "page": "https://commons.wikimedia.org/wiki/File:Zumba_(8158431916).jpg"
+ },
+ "arm-bike": {
+  "drawing": true
+ },
+ "bicycle-crunches": {
+  "drawing": true
+ },
+ "bodyweight-calf-raises": {
+  "drawing": true
+ },
+ "bulgarian-split-squat": {
+  "drawing": true
+ },
+ "cable-crunch": {
+  "drawing": true
+ },
+ "cable-lateral-raise": {
+  "drawing": true
+ },
+ "cable-woodchoppers": {
+  "drawing": true
+ },
+ "chest-stretch": {
+  "drawing": true
+ },
+ "dead-bug": {
+  "drawing": true
+ },
+ "face-pulls": {
+  "drawing": true
+ },
+ "flutter-kicks": {
+  "drawing": true
+ },
+ "hip-thrust-barbell": {
+  "drawing": true
+ },
+ "knee-push-ups": {
+  "drawing": true
+ },
+ "machine-row": {
+  "drawing": true
+ },
+ "mountain-climbers": {
+  "drawing": true
+ },
+ "nordic-hamstring-curl": {
+  "drawing": true
+ },
+ "pike-push-ups": {
+  "drawing": true
+ },
+ "resistance-band-row": {
+  "drawing": true
+ },
+ "reverse-crunch": {
+  "drawing": true
+ },
+ "reverse-pec-deck": {
+  "drawing": true
+ },
+ "russian-twist": {
+  "drawing": true
+ },
+ "shuttle-runs": {
+  "drawing": true
+ },
+ "single-leg-dumbbell-deadlift": {
+  "drawing": true
+ },
+ "v-ups": {
+  "drawing": true
+ },
+ "wall-push-ups": {
+  "drawing": true
+ },
+ "wall-sit": {
+  "drawing": true
+ },
+ "wide-push-ups": {
+  "drawing": true
  }
 }

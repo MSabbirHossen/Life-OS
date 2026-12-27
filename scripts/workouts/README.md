@@ -28,7 +28,7 @@ The muscles, equipment and usual sets, reps and minutes were written for this pr
 - `strength.txt`, `strength-timed.txt`, `cardio.txt`, `sports.txt`, `flexibility.txt`: the exercises, one per line. The first line says what each column is. The best known come first, because the search keeps that order.
 - `words.txt`: muscles and equipment in three languages.
 - `sources/`: the values copied from the Compendium.
-- `photos.json`: file, artist, licence and page of every picture in `client/public/exercises/`. The photos are from Wikimedia Commons and the drawings are by Everkinetic, from Wikimedia Commons and [wger](https://wger.de). All are free to use with credit, cropped and made smaller. The app shows the credit next to the chosen exercise. Slower or harder versions of an exercise may share its photo. Other pictures on wger were left out, because many were copied from other websites.
+- `photos.json`: file, artist, licence and page of every picture in `client/public/exercises/`. The photos are from Wikimedia Commons and the drawings are by Everkinetic, from Wikimedia Commons and [wger](https://wger.de). All are free to use with credit, cropped and made smaller. The app shows the credit next to the chosen exercise. Slower or harder versions of an exercise may share its photo. The ones marked `drawing` were drawn for this app; their sources are in `drawings/`. Other pictures on wger were left out, because many were copied from other websites.
 
 ## API
 

@@ -22,7 +22,7 @@ export const ExerciseDetails = ({ exercise }) => {
         </p>
         <div className="text-xs text-muted space-y-0.5">
           {met && <p>{t('exerciseInfo.source')}</p>}
-          <PhotoCredit photo={photo} label={t('exerciseInfo.photoBy')} />
+          {photo?.drawing ? <p>{t('exerciseInfo.drawing')}</p> : <PhotoCredit photo={photo} label={t('exerciseInfo.photoBy')} />}
         </div>
       </div>
     </div>
