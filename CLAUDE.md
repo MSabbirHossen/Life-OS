@@ -57,6 +57,8 @@ In `client/`: `npm run lint` (oxlint, config in `client/.oxlintrc.json`) and `np
 
 ## Deployment
 
+- **This repo is the source of truth.** `server/` and `client/` are also published to their own repos, [lifeosserver](https://github.com/MSabbirHossen/lifeosserver) and [lifeosclient](https://github.com/MSabbirHossen/lifeosclient), which Vercel deploys to `lifeosserver.vercel.app` and `lifeosclient.vercel.app`. After merging to `main`, run `npm run sync:repos` (`scripts/sync-repos.mjs`). It copies what is on `origin/main`, adds one commit to each repo and never force-pushes. Don't edit those repos directly: the sync stops if it finds changes that were never here.
+- `client/vercel.json` is used only by `lifeosclient`; it sends `/api/*` to `lifeosserver`. The phone apps and this repo's own deployment use `life-os-lime-pi.vercel.app`.
 - Root `vercel.json` builds the client to `client/dist`, rewrites `/api/*` to the serverless function `api/index.js`, and rewrites everything else to `index.html`. `client/vercel.json` and `firebase.json` (which serves `dist`) are alternative client-only deploys.
 - CORS (`server/server.js`) allows a fixed list of origins, `CLIENT_ORIGIN`, any `*.vercel.app` origin, and every origin when `NODE_ENV` is not `production`.
 
