@@ -26,7 +26,7 @@ const toDay = (date, payload) => {
     hasData: Boolean(payload),
     prayers,
     habitsDone: s.habits?.completedTodayCount || 0,
-    habitsActive: s.habits?.activeCount || 0,
+    habitsActive: s.habits?.plannedCount ?? s.habits?.activeCount ?? 0,
     focusMinutes: s.time?.totalMinutes || 0,
     studyMinutes: s.study?.totalMinutes || 0,
     spent: s.finance?.expensesToday || 0,

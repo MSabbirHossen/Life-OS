@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Flame,
-  ArrowRight,
 } from 'lucide-react';
 import { computeMacroProgress } from '../utils/calorieCalculator';
 import { useLanguage } from '../context/LanguageContext';
@@ -261,15 +260,6 @@ export const MacroBreakdownCard = ({
               </span>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onOpenDocs}
-            className="text-xs text-secondary hover:text-accent flex items-center gap-1.5 cursor-pointer shrink-0 font-semibold group transition-colors px-2 py-1 rounded-xl hover:bg-accent/10"
-          >
-            <span>How it's calculated</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </button>
         </div>
 
       </div>

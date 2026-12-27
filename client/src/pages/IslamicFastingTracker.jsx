@@ -570,7 +570,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         </div>
 
         {/* Fast types */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
           {FAST_CATEGORIES.map((cat) => {
             const count =
               fastSummary.breakdown?.[cat.id] ||
@@ -583,7 +583,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                 key={cat.id}
                 type="button"
                 onClick={() => handleOpenCreateFastModal(cat.id)}
-                className={`relative overflow-hidden p-4 rounded-[22px] bg-surface card-shadow text-start flex flex-col justify-between space-y-2.5 group cursor-pointer transition-all duration-200 hover:bg-[var(--color-surface-hover)]`}
+                className={`relative overflow-hidden max-lg:odd:last:col-span-2 p-4 rounded-[22px] bg-surface card-shadow text-start flex flex-col justify-between space-y-2.5 group cursor-pointer transition-all duration-200 hover:bg-[var(--color-surface-hover)]`}
               >
 
                 <div className="relative z-10 flex items-start justify-between gap-2 w-full">
@@ -601,12 +601,12 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
 
                 <div className="relative z-10 space-y-0.5">
                   <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-xs font-bold text-primary block truncate group-hover:text-accent transition-colors">
+                    <span className="text-xs font-bold text-primary block group-hover:text-accent transition-colors">
                       {t(cat.shortKey, cat.defaultName)}
                     </span>
                     <ArrowRight className="w-3 h-3 text-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                   </div>
-                  <span className="text-[13px] text-secondary block line-clamp-1">
+                  <span className="text-[13px] text-secondary line-clamp-2">
                     {cat.desc}
                   </span>
                 </div>

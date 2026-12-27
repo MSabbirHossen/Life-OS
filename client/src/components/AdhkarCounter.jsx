@@ -85,7 +85,7 @@ export const AdhkarCounter = () => {
     >
       <div className="flex flex-col space-y-3.5 pt-1">
         {/* Dhikr Presets Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2">
           {DHIKR_PRESETS.map((d) => {
             const isSelected = selectedDhikr.id === d.id;
             return (

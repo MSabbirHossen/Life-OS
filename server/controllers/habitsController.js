@@ -1,5 +1,6 @@
 import { Habit } from '../models/Habit.js';
 import { HabitLog } from '../models/HabitLog.js';
+import { weekRange } from '../utils/habitPlan.js';
 
 // Helper: Calculate difference in calendar days between two YYYY-MM-DD strings using UTC
 const parseYMD = (str) => {
@@ -106,6 +107,8 @@ export const getHabits = async (req, res) => {
       logsByHabit[hId].push(log);
     });
 
+    const week = weekRange(targetDate);
+
     const enrichedHabits = habits.map((habit) => {
       const hId = habit._id.toString();
       const habitLogs = logsByHabit[hId] || [];
@@ -139,6 +142,7 @@ export const getHabits = async (req, res) => {
         totalCompletions: completedDates.length,
         lastCompletedDate,
         daysSinceLastCompleted,
+        doneThisWeek: completedDates.filter((d) => d >= week.from && d <= week.to),
       };
     });
 

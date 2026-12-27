@@ -660,17 +660,18 @@ export const FinanceTracker = ({ selectedDate }) => {
               type="button"
               onClick={togglePageBlur}
               aria-pressed={isPageBlurred}
-              className={`${pill.base} rounded-full ${isPageBlurred ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : pill.surface}`}
+              aria-label={isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}
+              className={`${pill.base} max-sm:w-11 max-sm:px-0 rounded-full ${isPageBlurred ? 'bg-[var(--color-text-primary)] text-[var(--color-bg)]' : pill.surface}`}
             >
               {isPageBlurred ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
-              {isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}
+              <span className="hidden sm:inline">{isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}</span>
             </button>
-            <button type="button" onClick={() => openTransferModal()} className={`${pill.base} ${pill.surface} rounded-full`}>
-              <ArrowRightLeft className="w-4 h-4" aria-hidden="true" />
+            <button type="button" onClick={() => openTransferModal()} className={`${pill.base} ${pill.surface} max-sm:px-3.5 rounded-full`}>
+              <ArrowRightLeft className="hidden sm:block w-4 h-4" aria-hidden="true" />
               {t('money.transfer', 'Transfer')}
             </button>
-            <button type="button" onClick={() => openTransactionModal('income')} className={`${pill.base} ${pill.surface} rounded-full`}>
-              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            <button type="button" onClick={() => openTransactionModal('income')} className={`${pill.base} ${pill.surface} max-sm:px-3.5 rounded-full`}>
+              <ArrowUpRight className="hidden sm:block w-4 h-4" aria-hidden="true" />
               {t('money.income', 'Income')}
             </button>
             <button type="button" onClick={() => openTransactionModal('expense')} className={`${pill.base} ${pill.primary} rounded-full`}>
@@ -725,148 +726,6 @@ export const FinanceTracker = ({ selectedDate }) => {
           <Big className="break-all">{money(totalExpenses)}</Big>
           <Meta className="mt-auto">{t('money.allRecorded', 'Everything recorded')}</Meta>
         </Tile>
-      </div>
-
-      {/* 2-Column Side-by-Side: Multi-Currency Holdings & Payment Methods */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7 items-stretch">
-        {/* Left Col: Multi-Currency Asset Holdings & Vaults */}
-        <div className="flex flex-col">
-          <Card
-            hover
-            className="h-full flex flex-col justify-between"
-            title="Balances by currency"
-            subtitle={`Totals shown in ${displayCurrency}`}
-            icon={Coins}
-            allowBlur={true}
-            isBlurred={isCardBlurred('multiCurrency')}
-            onToggleBlur={() => toggleCardBlur('multiCurrency')}
-            action={
-              <Button
-                variant="secondary"
-                size="xs"
-                icon={ArrowRightLeft}
-                onClick={() => openTransferModal()}
-              >
-                Exchange
-              </Button>
-            }
-          >
-            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {activeCurrencies.map((c) => {
-                  const holding = summary.currencyTotals?.[c] || { balance: 0, balanceInTarget: 0 };
-                  const bal = holding.balance || 0;
-                  const balInTarget = holding.balanceInTarget !== undefined ? holding.balanceInTarget : bal;
-                  const sym = CURRENCY_SYMBOLS[c] || c;
-
-                  return (
-                    <div
-                      key={c}
-                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between relative overflow-hidden group hover:border-accent/40 hover:bg-surface transition-all "
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-2xl bg-accent/10 text-accent font-extrabold text-xs flex items-center justify-center">
-                            {sym}
-                          </span>
-                          <div>
-                            <span className="text-xs font-bold text-primary block leading-tight">
-                              {c}
-                            </span>
-                            {c === defaultCurrency ? (
-                              <span className="text-xs font-bold text-accent block">
-                                Default
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() => openTransferModal(c)}
-                          className="text-[13px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
-                          title={`Exchange ${c} to another currency`}
-                        >
-                          Swap
-                        </button>
-                      </div>
-
-                      <div className="mt-2.5">
-                        <div
-                          className={`text-base font-extrabold tracking-tight truncate ${
-                            bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
-                          }`}
-                        >
-                          <span dir="ltr">{formatMoney(bal, c, language)}</span>
-                        </div>
-                        {c !== displayCurrency && (
-                          <div className="text-[13px] text-secondary mt-0.5 font-medium">
-                            ≈ <span dir="ltr">{money(balInTarget || 0)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Summary Valuation Pill */}
-              <div className="p-2.5 rounded-2xl bg-accent/5 border border-accent/15 text-[13px] text-secondary flex items-center justify-between">
-                <span className="font-medium">Total</span>
-                <span className="font-extrabold text-primary">
-                  <span dir="ltr">{money(summary.netSavings || 0)}</span>
-                </span>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Right Col: Payment Method & Account Balances */}
-        <div className="flex flex-col">
-          <Card
-            hover
-            className="h-full flex flex-col justify-between"
-            title="Accounts"
-            subtitle={`Balances in ${displayCurrency}`}
-            icon={Layers}
-            allowBlur={true}
-            isBlurred={isCardBlurred('paymentMethods')}
-            onToggleBlur={() => toggleCardBlur('paymentMethods')}
-          >
-            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {PAYMENT_METHODS.map((method) => {
-                  const bal = summary.methodBalances?.[method] || 0;
-                  const IconComp = METHOD_ICONS[method] || Wallet;
-                  const displayName = method.replace(' (bKash/Nagad)', '');
-
-                  return (
-                    <div
-                      key={method}
-                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between group hover:border-theme-strong hover:bg-surface transition-all "
-                    >
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <div className="w-5 h-5 rounded-xl bg-subtle flex items-center justify-center text-secondary group-hover:text-primary transition-colors shrink-0">
-                          <IconComp className="w-3 h-3" />
-                        </div>
-                        <span className="text-xs font-bold text-secondary truncate block">
-                          {displayName}
-                        </span>
-                      </div>
-                      <div
-                        className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
-                          bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
-                        }`}
-                      >
-                        <span dir="ltr">{money(bal)}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-            </div>
-          </Card>
-        </div>
       </div>
 
       {/* Filter Bar & Transactions List */}
@@ -1128,6 +987,148 @@ export const FinanceTracker = ({ selectedDate }) => {
           </>
         )}
       </Card>
+
+      {/* 2-Column Side-by-Side: Multi-Currency Holdings & Payment Methods */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7 items-stretch">
+        {/* Left Col: Multi-Currency Asset Holdings & Vaults */}
+        <div className="flex flex-col">
+          <Card
+            hover
+            className="h-full flex flex-col justify-between"
+            title="Balances by currency"
+            subtitle={`Totals shown in ${displayCurrency}`}
+            icon={Coins}
+            allowBlur={true}
+            isBlurred={isCardBlurred('multiCurrency')}
+            onToggleBlur={() => toggleCardBlur('multiCurrency')}
+            action={
+              <Button
+                variant="secondary"
+                size="xs"
+                icon={ArrowRightLeft}
+                onClick={() => openTransferModal()}
+              >
+                Exchange
+              </Button>
+            }
+          >
+            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {activeCurrencies.map((c) => {
+                  const holding = summary.currencyTotals?.[c] || { balance: 0, balanceInTarget: 0 };
+                  const bal = holding.balance || 0;
+                  const balInTarget = holding.balanceInTarget !== undefined ? holding.balanceInTarget : bal;
+                  const sym = CURRENCY_SYMBOLS[c] || c;
+
+                  return (
+                    <div
+                      key={c}
+                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between relative overflow-hidden group hover:border-accent/40 hover:bg-surface transition-all "
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span className="w-7 h-7 rounded-2xl bg-accent/10 text-accent font-extrabold text-xs flex items-center justify-center">
+                            {sym}
+                          </span>
+                          <div>
+                            <span className="text-xs font-bold text-primary block leading-tight">
+                              {c}
+                            </span>
+                            {c === defaultCurrency ? (
+                              <span className="text-xs font-bold text-accent block">
+                                Default
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => openTransferModal(c)}
+                          className="text-[13px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
+                          title={`Exchange ${c} to another currency`}
+                        >
+                          Swap
+                        </button>
+                      </div>
+
+                      <div className="mt-2.5">
+                        <div
+                          className={`text-base font-extrabold tracking-tight truncate ${
+                            bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
+                          }`}
+                        >
+                          <span dir="ltr">{formatMoney(bal, c, language)}</span>
+                        </div>
+                        {c !== displayCurrency && (
+                          <div className="text-[13px] text-secondary mt-0.5 font-medium">
+                            ≈ <span dir="ltr">{money(balInTarget || 0)}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Summary Valuation Pill */}
+              <div className="p-2.5 rounded-2xl bg-accent/5 border border-accent/15 text-[13px] text-secondary flex items-center justify-between">
+                <span className="font-medium">Total</span>
+                <span className="font-extrabold text-primary">
+                  <span dir="ltr">{money(summary.netSavings || 0)}</span>
+                </span>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Right Col: Payment Method & Account Balances */}
+        <div className="flex flex-col">
+          <Card
+            hover
+            className="h-full flex flex-col justify-between"
+            title="Accounts"
+            subtitle={`Balances in ${displayCurrency}`}
+            icon={Layers}
+            allowBlur={true}
+            isBlurred={isCardBlurred('paymentMethods')}
+            onToggleBlur={() => toggleCardBlur('paymentMethods')}
+          >
+            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {PAYMENT_METHODS.map((method) => {
+                  const bal = summary.methodBalances?.[method] || 0;
+                  const IconComp = METHOD_ICONS[method] || Wallet;
+                  const displayName = method.replace(' (bKash/Nagad)', '');
+
+                  return (
+                    <div
+                      key={method}
+                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between group hover:border-theme-strong hover:bg-surface transition-all "
+                    >
+                      <div className="flex items-center gap-1.5 mb-1.5">
+                        <div className="w-5 h-5 rounded-xl bg-subtle flex items-center justify-center text-secondary group-hover:text-primary transition-colors shrink-0">
+                          <IconComp className="w-3 h-3" />
+                        </div>
+                        <span className="text-xs font-bold text-secondary truncate block">
+                          {displayName}
+                        </span>
+                      </div>
+                      <div
+                        className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
+                          bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
+                        }`}
+                      >
+                        <span dir="ltr">{money(bal)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+            </div>
+          </Card>
+        </div>
+      </div>
 
       {/* Income / Expense Modal */}
       <Modal
