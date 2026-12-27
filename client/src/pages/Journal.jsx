@@ -5,13 +5,12 @@ import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
-import { Card } from '../components/Card';
+import { LogHeader, LogList, LogRow, LogText } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, More } from '../components/FormKit';
 import { MOODS, moodOptions, toggle } from '../config/moods';
 import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -23,13 +22,19 @@ import {
   BookOpen,
   Plus,
   RefreshCw,
-  Trash2,
-  Edit2,
-  Calendar,
-  Heart,
   PenLine,
   X,
 } from 'lucide-react';
+
+// The day of the month, standing where other logs have an icon.
+const DateLead = ({ date }) => {
+  const { language } = useLanguage();
+  return (
+    <span className="w-10 h-10 rounded-full shrink-0 flex items-center justify-center bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] text-base font-extrabold" aria-hidden="true">
+      {formatNumber(Number(date.slice(8, 10)), language)}
+    </span>
+  );
+};
 
 export const Journal = ({ selectedDate }) => {
   const { t, language } = useLanguage();
@@ -341,10 +346,7 @@ export const Journal = ({ selectedDate }) => {
 
       {/* Entries Section */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-primary tracking-tight">{t('reflection.journalEntries')}</h2>
-          <span className="text-xs font-semibold text-secondary">{entries.length} {t('reflection.entriesRecorded')}</span>
-        </div>
+        <LogHeader title={t('reflection.journalEntries')} count={entries.length} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
@@ -357,89 +359,37 @@ export const Journal = ({ selectedDate }) => {
             onAction={openCreateModal}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <LogList>
             {entries.slice(0, visibleCount).map((entry) => (
-              <Card
+              <LogRow
                 key={entry._id}
-                hover
-                bottomMeta={entry.autoTags?.map((tag, i) => (
-                  <Badge key={i} variant="primary" size="xs">
-                    {tag}
-                  </Badge>
-                ))}
-                bottomAction={
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(entry)}
-                      className="icon-btn"
-                      title={t('common.edit')}
-                      aria-label={t('common.edit')}
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(entry._id)}
-                      className="icon-btn icon-btn-danger"
-                      title={t('common.delete')}
-                      aria-label={t('common.delete')}
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                }
+                reading
+                lead={<DateLead date={entry.date} />}
+                title={formatLongDate(entry.date, language, { weekday: 'long' })}
+                meta={[
+                  formatLongDate(entry.date, language, { month: 'long', year: 'numeric' }),
+                  ...(entry.moods || []).map((m) => [MOODS.find((mood) => mood.value === m)?.emoji, t(`journal.moods.${m}`, m)].filter(Boolean).join(' ')),
+                  ...(entry.autoTags || []),
+                ]}
+                onEdit={() => openEditModal(entry)}
+                onDelete={() => handleDelete(entry._id)}
               >
-                <div className="space-y-4 pb-2">
-                  {/* Top: Date & Moods */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4 text-accent" />
-                      <span className="text-xs font-bold text-primary">
-                        {formatDisplayDate(entry.date)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {entry.moods?.map((m, idx) => (
-                        <Badge key={idx} variant="neutral" size="xs">
-                          {t(`journal.moods.${m}`, m)}
-                        </Badge>
-                      ))}
-                    </div>
+                <LogText className="mt-1 text-[15px] text-primary leading-relaxed">{entry.summary}</LogText>
+                {entry.promptQuestion && entry.promptAnswer && (
+                  <div className="mt-1 ps-3 border-s-2 border-[var(--color-accent)]">
+                    <p dir="auto" className="text-[13px] font-semibold text-muted">{entry.promptQuestion}</p>
+                    <LogText className="text-sm text-secondary leading-relaxed">{entry.promptAnswer}</LogText>
                   </div>
-
-                  {/* Summary */}
-                  {entry.summary && (
-                    <p className="text-sm text-primary font-medium leading-relaxed">{entry.summary}</p>
-                  )}
-
-                  {/* Prompt Q&A */}
-                  {entry.promptQuestion && entry.promptAnswer && (
-                    <div className="p-3 bg-subtle rounded-2xl text-xs space-y-1">
-                      <span className="font-bold text-accent block">"{entry.promptQuestion}"</span>
-                      <p className="text-secondary italic">{entry.promptAnswer}</p>
-                    </div>
-                  )}
-
-                  {/* Highlights / Gratitude Chips */}
-                  {entry.gratitude && entry.gratitude.length > 0 && (
-                    <div className="space-y-1.5">
-                      <span className="text-[13px] font-bold text-secondary flex items-center gap-1">
-                        <Heart className="w-3 h-3 text-rose-500" /> {t('reflection.gratitude')}
-                      </span>
-                      <ul className="text-xs text-secondary space-y-1 pl-4 list-disc">
-                        {entry.gratitude.map((g, i) => (
-                          <li key={i}>{g}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                </div>
-              </Card>
+                )}
+                {entry.gratitude?.length > 0 && (
+                  <p className="mt-1 text-sm text-secondary">
+                    <span className="font-semibold text-muted">{t('reflection.gratitude')}: </span>
+                    {entry.gratitude.join(' · ')}
+                  </p>
+                )}
+              </LogRow>
             ))}
-          </div>
+          </LogList>
         )}
         {!loading && <ShowMore total={entries.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 10)} />}
       </div>

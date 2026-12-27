@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Card } from '../components/Card';
+import { LogHeader, LogList, LogRow, LogText } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
 import { notifyCreated, notifyDeleted, notifyError, showSuccessToast, confirmDelete } from '../utils/alerts';
@@ -19,9 +18,6 @@ import {
   FileText,
   Download,
   Plus,
-  Trash2,
-  CheckCircle2,
-  AlertCircle,
 } from 'lucide-react';
 
 // The week that ends on `day`, or the month it is in.
@@ -260,10 +256,7 @@ export const Reports = ({ selectedDate }) => {
 
       {/* Reviews List */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-primary tracking-tight">{t('reports.retrospectiveArchive')}</h2>
-          <span className="text-xs font-semibold text-secondary">{reviews.length} {t('reports.reviewsCount')}</span>
-        </div>
+        <LogHeader title={t('reports.retrospectiveArchive')} count={reviews.length} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
@@ -276,82 +269,35 @@ export const Reports = ({ selectedDate }) => {
             onAction={openReviewModal}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <LogList>
             {reviews.map((rev) => (
-              <Card
+              <LogRow
                 key={rev._id}
-                hover
-                bottomAction={
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteReview(rev._id)}
-                      className="icon-btn icon-btn-danger"
-                      title={t('common.delete')}
-                      aria-label={t('common.delete')}
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                }
+                reading
+                icon={FileText}
+                tone={rev.type === 'monthly' ? 'teal' : 'indigo'}
+                title={t(rev.type === 'monthly' ? 'reports.monthlyReview' : 'reports.weeklyReview')}
+                meta={[[rev.startDate, rev.endDate || rev.createdAt].filter(Boolean).map(formatDisplayDate).join(' – ')]}
+                onDelete={() => handleDeleteReview(rev._id)}
               >
-                <div className="space-y-4 pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant={rev.type === 'monthly' ? 'purple' : 'primary'} size="sm" dot>
-                      {rev.type === 'monthly' ? t('reports.monthlyReview') : t('reports.weeklyReview')}
-                    </Badge>
-                    <span className="text-xs font-bold text-secondary">
-                      {rev.startDate ? `${formatDisplayDate(rev.startDate)} —` : ''}
-                      {formatDisplayDate(rev.endDate || rev.createdAt)}
-                    </span>
-                  </div>
-
-                  {/* Reflection Blocks */}
-                  {rev.whatWentWell && (
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> {t('reports.whatWentWellTitle')}
-                      </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
-                        {rev.whatWentWell}
-                      </p>
-                    </div>
-                  )}
-
-                  {rev.whatDidnt && (
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-[var(--color-danger)] flex items-center gap-1">
-                        <AlertCircle className="w-3.5 h-3.5" /> {t('reports.whatDidntGoWellTitle')}
-                      </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
-                        {rev.whatDidnt}
-                      </p>
-                    </div>
-                  )}
-
-                  {rev.howToImprove && (
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-accent flex items-center gap-1">
-                        {t('reports.howToImproveTitle')}
-                      </span>
-                      <p className="text-xs text-primary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
-                        {rev.howToImprove}
-                      </p>
-                    </div>
-                  )}
-
-                  {rev.actionItems && (
-                    <div className="pt-2 border-t border-subtle">
-                      <span className="text-[13px] font-bold text-secondary block mb-1">
-                        {t('reports.actionItems')}
-                      </span>
-                      <p className="text-xs text-secondary font-medium">{rev.actionItems}</p>
-                    </div>
-                  )}
-                </div>
-              </Card>
+                <dl className="m-0 mt-1.5 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+                  {[
+                    ['whatWentWell', 'whatWentWellTitle'],
+                    ['whatDidnt', 'whatDidntGoWellTitle'],
+                    ['howToImprove', 'howToImproveTitle'],
+                    ['actionItems', 'actionItems'],
+                  ]
+                    .filter(([field]) => rev[field])
+                    .map(([field, label]) => (
+                      <div key={field} className="min-w-0">
+                        <dt className="text-[13px] font-semibold text-muted">{t(`reports.${label}`)}</dt>
+                        <dd className="m-0"><LogText className="text-sm text-primary leading-relaxed">{rev[field]}</LogText></dd>
+                      </div>
+                    ))}
+                </dl>
+              </LogRow>
             ))}
-          </div>
+          </LogList>
         )}
       </div>
 

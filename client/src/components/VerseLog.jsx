@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { BookOpen, Quote } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { LogList, LogRow } from './Log';
+import { ShowMore } from './ShowMore';
 import { formatNumber } from '../utils/hijri';
 import { titleOf } from '../utils/verseLog';
 import { VERSES_PATH, parseItem } from '../utils/verses';
 import { Meta, Tile } from './Bento';
-import { Button } from './Button';
 
 const STEP = 10;
 
@@ -28,28 +28,21 @@ export const VerseLog = ({ entries, signedIn, onRemove }) => {
               .replace('{verses}', formatNumber(verses, language))
               .replace('{hadith}', formatNumber(entries.length - verses, language))}
           </Meta>
-          <ul className="m-0 p-0 list-none flex flex-col gap-2">
+          <LogList inCard>
             {entries.slice(0, count).map((entry) => (
-              <li key={`${entry.item}-${entry.at}`} className="flex items-center gap-1 rounded-2xl bg-subtle ps-4 pe-1.5">
-                <Link to={`${VERSES_PATH}?item=${entry.item}`} className="flex-1 min-w-0 py-2.5 no-underline text-primary">
-                  <span className="block text-sm font-bold break-words">{titleOf(entry, language, t)}</span>
-                  <span className="block text-[13px] text-secondary">{when(entry.at)}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => onRemove(entry)}
-                  className="icon-btn shrink-0"
-                  aria-label={`${t('verses.log.remove')}: ${titleOf(entry, language, t)}`}
-                  title={t('verses.log.remove')}
-                >
-                  <X className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </li>
+              <LogRow
+                key={`${entry.item}-${entry.at}`}
+                icon={parseItem(entry.item).source === 'quran' ? BookOpen : Quote}
+                tone="teal"
+                title={titleOf(entry, language, t)}
+                meta={[when(entry.at)]}
+                to={`${VERSES_PATH}?item=${entry.item}`}
+                onDelete={() => onRemove(entry)}
+                deleteLabel={t('verses.log.remove')}
+              />
             ))}
-          </ul>
-          {entries.length > count && (
-            <div><Button variant="secondary" size="sm" onClick={() => setCount((n) => n + STEP)}>{t('verses.log.more')}</Button></div>
-          )}
+          </LogList>
+          <ShowMore total={entries.length} visible={count} onMore={() => setCount((n) => n + STEP)} />
         </>
       )}
       {!signedIn && <Meta>{t('verses.log.guest')}</Meta>}

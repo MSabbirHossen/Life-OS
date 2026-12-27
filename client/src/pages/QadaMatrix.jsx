@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
+import { LogList, LogRow, LogTick } from '../components/Log';
 import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
@@ -10,10 +11,7 @@ import {
   Compass,
   Plus,
   Minus,
-  CheckCircle2,
-  Calendar,
   Edit2,
-  Trash2,
   Clock,
   ShieldCheck,
   Calculator,
@@ -28,7 +26,7 @@ import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessTo
 import { useAuth } from '../context/AuthContext';
 import { toggle } from '../config/moods';
 import { DateInput } from '../components/DateInput';
-import { getFormattedDate } from '../utils/dateHelpers';
+import { formatDisplayDate, getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -705,86 +703,36 @@ export const QadaMatrix = ({ selectedDate }) => {
       {/* Spiritual Vows & Niyyah Tracker */}
       <Card
         hover
-        title="Vows (Nazr)"
-        subtitle="Promises you have made"
+        title={t('islamic.spiritualVows')}
+        subtitle={t('islamic.spiritualVowsSubtitle')}
         icon={ShieldCheck}
         action={
           <Button variant="ghost" size="xs" onClick={openCreateVow}>
-            + Add Vow
+            + {t('islamic.createVow')}
           </Button>
         }
       >
         {vows.length === 0 ? (
-          <div className="py-8 text-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
-            No vows yet.
-          </div>
+          <p className="text-sm text-muted py-2">{t('islamic.noVowsRecorded')}</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <LogList inCard>
             {vows.map((vow) => {
-              const isDone = vow.status === 'Completed';
+              const done = vow.status === 'Completed';
+              const title = vow.title || vow.description;
               return (
-                <div
+                <LogRow
                   key={vow._id}
-                  className={`p-4 rounded-[22px] border transition-all flex items-start justify-between gap-3 ${isDone
-                    ? 'bg-subtle/40 border-theme opacity-75'
-                    : 'bg-surface border-theme card-shadow'
-                    }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleVow(vow._id, vow.status)}
-                      className={`mt-0.5 p-1 rounded-xl border transition-colors cursor-pointer ${isDone
-                        ? 'bg-emerald-500 border-emerald-500 text-white'
-                        : 'border-theme text-transparent hover:border-emerald-500'
-                        }`}
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                    </button>
-                    <div>
-                      <p
-                        className={`text-sm font-bold ${isDone ? 'line-through text-secondary' : 'text-primary'
-                          }`}
-                      >
-                        {vow.title}
-                      </p>
-                      {vow.targetDate && (
-                        <p className="text-[13px] text-secondary flex items-center gap-1 mt-1 font-medium">
-                          <Calendar className="w-3 h-3 text-accent" /> Target: {vow.targetDate}
-                        </p>
-                      )}
-                      {vow.notes && (
-                        <p className="text-xs text-secondary italic mt-1.5">
-                          "{vow.notes}"
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleEditVow(vow)}
-                      className="icon-btn"
-                      title="Edit vow"
-                      aria-label="Edit vow"
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteVow(vow._id)}
-                      className="icon-btn icon-btn-danger"
-                      title="Delete vow"
-                      aria-label="Delete vow"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
+                  lead={<LogTick done={done} label={title} onClick={() => handleToggleVow(vow._id, vow.status)} />}
+                  done={done}
+                  title={title}
+                  meta={[vow.targetDate && t('logs.finishBy').replace('{date}', formatDisplayDate(vow.targetDate))]}
+                  note={vow.notes}
+                  onEdit={() => handleEditVow(vow)}
+                  onDelete={() => handleDeleteVow(vow._id)}
+                />
               );
             })}
-          </div>
+          </LogList>
         )}
       </Card>
 

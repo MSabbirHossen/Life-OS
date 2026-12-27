@@ -6,6 +6,8 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
 import { Card } from '../components/Card';
+import { LogHeader, LogList, LogRow } from '../components/Log';
+import { showTime } from '../utils/eventTime';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, More, NumberField, SuggestField } from '../components/FormKit';
@@ -21,14 +23,12 @@ import {
   GraduationCap,
   Plus,
   Minus,
-  Clock,
   Trash2,
   Edit2,
   ExternalLink,
   ListTodo,
   CheckCircle2,
   Circle,
-  Bookmark,
   X,
 } from 'lucide-react';
 
@@ -770,119 +770,50 @@ export const StudyTracker = ({ selectedDate }) => {
 
       {/* Study Sessions List */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-primary tracking-tight">Today's Study Sessions</h2>
-          <span className="text-xs font-semibold text-secondary">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}</span>
-        </div>
+        <LogHeader title={t('logs.sessions')} count={sessions.length} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
         ) : sessions.length === 0 ? (
           <EmptyState
             icon={GraduationCap}
-            title="No study sessions logged today"
-            description="Add a study session and it will show here."
-            actionText="Log Study Session"
+            title={t('logs.noSessions')}
+            description={t('logs.noSessionsHint')}
+            actionText={t('logs.logSession')}
             onAction={openCreateSessionModal}
           />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          <LogList>
             {sessions.map((sess) => (
-              <Card
+              <LogRow
                 key={sess._id}
-                hover
-                bottomMeta={
-                  sess.startTime && sess.endTime && (
-                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-secondary">
-                      <Clock className="w-3.5 h-3.5 text-muted shrink-0" aria-hidden="true" />
-                      {sess.startTime} – {sess.endTime}
-                    </span>
-                  )
-                }
-                bottomAction={
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleEditSession(sess)}
-                      className="icon-btn"
-                      title="Edit Session"
-                      aria-label="Edit Session"
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteSession(sess._id)}
-                      className="icon-btn icon-btn-danger"
-                      title="Delete Session"
-                      aria-label="Delete Session"
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                }
+                icon={GraduationCap}
+                tone="indigo"
+                title={sess.subject}
+                meta={[
+                  sess.topicId?.title,
+                  sess.startTime && sess.endTime && `${showTime(sess.startTime, language)} – ${showTime(sess.endTime, language)}`,
+                  sess.progressPercent > 0 && t('logs.percentDone').replace('{n}', num(sess.progressPercent)),
+                ]}
+                value={formatDuration(sess.durationMinutes, language)}
+                note={sess.notes}
+                onEdit={() => handleEditSession(sess)}
+                onDelete={() => handleDeleteSession(sess._id)}
               >
-                <div className="space-y-3.5 pb-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <Badge variant="purple" size="sm" dot>
-                      {sess.subject}
-                    </Badge>
-                    <div className="text-right">
-                      <span className="text-xs font-extrabold text-accent block">
-                        {Math.floor(sess.durationMinutes / 60)}h {sess.durationMinutes % 60}m
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Topic Badge if applicable */}
-                  {sess.topicId && (
-                    <div className="flex items-center gap-1.5 text-xs text-secondary bg-subtle p-2 rounded-2xl /50">
-                      <Bookmark className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                      <span className="truncate font-medium text-primary">
-                        Plan: {typeof sess.topicId === 'object' ? sess.topicId.title : 'Topic'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* External Resource Link */}
-                  {sess.resource && (
-                    <div className="flex items-center gap-1.5 text-xs text-secondary font-medium">
-                      <a
-                        href={formatExternalUrl(sess.resource)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-accent hover:underline font-bold truncate max-w-full"
-                        title="Open link"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                        <span className="truncate">{sess.resource}</span>
-                      </a>
-                    </div>
-                  )}
-
-                  {/* Progress Bar */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[13px] font-bold text-secondary">
-                      <span>Completion</span>
-                      <span className="text-primary">{sess.progressPercent}%</span>
-                    </div>
-                    <div className="w-full h-2 bg-subtle rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-accent rounded-full transition-all duration-500"
-                        style={{ width: `${sess.progressPercent}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  {sess.notes && (
-                    <p className="text-xs text-secondary font-medium leading-relaxed bg-subtle p-2.5 rounded-2xl">
-                      {sess.notes}
-                    </p>
-                  )}
-                </div>
-              </Card>
+                {sess.resource && (
+                  <a
+                    href={formatExternalUrl(sess.resource)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-10 self-start max-w-full min-h-8 inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent hover:underline"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate" dir="ltr">{sess.resource}</span>
+                  </a>
+                )}
+              </LogRow>
             ))}
-          </div>
+          </LogList>
         )}
       </div>
 

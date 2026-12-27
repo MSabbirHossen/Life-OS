@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
+import { LogList, LogRow, LogText, LogTick } from '../components/Log';
+import { ShowMore } from '../components/ShowMore';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Field, NumberField } from '../components/FormKit';
@@ -22,8 +24,6 @@ import {
   CheckCircle2,
   BookOpen,
   Plus,
-  Trash2,
-  Edit2,
   Sun,
   Moon,
   ShieldCheck,
@@ -56,6 +56,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   const [salahLogs, setSalahLogs] = useState(() => getLocalCache(`/islamic/salah?date=${activeDate}`)?.data || []);
   const [qadaLogs, setQadaLogs] = useState(() => getLocalCache('/islamic/qada')?.data || []);
   const [vows, setVows] = useState(() => getLocalCache('/islamic/vows')?.data || []);
+  const [hadithCount, setHadithCount] = useState(3);
   const [hadiths, setHadiths] = useState(() => getLocalCache('/islamic/hadith')?.data || []);
   const [quranLogs, setQuranLogs] = useState(() => getLocalCache(`/islamic/quran?date=${activeDate}`)?.data || []);
   const [adhkarLog, setAdhkarLog] = useState(() => getLocalCache(`/islamic/adhkar?date=${activeDate}`)?.data || { morningCompleted: false, eveningCompleted: false });
@@ -669,7 +670,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           icon={BookOpen}
           badge={
             <Badge variant="purple" size="xs">
-              {totalQuranPagesToday} {totalQuranPagesToday === 1 ? 'page' : 'pages'}
+              {t(totalQuranPagesToday === 1 ? 'logs.page' : 'logs.pages').replace('{n}', num(totalQuranPagesToday))}
             </Badge>
           }
           action={
@@ -684,7 +685,7 @@ export const IslamicTracker = ({ selectedDate }) => {
                 <BookOpen className="w-6 h-6" />
               </div>
               <p className="text-xs text-secondary font-medium">
-                No Quran reading logged for this date.
+                {t('logs.noReading')}
               </p>
               <Button
                 variant="ghost"
@@ -692,57 +693,26 @@ export const IslamicTracker = ({ selectedDate }) => {
                 className="mt-2.5 text-accent"
                 onClick={openCreateQuranModal}
               >
-                Log reading
+                + {t('islamic.logQuran')}
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
+            <LogList inCard>
               {quranLogs.map((q) => (
-                <div
+                <LogRow
                   key={q._id}
-                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
-                >
-                  <div className="min-w-0 flex-1">
-                    <span className="text-sm font-bold text-primary block break-words">
-                      {q.surahName ? `Surah ${q.surahName}` : 'Quran reading'}
-                    </span>
-                    <span className="text-[13px] text-secondary block truncate mt-0.5">
-                      {[
-                        q.pagesRead > 0 && `${q.pagesRead} ${q.pagesRead === 1 ? 'page' : 'pages'}`,
-                        q.ayatsRead > 0 && `${q.ayatsRead} ${Number(q.ayatsRead) === 1 ? 'ayah' : 'ayats'}`,
-                      ].filter(Boolean).join(' · ')}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {q.pagesRead > 0 && (
-                      <Badge variant="purple" size="xs">
-                        {q.pagesRead} {q.pagesRead === 1 ? 'page' : 'pages'}
-                      </Badge>
-                    )}
-                    <div className="flex items-center gap-0.5">
-                      <button
-                        type="button"
-                        onClick={() => handleEditQuran(q)}
-                        className="icon-btn"
-                        title="Edit Quran Log"
-                        aria-label="Edit Quran Log"
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteQuran(q._id)}
-                        className="icon-btn icon-btn-danger"
-                        title="Delete Quran Log"
-                        aria-label="Delete Quran Log"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                  icon={BookOpen}
+                  tone="indigo"
+                  title={q.surahName ? t('logs.surah').replace('{name}', q.surahName) : t('logs.reading')}
+                  meta={[
+                    q.pagesRead > 0 && t(Number(q.pagesRead) === 1 ? 'logs.page' : 'logs.pages').replace('{n}', num(q.pagesRead)),
+                    q.ayatsRead > 0 && t(Number(q.ayatsRead) === 1 ? 'logs.ayah' : 'logs.ayat').replace('{n}', num(q.ayatsRead)),
+                  ]}
+                  onEdit={() => handleEditQuran(q)}
+                  onDelete={() => handleDeleteQuran(q._id)}
+                />
               ))}
-            </div>
+            </LogList>
           )}
         </Card>
 
@@ -753,9 +723,11 @@ export const IslamicTracker = ({ selectedDate }) => {
           subtitle={t('islamic.hadithReflectionsSubtitle', 'Hadith you have saved')}
           icon={Quote}
           badge={
-            <Badge variant="primary" size="xs">
-              {hadiths.length} recorded
-            </Badge>
+            hadiths.length > 0 && (
+              <Badge variant="primary" size="xs">
+                {num(hadiths.length)}
+              </Badge>
+            )
           }
           action={
             <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateHadithModal}>
@@ -781,60 +753,28 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              {hadiths.map((h) => (
-                <div
-                  key={h._id}
-                  className="p-3 rounded-2xl bg-subtle flex flex-col justify-between space-y-2 hover:border-theme-strong transition-all"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-1 mb-1">
-                      {h.narrator ? (
-                        <span className="text-xs font-bold text-accent truncate">
-                          {h.narrator}
-                        </span>
-                      ) : (
-                        <span />
-                      )}
-                      {h.reference && (
-                        <Badge variant="neutral" size="xs">
-                          {h.reference}
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="text-xs text-primary font-medium italic line-clamp-2">
-                      "{h.text}"
-                    </p>
+            <>
+              <LogList inCard>
+                {hadiths.slice(0, hadithCount).map((h) => (
+                  <LogRow
+                    key={h._id}
+                    reading
+                    title={h.reference || h.narrator || t('islamic.hadithText')}
+                    meta={[h.reference && h.narrator]}
+                    onEdit={() => handleEditHadith(h)}
+                    onDelete={() => handleDeleteHadith(h._id)}
+                  >
+                    <LogText className="text-sm text-primary leading-relaxed">{h.text}</LogText>
                     {h.reflection && (
-                      <p className="text-[13px] text-secondary mt-1 bg-surface p-1.5 rounded-xl border border-theme/60 line-clamp-1">
-                        {h.reflection}
-                      </p>
+                      <div className="mt-1 ps-3 border-s-2 border-[var(--color-accent)]">
+                        <LogText className="text-[13px] text-secondary">{h.reflection}</LogText>
+                      </div>
                     )}
-                  </div>
-
-                  <div className="flex items-center justify-end gap-1 pt-1 border-t border-theme/40">
-                    <button
-                      type="button"
-                      onClick={() => handleEditHadith(h)}
-                      className="icon-btn"
-                      title={t('common.edit', 'Edit')}
-                      aria-label={t('common.edit', 'Edit')}
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteHadith(h._id)}
-                      className="icon-btn icon-btn-danger"
-                      title={t('common.delete', 'Delete')}
-                      aria-label={t('common.delete', 'Delete')}
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+                  </LogRow>
+                ))}
+              </LogList>
+              <ShowMore total={hadiths.length} visible={hadithCount} onMore={() => setHadithCount((n) => n + 5)} />
+            </>
           )}
         </Card>
 
@@ -847,7 +787,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           icon={ShieldCheck}
           badge={
             <Badge variant="amber" size="xs">
-              {vows.filter((v) => v.status !== 'Completed' && !v.isCompleted).length} active
+              {t('logs.vowsOpen').replace('{n}', num(vows.filter((v) => v.status !== 'Completed' && !v.isCompleted).length))}
             </Badge>
           }
           action={
@@ -874,60 +814,24 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-              {vows.map((v) => (
-                <div
-                  key={v._id}
-                  className="p-3 rounded-2xl bg-subtle flex items-center justify-between gap-2.5 hover:border-theme-strong transition-all"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                    <input
-                      type="checkbox"
-                      checked={v.status === 'Completed' || v.isCompleted}
-                      onChange={() => handleToggleVow(v._id, v.status === 'Completed' || v.isCompleted)}
-                      className="w-5 h-5 accent-emerald-500 rounded cursor-pointer shrink-0"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`text-sm font-bold block break-words ${
-                          v.status === 'Completed' || v.isCompleted
-                            ? 'line-through text-muted'
-                            : 'text-primary'
-                        }`}
-                      >
-                        {v.title || v.description}
-                      </span>
-                      {v.targetDate && (
-                        <span className="text-xs text-secondary block truncate mt-0.5">
-                          {t('common.target', 'Target')}: {formatDisplayDate(v.targetDate)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-0.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleEditVow(v)}
-                      className="icon-btn"
-                      title={t('common.edit', 'Edit')}
-                      aria-label={t('common.edit', 'Edit')}
-                    >
-                      <Edit2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteVow(v._id)}
-                      className="icon-btn icon-btn-danger"
-                      title={t('common.delete', 'Delete')}
-                      aria-label={t('common.delete', 'Delete')}
-                    >
-                      <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <LogList inCard>
+              {vows.map((vow) => {
+                const done = vow.status === 'Completed' || vow.isCompleted;
+                const title = vow.title || vow.description;
+                return (
+                  <LogRow
+                    key={vow._id}
+                    lead={<LogTick done={done} label={title} onClick={() => handleToggleVow(vow._id, done)} />}
+                    done={done}
+                    title={title}
+                    meta={[vow.targetDate && t('logs.finishBy').replace('{date}', formatDisplayDate(vow.targetDate))]}
+                    note={vow.notes}
+                    onEdit={() => handleEditVow(vow)}
+                    onDelete={() => handleDeleteVow(vow._id)}
+                  />
+                );
+              })}
+            </LogList>
           )}
         </Card>
       </div>

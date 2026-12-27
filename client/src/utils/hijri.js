@@ -86,6 +86,8 @@ export const formatDuration = (mins, lang) => {
 
 // Money in the reader's language, e.g. "৳1,250" or "$1,250.50".
 export const formatMoney = (amount, currency, lang, digits = 2) => {
+  // Whole amounts stay short; the rest get all their digits: $4, $4.50.
+  const whole = Number.isInteger(Number((Number(amount) || 0).toFixed(digits)));
   try {
     return new Intl.NumberFormat(lang, {
       style: 'currency',
@@ -93,7 +95,7 @@ export const formatMoney = (amount, currency, lang, digits = 2) => {
       // "$" and "৳" instead of "US$" and "BDT"; the rest keep their longer
       // form, since many currencies share a sign.
       currencyDisplay: ['USD', 'BDT'].includes(currency) ? 'narrowSymbol' : 'symbol',
-      minimumFractionDigits: 0,
+      minimumFractionDigits: whole ? 0 : digits,
       maximumFractionDigits: digits,
     }).format(Number(amount) || 0);
   } catch {
