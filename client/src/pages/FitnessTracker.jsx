@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatLongDate, formatNumber, formatDuration } from '../utils/hijri';
+import { formatLongDate, formatDuration } from '../utils/hijri';
+import { ChartLegend } from '../components/ChartLegend';
 import { Card } from '../components/Card';
 import { LogHeader, LogList, LogRow } from '../components/Log';
 import { ShowMore } from '../components/ShowMore';
@@ -17,6 +18,8 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
+import { searchLibrary } from '../utils/search';
+import { englishName } from '../i18n/names';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import {
   Dumbbell,
@@ -112,17 +115,17 @@ const POPULAR_WORKOUT_STAPLES = [
 
 // Metric Configuration with Colors, Units, and Icons
 const METRIC_CONFIG = {
-  weight: { key: 'weight', label: 'Weight', color: '#6366F1', unitMetric: 'kg', unitImperial: 'lbs' },
-  waist: { key: 'waist', label: 'Waist', color: '#10B981', unitMetric: 'cm', unitImperial: 'in' },
-  height: { key: 'height', label: 'Height', color: '#06B6D4', unitMetric: 'cm', unitImperial: 'in' },
-  bodyFat: { key: 'bodyFat', label: 'Body Fat', color: '#F59E0B', unitMetric: '%', unitImperial: '%' },
-  chest: { key: 'chest', label: 'Chest', color: '#EC4899', unitMetric: 'cm', unitImperial: 'in' },
-  arms: { key: 'arms', label: 'Arms', color: '#8B5CF6', unitMetric: 'cm', unitImperial: 'in' },
-  shoulders: { key: 'shoulders', label: 'Shoulders', color: '#3B82F6', unitMetric: 'cm', unitImperial: 'in' },
-  hips: { key: 'hips', label: 'Hips', color: '#14B8A6', unitMetric: 'cm', unitImperial: 'in' },
-  thighs: { key: 'thighs', label: 'Thighs', color: '#F97316', unitMetric: 'cm', unitImperial: 'in' },
-  calves: { key: 'calves', label: 'Calves', color: '#84CC16', unitMetric: 'cm', unitImperial: 'in' },
-  neck: { key: 'neck', label: 'Neck', color: '#A855F7', unitMetric: 'cm', unitImperial: 'in' },
+  weight: { key: 'weight', color: '#6366F1', metric: 'kg', imperial: 'lb' },
+  waist: { key: 'waist', color: '#10B981', metric: 'cm', imperial: 'in' },
+  height: { key: 'height', color: '#06B6D4', metric: 'cm', imperial: 'in' },
+  bodyFat: { key: 'bodyFat', color: '#F59E0B', metric: 'percent', imperial: 'percent' },
+  chest: { key: 'chest', color: '#EC4899', metric: 'cm', imperial: 'in' },
+  arms: { key: 'arms', color: '#8B5CF6', metric: 'cm', imperial: 'in' },
+  shoulders: { key: 'shoulders', color: '#3B82F6', metric: 'cm', imperial: 'in' },
+  hips: { key: 'hips', color: '#14B8A6', metric: 'cm', imperial: 'in' },
+  thighs: { key: 'thighs', color: '#F97316', metric: 'cm', imperial: 'in' },
+  calves: { key: 'calves', color: '#84CC16', metric: 'cm', imperial: 'in' },
+  neck: { key: 'neck', color: '#A855F7', metric: 'cm', imperial: 'in' },
 };
 
 // Unit Conversion Constants & Helpers
@@ -149,8 +152,7 @@ const MEASURES = [
 ];
 
 export const FitnessTracker = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, qty, name } = useLanguage();
   const { user } = useAuth();
   const currentDate = selectedDate || getFormattedDate();
 
@@ -164,8 +166,8 @@ export const FitnessTracker = ({ selectedDate }) => {
     () => localStorage.getItem('lifeos_fitness_unit_system') || 'metric'
   );
   const [metricCount, setMetricCount] = useState(5);
-  const inWeight = (kg) => (unitSystem === 'metric' ? `${num(kg)} kg` : `${num(kgToLbs(kg))} lbs`);
-  const inLength = (cm) => (unitSystem === 'metric' ? `${num(cm)} cm` : `${num(cmToIn(cm))} in`);
+  const inWeight = (kg) => (unitSystem === 'metric' ? qty(kg, 'kg') : qty(kgToLbs(kg), 'lb'));
+  const inLength = (cm) => (unitSystem === 'metric' ? qty(cm, 'cm') : qty(cmToIn(cm), 'in'));
 
   // Chosen on another device.
   useEffect(() => {
@@ -303,9 +305,9 @@ export const FitnessTracker = ({ selectedDate }) => {
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await api.get(`/workout-types/search?q=${encodeURIComponent(wName.trim())}`);
+        const found = await searchLibrary('/workout-types/search', wName, language, 'exercises');
         if (stale) return;
-        setWSuggestions(res.data || []);
+        setWSuggestions(found);
         setShowWSuggestions(true);
       } catch (err) {
         console.error('Failed workout search', err);
@@ -319,11 +321,11 @@ export const FitnessTracker = ({ selectedDate }) => {
       clearTimeout(timer);
       setSearchingSuggestions(false);
     };
-  }, [wName, selectedWorkoutType]);
+  }, [wName, selectedWorkoutType, language]);
 
   const handleSelectWorkoutType = (wt) => {
     setSelectedWorkoutType(wt);
-    setWName(wt.name);
+    setWName(name(wt.name));
     const target = wt.target || 'Muscle';
     setWTarget(target);
     const trackingType = wt.trackingType || (target === 'Cardio' || target === 'Sports' || target === 'Flexibility' ? 'duration' : 'sets_reps');
@@ -374,7 +376,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     setSelectedWorkoutType({ name: w.name }); // Don't search until the name changes.
     setWMet('');
     setWDate(w.date || currentDate);
-    setWName(w.name || '');
+    setWName(name(w.name || ''));
     setWTrackingType(w.trackingType || (w.sets > 0 ? 'sets_reps' : 'duration'));
     setWSets(w.sets !== undefined && w.sets !== null ? w.sets : '');
     setWReps(w.reps !== undefined && w.reps !== null ? w.reps : '');
@@ -473,7 +475,7 @@ export const FitnessTracker = ({ selectedDate }) => {
 
     const payload = {
       date: wDate,
-      name: wName.trim(),
+      name: englishName(language, wName.trim()),
       trackingType: wTrackingType,
       sets: wSets ? Number(wSets) : 3,
       reps: wReps ? Number(wReps) : 10,
@@ -530,7 +532,7 @@ export const FitnessTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to log workout', err);
-      notifyError(err, 'Failed to save workout');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -620,12 +622,12 @@ export const FitnessTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to log body metric', err);
-      notifyError(err, 'Failed to save measurement');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
   const handleDeleteWorkout = async (wId) => {
-    const isConfirmed = await confirmDelete('workout', workouts.find((w) => w._id === wId)?.name);
+    const isConfirmed = await confirmDelete('workout', name(workouts.find((w) => w._id === wId)?.name));
     if (!isConfirmed) return;
 
     setWorkouts((prev) => prev.filter((w) => w._id !== wId));
@@ -641,7 +643,7 @@ export const FitnessTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete workout', err);
-      notifyError(err, 'Failed to delete workout');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -663,7 +665,7 @@ export const FitnessTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete measurement', err);
-      notifyError(err, 'Failed to delete measurement');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -674,7 +676,9 @@ export const FitnessTracker = ({ selectedDate }) => {
   const latestWeight = bodyMetrics.slice().reverse().find((m) => m.weightKg)?.weightKg;
   const firstWeightEntry = bodyMetrics.find((m) => m.weightKg);
   const isImperial = unitSystem === 'imperial';
-  const weightUnit = isImperial ? 'lb' : 'kg';
+  const weightUnit = t(isImperial ? 'units.lb' : 'units.kg');
+  const lengthUnit = t(isImperial ? 'units.in' : 'units.cm');
+  const metricUnit = (cfg) => t(`units.${isImperial ? cfg.imperial : cfg.metric}`);
   const showWeight = (kg) => num(isImperial ? kgToLbs(kg) : Number(Number(kg).toFixed(1)));
   const weightChange =
     latestWeight && firstWeightEntry && bodyMetrics.filter((m) => m.weightKg).length > 1
@@ -734,7 +738,7 @@ export const FitnessTracker = ({ selectedDate }) => {
         <Tile tone="coral" title={t('body.burned', 'Burned today')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big className="text-[3rem]">{num(totalCaloriesBurned)}</Big>
-            <Meta className="pb-1">kcal</Meta>
+            <Meta className="pb-1">{t('units.kcal')}</Meta>
           </div>
           <Meta>{t(workouts.length === 1 ? 'body.exerciseOne' : 'body.exercises', '{n} exercises logged').replace('{n}', num(workouts.length))}</Meta>
         </Tile>
@@ -783,7 +787,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   key={w._id}
                   icon={inSets ? Dumbbell : Activity}
                   tone="coral"
-                  title={w.name}
+                  title={name(w.name)}
                   meta={[
                     t(`form.workoutTypes.${w.target}`, w.target),
                     inSets
@@ -793,7 +797,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                           .replace('{w}', num(w.weight))
                       : formatDuration(w.durationMinutes, language),
                   ]}
-                  value={`${num(w.caloriesBurned)} ${t('common.calories')}`}
+                  value={qty(w.caloriesBurned, 'kcal')}
                   note={w.notes}
                   onEdit={() => handleEditWorkout(w)}
                   onDelete={() => handleDeleteWorkout(w._id)}
@@ -808,8 +812,8 @@ export const FitnessTracker = ({ selectedDate }) => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
         <Card
           hover
-          title="Body measurements"
-          subtitle="Your measurements over time"
+          title={t('fitness.measurements')}
+          subtitle={t('fitness.overTime')}
           icon={LineChartIcon}
           className="lg:col-span-2"
           badge={
@@ -822,7 +826,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   : 'text-secondary hover:text-primary'
                   }`}
               >
-                kg / cm
+                {t('units.kg')} / {t('units.cm')}
               </button>
               <button
                 type="button"
@@ -832,7 +836,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   : 'text-secondary hover:text-primary'
                   }`}
               >
-                lbs / in
+                {t('units.lb')} / {t('units.in')}
               </button>
             </div>
           }
@@ -840,9 +844,9 @@ export const FitnessTracker = ({ selectedDate }) => {
           {activeMetrics.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-[22px] border border-dashed border-theme mt-2 p-6 text-center">
               <Scale className="w-10 h-10 text-muted mb-2 stroke-1" />
-              <p className="font-bold text-primary text-sm not-italic">No measurements yet</p>
+              <p className="font-bold text-primary text-sm not-italic">{t('logs.noMeasurements')}</p>
               <p className="text-secondary mt-1 max-w-xs">
-                Add your weight or a body measurement to see how it changes over time.
+                {t('fitness.overTimeEmpty')}
               </p>
               <Button
                 variant="outline"
@@ -851,7 +855,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                 onClick={openCreateMetricModal}
                 className="mt-4"
               >
-                Add a measurement
+                {t('fitness.addMeasurement')}
               </Button>
             </div>
           ) : (
@@ -866,7 +870,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     : 'bg-subtle text-secondary border-theme hover:text-primary hover:bg-surface'
                     }`}
                 >
-                  All ({activeMetrics.length})
+                  {t('common.all')} ({num(activeMetrics.length)})
                 </button>
                 {activeMetrics.map((key) => {
                   const cfg = METRIC_CONFIG[key];
@@ -882,7 +886,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         }`}
                     >
                       <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cfg.color }} />
-                      <span>{cfg.label}</span>
+                      <span>{t(`fitness.${key}`)}</span>
                     </button>
                   );
                 })}
@@ -897,7 +901,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                     {/* Each measurement has its own scale, so a change in weight still
                         shows next to height. The numbers appear for one at a time. */}
                     {activeMetrics.map((key) => (
-                      <YAxis key={key} yAxisId={key} hide={selectedGraphMetric !== key} stroke="#888888" fontSize={12} tickLine={false} domain={['dataMin - 1', 'dataMax + 1']} />
+                      <YAxis key={key} yAxisId={key} hide={selectedGraphMetric !== key} stroke="#888888" fontSize={12} tickLine={false} tickFormatter={(n) => num(Math.round(n * 10) / 10)} domain={['dataMin - 1', 'dataMax + 1']} />
                     ))}
                     <Tooltip
                       content={({ active, payload, label }) => {
@@ -912,15 +916,14 @@ export const FitnessTracker = ({ selectedDate }) => {
                                 {payload.map((entry) => {
                                   const cfg = METRIC_CONFIG[entry.dataKey];
                                   if (!cfg || entry.value === null || entry.value === undefined) return null;
-                                  const unit = unitSystem === 'imperial' ? cfg.unitImperial : cfg.unitMetric;
                                   return (
                                     <div key={entry.dataKey} className="flex items-center justify-between gap-3">
                                       <span className="flex items-center gap-1.5 font-medium text-secondary">
                                         <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: cfg.color }} />
-                                        {cfg.label}:
+                                        {t(`fitness.${entry.dataKey}`)}:
                                       </span>
                                       <span className="font-extrabold text-primary">
-                                        {entry.value} {unit}
+                                        {num(entry.value)} {metricUnit(cfg)}
                                       </span>
                                     </div>
                                   );
@@ -932,20 +935,17 @@ export const FitnessTracker = ({ selectedDate }) => {
                         return null;
                       }}
                     />
-                    <Legend
-                      formatter={(val) => <span className="text-xs font-semibold text-primary">{val}</span>}
-                    />
+                    <Legend content={<ChartLegend />} />
                     {activeMetrics.map((key) => {
                       const cfg = METRIC_CONFIG[key];
                       const isVisible = selectedGraphMetric === 'all' || selectedGraphMetric === key;
                       if (!isVisible) return null;
-                      const unit = unitSystem === 'imperial' ? cfg.unitImperial : cfg.unitMetric;
                       return (
                         <Line
                           key={key}
                           type="monotone"
                           dataKey={key}
-                          name={`${cfg.label} (${unit})`}
+                          name={`${t(`fitness.${key}`)} (${metricUnit(cfg)})`}
                           stroke={cfg.color}
                           strokeWidth={2.5}
                           dot={{ r: 3.5, strokeWidth: 1 }}
@@ -992,7 +992,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                       value={m.weightKg ? inWeight(m.weightKg) : null}
                       meta={[
                         ...MEASURES.map(([field, label]) => m[field] && `${t(`fitness.${label}`)} ${inLength(m[field])}`),
-                        m.bodyFatPercent != null && `${t('fitness.bodyFat').replace(/\s*%/, '')} ${num(m.bodyFatPercent)}%`,
+                        m.bodyFatPercent != null && `${t('fitness.bodyFat')} ${num(m.bodyFatPercent)}${t('units.percent')}`,
                       ]}
                       note={m.notes}
                       onEdit={() => handleEditMetric(m)}
@@ -1039,7 +1039,7 @@ export const FitnessTracker = ({ selectedDate }) => {
               onCustom={() => setSelectedWorkoutType({ name: wName.trim() })}
               renderItem={(wt) => (
                 <span className="block min-w-0">
-                  <span className="block text-sm font-semibold text-primary">{wt.name}</span>
+                  <span className="block text-sm font-semibold text-primary">{name(wt.name)}</span>
                   <span className="block text-[13px] text-muted">
                     {t(`form.workoutTypes.${wt.target}`, wt.target || '')}
                     {' · '}
@@ -1053,9 +1053,9 @@ export const FitnessTracker = ({ selectedDate }) => {
             {!editingWorkoutId && (
               <Choices
                 as="strip"
-                value={wName}
-                onChange={(name) => handleSelectWorkoutType(POPULAR_WORKOUT_STAPLES.find((s) => s.name === name))}
-                options={POPULAR_WORKOUT_STAPLES.map((s) => s.name)}
+                value={englishName(language, wName)}
+                onChange={(picked) => handleSelectWorkoutType(POPULAR_WORKOUT_STAPLES.find((s) => s.name === picked))}
+                options={POPULAR_WORKOUT_STAPLES.map((s) => ({ value: s.name, label: name(s.name) }))}
               />
             )}
           </div>
@@ -1082,7 +1082,7 @@ export const FitnessTracker = ({ selectedDate }) => {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <NumberField label={t('fitness.sets')} stepBy={1} min={1} step="1" inputMode="numeric" required value={wSets} onChange={setWSets} placeholder="3" />
               <NumberField label={t('fitness.reps')} stepBy={1} min={1} step="1" inputMode="numeric" required value={wReps} onChange={setWReps} placeholder="10" />
-              <NumberField label={`${t('fitness.weight')} (kg)`} stepBy={2.5} value={wWeight} onChange={setWWeight} placeholder={t('form.bodyweight')} className="col-span-2 sm:col-span-1" />
+              <NumberField label={`${t('fitness.weight')} (${t('units.kg')})`} stepBy={2.5} value={wWeight} onChange={setWWeight} placeholder={t('form.bodyweight')} className="col-span-2 sm:col-span-1" />
             </div>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -1095,7 +1095,7 @@ export const FitnessTracker = ({ selectedDate }) => {
             tone="coral"
             label={wCalories ? t('calories.caloriesLabel') : t('fitness.liveCalorieEstimation')}
             value={num(wCalories ? Number(wCalories) : estimatedCalories)}
-            unit={t('common.calories')}
+            unit={t('units.kcal')}
             note={wCalories ? undefined : t('form.estimateNote').replace('{kg}', num(latestUserWeight))}
           >
             {wCalories && estimatedCalories > 0 && Number(wCalories) !== estimatedCalories && (
@@ -1108,7 +1108,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           <DateInput label={t('fitness.workoutDate')} value={wDate} onChange={setWDate} required />
 
           <More open={Boolean(wNotes)}>
-            <NumberField label={t('fitness.customCalorieOverride')} unit={t('common.calories')} step="1" inputMode="numeric" value={wCalories} onChange={setWCalories} placeholder={String(estimatedCalories)} />
+            <NumberField label={t('fitness.customCalorieOverride')} unit={t('units.kcal')} step="1" inputMode="numeric" value={wCalories} onChange={setWCalories} placeholder={String(estimatedCalories)} />
             <Field label={t('common.notes')} optional>
               <input type="text" placeholder={t('fitness.notesPlaceholder')} value={wNotes} onChange={(e) => setWNotes(e.target.value)} className="input-base" />
             </Field>
@@ -1143,12 +1143,12 @@ export const FitnessTracker = ({ selectedDate }) => {
           <NumberField label={t('fitness.weight')} unit={weightUnit} stepBy={0.1} value={mWeight} onChange={setMWeight} inputClassName="!text-2xl !font-extrabold" placeholder={isImperial ? '154' : '70'} data-autofocus />
 
           <div className="grid grid-cols-2 gap-3">
-            <NumberField label={t('fitness.height')} unit={isImperial ? 'in' : 'cm'} value={mHeight} onChange={setMHeight} />
-            <NumberField label={t('fitness.bodyFat')} unit="%" max={100} value={mBodyFat} onChange={setMBodyFat} />
+            <NumberField label={t('fitness.height')} unit={lengthUnit} value={mHeight} onChange={setMHeight} />
+            <NumberField label={t('fitness.bodyFat')} unit={t('units.percent')} max={100} value={mBodyFat} onChange={setMBodyFat} />
           </div>
 
           {liveBmi ? (
-            <Summary tone="coral" label="BMI" value={num(liveBmi.bmi)} note={t(`form.bmi.${liveBmi.kind}`)} />
+            <Summary tone="coral" label={t('form.bmiLabel')} value={num(liveBmi.bmi)} note={t(`form.bmi.${liveBmi.kind}`)} />
           ) : (
             <p className="text-[13px] text-muted">{t('form.bmiHint')}</p>
           )}
@@ -1158,7 +1158,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           <More label={t('fitness.bodyDimensions')} open={Boolean(mNotes) || otherMeasurements.some(([, value]) => value !== '')}>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {otherMeasurements.map(([key, value, onChange]) => (
-                <NumberField key={key} label={t(`fitness.${key}`)} unit={isImperial ? 'in' : 'cm'} value={value} onChange={onChange} />
+                <NumberField key={key} label={t(`fitness.${key}`)} unit={lengthUnit} value={value} onChange={onChange} />
               ))}
             </div>
             <Field label={t('common.notes')} optional>

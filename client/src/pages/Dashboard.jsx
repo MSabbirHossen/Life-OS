@@ -18,7 +18,7 @@ import { Tile, Big, Meta } from '../components/Bento';
 import { notePrayer } from '../utils/prayerLog';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { PlanTile } from '../components/calendar/PlanTile';
-import { formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
+import { formatDuration, formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -49,8 +49,6 @@ const SALAH_TONES = {
 const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', '#0E7C9E', '#9792B0'];
 
 const isPrayed = (status) => status !== 'pending' && status !== 'missed';
-
-const formatMinutes = (mins) => `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`;
 
 // ---------------------------------------------------------------------------
 // Building blocks
@@ -86,7 +84,7 @@ const Ring = ({ radius, value, color, track }) => {
 
 export const Dashboard = ({ selectedDate }) => {
   const { user } = useAuth();
-  const { t, language } = useLanguage();
+  const { t, language, num, qty, percent, name } = useLanguage();
   const activeDate = selectedDate || getFormattedDate();
   const summaryKey = `/dashboard/summary?date=${activeDate}`;
 
@@ -177,7 +175,7 @@ export const Dashboard = ({ selectedDate }) => {
       );
     } catch (err) {
       console.error('Failed to update prayer status', err);
-      notifyError(err, 'Failed to update prayer status');
+      notifyError(err, t('toast.saveFailed'));
     } finally {
       fetchDashboardData(true);
     }
@@ -211,7 +209,7 @@ export const Dashboard = ({ selectedDate }) => {
       if (sumRes.data) setFastingSummary(sumRes.data);
     } catch (err) {
       console.error('Failed to toggle fast status', err);
-      notifyError(err, 'Failed to toggle fast status');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -234,8 +232,6 @@ export const Dashboard = ({ selectedDate }) => {
   const streak = summary.streak?.currentStreak || 0;
   const currency = (summary.finance?.currency || user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
 
-  const num = (n) => Number(n || 0).toLocaleString(language);
-
   // "You're X% there": prayers, plus habits when there are any.
   const parts = [salahDone / 5];
   if (habitsActive > 0) parts.push(habitsDone / habitsActive);
@@ -246,7 +242,7 @@ export const Dashboard = ({ selectedDate }) => {
   const headline = (dayScore > 0
     ? t('today.headline', '{day}, you’re {score}% there.')
     : t('today.headlineStart', '{day}. Let’s begin.')
-  ).replace('{day}', weekday).replace('{score}', num(dayScore));
+  ).replace('{day}', weekday).replace('{score}', percent(dayScore));
   const longDate = formatLongDate(activeDate, language, isToday ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
   const hijri = formatHijri(activeDate, language);
 
@@ -269,7 +265,7 @@ export const Dashboard = ({ selectedDate }) => {
       id: 'body',
       label: t('spaces.body', 'Body'),
       value: calorieGoal ? calorieIntake / calorieGoal : 0,
-      text: `${calorieIntake.toLocaleString(language)} / ${calorieGoal.toLocaleString(language)} kcal`,
+      text: `${num(calorieIntake)} / ${qty(calorieGoal, 'kcal')}`,
       color: '#D4562A',
       track: 'var(--tone-coral-bg)',
       r: 40,
@@ -377,26 +373,26 @@ export const Dashboard = ({ selectedDate }) => {
           <div className="flex flex-wrap gap-x-10 gap-y-3">
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-muted">{t('today.timeLogged', 'Time logged')}</span>
-              <Big>{formatMinutes(timeMinutes)}</Big>
+              <Big>{formatDuration(timeMinutes, language)}</Big>
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-sm font-semibold text-muted">{t('today.study', 'Study')}</span>
-              <Big>{formatMinutes(studyMinutes)}</Big>
+              <Big>{formatDuration(studyMinutes, language)}</Big>
             </div>
           </div>
           {timeCategories.length > 0 ? (
             <>
               <div className="flex h-3.5 rounded-full overflow-hidden bg-subtle" aria-hidden="true">
-                {timeCategories.map(([name, mins], i) => (
-                  <span key={name} style={{ width: `${(mins / timeMinutes) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />
+                {timeCategories.map(([category, mins], i) => (
+                  <span key={category} style={{ width: `${(mins / timeMinutes) * 100}%`, background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />
                 ))}
               </div>
               <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
-                {timeCategories.map(([name, mins], i) => (
-                  <li key={name} className="flex items-center gap-1.5">
+                {timeCategories.map(([category, mins], i) => (
+                  <li key={category} className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-[4px]" style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} aria-hidden="true" />
-                    <span className="font-semibold">{name}</span>
-                    <span className="text-muted">{formatMinutes(mins)}</span>
+                    <span className="font-semibold">{t(`logs.categories.${category}`, category)}</span>
+                    <span className="text-muted">{formatDuration(mins, language)}</span>
                   </li>
                 ))}
               </ul>
@@ -409,7 +405,7 @@ export const Dashboard = ({ selectedDate }) => {
         {/* Reflection */}
         <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
           <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
-            {summary.prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
+            {name(summary.prompt?.question) || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
           </p>
           {summary.journal?.promptAnswer ? (
             <p className="text-[15px] leading-relaxed bg-surface text-primary rounded-2xl p-4">{summary.journal.promptAnswer}</p>
@@ -427,7 +423,7 @@ export const Dashboard = ({ selectedDate }) => {
 
         {/* Streak */}
         <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
-          <Big className="text-[3rem]">{t('today.days', '{n} days').replace('{n}', num(streak))}</Big>
+          <Big className="text-[3rem]">{t(streak === 1 ? 'today.day' : 'today.days', '{n} days').replace('{n}', num(streak))}</Big>
           <Meta>
             {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
           </Meta>
@@ -448,12 +444,12 @@ export const Dashboard = ({ selectedDate }) => {
         <Tile title={t('spaces.body', 'Body')} link="/calories" linkLabel={t('today.open', 'Open')} {...blurProps('body')}>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-semibold text-muted">{t('today.netKcal', 'Net kcal')}</span>
-            <Big>{netCalories.toLocaleString(language)}</Big>
+            <Big>{num(netCalories)}</Big>
           </div>
           <dl className="flex flex-col gap-2 text-sm">
             {[
-              [t('today.eaten', 'Eaten'), `${calorieIntake.toLocaleString(language)} kcal`],
-              [t('today.burned', 'Burned'), `${calorieBurned.toLocaleString(language)} kcal`],
+              [t('today.eaten', 'Eaten'), qty(calorieIntake, 'kcal')],
+              [t('today.burned', 'Burned'), qty(calorieBurned, 'kcal')],
               [t('today.workouts', 'Workouts'), num(summary.fitness?.workoutsCount)],
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3 border-b border-subtle pb-2 last:border-0 last:pb-0">

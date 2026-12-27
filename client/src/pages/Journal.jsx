@@ -38,8 +38,7 @@ const DateLead = ({ date }) => {
 };
 
 export const Journal = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, name } = useLanguage();
   const { user } = useAuth();
   const [entries, setEntries] = useState([]);
   const [visibleCount, setVisibleCount] = useState(10);
@@ -203,7 +202,7 @@ export const Journal = ({ selectedDate }) => {
       fetchEntries();
     } catch (err) {
       console.error('Failed to save journal entry', err);
-      notifyError(err, 'Failed to save journal entry');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -225,7 +224,7 @@ export const Journal = ({ selectedDate }) => {
       fetchEntries();
     } catch (err) {
       console.error('Failed to delete entry', err);
-      notifyError(err, 'Failed to delete entry');
+      notifyError(err, t('toast.deleteFailed'));
     }
   };
 
@@ -288,9 +287,9 @@ export const Journal = ({ selectedDate }) => {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Prompt of the day */}
         <Tile tone="indigo" title={t('journal.prompt', 'Today’s prompt')} className="col-span-2 lg:row-span-2">
-          {prompt?.category && <Meta className="font-semibold">{prompt.category}</Meta>}
+          {prompt?.category && <Meta className="font-semibold">{name(prompt.category)}</Meta>}
           <p className="font-heading text-2xl sm:text-[1.75rem] font-bold leading-snug tracking-tight text-wrap-balance">
-            “{prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
+            “{name(prompt?.question) || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
           </p>
           <div className="flex flex-wrap gap-2 mt-auto">
             <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary}`}>
@@ -321,7 +320,7 @@ export const Journal = ({ selectedDate }) => {
 
         {/* Writing streak */}
         <Tile tone="coral" title={t('journal.streak', 'Writing streak')}>
-          <Big>{t('today.days', '{n} days').replace('{n}', num(writingStreak))}</Big>
+          <Big>{t(writingStreak === 1 ? 'today.day' : 'today.days', '{n} days').replace('{n}', num(writingStreak))}</Big>
           <Meta className="mt-auto">{t('journal.streakHint', 'Days in a row with an entry')}</Meta>
         </Tile>
 
@@ -371,7 +370,7 @@ export const Journal = ({ selectedDate }) => {
                 meta={[
                   formatLongDate(entry.date, language, { month: 'long', year: 'numeric' }),
                   ...(entry.moods || []).map((m) => [MOODS.find((mood) => mood.value === m)?.emoji, t(`journal.moods.${m}`, m)].filter(Boolean).join(' ')),
-                  ...(entry.autoTags || []),
+                  ...(entry.autoTags || []).map(name),
                 ]}
                 onEdit={() => openEditModal(entry)}
                 onDelete={() => handleDelete(entry._id)}
@@ -379,7 +378,7 @@ export const Journal = ({ selectedDate }) => {
                 <LogText className="mt-1 text-[15px] text-primary leading-relaxed">{entry.summary}</LogText>
                 {entry.promptQuestion && entry.promptAnswer && (
                   <div className="mt-1 ps-3 border-s-2 border-[var(--color-accent)]">
-                    <p dir="auto" className="text-[13px] font-semibold text-muted">{entry.promptQuestion}</p>
+                    <p dir="auto" className="text-[13px] font-semibold text-muted">{name(entry.promptQuestion)}</p>
                     <LogText className="text-sm text-secondary leading-relaxed">{entry.promptAnswer}</LogText>
                   </div>
                 )}
@@ -415,7 +414,7 @@ export const Journal = ({ selectedDate }) => {
 
           {formPromptQuestion && (
             <div className="p-4 rounded-[20px] bg-[var(--tone-indigo-bg)]">
-              <p id="journal-question" className="font-heading text-lg font-bold leading-snug text-[var(--tone-indigo-fg)]">{formPromptQuestion}</p>
+              <p id="journal-question" className="font-heading text-lg font-bold leading-snug text-[var(--tone-indigo-fg)]">{name(formPromptQuestion)}</p>
               <textarea
                 rows={2}
                 aria-labelledby="journal-question"

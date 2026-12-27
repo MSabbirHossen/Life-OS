@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, ImagePlus, ScanLine, Trash2, TriangleAlert } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import { formatNumber } from '../utils/hijri';
 import api from '../utils/api';
 import { isReady, portionOf, shrinkPhoto, toMeal, totalOf } from '../utils/foodScan';
+import { NumberBox } from './LocalInputs';
 import { Modal, ModalFooter, ModalForm } from './Modal';
 import { Choices, FormError, Summary } from './FormKit';
 import { Button } from './Button';
@@ -17,8 +17,7 @@ const hasCamera = () => window.matchMedia('(pointer: coarse)').matches;
 
 // Mounted only while open, so every scan starts clean.
 export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onSaved }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, qty } = useLanguage();
   const [photo, setPhoto] = useState('');
   const [foods, setFoods] = useState(null);
   const [error, setError] = useState('');
@@ -102,7 +101,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
 
   const total = foods ? totalOf(foods) : null;
   const macros = (p) =>
-    `${t('calories.protein')} ${num(p.protein)}g · ${t('calories.carbs')} ${num(p.carbs)}g · ${t('calories.fat')} ${num(p.fat)}g`;
+    ['protein', 'carbs', 'fat'].map((m) => `${t(`calories.${m}`)} ${qty(p[m], 'g')}`).join(' · ');
 
   return (
     <Modal isOpen onClose={close} title={t('foodScan.title')} subtitle={t('foodScan.subtitle')} icon={ScanLine} tone="coral" size="md">
@@ -159,7 +158,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
             <ul className="space-y-2.5">
               {foods.map((food) => {
                 const portion = portionOf(food);
-                const unit = food.unit === 'ml' ? 'ml' : 'g';
+                const unit = t(food.unit === 'ml' ? 'units.ml' : 'units.g');
                 return (
                   <li key={food.id} className="p-3 rounded-[22px] bg-subtle space-y-2">
                     <div className="flex items-center gap-2">
@@ -184,21 +183,19 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <label className="flex items-center gap-2 text-sm font-bold text-secondary">
-                        <input
-                          type="number"
-                          inputMode="decimal"
+                        <NumberBox
                           min="0.1"
                           max="5000"
                           step="any"
                           value={food.amount}
-                          onChange={(e) => change(food.id, { amount: e.target.value })}
+                          onChange={(amount) => change(food.id, { amount })}
                           aria-label={`${t('foodScan.amount')} (${unit}): ${food.name}`}
                           required
                           className="input-base !bg-surface !w-24 font-semibold"
                         />
                         {unit}
                       </label>
-                      <span className="text-lg font-extrabold text-primary">{num(portion.calories)} kcal</span>
+                      <span className="text-lg font-extrabold text-primary">{qty(portion.calories, 'kcal')}</span>
                     </div>
                     <p className="text-xs font-semibold text-secondary">{macros(portion)}</p>
                     {food.confidence === 'low' && (
@@ -212,7 +209,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
               })}
             </ul>
 
-            <Summary tone="coral" label={t('foodScan.total')} value={num(total.calories)} unit="kcal" note={macros(total)} />
+            <Summary tone="coral" label={t('foodScan.total')} value={num(total.calories)} unit={t('units.kcal')} note={macros(total)} />
 
             <Choices
               label={t('calories.mealType')}

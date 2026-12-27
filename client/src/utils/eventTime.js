@@ -1,22 +1,16 @@
-const formatters = new Map();
-const formatter = (language, options) => {
-  const key = `${language}${JSON.stringify(options)}`;
-  if (!formatters.has(key)) formatters.set(key, new Intl.DateTimeFormat(language, options));
-  return formatters.get(key);
-};
+import { dateFormatter, formatHourOf, formatTime } from './locale.js';
 
 // "09:30" as the reader writes it, e.g. "9:30 AM".
 export const formatEventTime = (time, language) => {
   const [h, m] = time.split(':').map(Number);
-  return formatter(language, { hour: 'numeric', minute: '2-digit' }).format(new Date(2026, 0, 1, h, m));
+  return formatTime(new Date(2026, 0, 1, h, m), language);
 };
 
-export const formatHour = (hour, language) =>
-  formatter(language, { hour: 'numeric' }).format(new Date(2026, 0, 1, hour));
+export const formatHour = formatHourOf;
 
 export const formatDay = (date, language, options) => {
   const [y, m, d] = date.split('-').map(Number);
-  return formatter(language, options).format(new Date(y, m - 1, d));
+  return dateFormatter(language, options).format(new Date(y, m - 1, d));
 };
 
 // Fasting times used to be typed by hand: "04:45 AM", "6.18 pm". A time field

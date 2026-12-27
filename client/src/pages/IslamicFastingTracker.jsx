@@ -11,13 +11,15 @@ import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
+import { serverMessage } from '../i18n/serverMessages';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { showTime, toTimeValue } from '../utils/eventTime';
-import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
+import { formatHijri, formatLongDate } from '../utils/hijri';
+import { PickerInput } from '../components/LocalInputs';
 import {
   Moon,
   Plus,
@@ -44,7 +46,6 @@ const FAST_CATEGORIES = [
     icon: Moon,
     badgeVariant: 'emerald',
     defaultName: 'Ramadan (Farz)',
-    desc: 'The month of fasting',
     colorClasses: {
       active: 'border-emerald-500/80 bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 ring-1 ring-emerald-500/40 ',
       iconBox: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ',
@@ -59,7 +60,6 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'amber',
     defaultName: 'Mon & Thu Sunnah',
-    desc: 'Every Monday and Thursday',
     colorClasses: {
       active: 'border-amber-500/80 bg-amber-500/15 text-amber-950 dark:text-amber-300 ring-1 ring-amber-500/40 ',
       iconBox: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 ',
@@ -74,7 +74,6 @@ const FAST_CATEGORIES = [
     icon: Moon,
     badgeVariant: 'primary',
     defaultName: 'Ayyam al-Beed (13-15)',
-    desc: 'The white days: 13th, 14th and 15th',
     colorClasses: {
       active: 'border-[#4B3FD1]/80 bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] ring-1 ring-[#4B3FD1]/40 shadow-sm shadow-[#4B3FD1]/10',
       iconBox: 'bg-[#4B3FD1]/15 text-[#4B3FD1] dark:text-[#C9C2FB] border border-[#4B3FD1]/30',
@@ -89,7 +88,6 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'emerald',
     defaultName: '6 Days of Shawwal',
-    desc: 'Six fasts in the month after Ramadan',
     colorClasses: {
       active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 ',
       iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 ',
@@ -104,7 +102,6 @@ const FAST_CATEGORIES = [
     icon: ShieldCheck,
     badgeVariant: 'purple',
     defaultName: "Ashura & Tasu'a",
-    desc: '9th & 10th of Muharram',
     colorClasses: {
       active: 'border-purple-500/80 bg-purple-500/15 text-purple-950 dark:text-purple-300 ring-1 ring-purple-500/40 ',
       iconBox: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 ',
@@ -119,7 +116,6 @@ const FAST_CATEGORIES = [
     icon: Compass,
     badgeVariant: 'rose',
     defaultName: 'Day of Arafah',
-    desc: '9th of Dhul Hijjah',
     colorClasses: {
       active: 'border-rose-500/80 bg-rose-500/15 text-rose-950 dark:text-rose-300 ring-1 ring-rose-500/40 ',
       iconBox: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ',
@@ -134,7 +130,6 @@ const FAST_CATEGORIES = [
     icon: RotateCcw,
     badgeVariant: 'indigo',
     defaultName: 'Qada Make-up',
-    desc: 'Make up missed Ramadan days',
     colorClasses: {
       active: 'border-[#2B2380]/80 bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] ring-1 ring-[#2B2380]/40 shadow-sm shadow-[#2B2380]/10',
       iconBox: 'bg-[#2B2380]/15 text-[#2B2380] dark:text-[#8FDFFF] border border-[#2B2380]/30',
@@ -149,7 +144,6 @@ const FAST_CATEGORIES = [
     icon: Heart,
     badgeVariant: 'warning',
     defaultName: 'Nazr (Vow)',
-    desc: 'A fast you vowed to keep',
     colorClasses: {
       active: 'border-orange-500/80 bg-orange-500/15 text-orange-950 dark:text-orange-300 ring-1 ring-orange-500/40 ',
       iconBox: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 ',
@@ -164,7 +158,6 @@ const FAST_CATEGORIES = [
     icon: Star,
     badgeVariant: 'neutral',
     defaultName: 'Nafl / Voluntary',
-    desc: 'Any other voluntary fast',
     colorClasses: {
       active: 'border-teal-500/80 bg-teal-500/15 text-teal-950 dark:text-teal-300 ring-1 ring-teal-500/40 ',
       iconBox: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 ',
@@ -196,8 +189,7 @@ const FAST_STATUSES = [
 ];
 
 export const IslamicFastingTracker = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num } = useLanguage();
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -304,7 +296,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to quick-toggle fast status', err);
-      notifyError(err, 'Failed to update fasting status');
+      notifyError(err, t('toast.saveFailed'));
       setFastLogs(prevLogs);
     }
   };
@@ -384,8 +376,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to save Islamic fast', err);
-      const errMsg = err.response?.data?.message || err.message || 'Failed to save fast. Please try again.';
-      setModalError(errMsg);
+      setModalError(serverMessage(language, err.response?.data?.message) || t('toast.saveFailed'));
     }
   };
 
@@ -407,7 +398,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete Islamic fast', err);
-      notifyError(err, 'Failed to delete fast');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -567,7 +558,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               </h3>
             </div>
             <p className="text-xs text-secondary mt-0.5">
-              Tap one to log it
+              {t('islamic.tapToLog')}
             </p>
           </div>
         </div>
@@ -598,7 +589,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-extrabold border transition-all ${theme.badge}`}
                   >
-                    {count} {count === 1 ? 'done' : 'done'}
+                    {num(count)} {t('goals.done')}
                   </span>
                 </div>
 
@@ -610,7 +601,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
                     <ArrowRight className="w-3 h-3 text-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                   </div>
                   <span className="text-[13px] text-secondary line-clamp-2">
-                    {cat.desc}
+                    {t(`islamic.fastTypesAbout.${cat.id}`)}
                   </span>
                 </div>
               </button>
@@ -719,10 +710,10 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
           <More open={Boolean(fastSuhoorTime || fastIftarTime || fastNotes)}>
             <div className="grid grid-cols-2 gap-3">
               <Field label={t('islamic.suhoorTimeLabel')} optional>
-                <input type="time" value={fastSuhoorTime} onChange={(e) => setFastSuhoorTime(e.target.value)} className="input-base" />
+                <PickerInput type="time" value={fastSuhoorTime} onChange={(e) => setFastSuhoorTime(e.target.value)} className="input-base" />
               </Field>
               <Field label={t('islamic.iftarTimeLabel')} optional>
-                <input type="time" value={fastIftarTime} onChange={(e) => setFastIftarTime(e.target.value)} className="input-base" />
+                <PickerInput type="time" value={fastIftarTime} onChange={(e) => setFastIftarTime(e.target.value)} className="input-base" />
               </Field>
             </div>
             <Field label={t('common.notes')} optional>

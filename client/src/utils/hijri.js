@@ -1,4 +1,8 @@
-// Date helpers that follow the reader's language.
+// Dates, amounts and lengths of time in the reader's language.
+import { getTranslation } from '../i18n/index.js';
+import { formatNumber, localeOf } from './locale.js';
+
+export { formatNumber };
 
 // Hijri month names, Muharram first. Android's WebView has no Islamic calendar
 // names for English or Bangla and prints the Gregorian ones ("July" for Rajab).
@@ -27,7 +31,7 @@ const monthName = (month, lang) => (HIJRI_MONTHS[lang] || HIJRI_MONTHS.en)[month
 export const hijriDay = (dateStr, lang) => {
   const h = hijriParts(dateStr);
   if (!h) return null;
-  return { label: h.day.toLocaleString(lang), monthName: monthName(h.month, lang), isFirst: h.day === 1 };
+  return { label: formatNumber(h.day, lang), monthName: monthName(h.month, lang), isFirst: h.day === 1 };
 };
 
 // The Hijri months from one date to another, e.g. "Jumada II – Rajab 1448".
@@ -35,7 +39,7 @@ export const formatHijriMonths = (from, to, lang) => {
   const a = hijriParts(from);
   const b = hijriParts(to);
   if (!a || !b) return '';
-  const year = (y) => y.toLocaleString(lang, { useGrouping: false });
+  const year = (y) => formatNumber(y, lang, { useGrouping: false });
   const end = `${monthName(b.month, lang)} ${year(b.year)}`;
   if (a.month === b.month && a.year === b.year) return end;
   return `${monthName(a.month, lang)}${a.year === b.year ? '' : ` ${year(a.year)}`} – ${end}`;
@@ -52,7 +56,7 @@ export const formatHijri = (dateStr, lang) => {
       .formatToParts(date)
       .find((p) => p.type === 'month').value;
     const monthName = HIJRI_MONTHS[lang]?.[Number(monthNumber) - 1];
-    return new Intl.DateTimeFormat(`${lang}-u-ca-islamic-umalqura`, {
+    return new Intl.DateTimeFormat(localeOf(lang, 'islamic-umalqura'), {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -70,35 +74,40 @@ export const formatHijri = (dateStr, lang) => {
 
 export const formatLongDate = (dateStr, lang, opts = { weekday: 'long', day: 'numeric', month: 'long' }) => {
   const [y, m, d] = dateStr.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(lang, opts);
+  return new Date(y, m - 1, d).toLocaleDateString(localeOf(lang), opts);
 };
 
-// A number in the reader's digits (Bangla, Arabic-Indic, Latin).
-export const formatNumber = (n, lang) => Number(n || 0).toLocaleString(lang);
+// An amount with its unit: "250 kcal", "২৫০ ক্যালরি". Units are in `units`.
+export const formatQuantity = (n, unit, lang, options) =>
+  `${formatNumber(n, lang, options)} ${getTranslation(lang, `units.${unit}`)}`;
 
-// Minutes as "2h 05m", with digits in the reader's language.
+// Minutes as "2h 5m", "২ ঘণ্টা ৫ মিনিট" or "45m".
 export const formatDuration = (mins, lang) => {
-  const m = Math.max(0, Math.round(Number(mins) || 0));
-  const h = Math.floor(m / 60);
-  const rest = (m % 60).toLocaleString(lang, { minimumIntegerDigits: 2 });
-  return `${h.toLocaleString(lang)}h ${rest}m`;
+  const total = Math.max(0, Math.round(Number(mins) || 0));
+  const part = (n, unit) => getTranslation(lang, `units.${unit}`).replace('{n}', formatNumber(n, lang));
+  const [h, m] = [Math.floor(total / 60), total % 60];
+  return [h > 0 && part(h, 'hours'), (m > 0 || h === 0) && part(m, 'minutes')].filter(Boolean).join(' ');
 };
 
 // Money in the reader's language, e.g. "৳1,250" or "$1,250.50".
 export const formatMoney = (amount, currency, lang, digits = 2) => {
   // Whole amounts stay short; the rest get all their digits: $4, $4.50.
   const whole = Number.isInteger(Number((Number(amount) || 0).toFixed(digits)));
-  try {
-    return new Intl.NumberFormat(lang, {
+  const write = (currencyDisplay) =>
+    new Intl.NumberFormat(localeOf(lang), {
       style: 'currency',
       currency,
-      // "$" and "৳" instead of "US$" and "BDT"; the rest keep their longer
-      // form, since many currencies share a sign.
-      currencyDisplay: ['USD', 'BDT'].includes(currency) ? 'narrowSymbol' : 'symbol',
+      currencyDisplay,
       minimumFractionDigits: whole ? 0 : digits,
       maximumFractionDigits: digits,
     }).format(Number(amount) || 0);
+  try {
+    // "$" and "৳" instead of "US$" and "BDT"; the rest keep their longer
+    // form, since many currencies share a sign.
+    const short = write(['USD', 'BDT'].includes(currency) ? 'narrowSymbol' : 'symbol').replace('US$', '$');
+    // A Bangla or Arabic page says "রিয়াল", not "SAR".
+    return lang !== 'en' && /[A-Za-z]/.test(short) ? write('name') : short;
   } catch {
-    return `${(Number(amount) || 0).toFixed(digits)} ${currency}`;
+    return `${formatNumber(amount, lang)} ${currency}`;
   }
 };

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatLongDate, formatNumber } from '../utils/hijri';
+import { formatLongDate } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, NumberField } from '../components/FormKit';
@@ -14,6 +14,7 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { toggle } from '../config/moods';
+import { categoryOf } from '../utils/habits';
 import { DateInput } from '../components/DateInput';
 import {
   Target,
@@ -29,8 +30,7 @@ import {
 const CATEGORIES = ['Health', 'Career', 'Learning', 'Spiritual', 'Financial', 'Personal'];
 
 export const GoalsTracker = () => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, percent, name } = useLanguage();
   const { user } = useAuth();
   const [goals, setGoals] = useState([]);
   const [availableHabits, setAvailableHabits] = useState([]);
@@ -164,7 +164,7 @@ export const GoalsTracker = () => {
       fetchData();
     } catch (err) {
       console.error('Failed to save goal', err);
-      notifyError(err, 'Failed to save goal');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -185,7 +185,7 @@ export const GoalsTracker = () => {
       fetchData();
     } catch (err) {
       console.error('Failed to delete goal', err);
-      notifyError(err, 'Failed to delete goal');
+      notifyError(err, t('toast.deleteFailed'));
     }
   };
 
@@ -246,7 +246,7 @@ export const GoalsTracker = () => {
                   : 'text-secondary hover:text-primary'
               }`}
             >
-              All ({goals.length})
+              {t('common.all')} ({num(goals.length)})
             </button>
             <button
               onClick={() => setFilterType('short_term')}
@@ -256,7 +256,7 @@ export const GoalsTracker = () => {
                   : 'text-secondary hover:text-primary'
               }`}
             >
-              Short-Term
+              {t('goals.shortTerm')}
             </button>
             <button
               onClick={() => setFilterType('long_term')}
@@ -266,10 +266,10 @@ export const GoalsTracker = () => {
                   : 'text-secondary hover:text-primary'
               }`}
             >
-              Long-Term
+              {t('goals.longTerm')}
             </button>
           </div>
-          <span className="text-xs font-semibold text-secondary">{num(filteredGoals.length)} {filteredGoals.length === 1 ? 'goal' : 'goals'}</span>
+          <span className="text-xs font-semibold text-secondary">{t(filteredGoals.length === 1 ? 'goals.countOne' : 'goals.count').replace('{n}', num(filteredGoals.length))}</span>
         </div>
 
         {loading ? (
@@ -325,7 +325,7 @@ export const GoalsTracker = () => {
                       {goal.type?.includes('long') ? t('goals.longTerm') : t('goals.shortTerm')}
                     </Badge>
                     <Badge variant="neutral" size="xs">
-                      {goal.category}
+                      {name(goal.category)}
                     </Badge>
                   </div>
 
@@ -344,7 +344,7 @@ export const GoalsTracker = () => {
                         <TrendingUp className="w-3.5 h-3.5 text-accent" />
                         {t('goals.overallProgress')}
                       </span>
-                      <span className="text-accent font-extrabold">{goal.progressPercent || 0}%</span>
+                      <span className="text-accent font-extrabold">{percent(goal.progressPercent)}</span>
                     </div>
                     <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden">
                       <div
@@ -355,7 +355,7 @@ export const GoalsTracker = () => {
                     {goal.targetCompletions && (
                       <div className="flex items-center justify-between text-[13px] text-secondary font-medium">
                         <span>{t('goals.habitConsistency')}</span>
-                        <span>{goal.totalCompletedCount || 0} / {goal.targetCompletions || 30} {t('common.days')}</span>
+                        <span>{num(goal.totalCompletedCount)} / {num(goal.targetCompletions || 30)} {t('common.days')}</span>
                       </div>
                     )}
                   </div>
@@ -369,7 +369,7 @@ export const GoalsTracker = () => {
                           {t('goals.todaysLinkedHabits')}
                         </span>
                         <span className={goal.todayLinkedHabitsCompleted >= goal.todayLinkedHabitsTotal ? 'text-emerald-500' : 'text-primary'}>
-                          {goal.todayLinkedHabitsCompleted || 0} / {goal.todayLinkedHabitsTotal || goal.linkedHabitIds.length} {t('goals.done')}
+                          {num(goal.todayLinkedHabitsCompleted)} / {num(goal.todayLinkedHabitsTotal || goal.linkedHabitIds.length)} {t('goals.done')}
                         </span>
                       </div>
                       <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -408,7 +408,7 @@ export const GoalsTracker = () => {
             <input type="text" required placeholder={t('form.goalPlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" data-autofocus />
           </Field>
 
-          <Choices label={t('common.category')} value={category} onChange={setCategory} options={CATEGORIES} />
+          <Choices label={t('common.category')} value={category} onChange={setCategory} options={CATEGORIES.map((c) => ({ value: c, label: name(c) }))} />
 
           <Choices
             label={t('goals.horizonType')}
@@ -442,7 +442,7 @@ export const GoalsTracker = () => {
                 columns="sm:grid-cols-2"
                 value={linkedHabits}
                 onChange={(id) => setLinkedHabits(toggle(linkedHabits, id))}
-                options={shownHabits.map((h) => ({ value: h._id, label: h.name, desc: h.category }))}
+                options={shownHabits.map((h) => ({ value: h._id, label: h.name, desc: t(`habits.categories.${categoryOf(h)}`, h.category) }))}
                 hint={shownHabits.length ? undefined : t('form.noHabitFound')}
               />
             </div>

@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { formatLongDate, formatNumber } from '../utils/hijri';
+import { formatLongDate } from '../utils/hijri';
+import { ChartLegend } from '../components/ChartLegend';
 import { Card } from '../components/Card';
 import { LogHeader, LogList, LogRow } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
@@ -33,6 +34,8 @@ import {
   getSavedMacroSettings,
 } from '../utils/calorieCalculator';
 import { CalorieCalculatorModal } from '../components/CalorieCalculatorModal';
+import { searchLibrary } from '../utils/search';
+import { englishName } from '../i18n/names';
 import { FoodScanModal } from '../components/FoodScanModal';
 import { MacroDocumentationModal } from '../components/MacroDocumentationModal';
 import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
@@ -114,8 +117,7 @@ const isPer100 = (unit) => ['gram', 'g', 'ml'].includes(unit);
 const MACRO_COLORS = ['#6366F1', '#10B981', '#F59E0B']; // Protein (Indigo), Carbs (Emerald), Fat (Amber)
 
 export const CalorieTracker = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, language, num, qty, name } = useLanguage();
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -250,9 +252,9 @@ export const CalorieTracker = ({ selectedDate }) => {
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await api.get(`/food-items/search?q=${encodeURIComponent(itemName.trim())}`);
+        const found = await searchLibrary('/food-items/search', itemName, language, 'foods');
         if (stale) return;
-        setSuggestions(res.data || []);
+        setSuggestions(found);
         setShowSuggestions(true);
       } catch (err) {
         console.error('Failed food item search', err);
@@ -266,11 +268,11 @@ export const CalorieTracker = ({ selectedDate }) => {
       clearTimeout(timer);
       setSearchingSuggestions(false);
     };
-  }, [itemName, selectedFoodItem]);
+  }, [itemName, selectedFoodItem, language]);
 
   const handleSelectFoodItem = (item) => {
     setSelectedFoodItem(item);
-    setItemName(item.name);
+    setItemName(name(item.name));
     const itemUnit = item.unit || item.unitType || 'piece';
     setUnit(itemUnit === 'g' ? 'gram' : itemUnit);
     setQuantity(isPer100(itemUnit) ? '100' : '1');
@@ -351,7 +353,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     setFormDate(meal.date || activeDate);
     if (meal.items && meal.items.length > 0) {
       const first = meal.items[0];
-      setItemName(first.name || '');
+      setItemName(name(first.name || ''));
       setQuantity(first.quantity ?? '');
       const u = first.unit || 'gram';
       setUnit(u);
@@ -434,7 +436,7 @@ export const CalorieTracker = ({ selectedDate }) => {
       mealType: formMealType,
       items: [
         {
-          name: itemName.trim(),
+          name: englishName(language, itemName.trim()),
           quantity: finalQuantity,
           unit,
           caloriesPerUnit: effectiveCalPerUnit,
@@ -490,7 +492,7 @@ export const CalorieTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to save meal', err);
-      notifyError(err, 'Failed to save meal');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -517,13 +519,13 @@ export const CalorieTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to update water', err);
-      notifyError(err, 'Failed to update water');
+      notifyError(err, t('toast.saveFailed'));
       fetchData(false);
     }
   };
 
   const handleDeleteMeal = async (mealId) => {
-    const isConfirmed = await confirmDelete('meal', meals.find((m) => m._id === mealId)?.items?.map((item) => item.name).join(', '));
+    const isConfirmed = await confirmDelete('meal', meals.find((m) => m._id === mealId)?.items?.map((item) => name(item.name)).join(language === 'ar' ? '، ' : ', '));
     if (!isConfirmed) return;
 
     setMeals((prev) => prev.filter((m) => m._id !== mealId));
@@ -539,7 +541,7 @@ export const CalorieTracker = ({ selectedDate }) => {
       fetchData(false);
     } catch (err) {
       console.error('Failed to delete meal', err);
-      notifyError(err, 'Failed to delete meal');
+      notifyError(err, t('toast.deleteFailed'));
       fetchData(false);
     }
   };
@@ -551,9 +553,9 @@ export const CalorieTracker = ({ selectedDate }) => {
   const proteinTarget = currentMacroTargets?.targetGrams?.protein || 0;
 
   const macroData = [
-    { name: 'Protein', value: summary.totalProtein || 0 },
-    { name: 'Carbs', value: summary.totalCarbs || 0 },
-    { name: 'Fat', value: summary.totalFat || 0 },
+    { name: t('calories.protein'), value: summary.totalProtein || 0 },
+    { name: t('calories.carbs'), value: summary.totalCarbs || 0 },
+    { name: t('calories.fat'), value: summary.totalFat || 0 },
   ].filter((m) => m.value > 0);
 
   return (
@@ -580,7 +582,7 @@ export const CalorieTracker = ({ selectedDate }) => {
         <Tile tone="indigo" title={t('body.calories', 'Calories')} className="col-span-2 lg:row-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big className="text-[3rem]">{num(consumed)}</Big>
-            <Meta className="pb-1">/ {num(goal)} kcal</Meta>
+            <Meta className="pb-1">/ {qty(goal, 'kcal')}</Meta>
           </div>
           <Bar value={consumed / goal} color={isOver ? '#D4562A' : 'var(--color-accent)'} height={14} label={t('body.calories', 'Calories')} />
           <p className="font-heading text-xl font-bold leading-snug">
@@ -602,7 +604,7 @@ export const CalorieTracker = ({ selectedDate }) => {
 
         {/* Protein */}
         <Tile tone="coral" title={t('body.protein', 'Protein')}>
-          <Big>{num(summary.totalProtein)}g</Big>
+          <Big>{qty(summary.totalProtein, 'g')}</Big>
           <Bar value={proteinTarget ? (summary.totalProtein || 0) / proteinTarget : 0} color="#D4562A" label={t('body.protein', 'Protein')} />
           <Meta>{t('body.ofTarget', 'of {n}g target').replace('{n}', num(proteinTarget))}</Meta>
         </Tile>
@@ -620,7 +622,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
               <Big>{(summary.waterGlasses === 1 ? t('body.glassOne', '{n} glass') : t('body.glasses', '{n} glasses')).replace('{n}', num(summary.waterGlasses))}</Big>
-              <Meta>{num(summary.waterMl)} ml</Meta>
+              <Meta>{qty(summary.waterMl, 'ml')}</Meta>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -677,7 +679,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                     icon={Utensils}
                     tone="teal"
                     title={t(`calories.${(meal.mealType || '').toLowerCase()}`, meal.mealType)}
-                    value={`${num(meal.totalCalories)} ${t('common.calories')}`}
+                    value={qty(meal.totalCalories, 'kcal')}
                     onEdit={() => handleEditMeal(meal)}
                     onDelete={() => handleDeleteMeal(meal._id)}
                   >
@@ -685,7 +687,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                       {items.map((item, idx) => (
                         <li key={idx} className="flex justify-between gap-3">
                           <span className="min-w-0 break-words">
-                            <bdi>{item.name}</bdi> <span className="text-muted">· {num(item.quantity)} {t(`form.units.${item.unit}`, item.unit)}</span>
+                            <bdi>{name(item.name)}</bdi> <span className="text-muted">· {num(item.quantity)} {t(`form.units.${item.unit}`, item.unit)}</span>
                           </span>
                           {items.length > 1 && <span className="shrink-0 tabular-nums text-muted">{num(item.calories)}</span>}
                         </li>
@@ -703,11 +705,11 @@ export const CalorieTracker = ({ selectedDate }) => {
 
         {/* Macro donut. Phones skip it: the macro cards above say the same. */}
         <div className="hidden lg:block">
-        <Card hover title="Macros" subtitle="Protein, carbs and fat" icon={PieChartIcon}>
+        <Card hover title={t('macroCard.title')} subtitle={t('calculatorModal.presets')} icon={PieChartIcon}>
           {macroData.length === 0 ? (
             <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
               <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
-              No protein, carbs or fat logged today.
+              {t('macroCard.empty')}
             </div>
           ) : (
             <div className="h-52 w-full mt-2">
@@ -727,7 +729,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(val) => [`${val}g`, 'Amount']}
+                    formatter={(val, label) => [qty(val, 'g'), label]}
                     contentStyle={{
                       backgroundColor: 'var(--color-surface)',
                       borderColor: 'var(--color-border)',
@@ -735,7 +737,7 @@ export const CalorieTracker = ({ selectedDate }) => {
                       fontSize: '12px',
                     }}
                   />
-                  <Legend formatter={(val) => <span className="text-[13px] font-semibold text-primary">{val}</span>} />
+                  <Legend content={<ChartLegend />} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -808,9 +810,9 @@ export const CalorieTracker = ({ selectedDate }) => {
               onCustom={() => setSelectedFoodItem({ name: itemName.trim() })}
               renderItem={(food) => (
                 <span className="block min-w-0">
-                  <span className="block text-sm font-semibold text-primary">{food.name}</span>
+                  <span className="block text-sm font-semibold text-primary">{name(food.name)}</span>
                   <span className="block text-[13px] text-muted">
-                    {num(food.caloriesPerUnit || 0)} {t('common.calories')} {perUnit(food.unitType || 'piece')}
+                    {qty(food.caloriesPerUnit || 0, 'kcal')} {perUnit(food.unitType || 'piece')}
                   </span>
                 </span>
               )}
@@ -818,9 +820,9 @@ export const CalorieTracker = ({ selectedDate }) => {
             {!editingMealId && (
               <Choices
                 as="strip"
-                value={itemName}
-                onChange={(name) => handleSelectFoodItem(frequentFoods.find((food) => food.name === name))}
-                options={frequentFoods.map((food) => food.name)}
+                value={englishName(language, itemName)}
+                onChange={(picked) => handleSelectFoodItem(frequentFoods.find((food) => food.name === picked))}
+                options={frequentFoods.map((food) => ({ value: food.name, label: name(food.name) }))}
               />
             )}
           </div>
@@ -843,9 +845,9 @@ export const CalorieTracker = ({ selectedDate }) => {
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <NumberField label={t('calories.caloriesLabel')} value={calPerUnit} onChange={setCalPerUnit} placeholder={String(atwaterCalculatedCalories)} />
-              <NumberField label={t('calories.protein')} unit="g" value={proteinPerUnit} onChange={setProteinPerUnit} placeholder="0" />
-              <NumberField label={t('calories.carbs')} unit="g" value={carbsPerUnit} onChange={setCarbsPerUnit} placeholder="0" />
-              <NumberField label={t('calories.fat')} unit="g" value={fatPerUnit} onChange={setFatPerUnit} placeholder="0" />
+              <NumberField label={t('calories.protein')} unit={t('units.g')} value={proteinPerUnit} onChange={setProteinPerUnit} placeholder="0" />
+              <NumberField label={t('calories.carbs')} unit={t('units.g')} value={carbsPerUnit} onChange={setCarbsPerUnit} placeholder="0" />
+              <NumberField label={t('calories.fat')} unit={t('units.g')} value={fatPerUnit} onChange={setFatPerUnit} placeholder="0" />
             </div>
             {calPerUnit !== '' && atwaterCalculatedCalories > 0 && Math.abs(Number(calPerUnit) - atwaterCalculatedCalories) > atwaterCalculatedCalories * 0.15 && (
               <LabelAction onClick={() => setCalPerUnit(String(atwaterCalculatedCalories))}>
@@ -858,8 +860,8 @@ export const CalorieTracker = ({ selectedDate }) => {
             tone="coral"
             label={`${t('calories.calculatedPortion')} (${num(Number(quantity) || (isPerHundred ? 100 : 1))} ${unitName})`}
             value={num(liveItemCalories)}
-            unit={t('common.calories')}
-            note={`${t('calories.protein')} ${num(liveItemProtein)} g · ${t('calories.carbs')} ${num(liveItemCarbs)} g · ${t('calories.fat')} ${num(liveItemFat)} g`}
+            unit={t('units.kcal')}
+            note={`${t('calories.protein')} ${qty(liveItemProtein, 'g')} · ${t('calories.carbs')} ${qty(liveItemCarbs, 'g')} · ${t('calories.fat')} ${qty(liveItemFat, 'g')}`}
           />
 
           <DateInput label={t('calories.mealDate')} value={formDate} onChange={setFormDate} required />

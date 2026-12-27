@@ -52,7 +52,7 @@ test('every hadith has a text, its own reference and no damaged characters', asy
 test('known texts have the right reference', async () => {
   const kursi = await loadItem('quran-261', load);
   assert.equal(referenceOf(kursi, 'en', t('en')), 'Quran 2:255 · Al-Baqarah');
-  assert.equal(referenceOf(kursi, 'bn', t('bn')), 'কুরআন 2:255 · আল-বাকারা');
+  assert.equal(referenceOf(kursi, 'bn', t('bn')), 'কুরআন ২:২৫৫ · আল-বাকারা');
   assert.equal(linkOf(kursi).url, 'https://quran.com/2/255');
   assert.deepEqual(translationsOf(kursi, 'bn', t('bn')).map((x) => x.by), ['মুহিউদ্দীন খান', 'আবু বকর যাকারিয়া']);
   assert.deepEqual(translationsOf(kursi, 'ar', t('ar')), []);
@@ -170,4 +170,17 @@ test('iOS stays within 64 with everything on; unreadable texts leave the old one
 test('every language has every verse text', () => {
   const keys = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'string' ? [k] : keys(v).map((x) => `${k}.${x}`)));
   for (const lang of ['bn', 'ar']) assert.deepEqual(keys(translations[lang].verses), keys(translations.en.verses));
+});
+
+test('a saved surah or hadith name follows the language', async () => {
+  const { hadithLabel, surahLabel } = await import('../src/utils/verses.js');
+  const { getTranslation } = await import('../src/i18n/index.js');
+  const t = (language) => (key) => getTranslation(language, key);
+  assert.equal(surahLabel('Al-Baqarah 2:255', 'bn'), 'আল-বাকারা ২:২৫৫');
+  assert.equal(surahLabel('আল-বাকারা ২:২৫৫', 'en'), 'Al-Baqarah 2:255');
+  assert.equal(surahLabel('My own note', 'bn'), 'My own note');
+  const bangla = hadithLabel('Sahih Muslim 8a', 'bn', t('bn'));
+  assert.match(bangla, / ৮ক$/);
+  assert.equal(hadithLabel(bangla, 'en', t('en')), 'Sahih Muslim 8a');
+  assert.equal(hadithLabel('Riyad as-Salihin 5', 'bn', t('bn')), 'Riyad as-Salihin 5');
 });

@@ -1,9 +1,11 @@
 import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import { getTranslation } from '../i18n';
+import { serverMessage } from '../i18n/serverMessages';
 
 // These helpers run outside React, so they read the language from <html lang>.
-const t = (key, fallback) => getTranslation(document.documentElement.lang || 'en', key, fallback);
+const language = () => document.documentElement.lang || 'en';
+const t = (key, fallback) => getTranslation(language(), key, fallback);
 
 /**
  * Helper to get active theme color tokens dynamically
@@ -29,6 +31,12 @@ export const getThemeColors = () => {
   };
 };
 
+const swalTexts = () => ({
+  closeButtonAriaLabel: t('common.close', 'Close'),
+  cancelButtonText: t('common.cancel', 'Cancel'),
+  denyButtonText: t('common.cancel', 'Cancel'),
+});
+
 /**
  * Base Modal Alert Options for Centered Dialogs
  */
@@ -48,6 +56,7 @@ const getSwalBaseOptions = () => {
       actions: 'lifeos-swal-actions',
     },
     buttonsStyling: false,
+    ...swalTexts(),
   };
 };
 
@@ -108,6 +117,7 @@ const showNote = async ({ title, text = '', icon = 'check', tone = 'teal', actio
     if (!popup.contains(e.target)) Swal.close();
   };
   const result = await Swal.fire({
+    ...swalTexts(),
     toast: true,
     position: 'center',
     icon: 'success',
@@ -260,7 +270,7 @@ export const notifyError = (error, fallbackMessage = '') => {
   }
   if (status >= 500) return showErrorToast(t('toast.serverText', 'Something went wrong on our side. Try again in a moment.'));
   return showErrorToast(
-    error?.response?.data?.message || fallbackMessage || t('toast.errorText', 'Something went wrong. Try again.')
+    serverMessage(language(), error?.response?.data?.message) || fallbackMessage || t('toast.errorText', 'Something went wrong. Try again.')
   );
 };
 

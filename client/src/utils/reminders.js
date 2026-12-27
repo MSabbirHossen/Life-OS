@@ -55,7 +55,7 @@ export const buildNotifications = (settings, t, exact) =>
     return {
       id: r.number,
       channelId: CHANNEL_ID,
-      title: r.id === 'daily' ? 'Life OS' : t(r.labelKey),
+      title: r.id === 'daily' ? t('common.appName') : t(r.labelKey),
       body: t(`reminders.body.${r.id}`),
       schedule: { on: { hour, minute, second: 0 }, allowWhileIdle: true },
       // Asking for an exact alarm without the permission opens a system screen.

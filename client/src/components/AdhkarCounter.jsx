@@ -5,7 +5,7 @@ import { RotateCcw, Award, Repeat } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const AdhkarCounter = () => {
-  const { t } = useLanguage();
+  const { t, num } = useLanguage();
 
   const DHIKR_PRESETS = [
     { id: 'subhanAllah', text: t('adhkar.subhanAllah', 'SubhanAllah'), arabic: 'سُبْحَانَ اللَّهِ', meaning: t('adhkar.subhanAllahMeaning', 'Glory be to Allah'), target: 33 },
@@ -16,7 +16,8 @@ export const AdhkarCounter = () => {
     { id: 'salawat', text: t('adhkar.salawat', 'Salawat ﷺ'), arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', meaning: t('adhkar.salawatMeaning', 'Peace & blessings upon Muhammad ﷺ'), target: 100 },
   ];
 
-  const [selectedDhikr, setSelectedDhikr] = useState(DHIKR_PRESETS[0]);
+  const [selectedId, setSelectedId] = useState(DHIKR_PRESETS[0].id);
+  const selectedDhikr = DHIKR_PRESETS.find((d) => d.id === selectedId);
   const [count, setCount] = useState(0);
   const [totalLaps, setTotalLaps] = useState(0);
   const [isTapping, setIsTapping] = useState(false);
@@ -71,7 +72,7 @@ export const AdhkarCounter = () => {
   };
 
   const handleSelectDhikr = (d) => {
-    setSelectedDhikr(d);
+    setSelectedId(d.id);
     setCount(0);
   };
 
@@ -81,7 +82,7 @@ export const AdhkarCounter = () => {
       title={t('adhkar.title', 'Adhkar & Tasbih Counter')}
       subtitle={t('adhkar.subtitle', 'Count your dhikr after prayer or at any time.')}
       icon={Repeat}
-      badge={<Badge variant="success" size="xs">Deen</Badge>}
+      badge={<Badge variant="success" size="xs">{t('spaces.deen')}</Badge>}
     >
       <div className="flex flex-col space-y-3.5 pt-1">
         {/* Dhikr Presets Grid */}
@@ -105,7 +106,7 @@ export const AdhkarCounter = () => {
                     : 'bg-subtle text-secondary font-bold'
                     }`}
                 >
-                  {d.target}
+                  {num(d.target)}
                 </span>
               </button>
             );
@@ -165,11 +166,11 @@ export const AdhkarCounter = () => {
               ) : (
                 <>
                   <span className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
-                    {count}
+                    {num(count)}
                   </span>
                   <div className="flex items-center gap-1 mt-0.5">
                     <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300 tracking-wider">
-                      / {selectedDhikr.target}
+                      / {num(selectedDhikr.target)}
                     </span>
                   </div>
                   <span className="text-xs font-bold text-secondary mt-0.5">
@@ -187,24 +188,24 @@ export const AdhkarCounter = () => {
               onClick={handleDecrement}
               disabled={count === 0}
               className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Undo 1"
+              title={t('adhkar.takeAway')}
             >
-              -1
+              <bdi>−{num(1)}</bdi>
             </button>
             <button
               type="button"
               onClick={handleIncrement}
               className="px-3.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all cursor-pointer "
             >
-              +1 Tap
+              <bdi>+{num(1)}</bdi>
             </button>
             <button
               type="button"
               onClick={handleAddTen}
               className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface transition-all cursor-pointer"
-              title="Add 10"
+              title={t('adhkar.addTen')}
             >
-              + 10
+              <bdi>+{num(10)}</bdi>
             </button>
           </div>
         </div>
@@ -213,17 +214,17 @@ export const AdhkarCounter = () => {
         <div className="flex items-center justify-between px-1 pt-2 border-t border-subtle/80 text-xs">
           <div className="flex items-center gap-2">
             <Badge variant="neutral" size="xs">
-              {t('adhkar.laps', 'Sets done')}: <strong className="ml-1 text-primary">{totalLaps}</strong>
+              {t('adhkar.laps', 'Sets done')}: <strong className="ms-1 text-primary">{num(totalLaps)}</strong>
             </Badge>
             <span className="text-secondary font-medium text-xs">
-              {t('common.total', 'Total')}: <strong className="text-primary">{totalLaps * selectedDhikr.target + count}</strong>
+              {t('common.total', 'Total')}: <strong className="text-primary">{num(totalLaps * selectedDhikr.target + count)}</strong>
             </span>
           </div>
           <button
             type="button"
             onClick={handleReset}
             className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer"
-            title="Reset counter"
+            title={t('adhkar.reset')}
           >
             <RotateCcw className="w-3.5 h-3.5" /> {t('adhkar.reset', 'Reset')}
           </button>

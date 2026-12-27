@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Card } from './Card';
 import { TrendingUp, TrendingDown, Eye, EyeOff } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export const StatCard = ({
   title,
@@ -15,6 +16,7 @@ export const StatCard = ({
   isBlurred: controlledBlurred,
   onToggleBlur,
 }) => {
+  const { t } = useLanguage();
   const [internalBlurred, setInternalBlurred] = useState(false);
   const isBlurred = controlledBlurred !== undefined ? controlledBlurred : internalBlurred;
 
@@ -62,8 +64,8 @@ export const StatCard = ({
                     ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
                     : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
                 }`}
-                title={isBlurred ? 'Show value' : 'Hide value'}
-                aria-label={isBlurred ? 'Show numbers' : 'Hide numbers'}
+                title={isBlurred ? t('today.unblur') : t('today.blur')}
+                aria-label={isBlurred ? t('today.unblur') : t('today.blur')}
               >
                 {isBlurred ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
               </button>
@@ -111,10 +113,10 @@ export const StatCard = ({
                   handleToggleBlur(e);
                 }}
                 className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer rounded-lg hover:bg-surface/20 transition-all"
-                title="Tap to show"
+                title={t('common.tapToShow')}
               >
                 <span className="px-2 py-0.5 rounded-md bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-xs flex items-center gap-1">
-                  <Eye className="w-3 h-3 text-accent" /> Reveal
+                  <Eye className="w-3 h-3 text-accent" /> {t('today.show')}
                 </span>
               </div>
             )}

@@ -4,6 +4,7 @@ import { DateInput } from '../DateInput';
 import { Choices, Field, FormError, More } from '../FormKit';
 import { Modal, ModalFooter, ModalForm } from '../Modal';
 import { Button } from '../Button';
+import { comma } from '../../utils/locale';
 import { useLanguage } from '../../context/LanguageContext';
 import { canNotify } from '../../utils/notifications';
 import { isNativeApp } from '../../utils/platform';
@@ -11,6 +12,7 @@ import { addDays, daysBetween, toMinutes, toTime, weekdayOf, weekOf } from '../.
 import { formatDay } from '../../utils/eventTime';
 import { EVENT_COLORS } from './eventStyles';
 import { EventDetails } from './EventDetails';
+import { PickerInput } from '../LocalInputs';
 
 const REPEATS = ['none', 'daily', 'weekly', 'monthly', 'yearly'];
 const REMINDERS = [0, 5, 10, 30, 60, 1440];
@@ -173,13 +175,13 @@ export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, 
               <DateInput label={t('calendar.starts')} value={form.startDate} onChange={(v) => setStart(v, form.startTime)} quickToday={false} />
               {!form.allDay && (
                 <Field label={t('calendar.startTime')}>
-                  <input type="time" className="input-base" value={form.startTime} onChange={(e) => setStart(form.startDate, e.target.value)} />
+                  <PickerInput type="time" className="input-base" value={form.startTime} onChange={(e) => setStart(form.startDate, e.target.value)} />
                 </Field>
               )}
               <DateInput label={t('calendar.ends')} value={form.endDate} min={form.startDate} onChange={(v) => v && set({ endDate: v })} quickToday={false} />
               {!form.allDay && (
                 <Field label={t('calendar.endTime')}>
-                  <input type="time" className="input-base" value={form.endTime} onChange={(e) => e.target.value && set({ endTime: e.target.value })} />
+                  <PickerInput type="time" className="input-base" value={form.endTime} onChange={(e) => e.target.value && set({ endTime: e.target.value })} />
                 </Field>
               )}
             </div>
@@ -247,7 +249,7 @@ export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, 
             </div>
           </div>
 
-          <More label={`${t('calendar.location')}, ${t('common.notes').toLowerCase()}`} open={Boolean(form.location || form.notes)}>
+          <More label={`${t('calendar.location')}${comma(language)}${t('common.notes').toLowerCase()}`} open={Boolean(form.location || form.notes)}>
             <Field label={t('calendar.location')} optional>
               <input type="text" className="input-base" maxLength={200} value={form.location} onChange={(e) => set({ location: e.target.value })} />
             </Field>

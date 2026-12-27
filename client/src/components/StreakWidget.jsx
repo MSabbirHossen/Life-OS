@@ -7,7 +7,7 @@ import { subscribeStreakUpdates } from '../utils/streakEvents';
 import { useLanguage } from '../context/LanguageContext';
 
 export const StreakWidget = ({ compact = false, className = '' }) => {
-  const { t, isRTL } = useLanguage();
+  const { t, isRTL, num } = useLanguage();
   const [streakData, setStreakData] = useState({
     currentStreak: 0,
     isSecuredToday: false,
@@ -75,7 +75,9 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
   const { currentStreak, isSecuredToday, loading } = streakData;
   const { hours, minutes, seconds } = timeRemaining;
-  const countdownFormatted = `${String(hours).padStart(2, '0')}h ${String(minutes).padStart(2, '0')}m ${String(seconds).padStart(2, '0')}s`;
+  const part = (n, unit) => t(`units.${unit}`).replace('{n}', num(n));
+  const countdownFormatted = [part(hours, 'hours'), part(minutes, 'minutes'), part(seconds, 'seconds')].join(' ');
+  const streakDays = t(currentStreak === 1 ? 'today.day' : 'today.days').replace('{n}', num(currentStreak));
 
   if (loading) {
     return (
@@ -114,7 +116,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
                 : 'text-secondary'
             }`}
           />
-          <span className="tracking-tight">{compact ? `${currentStreak}d` : `${currentStreak} ${t('streakWidget.daysStreak')}`}</span>
+          <span className="tracking-tight">{streakDays}</span>
         </div>
 
         {!compact && (
@@ -123,7 +125,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
             <div className="flex items-center gap-1 text-[13px] font-semibold">
               <Clock className="w-3 h-3 opacity-70" />
-              <span className="font-mono">{countdownFormatted}</span>
+              <span className="tabular-nums">{countdownFormatted}</span>
             </div>
 
             {/* Small Status Dot */}
@@ -157,11 +159,11 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
 
           <p className="text-[13px] text-secondary leading-relaxed mb-2.5">
             {isSecuredToday
-              ? `${t('streakWidget.securedMsg')} (${currentStreak} ${t('common.days')})`
-              : `${t('streakWidget.atRiskMsg')} (${currentStreak} ${t('common.days')})`}
+              ? `${t('streakWidget.securedMsg')} (${streakDays})`
+              : `${t('streakWidget.atRiskMsg')} (${streakDays})`}
           </p>
 
-          <div className="flex items-center justify-between p-2 rounded-2xl bg-subtle font-mono font-bold text-primary text-xs">
+          <div className="flex items-center justify-between p-2 rounded-2xl bg-subtle tabular-nums font-bold text-primary text-xs">
             <span className="text-xs text-secondary font-sans font-bold">
               {isSecuredToday ? t('streakWidget.resetIn') : t('streakWidget.expiresIn')}
             </span>

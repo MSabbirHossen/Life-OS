@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
 export const Card = ({
   children,
@@ -18,6 +19,7 @@ export const Card = ({
   isBlurred: controlledBlurred,
   onToggleBlur,
 }) => {
+  const { t } = useLanguage();
   const [internalBlurred, setInternalBlurred] = useState(false);
   const isBlurred = controlledBlurred !== undefined ? controlledBlurred : internalBlurred;
 
@@ -86,8 +88,8 @@ export const Card = ({
                         ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
                         : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
                     }`}
-                    title={isBlurred ? 'Show content' : 'Hide content'}
-                    aria-label={isBlurred ? 'Show numbers' : 'Hide numbers'}
+                    title={isBlurred ? t('today.unblur') : t('today.blur')}
+                    aria-label={isBlurred ? t('today.unblur') : t('today.blur')}
                   >
                     {isBlurred ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </button>
@@ -111,10 +113,10 @@ export const Card = ({
                 handleToggleBlur(e);
               }}
               className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-surface/20 backdrop-blur-[2px] rounded-xl hover:bg-surface/30 transition-all group/blur"
-              title="Tap to show"
+              title={t('common.tapToShow')}
             >
               <span className="px-3 py-1.5 rounded-xl bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-md flex items-center gap-1.5 group-hover/blur:text-primary group-hover/blur:border-accent/40 group-hover/blur:scale-105 transition-all">
-                <Eye className="w-3.5 h-3.5 text-accent" /> Tap to show
+                <Eye className="w-3.5 h-3.5 text-accent" /> {t('common.tapToShow')}
               </span>
             </div>
           )}

@@ -3,6 +3,7 @@ import { Calendar } from 'lucide-react';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { useLanguage } from '../context/LanguageContext';
 import { LabelAction } from './FormKit';
+import { PickerInput } from './LocalInputs';
 
 // A date field. `quickToday` offers a way back to today when another day is chosen.
 export const DateInput = ({
@@ -33,7 +34,7 @@ export const DateInput = ({
         )}
       </div>
       <div className="relative">
-        <input
+        <PickerInput
           id={id}
           type="date"
           required={required}

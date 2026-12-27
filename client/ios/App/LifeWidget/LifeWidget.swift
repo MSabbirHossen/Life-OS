@@ -119,7 +119,7 @@ struct LifeWidgetView: View {
                 .environment(\.layoutDirection, data.rtl ? .rightToLeft : .leftToRight)
                 .environment(\.locale, Locale(identifier: data.language))
         } else {
-            Text(entry.data?.labels.open ?? "Open Life OS to set up this widget")
+            Text(entry.data?.labels.open ?? setupText)
                 .font(.footnote.weight(.semibold))
                 .multilineTextAlignment(.center)
         }
@@ -260,13 +260,21 @@ struct LifeWidgets: WidgetBundle {
     }
 }
 
+/// For the texts shown before the app has written its own, in the app's language.
+func inPhoneLanguage(_ en: String, bn: String, ar: String) -> String {
+    let language = Locale.preferredLanguages.first ?? "en"
+    return language.hasPrefix("bn") ? bn : language.hasPrefix("ar") ? ar : en
+}
+
+let setupText = inPhoneLanguage("Open Life OS to set up this widget", bn: "উইজেটটি চালু করতে লাইফ ওএস খুলুন", ar: "افتح لايف أو إس لإعداد هذه الأداة")
+
 struct LifeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LifeWidget", provider: LifeProvider()) { entry in
             LifeWidgetView(entry: entry).widgetSurface()
         }
-        .configurationDisplayName("Life OS")
-        .description("Hijri date, prayer times and reminders.")
+        .configurationDisplayName(inPhoneLanguage("Life OS", bn: "লাইফ ওএস", ar: "لايف أو إس"))
+        .description(inPhoneLanguage("Hijri date, prayer times and reminders.", bn: "হিজরি তারিখ, সালাতের সময় ও রিমাইন্ডার।", ar: "التاريخ الهجري ومواقيت الصلاة والتذكيرات."))
         .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

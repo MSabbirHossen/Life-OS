@@ -117,7 +117,7 @@ export const Reports = ({ selectedDate }) => {
       fetchReviews();
     } catch (err) {
       console.error('Failed to save review', err);
-      notifyError(err, 'Failed to save review');
+      notifyError(err, t('toast.saveFailed'));
     }
   };
 
@@ -135,7 +135,7 @@ export const Reports = ({ selectedDate }) => {
       showSuccessToast(t('toast.backupReady'));
     } catch (err) {
       console.error('Failed to export data', err);
-      notifyError(err, 'Failed to export backup data');
+      notifyError(err, t('toast.exportFailed'));
     } finally {
       setExportLoading(false);
     }
@@ -152,7 +152,7 @@ export const Reports = ({ selectedDate }) => {
       fetchReviews();
     } catch (err) {
       console.error('Failed to delete review', err);
-      notifyError(err, 'Failed to delete review');
+      notifyError(err, t('toast.deleteFailed'));
     }
   };
 

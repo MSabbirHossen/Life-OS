@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { ACTIVITY_MULTIPLIERS, DOCUMENTATION_LINKS } from '../utils/calorieCalculator';
-import { formatNumber } from '../utils/hijri';
 import { Choices } from './FormKit';
 import { Modal } from './Modal';
 
@@ -24,8 +23,7 @@ const Step = ({ n, title, text, children }) => (
 );
 
 export const MacroDocumentationModal = ({ isOpen, onClose }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, num } = useLanguage();
   const doc = (key) => t(`macroCard.docs.${key}`);
   const [tab, setTab] = useState('macros');
 
@@ -52,7 +50,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 <li key={id} className={`p-4 rounded-[20px] ${tone}`}>
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-base font-bold">{t(`calories.${id}`)}</h3>
-                    <span className="text-sm font-bold whitespace-nowrap">{num(kcal)} kcal / g</span>
+                    <span className="text-sm font-bold whitespace-nowrap">{t('macroCard.perGram').replace('{n}', num(kcal))}</span>
                   </div>
                   <p className="text-sm mt-1">{doc(`${id}Text`)}</p>
                   <p className="text-[13px] mt-1.5">{doc(`${id}Foods`)}</p>
@@ -70,10 +68,10 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
           <ol className="flex flex-col gap-2.5">
             <Step n={num(1)} title={t('calculatorModal.bmr')} text={doc('atRest')}>
               <dl className="mt-3 text-sm text-primary flex flex-col gap-1.5">
-                {[['men', '+ 5'], ['women', '− 161']].map(([who, end]) => (
+                {[['men', `+ ${num(5)}`], ['women', `− ${num(161)}`]].map(([who, end]) => (
                   <div key={who} className="flex flex-wrap gap-x-2">
                     <dt className="font-bold">{doc(who)}</dt>
-                    <dd dir="ltr">{doc('formula')} {end}</dd>
+                    <dd>{doc('formula')} {end}</dd>
                   </div>
                 ))}
               </dl>
@@ -96,11 +94,11 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
           <ul className="flex flex-col gap-2.5">
             {DOCUMENTATION_LINKS.map((source) => (
               <li key={source.id}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer" lang="en" dir="ltr" className="flex items-start gap-3 p-4 rounded-[20px] bg-subtle hover:bg-[var(--color-surface-active)] transition-colors">
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 rounded-[20px] bg-subtle hover:bg-[var(--color-surface-active)] transition-colors">
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] font-bold text-primary">{source.title}</span>
-                    <span className="block text-sm text-secondary mt-1">{source.summary}</span>
-                    <span className="block text-[13px] text-muted mt-1.5">{source.organization}</span>
+                    <span className="block text-[15px] font-bold text-primary">{t(`macroCard.sources.${source.id}.title`)}</span>
+                    <span className="block text-sm text-secondary mt-1">{t(`macroCard.sources.${source.id}.text`)}</span>
+                    <bdi className="block text-[13px] text-muted mt-1.5">{t(`macroCard.sources.${source.id}.by`)}</bdi>
                   </span>
                   <ArrowUpRight className="w-5 h-5 shrink-0 text-accent" aria-hidden="true" />
                 </a>

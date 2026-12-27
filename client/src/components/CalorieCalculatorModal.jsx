@@ -12,7 +12,6 @@ import {
   saveMacroSettings,
 } from '../utils/calorieCalculator';
 import api from '../utils/api';
-import { formatNumber } from '../utils/hijri';
 import { notifyUpdated, notifyError, notifyGuestAction } from '../utils/alerts';
 import { Choices, LabelAction, NumberField, Summary } from './FormKit';
 import { Modal, ModalFooter, ModalForm } from './Modal';
@@ -26,8 +25,7 @@ const Macro = ({ label, grams, percent }) => (
 );
 
 export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs, currentWeight }) => {
-  const { t, language } = useLanguage();
-  const num = (n) => formatNumber(n, language);
+  const { t, num, percent, qty } = useLanguage();
   const { user } = useAuth();
   const [saved, setSaved] = useState(() => getSavedMacroSettings());
   const body = saved?.bodyProfile || {};
@@ -69,7 +67,7 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
       if (user) await api.put('/auth/profile', { dailyCalorieGoal: budgetKcal });
     } catch (err) {
       console.error('Failed to update calorie goal on backend', err);
-      notifyError(err, 'Failed to update calorie goal on backend');
+      notifyError(err, t('toast.saveFailed'));
       return;
     }
     saveMacroSettings({
@@ -102,9 +100,9 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
         />
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <NumberField className="col-span-2 sm:col-span-1" label={t('calculatorModal.age')} unit={t('calculatorModal.years')} min={1} max={120} step="1" inputMode="numeric" value={age} onChange={setAge} required data-autofocus={age ? undefined : ''} />
-          <NumberField label={t('calculatorModal.height')} unit="cm" min={1} max={260} value={heightCm} onChange={setHeightCm} required />
-          <NumberField label={t('calculatorModal.weight')} unit="kg" min={1} max={400} value={weightKg} onChange={setWeightKg} required />
+          <NumberField className="col-span-2 sm:col-span-1" label={t('calculatorModal.age')} unit={t('units.years')} min={1} max={120} step="1" inputMode="numeric" value={age} onChange={setAge} required data-autofocus={age ? undefined : ''} />
+          <NumberField label={t('calculatorModal.height')} unit={t('units.cm')} min={1} max={260} value={heightCm} onChange={setHeightCm} required />
+          <NumberField label={t('calculatorModal.weight')} unit={t('units.kg')} min={1} max={400} value={weightKg} onChange={setWeightKg} required />
         </div>
 
         <div className="grid sm:grid-cols-2 gap-5">
@@ -122,7 +120,7 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
           options={splits.map((p) => ({
             value: p.id,
             label: t(`calculatorModal.splits.${p.id}`),
-            desc: [p.proteinPercent, p.carbsPercent, p.fatPercent].map((n) => `${num(n)}%`).join(' · '),
+            desc: [p.proteinPercent, p.carbsPercent, p.fatPercent].map((n) => percent(n)).join(' · '),
           }))}
         />
 
@@ -131,12 +129,12 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
             tone="coral"
             label={t('calculatorModal.dailyBudget')}
             value={num(budgetKcal)}
-            unit="kcal"
+            unit={t('units.kcal')}
             note={`${t('calculatorModal.bmr')}: ${num(bmr)} · ${t('calculatorModal.tdee')}: ${num(tdee)}`}
           >
             <div className="grid grid-cols-3 gap-2 mt-3">
               {['protein', 'carbs', 'fat'].map((m) => (
-                <Macro key={m} label={t(`calories.${m}`)} grams={`${num(macroTargets.targetGrams[m])} g`} percent={`${num(macroTargets.percentages[m])}%`} />
+                <Macro key={m} label={t(`calories.${m}`)} grams={qty(macroTargets.targetGrams[m], 'g')} percent={percent(macroTargets.percentages[m])} />
               ))}
             </div>
           </Summary>

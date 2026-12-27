@@ -36,6 +36,8 @@ import {
   adjustFastingCount,
   subscribeFastingUpdates,
 } from '../utils/fastingService';
+import { dateFormatter, formatHourOf, formatTime } from '../utils/locale';
+import { NumberBox, PickerInput } from './LocalInputs';
 
 export const FastingTimer = ({
   compact = false,
@@ -43,7 +45,7 @@ export const FastingTimer = ({
   isBlurred: controlledBlurred,
   onToggleBlur,
 }) => {
-  const { t } = useLanguage();
+  const { t, language, num, percent, digits } = useLanguage();
   const navigate = useNavigate();
 
   const [internalBlurred, setInternalBlurred] = useState(false);
@@ -59,13 +61,19 @@ export const FastingTimer = ({
   };
 
   const FASTING_PROTOCOLS = [
-    { id: '16:8', label: t('fasting.protocolStandard'), fastHours: 16, eatHours: 8 },
+    { id: '16:8', label: digits('16:8'), fastHours: 16, eatHours: 8 },
     { id: '18:6', label: t('fasting.protocolExtended'), fastHours: 18, eatHours: 6 },
     { id: '20:4', label: t('fasting.protocolWarrior'), fastHours: 20, eatHours: 4 },
     { id: '12:12', label: t('fasting.protocolCircadian'), fastHours: 12, eatHours: 12 },
     { id: '24:0', label: t('fasting.protocolOMAD'), fastHours: 24, eatHours: 0 },
     { id: 'custom', label: t('fasting.protocolCustom'), fastHours: 16, eatHours: 8 },
   ];
+
+  const hours = (n) => t('units.hours').replace('{n}', num(n));
+  const minutes = (n) => t('units.minutes').replace('{n}', num(n));
+  const showDay = (date) => dateFormatter(language, { month: 'short', day: 'numeric' }).format(date);
+  // "16:8" in the reader's digits; the custom plan has a name instead.
+  const planName = (id) => (id === 'custom' ? t('fasting.protocolCustom') : digits(id));
 
   const [selectedProtocolId, setSelectedProtocolId] = useState('16:8');
   const [customHours, setCustomHours] = useState(16);
@@ -291,11 +299,11 @@ export const FastingTimer = ({
     : null;
 
   const startDateObj = fastingState.isActive && fastingState.startTime ? new Date(fastingState.startTime) : null;
-  const startDateStr = startDateObj ? startDateObj.toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
-  const startTimeStr = startDateObj ? startDateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const startDateStr = startDateObj ? showDay(startDateObj) : '';
+  const startTimeStr = startDateObj ? formatTime(startDateObj, language) : '';
 
-  const endDateStr = targetEndTime ? targetEndTime.toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
-  const endTimeStr = targetEndTime ? targetEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  const endDateStr = targetEndTime ? showDay(targetEndTime) : '';
+  const endTimeStr = targetEndTime ? formatTime(targetEndTime, language) : '';
 
   // Dynamic preview dates for manual editor
   const previewStartDateObj = manualStartTime ? new Date(manualStartTime) : null;
@@ -305,16 +313,16 @@ export const FastingTimer = ({
     : null;
 
   const previewStartDateStr = isPreviewValid
-    ? previewStartDateObj.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    ? showDay(previewStartDateObj)
     : '';
   const previewStartTimeStr = isPreviewValid
-    ? previewStartDateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? formatTime(previewStartDateObj, language)
     : '';
   const previewEndDateStr = previewTargetEndTime
-    ? previewTargetEndTime.toLocaleDateString([], { month: 'short', day: 'numeric' })
+    ? showDay(previewTargetEndTime)
     : '';
   const previewEndTimeStr = previewTargetEndTime
-    ? previewTargetEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    ? formatTime(previewTargetEndTime, language)
     : '';
 
   // Aggregate stats calculations
@@ -344,8 +352,8 @@ export const FastingTimer = ({
                   ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 '
                   : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
               }`}
-              title={isBlurred ? 'Show Fasting Timer' : 'Hide Fasting Timer'}
-              aria-label={isBlurred ? 'Show fasting timer' : 'Hide fasting timer'}
+              title={isBlurred ? t('today.unblur') : t('today.blur')}
+              aria-label={isBlurred ? t('today.unblur') : t('today.blur')}
             >
               {isBlurred ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>
@@ -384,10 +392,10 @@ export const FastingTimer = ({
               </svg>
               <div className="absolute flex flex-col items-center justify-center">
                 <span className="text-xs font-extrabold text-primary">
-                  {fastingState.isActive ? `${progressPercent}%` : t('fasting.off', 'Off')}
+                  {fastingState.isActive ? percent(progressPercent) : t('fasting.off', 'Off')}
                 </span>
                 <span className="text-xs font-bold text-secondary">
-                  {fastingState.isActive ? `${hoursElapsed}h ${minutesElapsed}m` : selectedProtocolId}
+                  {fastingState.isActive ? `${hours(hoursElapsed)} ${minutes(minutesElapsed)}` : planName(selectedProtocolId)}
                 </span>
               </div>
             </div>
@@ -397,34 +405,34 @@ export const FastingTimer = ({
                 <Badge variant={fastingState.isActive ? 'purple' : 'neutral'} size="xs">
                   {fastingState.isActive ? (
                     <span className="flex items-center gap-1">
-                      <Moon className="w-3 h-3 text-purple-400" /> {t('fasting.fastingPhase', 'Fasting')} ({activeTargetHours}h)
+                      <Moon className="w-3 h-3 text-purple-400" /> {t('fasting.fastingPhase', 'Fasting')} ({hours(activeTargetHours)})
                     </span>
                   ) : (
                     <span className="flex items-center gap-1">
-                      <Utensils className="w-3 h-3 text-emerald-400" /> {t('fasting.window', 'Window')} ({eatingHours}h)
+                      <Utensils className="w-3 h-3 text-emerald-400" /> {t('fasting.eatingPhase')} ({hours(eatingHours)})
                     </span>
                   )}
                 </Badge>
                 {fastingStats.streak > 0 && (
                   <Badge variant="amber" size="xs">
                     <span className="flex items-center gap-1 font-bold">
-                      <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {fastingStats.streak} {t('streakWidget.daysStreak', 'd Streak')}
+                      <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
                     </span>
                   </Badge>
                 )}
                 <Badge variant="success" size="xs">
-                  {fastingStats.completedCount} {t('fasting.completedIF', 'fasts done')}
+                  {t('fasting.completedIF')}: {num(fastingStats.completedCount)}
                 </Badge>
                 {fastingStats.partialCount > 0 && (
                   <Badge variant="warning" size="xs">
-                    {fastingStats.partialCount} {t('fasting.partialFast', 'Partly done')}
+                    {t('fasting.partialFast')}: {num(fastingStats.partialCount)}
                   </Badge>
                 )}
               </div>
               <p className="text-sm font-bold text-primary leading-tight">
                 {fastingState.isActive
-                  ? `${hoursRemaining}h ${minutesRemaining}m ${t('fasting.toEatingWindow', 'to Eating Window')}`
-                  : `${activeTargetHours}h ${t('fasting.fastingPhase', 'Fasting')} / ${eatingHours}h ${t('fasting.eatingWindow', 'Eating')}`}
+                  ? t('fasting.toEatingWindow').replace('{time}', `${hours(hoursRemaining)} ${minutes(minutesRemaining)}`)
+                  : t('fasting.planLine').replace('{fast}', hours(activeTargetHours)).replace('{eat}', hours(eatingHours))}
               </p>
               <div className="text-[13px] text-secondary flex items-center gap-1.5 flex-wrap">
                 {fastingState.isActive ? (
@@ -438,11 +446,11 @@ export const FastingTimer = ({
                     </span>
                   </>
                 ) : (
-                  <span>{t('fasting.protocolLabel', 'Plan')}: {selectedProtocolId}</span>
+                  <span>{t('fasting.protocolLabel', 'Plan')}: {planName(selectedProtocolId)}</span>
                 )}
                 {fastingStats.streak > 0 && (
                   <span className="text-amber-500 dark:text-amber-400 font-extrabold ml-1 inline-flex items-center gap-1">
-                    · {fastingStats.streak} {t('streakWidget.daysStreak', 'd Streak')}
+                    · {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
                   </span>
                 )}
               </div>
@@ -472,10 +480,10 @@ export const FastingTimer = ({
                 handleToggleBlur(e);
               }}
               className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-surface/20 backdrop-blur-[2px] rounded-2xl hover:bg-surface/30 transition-all group/blur"
-              title="Tap to show"
+              title={t('common.tapToShow')}
             >
               <span className="px-3 py-1.5 rounded-2xl bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-md flex items-center gap-1.5 group-hover/blur:text-primary group-hover/blur:scale-105 transition-all">
-                <Eye className="w-3.5 h-3.5 text-accent" /> Tap to show
+                <Eye className="w-3.5 h-3.5 text-accent" /> {t('common.tapToShow')}
               </span>
             </div>
           )}
@@ -495,12 +503,12 @@ export const FastingTimer = ({
           {fastingStats.streak > 0 && (
             <Badge variant="amber" size="xs">
               <span className="flex items-center gap-1">
-                <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {fastingStats.streak} {t('streakWidget.daysStreak')}
+                <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
               </span>
             </Badge>
           )}
           <Badge variant={fastingState.isActive ? 'purple' : 'neutral'} size="xs">
-            {fastingState.isActive ? `${t('fasting.fastingInProgress')} (${activeTargetHours}h)` : t('common.status')}
+            {fastingState.isActive ? `${t('fasting.fastingPhase')} (${hours(activeTargetHours)})` : t('fasting.protocolReady')}
           </Badge>
           <button
             type="button"
@@ -541,7 +549,7 @@ export const FastingTimer = ({
                       : 'bg-subtle hover:bg-surface text-secondary hover:text-primary '
                   }`}
                 >
-                  {prot.id}
+                  {planName(prot.id)}
                 </button>
               ))}
             </div>
@@ -552,13 +560,14 @@ export const FastingTimer = ({
             <div className="w-full p-2.5 bg-surface rounded-2xl border border-theme flex items-center justify-between gap-3 text-xs animate-fade-in">
               <span className="font-bold text-secondary">{t('fasting.customTargetHours')}</span>
               <div className="flex items-center gap-2">
-                <input
-                  type="number"
+                <NumberBox
                   min="1"
                   max="72"
+                  step="1"
                   value={customHours}
-                  onChange={(e) => {
-                    const val = Math.max(1, Math.min(72, Number(e.target.value) || 16));
+                  aria-label={t('fasting.customTargetHours')}
+                  onChange={(typed) => {
+                    const val = Math.max(1, Math.min(72, Number(typed) || 16));
                     setCustomHours(val);
                     if (fastingState.isActive) {
                       setFastingState((prev) => ({ ...prev, targetHours: val }));
@@ -566,7 +575,7 @@ export const FastingTimer = ({
                   }}
                   className="input-base w-20 py-1 text-center font-bold"
                 />
-                <span className="text-secondary font-medium">h</span>
+                <span className="text-secondary font-medium">{t('fasting.hoursUnit')}</span>
               </div>
             </div>
           )}
@@ -600,19 +609,19 @@ export const FastingTimer = ({
               {fastingState.isActive ? (
                 <>
                   <span className="text-2xl font-extrabold text-primary tracking-tight">
-                    {String(hoursElapsed).padStart(2, '0')}:{String(minutesElapsed).padStart(2, '0')}:{String(secondsElapsed).padStart(2, '0')}
+                    {digits([hoursElapsed, minutesElapsed, secondsElapsed].map((n) => String(n).padStart(2, '0')).join(':'))}
                   </span>
                   <span className="text-[13px] font-bold text-purple-600 dark:text-purple-400 mt-0.5">
-                    {progressPercent}% {t('fasting.complete')}
+                    {t('fasting.percentDone').replace('{n}', percent(progressPercent))}
                   </span>
                   <span className="text-xs text-secondary">
-                    {t('fasting.target')}: {activeTargetHours}h {targetEndTime ? `· Ends ${endTimeStr}` : ''}
+                    {t('fasting.fastTarget')}: {hours(activeTargetHours)} {targetEndTime ? `· ${t('fasting.endsAt')}: ${endTimeStr}` : ''}
                   </span>
                 </>
               ) : (
                 <>
                   <Utensils className="w-6 h-6 text-muted mb-1 stroke-1" />
-                  <span className="text-sm font-extrabold text-primary">{selectedProtocolId} {t('fasting.protocolLabel')}</span>
+                  <span className="text-sm font-extrabold text-primary">{planName(selectedProtocolId)}</span>
                   <span className="text-xs font-semibold text-secondary">{t('fasting.protocolReady')}</span>
                 </>
               )}
@@ -644,7 +653,7 @@ export const FastingTimer = ({
                 <label className="text-[13px] font-bold text-secondary block">
                   {t('fasting.startDateTimeLabel', 'Started')}
                 </label>
-                <input
+                <PickerInput
                   type="datetime-local"
                   value={manualStartTime}
                   onChange={(e) => setManualStartTime(e.target.value)}
@@ -660,42 +669,42 @@ export const FastingTimer = ({
                   onClick={() => applyTimeOffset(0)}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  Now
+                  {t('form.now')}
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTimeOffset(-1)}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  -1h
+                  <bdi>−{hours(1)}</bdi>
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTimeOffset(-2)}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  -2h
+                  <bdi>−{hours(2)}</bdi>
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTimeOffset(-4)}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  -4h
+                  <bdi>−{hours(4)}</bdi>
                 </button>
                 <button
                   type="button"
                   onClick={() => applyTimeOffset(-8)}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  -8h
+                  <bdi>−{hours(8)}</bdi>
                 </button>
                 <button
                   type="button"
                   onClick={setYesterdayEvening}
                   className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
                 >
-                  Yesterday 8PM
+                  {t('fasting.lastNight').replace('{time}', formatHourOf(20, language))}
                 </button>
               </div>
 
@@ -758,7 +767,7 @@ export const FastingTimer = ({
                       type="button"
                       onClick={handleOpenTimeEditor}
                       className="px-1.5 py-0.5 rounded-lg bg-subtle hover:bg-surface text-xs font-semibold text-secondary hover:text-primary transition-all inline-flex items-center gap-1 cursor-pointer"
-                      title="Edit Start Time and Date"
+                      title={t('fasting.editStartTimeTitle')}
                     >
                       <Edit2 className="w-2.5 h-2.5 text-accent" /> {t('common.edit', 'Edit')}
                     </button>
@@ -785,7 +794,7 @@ export const FastingTimer = ({
                     {t('fasting.currentPhase', 'Now')}
                   </span>
                   <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {t('fasting.fastingPhase', 'Fasting')} ({activeTargetHours}h)
+                    {t('fasting.fastingPhase', 'Fasting')} ({hours(activeTargetHours)})
                   </span>
                 </div>
                 <div className="p-2 bg-surface rounded-2xl border border-theme">
@@ -793,7 +802,7 @@ export const FastingTimer = ({
                     {t('fasting.eatingWindowIn', 'Eating Window In')}
                   </span>
                   <span className="text-xs font-extrabold text-purple-600 dark:text-purple-400 mt-0.5 block truncate">
-                    {hoursRemaining}h {minutesRemaining}m left
+                    {hours(hoursRemaining)} {minutes(minutesRemaining)}
                   </span>
                 </div>
               </div>
@@ -806,7 +815,7 @@ export const FastingTimer = ({
                     {t('fasting.currentPhase', 'Now')}
                   </span>
                   <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {t('fasting.eatingPhase', 'Eating Window')} ({eatingHours}h)
+                    {t('fasting.eatingPhase')} ({hours(eatingHours)})
                   </span>
                 </div>
                 <div className="p-2.5 bg-surface rounded-2xl border border-theme">
@@ -814,7 +823,7 @@ export const FastingTimer = ({
                     {t('fasting.fastTarget', 'Goal')}
                   </span>
                   <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {activeTargetHours}h Fasting
+                    {hours(activeTargetHours)}
                   </span>
                 </div>
               </div>
@@ -897,7 +906,7 @@ export const FastingTimer = ({
                       : t('fasting.earlyEndedLogged')}
                   </span>
                   <p className="mt-0.5 text-[13px] opacity-90 leading-tight">
-                    {t('fasting.fasted')} <span className="font-bold">{endedSummary.actualHours}h</span> ({endedSummary.percentCompleted}% {activeTargetHours}h).
+                    {t('fasting.fastedFor').replace('{time}', hours(endedSummary.actualHours)).replace('{percent}', percent(endedSummary.percentCompleted)).replace('{goal}', hours(activeTargetHours))}
                   </p>
                 </div>
               </div>
@@ -922,7 +931,7 @@ export const FastingTimer = ({
                 <Trophy className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="text-2xl font-extrabold text-primary my-1">
-                {fastingStats.completedCount}
+                {num(fastingStats.completedCount)}
               </div>
               <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
                 {t('fasting.target80')}
@@ -938,7 +947,7 @@ export const FastingTimer = ({
                 <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="text-2xl font-extrabold text-primary my-1">
-                {fastingStats.partialCount}
+                {num(fastingStats.partialCount)}
               </div>
               <span className="text-xs text-amber-900 dark:text-amber-300 font-bold">
                 {t('fasting.target20to80')}
@@ -954,7 +963,7 @@ export const FastingTimer = ({
                 <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
               </div>
               <div className="text-2xl font-extrabold text-primary my-1">
-                {fastingStats.earlyEndedCount}
+                {num(fastingStats.earlyEndedCount)}
               </div>
               <span className="text-xs text-rose-900 dark:text-rose-300 font-bold">
                 {t('fasting.targetLess20')}
@@ -970,10 +979,10 @@ export const FastingTimer = ({
                 <Flame className="w-3.5 h-3.5 text-[#4B3FD1] dark:text-[#C9C2FB]" />
               </div>
               <div className="text-2xl font-extrabold text-primary my-1">
-                {fastingStats.streak} <span className="text-xs font-semibold text-secondary">{t('fasting.days')}</span>
+                {num(fastingStats.streak)} <span className="text-xs font-semibold text-secondary">{t('fasting.days')}</span>
               </div>
               <span className="text-xs text-[#4B3FD1] dark:text-[#C9C2FB] font-bold">
-                {fastingStats.totalHoursFasted}h {t('fasting.totalHoursFasted')}
+                {t('fasting.totalHoursFasted').replace('{n}', hours(fastingStats.totalHoursFasted))}
               </span>
             </div>
           </div>
@@ -985,7 +994,7 @@ export const FastingTimer = ({
                 <BarChart2 className="w-3.5 h-3.5 text-primary" /> {t('fasting.fastingAdherence')}
               </span>
               <span className="font-extrabold text-primary">
-                {completedRate}% {t('fasting.completedRate')}
+                {percent(completedRate)}
               </span>
             </div>
             
@@ -996,17 +1005,17 @@ export const FastingTimer = ({
                   <div
                     style={{ width: `${(fastingStats.completedCount / totalAttempted) * 100}%` }}
                     className="bg-emerald-500 h-full transition-all duration-300"
-                    title={`Completed: ${fastingStats.completedCount}`}
+                    title={`${t('fasting.completedIF')}: ${num(fastingStats.completedCount)}`}
                   />
                   <div
                     style={{ width: `${(fastingStats.partialCount / totalAttempted) * 100}%` }}
                     className="bg-amber-500 h-full transition-all duration-300"
-                    title={`Partial: ${fastingStats.partialCount}`}
+                    title={`${t('fasting.partialFast')}: ${num(fastingStats.partialCount)}`}
                   />
                   <div
                     style={{ width: `${(fastingStats.earlyEndedCount / totalAttempted) * 100}%` }}
                     className="bg-rose-500 h-full transition-all duration-300"
-                    title={`Early Ended: ${fastingStats.earlyEndedCount}`}
+                    title={`${t('fasting.earlyEnded')}: ${num(fastingStats.earlyEndedCount)}`}
                   />
                 </>
               ) : (
@@ -1015,8 +1024,8 @@ export const FastingTimer = ({
             </div>
 
             <div className="flex items-center justify-between text-xs text-secondary font-medium pt-0.5">
-              <span>{t('fasting.totalSessions')}: <strong className="text-primary">{totalAttempted}</strong></span>
-              <span>{t('fasting.totalHours')}: <strong className="text-primary">{fastingStats.totalHoursFasted}h</strong></span>
+              <span>{t('fasting.totalSessions')}: <strong className="text-primary">{num(totalAttempted)}</strong></span>
+              <span>{t('fasting.totalHours')}: <strong className="text-primary">{hours(fastingStats.totalHoursFasted)}</strong></span>
             </div>
           </div>
 
@@ -1039,7 +1048,7 @@ export const FastingTimer = ({
               <div className="space-y-2">
                 {/* Adjust Completed */}
                 <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.completedIF')} (80%+):</span>
+                  <span className="text-secondary font-medium">{t('fasting.completedIF')}:</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1049,7 +1058,7 @@ export const FastingTimer = ({
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="w-7 text-center font-bold text-primary">{fastingStats.completedCount}</span>
+                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.completedCount)}</span>
                     <button
                       type="button"
                       onClick={() => adjustFastingCount('completed', 1)}
@@ -1062,7 +1071,7 @@ export const FastingTimer = ({
 
                 {/* Adjust Partial */}
                 <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.partialFast')} (20%–80%):</span>
+                  <span className="text-secondary font-medium">{t('fasting.partialFast')}:</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1072,7 +1081,7 @@ export const FastingTimer = ({
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="w-7 text-center font-bold text-primary">{fastingStats.partialCount}</span>
+                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.partialCount)}</span>
                     <button
                       type="button"
                       onClick={() => adjustFastingCount('partial', 1)}
@@ -1085,7 +1094,7 @@ export const FastingTimer = ({
 
                 {/* Adjust Early Ended */}
                 <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.earlyEnded')} (&lt;20%):</span>
+                  <span className="text-secondary font-medium">{t('fasting.earlyEnded')}:</span>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
@@ -1095,7 +1104,7 @@ export const FastingTimer = ({
                     >
                       <Minus className="w-3 h-3" />
                     </button>
-                    <span className="w-7 text-center font-bold text-primary">{fastingStats.earlyEndedCount}</span>
+                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.earlyEndedCount)}</span>
                     <button
                       type="button"
                       onClick={() => adjustFastingCount('early_ended', 1)}

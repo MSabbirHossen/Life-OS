@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react';
 
 export const EmptyState = ({
   icon: Icon,
-  title = 'No entries yet',
+  title,
   description = '',
   actionText,
   onAction,

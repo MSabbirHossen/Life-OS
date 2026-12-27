@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { comma } from '../../utils/locale';
 import { useLanguage } from '../../context/LanguageContext';
 import { layoutDay, layoutWeek, toTime } from '../../utils/calendar';
 import { formatDay, formatEventTime, formatHour } from '../../utils/eventTime';
@@ -84,7 +85,7 @@ export const TimeGrid = ({ days, today, occurrences, onOpen, onAdd, onSelectDay 
               type="button"
               onClick={() => onSelectDay(day)}
               aria-current={day === today ? 'date' : undefined}
-              aria-label={`${formatDay(day, language, { weekday: 'long', day: 'numeric', month: 'long' })}, ${formatHijri(day, language)}`}
+              aria-label={`${formatDay(day, language, { weekday: 'long', day: 'numeric', month: 'long' })}${comma(language)}${formatHijri(day, language)}`}
               className="flex flex-col items-center gap-0.5 rounded-xl py-1 cursor-pointer hover:bg-subtle"
             >
               <span className="text-[13px] font-semibold text-muted">{formatDay(day, language, { weekday: 'short' })}</span>
