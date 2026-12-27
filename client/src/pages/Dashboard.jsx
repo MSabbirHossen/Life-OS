@@ -220,7 +220,8 @@ export const Dashboard = ({ selectedDate }) => {
   // ---- Derived numbers ----------------------------------------------------
   const summary = data?.summary || {};
   const salahDone = PRAYERS.filter((p) => isPrayed(salahMap[p] || 'pending')).length;
-  const habitsActive = summary.habits?.activeCount || 0;
+  // Habits due that day; older servers only send how many there are.
+  const habitsActive = summary.habits?.plannedCount ?? summary.habits?.activeCount ?? 0;
   const habitsDone = summary.habits?.completedTodayCount || 0;
   const studyMinutes = summary.study?.totalMinutes || 0;
   const timeMinutes = summary.time?.totalMinutes || 0;
@@ -257,7 +258,7 @@ export const Dashboard = ({ selectedDate }) => {
       id: 'growth',
       label: t('spaces.growth', 'Growth'),
       value: habitsActive ? habitsDone / habitsActive : 0,
-      text: habitsActive ? `${num(habitsDone)} / ${num(habitsActive)} ${t('today.habits', 'habits')}` : t('today.noHabits', 'No habits yet'),
+      text: habitsActive ? `${num(habitsDone)} / ${num(habitsActive)} ${t('today.habits', 'habits')}` : summary.habits?.activeCount ? t('habits.nonePlanned') : t('today.noHabits', 'No habits yet'),
       color: 'var(--color-accent)',
       track: 'var(--tone-indigo-bg)',
       r: 62,
@@ -321,7 +322,8 @@ export const Dashboard = ({ selectedDate }) => {
 
       {loadError && <LoadErrorNotice onRetry={() => fetchDashboardData(true)} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Small tiles fill the gaps beside the wide ones. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 grid-flow-dense gap-4">
         {/* Rings */}
         <Tile title={t('today.rings', 'Today’s rings')} className="lg:row-span-2" {...blurProps('rings')}>
           <svg viewBox="0 0 200 200" className="w-full max-w-[220px] self-center" role="img" aria-label={rings.map((r) => `${r.label}: ${r.text}`).join(', ')}>
@@ -365,46 +367,8 @@ export const Dashboard = ({ selectedDate }) => {
 
         <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
 
-        {/* Streak */}
-        <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
-          <Big className="text-[3rem]">{t('today.days', '{n} days').replace('{n}', num(streak))}</Big>
-          <Meta>
-            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
-          </Meta>
-        </Tile>
-
-        {/* Money */}
-        <Tile title={t('spaces.money', 'Money')} link="/finance" linkLabel={t('today.open', 'Open')} {...blurProps('money')}>
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted">{t('today.spentToday', 'Spent today')}</span>
-            <Big>{formatMoney(summary.finance?.expensesToday || 0, currency, language, 0)}</Big>
-          </div>
-          <Meta>
-            {t('today.thisMonth', 'This month')}: {formatMoney(summary.finance?.expensesMonth || 0, currency, language, 0)}
-          </Meta>
-        </Tile>
-
         {/* Calendar */}
         <PlanTile date={activeDate} {...blurProps('plan')} />
-
-        {/* Reflection */}
-        <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
-          <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
-            {summary.prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
-          </p>
-          {summary.journal?.promptAnswer ? (
-            <p className="text-[15px] leading-relaxed bg-surface text-primary rounded-2xl p-4">{summary.journal.promptAnswer}</p>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsReflectionModalOpen(true)}
-              className={`${pillButton} self-start inline-flex items-center gap-2 bg-accent text-[var(--color-on-accent)] hover:opacity-90`}
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              {t('today.writeReflection', 'Write an answer')}
-            </button>
-          )}
-        </Tile>
 
         {/* Focus & study */}
         <Tile title={t('today.focus', 'Focus & study')} link="/time-tracker" linkLabel={t('spaces.growth', 'Growth')} className="sm:col-span-2" {...blurProps('focus')}>
@@ -440,6 +404,44 @@ export const Dashboard = ({ selectedDate }) => {
           )}
         </Tile>
 
+        {/* Reflection */}
+        <Tile tone="indigo" title={t('today.reflection', 'Today\'s question')} link="/journal" linkLabel={t('spaces.journal', 'Journal')} className="sm:col-span-2" {...blurProps('reflection')}>
+          <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
+            {summary.prompt?.question || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
+          </p>
+          {summary.journal?.promptAnswer ? (
+            <p className="text-[15px] leading-relaxed bg-surface text-primary rounded-2xl p-4">{summary.journal.promptAnswer}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsReflectionModalOpen(true)}
+              className={`${pillButton} self-start inline-flex items-center gap-2 bg-accent text-[var(--color-on-accent)] hover:opacity-90`}
+            >
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              {t('today.writeReflection', 'Write an answer')}
+            </button>
+          )}
+        </Tile>
+
+        {/* Streak */}
+        <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
+          <Big className="text-[3rem]">{t('today.days', '{n} days').replace('{n}', num(streak))}</Big>
+          <Meta>
+            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
+          </Meta>
+        </Tile>
+
+        {/* Money */}
+        <Tile title={t('spaces.money', 'Money')} link="/finance" linkLabel={t('today.open', 'Open')} {...blurProps('money')}>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-muted">{t('today.spentToday', 'Spent today')}</span>
+            <Big>{formatMoney(summary.finance?.expensesToday || 0, currency, language, 0)}</Big>
+          </div>
+          <Meta>
+            {t('today.thisMonth', 'This month')}: {formatMoney(summary.finance?.expensesMonth || 0, currency, language, 0)}
+          </Meta>
+        </Tile>
+
         {/* Body */}
         <Tile title={t('spaces.body', 'Body')} link="/calories" linkLabel={t('today.open', 'Open')} {...blurProps('body')}>
           <div className="flex flex-col gap-1">
@@ -461,7 +463,7 @@ export const Dashboard = ({ selectedDate }) => {
         </Tile>
 
         {/* Islamic fasting */}
-        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} {...blurProps('fasting')}>
+        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} className="sm:col-span-2 lg:col-span-1" {...blurProps('fasting')}>
           <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
           {todayFast?.suhoorTime && todayFast?.iftarTime && (
             <Meta>
@@ -507,7 +509,7 @@ export const Dashboard = ({ selectedDate }) => {
         </div>
 
         {/* Hadith */}
-        <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2 lg:col-span-4">
+        <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2">
           <blockquote className="font-heading text-xl font-bold leading-snug text-wrap-balance m-0">
             “{t('today.hadithText', 'The most beloved of deeds to Allah are those that are most consistent, even if they are small.')}”
           </blockquote>

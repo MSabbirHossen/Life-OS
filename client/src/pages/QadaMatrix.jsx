@@ -567,15 +567,6 @@ export const QadaMatrix = ({ selectedDate }) => {
               </p>
             </div>
           </div>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setIsCalculatorOpen(true)}
-            className="self-start sm:self-auto gap-1.5 text-xs font-semibold"
-          >
-            <Calculator className="w-3.5 h-3.5" />
-            Qada calculator
-          </Button>
         </div>
 
         {/* 6 Responsive Prayer Cards Grid */}
@@ -717,7 +708,6 @@ export const QadaMatrix = ({ selectedDate }) => {
         title="Vows (Nazr)"
         subtitle="Promises you have made"
         icon={ShieldCheck}
-        badge={<Badge variant="purple" size="xs">Vows</Badge>}
         action={
           <Button variant="ghost" size="xs" onClick={openCreateVow}>
             + Add Vow

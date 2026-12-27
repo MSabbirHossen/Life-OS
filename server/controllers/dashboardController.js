@@ -8,6 +8,7 @@ import { Transaction } from '../models/Transaction.js';
 import { SalahLog } from '../models/SalahLog.js';
 import { Habit } from '../models/Habit.js';
 import { HabitLog } from '../models/HabitLog.js';
+import { countPlanned, weekRange } from '../utils/habitPlan.js';
 import { Goal } from '../models/Goal.js';
 import { WaterLog } from '../models/WaterLog.js';
 import { QuranLog } from '../models/QuranLog.js';
@@ -41,6 +42,8 @@ export const getDashboardSummary = async (req, res) => {
     const streakLookbackDate = lookbackDateObj.toISOString().split('T')[0];
     const streakDateFilter = { $gte: streakLookbackDate, $lte: date };
 
+    const habitWeek = weekRange(date);
+
     const [
       journal,
       timeLogs,
@@ -51,6 +54,7 @@ export const getDashboardSummary = async (req, res) => {
       salahLogs,
       habits,
       habitLogs,
+      weekHabitLogs,
       goals,
       waterLogs,
       quranLogs,
@@ -78,6 +82,7 @@ export const getDashboardSummary = async (req, res) => {
       SalahLog.find({ userId, date }).lean(),
       Habit.find({ userId, archived: false }).lean(),
       HabitLog.find({ userId, date }).lean(),
+      HabitLog.find({ userId, completed: true, date: { $gte: habitWeek.from, $lte: habitWeek.to } }).select('habitId date').lean(),
       Goal.find({ userId, status: 'active' }).lean(),
       WaterLog.find({ userId, date }).lean(),
       QuranLog.find({ userId, date }).lean(),
@@ -254,6 +259,7 @@ export const getDashboardSummary = async (req, res) => {
         },
         habits: {
           activeCount: habits.length,
+          plannedCount: countPlanned(habits, weekHabitLogs, date),
           completedTodayCount: habitsCompletedToday,
         },
         goalsCount: goals.length,

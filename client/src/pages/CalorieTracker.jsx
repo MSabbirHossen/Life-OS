@@ -643,61 +643,8 @@ export const CalorieTracker = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      {/* Macronutrient Budget & Intake Breakdown (Taken vs Yet to Take) */}
-      <MacroBreakdownCard
-        summary={summary}
-        macroTargets={currentMacroTargets}
-        onOpenCalculator={() => setShowCalculatorModal(true)}
-        onOpenDocs={() => setShowDocsModal(true)}
-      />
-
-      {/* Dynamic Intermittent Fasting Timer */}
-      <FastingTimer />
-
-      {/* Macronutrient Chart & Meal Log Sections */}
+      {/* What was eaten, then what it adds up to */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
-        {/* Macro donut. Phones skip it: the macro cards above say the same. */}
-        <div className="hidden lg:block">
-        <Card hover title="Macros" subtitle="Protein, carbs and fat" icon={PieChartIcon}>
-          {macroData.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
-              <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
-              No protein, carbs or fat logged today.
-            </div>
-          ) : (
-            <div className="h-52 w-full mt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={macroData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={4}
-                    dataKey="value"
-                  >
-                    {macroData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={MACRO_COLORS[index % MACRO_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val) => [`${val}g`, 'Amount']}
-                    contentStyle={{
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: 'var(--color-border)',
-                      borderRadius: '12px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend formatter={(val) => <span className="text-[13px] font-semibold text-primary">{val}</span>} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Card>
-        </div>
-
         {/* Meals List */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
@@ -776,7 +723,60 @@ export const CalorieTracker = ({ selectedDate }) => {
             </div>
           )}
         </div>
+
+        {/* Macro donut. Phones skip it: the macro cards above say the same. */}
+        <div className="hidden lg:block">
+        <Card hover title="Macros" subtitle="Protein, carbs and fat" icon={PieChartIcon}>
+          {macroData.length === 0 ? (
+            <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
+              <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
+              No protein, carbs or fat logged today.
+            </div>
+          ) : (
+            <div className="h-52 w-full mt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={macroData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={75}
+                    paddingAngle={4}
+                    dataKey="value"
+                  >
+                    {macroData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={MACRO_COLORS[index % MACRO_COLORS.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(val) => [`${val}g`, 'Amount']}
+                    contentStyle={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-border)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend formatter={(val) => <span className="text-[13px] font-semibold text-primary">{val}</span>} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
+        </div>
       </div>
+
+      {/* Macronutrient Budget & Intake Breakdown (Taken vs Yet to Take) */}
+      <MacroBreakdownCard
+        summary={summary}
+        macroTargets={currentMacroTargets}
+        onOpenCalculator={() => setShowCalculatorModal(true)}
+        onOpenDocs={() => setShowDocsModal(true)}
+      />
+
+      {/* Dynamic Intermittent Fasting Timer */}
+      <FastingTimer />
 
       {/* Log / Edit Meal Modal */}
       <Modal

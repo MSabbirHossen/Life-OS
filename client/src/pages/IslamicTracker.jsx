@@ -653,17 +653,14 @@ export const IslamicTracker = ({ selectedDate }) => {
             </>
           )}
         </Tile>
-
-        {/* Tasbih counter keeps its own card */}
-        <div className="sm:col-span-2 min-w-0 flex flex-col [&>*]:flex-1">
-          <AdhkarCounter />
-        </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* SECTION 2: 3-IN-A-ROW SPIRITUAL PRACTICE HUB                             */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
+      {/* Tasbih beside Quran and hadith, vows below */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <div className="md:row-span-2 min-w-0 flex flex-col [&>*]:flex-1">
+          <AdhkarCounter />
+        </div>
+
         {/* 1. Quran Reading Goal Card */}
         <Card
           hover
@@ -682,7 +679,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           }
         >
           {quranLogs.length === 0 ? (
-            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
               <div className="w-12 h-12 rounded-[22px] bg-purple-500/10 text-purple-400 flex items-center justify-center mb-2.5">
                 <BookOpen className="w-6 h-6" />
               </div>
@@ -699,7 +696,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {quranLogs.map((q) => (
                 <div
                   key={q._id}
@@ -767,7 +764,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           }
         >
           {hadiths.length === 0 ? (
-            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
               <div className="w-12 h-12 rounded-[22px] bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-2.5">
                 <Quote className="w-6 h-6" />
               </div>
@@ -784,7 +781,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {hadiths.map((h) => (
                 <div
                   key={h._id}
@@ -843,6 +840,7 @@ export const IslamicTracker = ({ selectedDate }) => {
 
         {/* 3. Spiritual Vows & Commitments Card (Nazr) */}
         <Card
+          className="md:col-span-2"
           hover
           title={t('islamic.spiritualVows', 'Spiritual Vows & Commitments')}
           subtitle={t('islamic.spiritualVowsSubtitle', 'Promises you have made')}
@@ -859,7 +857,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           }
         >
           {vows.length === 0 ? (
-            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center md:min-h-[190px]">
+            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
               <div className="w-12 h-12 rounded-[22px] bg-amber-500/10 text-amber-400 flex items-center justify-center mb-2.5">
                 <ShieldCheck className="w-6 h-6" />
               </div>
@@ -876,7 +874,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </Button>
             </div>
           ) : (
-            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1 md:min-h-[190px]">
+            <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
               {vows.map((v) => (
                 <div
                   key={v._id}

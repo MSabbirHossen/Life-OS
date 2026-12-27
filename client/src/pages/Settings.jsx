@@ -346,108 +346,11 @@ export const Settings = () => {
 
             {canNotify && <RemindersCard />}
 
-            {/* 3. User Profile Card */}
-            <Card
-              title={t('settings.userProfile')}
-              subtitle={t('settings.userProfileSubtitle')}
-              icon={User}
-              headerClassName="pb-2.5"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-semibold text-secondary mb-1">
-                    {t('settings.fullName')}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="input-base font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[13px] font-semibold text-secondary">
-                      {t('settings.emailAddress')}
-                    </label>
-                    <span className="text-xs font-bold text-muted flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> Read-only
-                    </span>
-                  </div>
-                  <input
-                    type="email"
-                    disabled
-                    value={email}
-                    className="input-base font-semibold opacity-60 cursor-not-allowed"
-                  />
-                </div>
-              </div>
-            </Card>
-
-            {/* 4. Data Ownership & Backup Card */}
-            <Card
-              title={t('settings.dataOwnershipBackup')}
-              subtitle={t('settings.dataOwnershipSubtitle')}
-              icon={Download}
-              headerClassName="pb-2.5"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
-                <div>
-                  <span className="text-sm font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
-                  <p className="text-[13px] text-secondary mt-0.5 max-w-sm">
-                    {t('settings.fullDatabaseBackupDesc')}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  icon={Download}
-                  loading={exportLoading}
-                  onClick={handleExportData}
-                  className="w-full sm:w-auto shrink-0 font-bold"
-                >
-                  {t('settings.exportAllDataBtn')}
-                </Button>
-              </div>
-            </Card>
-
-            {/* 5. Creator & Developer Info Card */}
-            <Card
-              title={t('settings.aboutTheCreator')}
-              subtitle={t('settings.aboutTheCreatorSubtitle')}
-              icon={Code2}
-              headerClassName="pb-2.5"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
-                    MS
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-primary">MS Hossen</span>
-                      <Badge variant="purple" size="xs">{t('settings.partTimeCoder')}</Badge>
-                    </div>
-                    <p className="text-[13px] text-secondary mt-0.5">
-                      {t('settings.creatorBio')}
-                    </p>
-                  </div>
-                </div>
-                <Link to="/developer">
-                  <Button type="button" variant="secondary" size="sm" icon={ExternalLink} className="w-full sm:w-auto shrink-0 text-xs font-bold">
-                    {t('settings.developerHubLinks')}
-                  </Button>
-                </Link>
-              </div>
-            </Card>
           </div>
 
-          {/* RIGHT COLUMN: Daily Targets & Currency Settings (col-span-6) */}
+          {/* RIGHT COLUMN: targets, currency, profile, backup and about */}
           <div className="lg:col-span-6 space-y-5">
-            {/* 1. Daily Target Goals Card */}
+            {/* Daily Target Goals Card */}
             <Card
               title={t('settings.dailyTargetsBaselines')}
               subtitle={t('settings.dailyTargetsSubtitle')}
@@ -603,7 +506,7 @@ export const Settings = () => {
               </div>
             </Card>
 
-            {/* 2. Default Currency & Financial Preferences Card */}
+            {/* Default Currency & Financial Preferences Card */}
             <Card
               title={t('settings.defaultCurrency')}
               subtitle={t('settings.defaultCurrencySubtitle')}
@@ -747,6 +650,46 @@ export const Settings = () => {
               </div>
             </Card>
 
+            {/* User Profile Card */}
+            <Card
+              title={t('settings.userProfile')}
+              subtitle={t('settings.userProfileSubtitle')}
+              icon={User}
+              headerClassName="pb-2.5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[13px] font-semibold text-secondary mb-1">
+                    {t('settings.fullName')}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="input-base font-semibold"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-[13px] font-semibold text-secondary">
+                      {t('settings.emailAddress')}
+                    </label>
+                    <span className="text-xs font-bold text-muted flex items-center gap-1">
+                      <Lock className="w-3 h-3" /> Read-only
+                    </span>
+                  </div>
+                  <input
+                    type="email"
+                    disabled
+                    value={email}
+                    className="input-base font-semibold opacity-60 cursor-not-allowed"
+                  />
+                </div>
+              </div>
+            </Card>
+
             <div className="hidden lg:flex p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] items-center justify-between gap-4">
               <div>
                 <span className="font-heading text-lg font-bold block">{t('settings.saveChanges', 'Save changes')}</span>
@@ -754,6 +697,64 @@ export const Settings = () => {
               </div>
               {saveButton}
             </div>
+
+            {/* Data Ownership & Backup Card */}
+            <Card
+              title={t('settings.dataOwnershipBackup')}
+              subtitle={t('settings.dataOwnershipSubtitle')}
+              icon={Download}
+              headerClassName="pb-2.5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
+                <div>
+                  <span className="text-sm font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
+                  <p className="text-[13px] text-secondary mt-0.5 max-w-sm">
+                    {t('settings.fullDatabaseBackupDesc')}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  icon={Download}
+                  loading={exportLoading}
+                  onClick={handleExportData}
+                  className="w-full sm:w-auto shrink-0 font-bold"
+                >
+                  {t('settings.exportAllDataBtn')}
+                </Button>
+              </div>
+            </Card>
+
+            {/* Creator & Developer Info Card */}
+            <Card
+              title={t('settings.aboutTheCreator')}
+              subtitle={t('settings.aboutTheCreatorSubtitle')}
+              icon={Code2}
+              headerClassName="pb-2.5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
+                    MS
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-extrabold text-primary">MS Hossen</span>
+                      <Badge variant="purple" size="xs">{t('settings.partTimeCoder')}</Badge>
+                    </div>
+                    <p className="text-[13px] text-secondary mt-0.5">
+                      {t('settings.creatorBio')}
+                    </p>
+                  </div>
+                </div>
+                <Link to="/developer">
+                  <Button type="button" variant="secondary" size="sm" icon={ExternalLink} className="w-full sm:w-auto shrink-0 text-xs font-bold">
+                    {t('settings.developerHubLinks')}
+                  </Button>
+                </Link>
+              </div>
+            </Card>
           </div>
         </div>
       </form>
