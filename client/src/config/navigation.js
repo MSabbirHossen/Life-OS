@@ -62,6 +62,8 @@ export const SPACES = [
     icon: HeartPulse,
     routes: [
       { path: '/fitness', labelKey: 'subnav.fitness', fallback: 'Fitness' },
+      // Shows whole weeks, so no day picker.
+      { path: '/planner', labelKey: 'subnav.planner', fallback: 'Plan', ownDates: true },
       { path: '/calories', labelKey: 'subnav.nutrition', fallback: 'Nutrition' },
     ],
   },

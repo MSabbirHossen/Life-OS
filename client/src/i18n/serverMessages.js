@@ -84,6 +84,46 @@ const MESSAGES = [
     bn: 'গুগলে এই ইমেইল এখনো যাচাই হয়নি। আগে গুগলে যাচাই করুন।',
     ar: 'لم تؤكد غوغل هذا البريد بعد. أكّده لدى غوغل أولًا.',
   }],
+  [/^The planner is for people aged 16/, {
+    en: 'The planner is for people aged 16 and over.',
+    bn: 'এই পরিকল্পনা ১৬ বছর বা তার বেশি বয়সীদের জন্য।',
+    ar: 'الخطة لمن بلغ ١٦ عامًا فأكثر.',
+  }],
+  [/^Losing weight under 18/, {
+    en: 'Under 18, talk to a doctor before losing weight. You can choose “Get fit and healthy”.',
+    bn: '১৮ বছরের কম হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ফিট ও সুস্থ থাকা” বেছে নিতে পারেন।',
+    ar: 'قبل سن ١٨ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «اللياقة والصحة».',
+  }],
+  [/^That weight is too low/, {
+    en: 'That weight is too low to be healthy at your height. Choose another goal or a higher target.',
+    bn: 'আপনার উচ্চতায় এই ওজন সুস্থ থাকার জন্য খুব কম। অন্য লক্ষ্য বা বেশি ওজন বেছে নিন।',
+    ar: 'هذا الوزن أقل من الصحي بالنسبة إلى طولك. اختر هدفًا آخر أو وزنًا أعلى.',
+  }],
+  [/^The target weight must be lower/, {
+    en: 'To lose fat, the target must be lower than your weight now.',
+    bn: 'চর্বি কমাতে লক্ষ্য ওজন এখনকার ওজনের চেয়ে কম হতে হবে।',
+    ar: 'لخسارة الدهون يجب أن يكون الهدف أقل من وزنك الآن.',
+  }],
+  [/^The target weight must be higher/, {
+    en: 'To build muscle, the target must be higher than your weight now.',
+    bn: 'পেশি বাড়াতে লক্ষ্য ওজন এখনকার ওজনের চেয়ে বেশি হতে হবে।',
+    ar: 'لبناء العضلات يجب أن يكون الهدف أعلى من وزنك الآن.',
+  }],
+  [/^Choose between 2 and 6 training days/, {
+    en: 'Choose 2 to 6 days.',
+    bn: '২ থেকে ৬ দিন বেছে নিন।',
+    ar: 'اختر من يومين إلى ٦ أيام.',
+  }],
+  [/^This week is not finished/, {
+    en: 'This week is not over yet. Finish or skip the open days first.',
+    bn: 'এ সপ্তাহ এখনো শেষ হয়নি। আগে বাকি দিনগুলো শেষ করুন বা বাদ দিন।',
+    ar: 'لم ينتهِ هذا الأسبوع بعد. أكمل الأيام المتبقية أو تخطَّها أولًا.',
+  }],
+  [/^This (week|day) is closed/, {
+    en: 'This part of the plan can no longer be changed.',
+    bn: 'পরিকল্পনার এই অংশ আর বদলানো যাবে না।',
+    ar: 'لم يعد بالإمكان تغيير هذا الجزء من الخطة.',
+  }],
   [/Google|invalid_token/, google],
   [/^(Session ended|Not authorized|User no longer exists)/, signInAgain],
   [/temporarily unavailable|Database connection|not available right now/, later],
