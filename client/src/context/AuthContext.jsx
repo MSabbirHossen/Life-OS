@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api from '../utils/api';
+import api, { clearApiCache } from '../utils/api';
+import { clearSavedToday } from '../utils/savedToday';
 import { fetchFastingData } from '../utils/fastingService';
 import tokenStore from '../utils/authToken';
 
@@ -31,6 +32,7 @@ export const AuthProvider = ({ children }) => {
     const handleSessionExpired = () => {
       tokenStore.clearToken();
       localStorage.removeItem('lifeos_user');
+      clearSavedToday(localStorage);
       setUser(null);
     };
 
@@ -82,6 +84,7 @@ export const AuthProvider = ({ children }) => {
           console.warn('Session expired or unauthorized, clearing local auth credentials');
           tokenStore.clearToken();
           localStorage.removeItem('lifeos_user');
+          clearSavedToday(localStorage);
           setUser(null);
         } else {
           console.warn('Profile fetch validation notice:', err.message);
@@ -149,8 +152,10 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    clearApiCache();
     tokenStore.clearToken();
     localStorage.removeItem('lifeos_user');
+    clearSavedToday(localStorage);
     setUser(null);
   };
 
