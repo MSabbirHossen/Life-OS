@@ -13,6 +13,8 @@ import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
+import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
@@ -165,10 +167,18 @@ export const FitnessTracker = ({ selectedDate }) => {
   const inWeight = (kg) => (unitSystem === 'metric' ? `${num(kg)} kg` : `${num(kgToLbs(kg))} lbs`);
   const inLength = (cm) => (unitSystem === 'metric' ? `${num(cm)} cm` : `${num(cmToIn(cm))} in`);
 
+  // Chosen on another device.
+  useEffect(() => {
+    const reload = () => setUnitSystem(localStorage.getItem('lifeos_fitness_unit_system') || 'metric');
+    window.addEventListener(PREFERENCES_APPLIED, reload);
+    return () => window.removeEventListener(PREFERENCES_APPLIED, reload);
+  }, []);
+
   const handleUnitSystemChange = (newUnit) => {
     setUnitSystem(newUnit);
     try {
       localStorage.setItem('lifeos_fitness_unit_system', newUnit);
+      notePreference('units');
     } catch (e) {
       console.error(e);
     }
@@ -238,6 +248,7 @@ export const FitnessTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+  useSyncRefresh(() => fetchData(false), currentDate);
 
   // Latest user weight for calorie estimation (defaults to 70kg)
   const latestUserWeight = useMemo(() => {

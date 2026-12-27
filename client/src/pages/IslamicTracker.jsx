@@ -9,6 +9,7 @@ import { Field, NumberField } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
@@ -151,6 +152,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+  useSyncRefresh(() => fetchData(false), activeDate);
 
   // Answered on the question a notification opened.
   const handlePrayerRecorded = (date, prayer, status) => {

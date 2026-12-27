@@ -8,6 +8,7 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, FormError, More } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
@@ -253,6 +254,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+  useSyncRefresh(() => fetchData(false));
 
   // Today's fast log
   const todayFast = fastLogs.find((f) => f.date === activeDate);

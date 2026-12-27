@@ -10,6 +10,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { NativeShell } from './components/NativeShell';
 import { NotificationSync } from './components/NotificationSync';
 import { VerseReadSync } from './components/VerseReadSync';
+import { AccountSync } from './components/AccountSync';
 import { MobileTabBar } from './components/MobileTabBar';
 import { PageToolbar } from './components/PageToolbar';
 import { QuickLogSheet } from './components/QuickLogSheet';
@@ -167,6 +168,7 @@ export function App() {
             {isNativeApp && <NativeShell />}
             {canNotify && <NotificationSync />}
             <VerseReadSync />
+            <AccountSync />
             <Suspense fallback={<SuspenseFallback />}>
               <Routes>
                 {/* Auth Routes */}

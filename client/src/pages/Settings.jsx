@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -115,29 +115,39 @@ export const Settings = () => {
   const [saving, setSaving] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
 
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setEmail(user.email || '');
-      setCalorieGoal(user.dailyCalorieGoal || 2000);
-      setWeightGoal(user.weightGoal || 70);
-      setStudyMinutesGoal(user.dailyStudyMinutesGoal || 120);
-
-      const userCurr = (user.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
-      const match = CURRENCY_OPTIONS.find((c) => c.code === userCurr);
-      if (match) {
-        setCurrency(userCurr);
-        setIsCustom(false);
-        setCustomCurrency('');
-      } else {
-        setCurrency('CUSTOM');
-        setIsCustom(true);
-        setCustomCurrency(userCurr);
-      }
-    }
-  }, [user]);
-
   const effectiveCurrency = (isCustom ? customCurrency.trim().toUpperCase() : currency) || 'USD';
+
+  // Shows what was changed on another device, but leaves alone what is being
+  // edited here: a field that no longer has the value it was given.
+  const given = useRef(null);
+  useEffect(() => {
+    if (!user) return;
+    const next = {
+      name: user.name || '',
+      email: user.email || '',
+      calorieGoal: user.dailyCalorieGoal || 2000,
+      weightGoal: user.weightGoal || 70,
+      studyMinutesGoal: user.dailyStudyMinutesGoal || 120,
+      currency: (user.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase(),
+    };
+    const before = given.current;
+    given.current = next;
+    const update = (key, shown, set) => {
+      if (!before || String(shown) === String(before[key])) set(next[key]);
+    };
+    update('name', name, setName);
+    update('email', email, setEmail);
+    update('calorieGoal', calorieGoal, setCalorieGoal);
+    update('weightGoal', weightGoal, setWeightGoal);
+    update('studyMinutesGoal', studyMinutesGoal, setStudyMinutesGoal);
+    update('currency', effectiveCurrency, (code) => {
+      const isListed = CURRENCY_OPTIONS.some((c) => c.code === code);
+      setCurrency(isListed ? code : 'CUSTOM');
+      setIsCustom(!isListed);
+      setCustomCurrency(isListed ? '' : code);
+    });
+    // Only when the account changes, not while typing.
+  }, [user]);
 
   const handleSaveSettings = async (e) => {
     if (e && e.preventDefault) e.preventDefault();

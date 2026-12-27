@@ -10,6 +10,7 @@ import { EmptyState } from '../components/EmptyState';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { toggle } from '../config/moods';
@@ -53,8 +54,8 @@ export const GoalsTracker = () => {
   const [linkedHabits, setLinkedHabits] = useState([]);
   const [habitSearch, setHabitSearch] = useState('');
 
-  const fetchData = async () => {
-    setLoading(true);
+  const fetchData = async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     try {
       const [goalsRes, habitsRes] = await Promise.all([
         api.get('/goals'),
@@ -72,6 +73,7 @@ export const GoalsTracker = () => {
   useEffect(() => {
     fetchData();
   }, []);
+  useSyncRefresh(() => fetchData(false));
 
   const openCreateModal = () => {
     setEditingGoalId(null);

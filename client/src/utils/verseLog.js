@@ -1,5 +1,5 @@
-// The verses and hadith marked as read, kept on this device and added to the
-// account's Quran and hadith logs when signed in. Storage, network and loader
+// The verses and hadith marked as read, kept on this device and, when signed in,
+// the same on all the account's devices through its Quran and hadith logs. Storage, network and loader
 // are passed in, so this can be tested with node --test.
 import { dayKey, loadItem, parseItem, referenceOf, translationsOf } from './verses.js';
 
@@ -57,6 +57,9 @@ export const logEntryFor = ({ item, at }, text, language, t) => {
   return { date, text: translationsOf(text, language, t)[0]?.text || text.ar, reference };
 };
 
+// Tells the server which text an entry is, for the other devices.
+const markOf = ({ item, at }) => ({ verseItem: item, readAt: at });
+
 export const removeFromServer = (entry, api) => api.delete(`${pathOf(entry.item)}/${entry.id}`);
 
 let queue = Promise.resolve();
@@ -65,8 +68,16 @@ let queue = Promise.resolve();
  * Adds what the server does not have yet, one at a time. Stops at the first
  * failure; the rest is sent next time. Resolves to how many were added.
  */
-export const sendReads = (options) => {
-  const result = queue.then(() => send(options));
+export const sendReads = (options) => inTurn(() => send(options));
+
+/**
+ * Takes over what was marked or removed on the account's other devices.
+ * Resolves to whether the log changed.
+ */
+export const receiveReads = (options) => inTurn(() => receive(options));
+
+const inTurn = (task) => {
+  const result = queue.then(task);
   queue = result.catch(() => {});
   return result;
 };
@@ -74,10 +85,15 @@ const send = async ({ storage, user, api, language, t, load }) => {
   let sent = 0;
   for (const entry of logFor(storage, user).filter((e) => !e.id).reverse()) {
     const text = await loadItem(entry.item, load);
-    const { data } = await api.post(pathOf(entry.item), logEntryFor(entry, text, language, t));
+    const { data } = await api.post(pathOf(entry.item), {
+      ...logEntryFor(entry, text, language, t),
+      ...markOf(entry),
+    });
     const list = loadLog(storage);
     if (list.some((e) => same(e, entry))) {
-      save(storage, list.map((e) => (same(e, entry) ? { ...e, user, id: data._id, ref: refOf(text) } : e)));
+      // Marked on another device that day too: the server answers with that entry.
+      const rest = list.filter((e) => e.id !== data._id);
+      save(storage, rest.map((e) => (same(e, entry) ? { ...e, user, id: data._id, ref: refOf(text) } : e)));
       sent += 1;
     } else {
       // Taken off the list while it was being sent.
@@ -85,4 +101,35 @@ const send = async ({ storage, user, api, language, t, load }) => {
     }
   }
   return sent;
+};
+
+const receive = async ({ storage, user, api, load }) => {
+  const { data } = await api.get('/islamic/reads');
+  const reads = data
+    .filter((e) => e.id && parseItem(e.item) && Number.isFinite(e.at))
+    .sort((a, b) => b.at - a.at)
+    .slice(0, MOST);
+  const onServer = new Set(data.map((e) => e.id));
+  let changed = false;
+
+  // Not in the answer: removed on another device, or added by an app version that
+  // did not say which text it is. Saying so now tells the two apart.
+  for (const entry of logFor(storage, user).filter((e) => e.id && !onServer.has(e.id))) {
+    try {
+      await api.put(`${pathOf(entry.item)}/${entry.id}`, markOf(entry));
+    } catch (err) {
+      if (err?.response?.status !== 404) throw err;
+      removeRead(storage, entry);
+      changed = true;
+    }
+  }
+
+  const here = new Set(loadLog(storage).map((e) => e.id));
+  const added = [];
+  for (const { id, item, at } of reads.filter((e) => !here.has(e.id))) {
+    const text = await loadItem(item, load).catch(() => null);
+    added.push({ item, at, user, id, ...(text ? { ref: refOf(text) } : {}) });
+  }
+  if (added.length) save(storage, [...added, ...loadLog(storage)]);
+  return changed || added.length > 0;
 };

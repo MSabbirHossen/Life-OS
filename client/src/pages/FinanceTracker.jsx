@@ -14,6 +14,7 @@ import { EmptyState } from '../components/EmptyState';
 import { ShowMore } from '../components/ShowMore';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
@@ -302,6 +303,7 @@ export const FinanceTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchFinanceData(true);
   }, [fetchFinanceData, selectedDate]);
+  useSyncRefresh(() => fetchFinanceData(false), defaultCurrency);
 
   useEffect(() => {
     if (user?.currency) {

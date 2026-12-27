@@ -15,6 +15,7 @@ import { HabitWeek } from '../components/habits/HabitWeek';
 import { HabitCard } from '../components/habits/HabitCard';
 import { HabitActivity } from '../components/habits/HabitActivity';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
@@ -128,6 +129,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+  useSyncRefresh(() => fetchData(false), activeDate);
 
   // Instant 0ms Optimistic Habit Toggle
   const handleToggleHabit = async (targetHabit) => {

@@ -29,7 +29,7 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
   const { t, language } = useLanguage();
   const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
-  const [saved] = useState(() => getSavedMacroSettings());
+  const [saved, setSaved] = useState(() => getSavedMacroSettings());
   const body = saved?.bodyProfile || {};
 
   const [gender, setGender] = useState(body.gender || 'male');
@@ -39,6 +39,21 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
   const [activityLevel, setActivityLevel] = useState(body.activityLevel || 'moderate');
   const [goal, setGoal] = useState(body.goal || 'maintain');
   const [macroPreset, setMacroPreset] = useState(saved?.presetId || 'balanced');
+
+  // Opens with the latest targets: they may have been set on another device.
+  useEffect(() => {
+    if (!isOpen) return;
+    const latest = getSavedMacroSettings();
+    const profile = latest?.bodyProfile || {};
+    setSaved(latest);
+    setGender(profile.gender || 'male');
+    setWeightKg((w) => profile.weightKg || w);
+    setHeightCm(profile.heightCm ?? '');
+    setAge(profile.age ?? '');
+    setActivityLevel(profile.activityLevel || 'moderate');
+    setGoal(profile.goal || 'maintain');
+    setMacroPreset(latest?.presetId || 'balanced');
+  }, [isOpen]);
 
   // The weight arrives after the page has loaded it.
   useEffect(() => {

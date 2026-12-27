@@ -28,6 +28,8 @@ import reportsRoutes from './routes/reportsRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import fastingRoutes from './routes/fastingRoutes.js';
 import calendarRoutes from './routes/calendarRoutes.js';
+import syncRoutes from './routes/syncRoutes.js';
+import { REVISION_HEADER, trackChanges } from './middleware/trackChanges.js';
 
 // Life OS Backend Engine
 const app = express();
@@ -83,6 +85,7 @@ app.use(
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    exposedHeaders: [REVISION_HEADER],
   })
 );
 
@@ -159,7 +162,11 @@ app.use('/api', async (req, res, next) => {
   next();
 });
 
+// Tells the account's other devices about every change
+app.use('/api', trackChanges);
+
 // API Routes
+app.use('/api/sync', syncRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', authRoutes);
 app.use('/api/journal', journalRoutes);

@@ -154,14 +154,39 @@ export const getHadithLogs = async (req, res) => {
   }
 };
 
+// A verse or hadith marked as read in the app says which one it is ('quran-261') and when.
+const readMark = ({ verseItem, readAt }) =>
+  /^[a-z]{1,20}-\d{1,6}$/.test(verseItem) && Number.isFinite(readAt) ? { verseItem, readAt } : null;
+
+// Two devices can mark the same text on the same day: it stays one entry.
+const findMarked = (Model, userId, date, mark) =>
+  mark ? Model.findOne({ userId, date, verseItem: mark.verseItem }) : null;
+
+// Everything marked as read, on any device.
+export const getReadMarks = async (req, res) => {
+  try {
+    const filter = { userId: req.user._id, verseItem: { $exists: true } };
+    const lists = await Promise.all([QuranLog, HadithLog].map((Model) => Model.find(filter).select('verseItem readAt').lean()));
+    res.json(lists.flat().map((e) => ({ id: e._id, item: e.verseItem, at: e.readAt })));
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch read verses' });
+  }
+};
+
 export const createHadithLog = async (req, res) => {
   try {
     const { date, text, narrator, reference, bookRef, reflection } = req.body;
     if (!text?.trim()) return res.status(400).json({ message: 'Hadith text is required' });
 
+    const day = date || new Date().toISOString().split('T')[0];
+    const mark = readMark(req.body);
+    const marked = await findMarked(HadithLog, req.user._id, day, mark);
+    if (marked) return res.json(marked);
+
     const hadith = await HadithLog.create({
       userId: req.user._id,
-      date: date || new Date().toISOString().split('T')[0],
+      date: day,
+      ...mark,
       text: text.trim(),
       narrator: narrator?.trim() || '',
       reference: (reference !== undefined ? reference : bookRef)?.trim() || '',
@@ -186,6 +211,8 @@ export const updateHadithLog = async (req, res) => {
     const ref = reference !== undefined ? reference : bookRef;
     if (ref !== undefined) hadith.reference = ref.trim();
     if (reflection !== undefined) hadith.reflection = reflection.trim();
+
+    Object.assign(hadith, readMark(req.body));
 
     await hadith.save();
     res.json(hadith);
@@ -295,9 +322,14 @@ export const logQuran = async (req, res) => {
     if (!date) return res.status(400).json({ message: 'Date is required' });
 
     const name = (surahName !== undefined ? surahName : surah)?.trim() || '';
+    const mark = readMark(req.body);
+    const marked = await findMarked(QuranLog, req.user._id, date, mark);
+    if (marked) return res.json(marked);
+
     const log = await QuranLog.create({
       userId: req.user._id,
       date,
+      ...mark,
       surah: name,
       surahName: name,
       pagesRead: pagesOf(pagesRead),
@@ -325,6 +357,7 @@ export const updateQuranLog = async (req, res) => {
     }
     if (pagesRead !== undefined) log.pagesRead = pagesOf(pagesRead);
     if (ayatsRead !== undefined) log.ayatsRead = ayatsRead;
+    Object.assign(log, readMark(req.body));
     if (notes !== undefined) log.notes = notes.trim();
 
     await log.save();

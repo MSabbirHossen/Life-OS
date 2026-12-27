@@ -16,6 +16,7 @@ import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
@@ -106,6 +107,7 @@ export const StudyTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchData(true);
   }, [fetchData]);
+  useSyncRefresh(() => fetchData(false), activeDate);
 
   // Helper to format current time as HH:MM
   const getCurrentTimeHHMM = () => {

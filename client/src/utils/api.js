@@ -3,6 +3,11 @@ import { Capacitor } from '@capacitor/core';
 import { showLoginRequired } from './alerts';
 import { resolveApiBaseUrl } from './apiConfig';
 import tokenStore from './authToken';
+import { syncState } from './syncState';
+
+// Sent on window after every change the server saved.
+export const CHANGE_SAVED = 'lifeos-change-saved';
+const isChange = (config) => ['post', 'put', 'patch', 'delete'].includes(config?.method?.toLowerCase());
 
 // Web dev: Vite proxy (/api -> localhost:5050). Web production: VITE_API_URL or same-origin /api.
 // Native app: the HTTPS production API (see apiConfig.js).
@@ -117,6 +122,7 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    if (isChange(config)) syncState.started();
     return config;
   },
   (error) => Promise.reject(error)
@@ -126,13 +132,17 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => {
     // Auto invalidate relevant cache on modifying requests (POST, PUT, DELETE, PATCH)
-    const method = response.config?.method?.toLowerCase();
-    if (method && ['post', 'put', 'patch', 'delete'].includes(method)) {
+    if (isChange(response.config)) {
       clearApiCache();
+      // The account's revision after this change, so it isn't taken for another device's.
+      syncState.finished(Number(response.headers?.['x-sync-revision']));
+      window.dispatchEvent(new Event(CHANGE_SAVED));
     }
     return response;
   },
   (error) => {
+    if (isChange(error.config)) syncState.finished();
+
     // Only handle genuine 401 authentication rejections on protected routes
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
       const url = error.config?.url || '';

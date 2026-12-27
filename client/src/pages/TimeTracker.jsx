@@ -9,6 +9,7 @@ import { Choices, Field, LabelAction, SuggestField, Summary } from '../component
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
@@ -95,6 +96,7 @@ export const TimeTracker = ({ selectedDate }) => {
   useEffect(() => {
     fetchLogs(true);
   }, [fetchLogs]);
+  useSyncRefresh(() => fetchLogs(false), currentDate);
 
   // Sort logs chronologically by start time
   const sortedLogs = useMemo(() => {
