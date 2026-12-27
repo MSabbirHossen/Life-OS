@@ -1,7 +1,9 @@
 import 'dotenv/config';
+import assert from 'node:assert/strict';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
+import { useIsolatedTestDatabase } from './testHelpers/testDatabase.js';
 import authRoutes from './routes/authRoutes.js';
 import journalRoutes from './routes/journalRoutes.js';
 import timeTrackerRoutes from './routes/timeTrackerRoutes.js';
@@ -23,6 +25,8 @@ app.use('/api/finance', financeRoutes);
 const runTest = async () => {
   try {
     console.log('--- Starting M3 Finance Tracker API Verification ---');
+    // Never the MONGODB_URI from server/.env: a disposable database only.
+    await useIsolatedTestDatabase();
     await connectDB();
 
     // Clean up stale username_1 index if present in DB
@@ -36,33 +40,20 @@ const runTest = async () => {
     const server = app.listen(5009, async () => {
       const baseURL = 'http://localhost:5009';
 
-      // 1. Auth Login or Register
-      let token;
-      const loginRes = await fetch(`${baseURL}/api/auth/login`, {
+      // 1. Register a new account, so the totals below start from zero
+      const regRes = await fetch(`${baseURL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: 'atlas@example.com', password: 'password123' }),
+        body: JSON.stringify({
+          name: 'Atlas Tester',
+          email: `m3_${Date.now()}@example.com`,
+          password: 'password123',
+        }),
       });
-
-      if (loginRes.ok) {
-        const loginData = await loginRes.json();
-        token = loginData.token;
-        console.log('✅ Auth Login Successful. Token for:', loginData.name);
-      } else {
-        const regRes = await fetch(`${baseURL}/api/auth/register`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: 'Atlas Tester',
-            email: 'atlas@example.com',
-            password: 'password123',
-          }),
-        });
-        const regData = await regRes.json();
-        if (!regRes.ok) throw new Error(`Auth registration failed: ${regData.message}`);
-        token = regData.token;
-        console.log('✅ Auth Register Successful. Token for:', regData.name);
-      }
+      const regData = await regRes.json();
+      if (!regRes.ok) throw new Error(`Auth registration failed: ${regData.message}`);
+      const token = regData.token;
+      console.log('✅ Auth Register Successful. Token for:', regData.name);
 
       const headers = {
         'Content-Type': 'application/json',
@@ -73,10 +64,12 @@ const runTest = async () => {
       const metaRes = await fetch(`${baseURL}/api/finance/meta`, { headers });
       const metaData = await metaRes.json();
       if (!metaRes.ok) throw new Error(`Meta failed: ${metaData.message}`);
+      assert.ok(metaData.currencies.includes('USD'), 'USD is a supported currency');
+      assert.ok(metaData.paymentMethods.includes('Credit Card'), 'Credit Card is a payment method');
       console.log(
         '✅ Finance Meta API: Received',
-        metaData.categories.expense.length,
-        'expense categories and',
+        metaData.paymentMethods.length,
+        'payment methods and',
         metaData.currencies.length,
         'currencies.'
       );
@@ -93,8 +86,7 @@ const runTest = async () => {
           amount: 3500,
           currency: 'USD',
           category: 'Salary',
-          subCategory: 'Full-time',
-          description: 'Monthly Salary Payment',
+          title: 'Monthly Salary Payment',
           paymentMethod: 'Bank Transfer',
         }),
       });
@@ -112,8 +104,7 @@ const runTest = async () => {
           amount: 85.5,
           currency: 'USD',
           category: 'Food & Dining',
-          subCategory: 'Groceries',
-          description: 'Weekly grocery shopping',
+          title: 'Weekly grocery shopping',
           paymentMethod: 'Credit Card',
         }),
       });
@@ -125,17 +116,21 @@ const runTest = async () => {
       const listRes = await fetch(`${baseURL}/api/finance`, { headers });
       const listData = await listRes.json();
       if (!listRes.ok) throw new Error(`List failed: ${listData.message}`);
-      console.log('✅ List Transactions API: Total items count:', listData.pagination.total);
+      assert.equal(listData.transactions.length, 2, 'both transactions are listed');
+      console.log('✅ List Transactions API: Total items count:', listData.transactions.length);
 
       // 6. Test GET /api/finance/summary
       const summaryRes = await fetch(`${baseURL}/api/finance/summary`, { headers });
       const summaryData = await summaryRes.json();
       if (!summaryRes.ok) throw new Error(`Summary failed: ${summaryData.message}`);
+      assert.equal(summaryData.totalIncome, 3500);
+      assert.equal(summaryData.totalExpenses, 85.5);
+      assert.equal(summaryData.netSavings, 3414.5);
       console.log(
         '✅ Summary API: Total Income =',
         summaryData.totalIncome,
         '| Total Expense =',
-        summaryData.totalExpense,
+        summaryData.totalExpenses,
         '| Net Savings =',
         summaryData.netSavings
       );
@@ -146,11 +141,13 @@ const runTest = async () => {
         headers,
         body: JSON.stringify({
           amount: 92.0,
-          description: 'Updated grocery shopping with extras',
+          title: 'Updated grocery shopping with extras',
         }),
       });
       const updateData = await updateRes.json();
       if (!updateRes.ok) throw new Error(`Update failed: ${updateData.message}`);
+      assert.equal(updateData.amount, 92);
+      assert.equal(updateData.title, 'Updated grocery shopping with extras');
       console.log('✅ Updated Expense Amount to:', `$${updateData.amount}`);
 
       // 8. Test DELETE /api/finance/:id
@@ -160,7 +157,13 @@ const runTest = async () => {
       });
       const deleteData = await deleteRes.json();
       if (!deleteRes.ok) throw new Error(`Delete failed: ${deleteData.message}`);
-      console.log('✅ Deleted Expense Transaction:', deleteData.id);
+      const afterRes = await fetch(`${baseURL}/api/finance`, { headers });
+      const afterData = await afterRes.json();
+      assert.deepEqual(afterData.transactions.map((tx) => tx._id), [incomeData._id], 'only the income is left');
+      console.log('✅ Deleted Expense Transaction:', expenseData._id);
+
+      // Cleanup
+      await fetch(`${baseURL}/api/finance/${incomeData._id}`, { method: 'DELETE', headers });
 
       console.log('--- ALL M3 VERIFICATION TESTS PASSED ---');
       server.close();

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
+import { useIsolatedTestDatabase } from './testHelpers/testDatabase.js';
 import authRoutes from './routes/authRoutes.js';
 import journalRoutes from './routes/journalRoutes.js';
 import timeTrackerRoutes from './routes/timeTrackerRoutes.js';
@@ -27,6 +28,8 @@ app.use('/api', healthRoutes);
 const runTest = async () => {
   try {
     console.log('--- Starting M5 Health Tracker API Verification ---');
+    // Never the MONGODB_URI from server/.env: a disposable database only.
+    await useIsolatedTestDatabase();
     await connectDB();
 
     try {
@@ -65,6 +68,11 @@ const runTest = async () => {
               name: 'Boiled Egg',
               quantity: 1,
               unit: 'piece',
+              // Per-unit values, as the app sends them: these save the food to the user's library
+              caloriesPerUnit: 78,
+              proteinPerUnit: 6,
+              carbsPerUnit: 0.6,
+              fatPerUnit: 5,
               calories: 78,
               protein: 6,
               carbs: 0.6,
@@ -82,6 +90,10 @@ const runTest = async () => {
       const searchData = await searchRes.json();
       const eggItem = searchData.find((i) => i.name.toLowerCase() === 'boiled egg');
       if (!eggItem) throw new Error('Food item autocomplete search failed to find Boiled Egg');
+      // The built-in Boiled Egg has 6.3g protein; the user's own saved one must win
+      if (eggItem.proteinPerUnit !== 6 || eggItem.fatPerUnit !== 5) {
+        throw new Error(`Search returned the wrong Boiled Egg (${eggItem.proteinPerUnit}g protein, ${eggItem.fatPerUnit}g fat)`);
+      }
       console.log('✅ Autocomplete Search Found:', eggItem.name, `(${eggItem.caloriesPerUnit} kcal/unit)`);
 
       // 4. PRD Acceptance Test: Log "2 boiled eggs" after the item exists & verify exact math:

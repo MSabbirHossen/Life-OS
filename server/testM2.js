@@ -1,6 +1,9 @@
 import 'dotenv/config';
+import { assertLocalTestServer } from './testHelpers/testDatabase.js';
 
 const runTest = async () => {
+  // Writes test users and data: only against a local server on a local database.
+  await assertLocalTestServer('http://localhost:5050/api');
   try {
     console.log('--- Starting M2 API Integration Verification ---');
 
