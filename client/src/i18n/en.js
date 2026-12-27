@@ -343,6 +343,8 @@ export const en = {
     blur: 'Hide numbers',
     unblur: 'Show numbers',
     refresh: 'Refresh',
+    savedUpdating: 'Last saved page. Updating…',
+    savedOnly: 'This is your last saved page.',
     show: 'Show',
     hide: 'Hide',
     rings: 'Your day',

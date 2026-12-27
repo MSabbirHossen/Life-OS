@@ -1,17 +1,26 @@
 import React, { useState, useEffect } from 'react';
 import { Flame, Clock, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Logo } from './Logo';
+import { Capacitor } from '@capacitor/core';
+import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
+import { readSavedToday } from '../utils/savedToday';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { subscribeStreakUpdates } from '../utils/streakEvents';
 import { useLanguage } from '../context/LanguageContext';
 
 export const StreakWidget = ({ compact = false, className = '' }) => {
   const { t, isRTL, num } = useLanguage();
-  const [streakData, setStreakData] = useState({
-    currentStreak: 0,
-    isSecuredToday: false,
-    loading: true,
+  const { user } = useAuth();
+  const [streakData, setStreakData] = useState(() => {
+    // The phone app starts from the last saved Today page.
+    const saved = Capacitor.isNativePlatform() ? readSavedToday(localStorage, user, getFormattedDate()) : null;
+    const streak = saved?.data.summary.streak;
+    return {
+      currentStreak: streak?.currentStreak || 0,
+      isSecuredToday: Boolean(streak?.isSecuredToday),
+      loading: !streak,
+    };
   });
 
   const [timeRemaining, setTimeRemaining] = useState({
@@ -27,7 +36,7 @@ export const StreakWidget = ({ compact = false, className = '' }) => {
   const fetchStreak = async () => {
     try {
       const today = getFormattedDate();
-      const res = await api.get(`/dashboard/summary?date=${today}`);
+      const res = await api.getShared(`/dashboard/summary?date=${today}`);
       const s = res.data?.summary?.streak;
       if (s) {
         setStreakData({
