@@ -1,6 +1,10 @@
+import { assertLocalTestServer } from './testHelpers/testDatabase.js';
+
 const API_BASE = 'http://localhost:5050/api';
 
 async function testNewModules() {
+  // Writes test users and data: only against a local server on a local database.
+  await assertLocalTestServer(API_BASE);
   console.log('=== VERIFYING NEW ADVANCED LIFE OS MODULES & CALORIE ENGINE ===\n');
 
   // 1. Auth / Register unique user

@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import { connectDB } from './config/db.js';
+import { useIsolatedTestDatabase } from './testHelpers/testDatabase.js';
 import authRoutes from './routes/authRoutes.js';
 import journalRoutes from './routes/journalRoutes.js';
 import timeTrackerRoutes from './routes/timeTrackerRoutes.js';
@@ -27,6 +28,8 @@ app.use('/api', healthRoutes);
 const runTest = async () => {
   try {
     console.log('--- Starting M5 Health Tracker API Verification ---');
+    // Never the MONGODB_URI from server/.env: a disposable database only.
+    await useIsolatedTestDatabase();
     await connectDB();
 
     try {

@@ -1,8 +1,11 @@
 import 'dotenv/config';
+import { assertLocalTestServer } from './testHelpers/testDatabase.js';
 
 const baseURL = 'http://localhost:5050/api';
 
 const run = async () => {
+  // Writes test users and data: only against a local server on a local database.
+  await assertLocalTestServer(baseURL);
   try {
     console.log('=== STARTING COMPLETE 9-FEATURE UPGRADE VERIFICATION ===\n');
 
