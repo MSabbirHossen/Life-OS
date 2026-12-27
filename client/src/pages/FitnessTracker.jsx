@@ -18,8 +18,11 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
-import { searchExercises } from '../utils/search';
-import { englishName } from '../i18n/names';
+import { exerciseNamed, searchExercises } from '../utils/search';
+import { calculateWorkoutCalories, setsMinutes } from '../utils/workoutCalories';
+import { QUICK_EXERCISES } from '../config/quickExercises';
+import { ExerciseDetails, ExerciseThumb } from '../components/ExerciseInfo';
+import { englishName, exerciseWords } from '../i18n/names';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import {
   Dumbbell,
@@ -40,78 +43,6 @@ import {
 } from 'recharts';
 
 const TARGET_TYPES = ['Muscle', 'Cardio', 'Flexibility', 'Sports'];
-
-const POPULAR_WORKOUT_STAPLES = [
-  {
-    name: 'Barbell Bench Press',
-    target: 'Muscle',
-    trackingType: 'sets_reps',
-    defaultSets: 4,
-    defaultReps: 10,
-    defaultWeight: 60,
-    met: 6.0,
-    muscle: 'Chest',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Barbell Back Squat',
-    target: 'Muscle',
-    trackingType: 'sets_reps',
-    defaultSets: 4,
-    defaultReps: 8,
-    defaultWeight: 70,
-    met: 7.5,
-    muscle: 'Quads & Glutes',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Deadlift (Conventional)',
-    target: 'Muscle',
-    trackingType: 'sets_reps',
-    defaultSets: 4,
-    defaultReps: 6,
-    defaultWeight: 80,
-    met: 8.0,
-    muscle: 'Full Posterior Chain',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Outdoor Running',
-    target: 'Cardio',
-    trackingType: 'duration',
-    defaultDuration: 30,
-    met: 9.8,
-    muscle: 'Cardiovascular',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Jump Rope (Skipping)',
-    target: 'Cardio',
-    trackingType: 'duration',
-    defaultDuration: 20,
-    met: 11.0,
-    muscle: 'Full Body & Calves',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Stationary Cycling',
-    target: 'Cardio',
-    trackingType: 'duration',
-    defaultDuration: 30,
-    met: 7.0,
-    muscle: 'Quads & Cardio',
-    source: 'Common exercise',
-  },
-  {
-    name: 'Yoga (Vinyasa Flow)',
-    target: 'Flexibility',
-    trackingType: 'duration',
-    defaultDuration: 45,
-    met: 3.5,
-    muscle: 'Mobility & Flexibility',
-    source: 'Common exercise',
-  },
-];
 
 // Metric Configuration with Colors, Units, and Icons
 const METRIC_CONFIG = {
@@ -204,9 +135,6 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [wWeight, setWWeight] = useState('');
   const [wDuration, setWDuration] = useState('');
   const [wCalories, setWCalories] = useState('');
-  const [wMet, setWMet] = useState('');
-  const [wIdealCalPerSet, setWIdealCalPerSet] = useState(8);
-  const [wIdealCalPerMin, setWIdealCalPerMin] = useState(6);
   const [wTarget, setWTarget] = useState('Muscle');
   const [wNotes, setWNotes] = useState('');
 
@@ -258,25 +186,14 @@ export const FitnessTracker = ({ selectedDate }) => {
     return found ? found.weightKg : 70;
   }, [bodyMetrics]);
 
-  // Live calorie calculation formula based on MET, duration/sets, and user weight
-  const estimatedCalories = useMemo(() => {
-    const weightKg = latestUserWeight;
-    if (wTrackingType === 'duration') {
-      const met = Number(wMet) || (wTarget === 'Cardio' ? 8.5 : wTarget === 'Sports' ? 7.5 : wTarget === 'Flexibility' ? 3.5 : 6.0);
-      const hours = (Number(wDuration) || 0) / 60;
-      return Math.round(met * weightKg * hours);
-    } else {
-      // Strength sets & reps
-      const sets = Number(wSets) || 0;
-      const reps = Number(wReps) || 0;
-      if (sets === 0 || reps === 0) return 0;
-      const liftWeight = Number(wWeight) || 0;
-      const weightBonus = liftWeight > 0 ? (liftWeight / 100) * 0.2 : 0;
-      const calPerRep = 0.8 + weightBonus;
-      const bodyFactor = weightKg / 70;
-      return Math.max(5, Math.round(sets * reps * calPerRep * bodyFactor));
-    }
-  }, [wTrackingType, wDuration, wMet, wTarget, wSets, wReps, wWeight, latestUserWeight]);
+  const estimatedCalories = useMemo(
+    () => calculateWorkoutCalories({
+      met: selectedWorkoutType?.met, target: wTarget, trackingType: wTrackingType, weightKg: latestUserWeight,
+      durationMinutes: wDuration, sets: wSets, reps: wReps,
+    }),
+    [wTrackingType, wDuration, selectedWorkoutType, wTarget, wSets, wReps, latestUserWeight]
+  );
+  const setsTime = wTrackingType === 'sets_reps' ? Math.round(setsMinutes(Number(wSets) || 0, Number(wReps) || 0)) : 0;
 
   // Live BMI & Weight Status Calculation
   const liveBmi = useMemo(() => {
@@ -305,7 +222,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     setSearchingSuggestions(true);
     const timer = setTimeout(async () => {
       try {
-        const found = await searchExercises(wName, language);
+        const found = await searchExercises(wName, user);
         if (stale) return;
         setWSuggestions(found);
         setShowWSuggestions(true);
@@ -321,7 +238,7 @@ export const FitnessTracker = ({ selectedDate }) => {
       clearTimeout(timer);
       setSearchingSuggestions(false);
     };
-  }, [wName, selectedWorkoutType, language]);
+  }, [wName, selectedWorkoutType, user]);
 
   const handleSelectWorkoutType = (wt) => {
     setSelectedWorkoutType(wt);
@@ -331,9 +248,6 @@ export const FitnessTracker = ({ selectedDate }) => {
     const trackingType = wt.trackingType || (target === 'Cardio' || target === 'Sports' || target === 'Flexibility' ? 'duration' : 'sets_reps');
     setWTrackingType(trackingType);
 
-    setWMet(wt.met || '');
-    if (wt.caloriesPerSet) setWIdealCalPerSet(wt.caloriesPerSet);
-    if (wt.defaultCaloriesPerMinute) setWIdealCalPerMin(wt.defaultCaloriesPerMinute);
 
     if (trackingType === 'duration') {
       const dur = wt.defaultDuration || 30;
@@ -357,7 +271,6 @@ export const FitnessTracker = ({ selectedDate }) => {
   const openCreateWorkoutModal = () => {
     setEditingWorkoutId(null);
     setSelectedWorkoutType(null);
-    setWMet('');
     setWDate(currentDate);
     setWName('');
     setWTrackingType('sets_reps');
@@ -374,7 +287,19 @@ export const FitnessTracker = ({ selectedDate }) => {
   const handleEditWorkout = (w) => {
     setEditingWorkoutId(w._id);
     setSelectedWorkoutType({ name: w.name }); // Don't search until the name changes.
-    setWMet('');
+    // Calories the app worked out keep following the sets and minutes; a number the user typed stays.
+    const followEstimate = (met) => {
+      const estimate = calculateWorkoutCalories({ ...w, met, weightKg: latestUserWeight });
+      if (estimate === w.caloriesBurned) setWCalories((now) => (now === w.caloriesBurned ? '' : now));
+    };
+    exerciseNamed(w.name)
+      .then((found) => {
+        followEstimate(found?.met);
+        if (!found) return;
+        // Another exercise may have been chosen in the meantime.
+        setSelectedWorkoutType((now) => (now?.name === w.name && !now.met ? found : now));
+      })
+      .catch(() => {}); // Only the picture and the estimate need it.
     setWDate(w.date || currentDate);
     setWName(name(w.name || ''));
     setWTrackingType(w.trackingType || (w.sets > 0 ? 'sets_reps' : 'duration'));
@@ -472,18 +397,17 @@ export const FitnessTracker = ({ selectedDate }) => {
     if (!wName.trim()) return;
 
     const finalCalories = wCalories ? Number(wCalories) : estimatedCalories;
+    const inSets = wTrackingType === 'sets_reps';
 
     const payload = {
       date: wDate,
       name: englishName(language, wName.trim()),
       trackingType: wTrackingType,
-      sets: wSets ? Number(wSets) : 3,
-      reps: wReps ? Number(wReps) : 10,
-      weight: wWeight ? Number(wWeight) : 0,
-      durationMinutes: wDuration ? Number(wDuration) : 30,
+      sets: inSets ? Number(wSets) || 3 : 0,
+      reps: inSets ? Number(wReps) || 10 : 0,
+      weight: inSets ? Number(wWeight) || 0 : 0,
+      durationMinutes: inSets ? setsTime : Number(wDuration) || 30,
       caloriesBurned: finalCalories,
-      idealCaloriesPerSet: Number(wIdealCalPerSet),
-      idealCaloriesPerMin: Number(wIdealCalPerMin),
       target: wTarget,
       notes: wNotes.trim(),
     };
@@ -781,7 +705,7 @@ export const FitnessTracker = ({ selectedDate }) => {
         ) : (
           <LogList>
             {workouts.map((w) => {
-              const inSets = w.trackingType === 'sets_reps' || w.sets > 0;
+              const inSets = w.trackingType ? w.trackingType === 'sets_reps' : w.sets > 0;
               return (
                 <LogRow
                   key={w._id}
@@ -1028,7 +952,6 @@ export const FitnessTracker = ({ selectedDate }) => {
               onChange={(text) => {
                 setWName(text);
                 setSelectedWorkoutType(null);
-                setWMet('');
               }}
               suggestions={wSuggestions}
               open={showWSuggestions}
@@ -1038,24 +961,28 @@ export const FitnessTracker = ({ selectedDate }) => {
               custom={`${t('fitness.setCustomExercise')} “${wName.trim()}”`}
               onCustom={() => setSelectedWorkoutType({ name: wName.trim() })}
               renderItem={(wt) => (
-                <span className="block min-w-0">
-                  <span className="block text-sm font-semibold text-primary">{name(wt.name)}</span>
-                  <span className="block text-[13px] text-muted">
-                    {t(`form.workoutTypes.${wt.target}`, wt.target || '')}
-                    {' · '}
-                    {wt.trackingType === 'duration'
-                      ? `${num(wt.defaultDuration || 30)} ${t('common.minutes')}`
-                      : `${num(wt.defaultSets || 3)} × ${num(wt.defaultReps || 10)}`}
+                <span className="flex items-center gap-3 min-w-0">
+                  <ExerciseThumb photo={wt.photo} />
+                  <span className="block min-w-0">
+                    <span className="block text-sm font-semibold text-primary">{name(wt.name)}</span>
+                    <span className="block text-[13px] text-muted">
+                      {wt.muscles ? exerciseWords(language, wt.muscles) : t(`form.workoutTypes.${wt.target}`, wt.target || '')}
+                      {' · '}
+                      {wt.trackingType === 'duration'
+                        ? `${num(wt.defaultDuration || 30)} ${t('common.minutes')}`
+                        : `${num(wt.defaultSets || 3)} × ${num(wt.defaultReps || 10)}`}
+                    </span>
                   </span>
                 </span>
               )}
             />
+            {selectedWorkoutType?.muscles && <ExerciseDetails exercise={selectedWorkoutType} />}
             {!editingWorkoutId && (
               <Choices
                 as="strip"
                 value={englishName(language, wName)}
-                onChange={(picked) => handleSelectWorkoutType(POPULAR_WORKOUT_STAPLES.find((s) => s.name === picked))}
-                options={POPULAR_WORKOUT_STAPLES.map((s) => ({ value: s.name, label: name(s.name) }))}
+                onChange={(picked) => handleSelectWorkoutType(QUICK_EXERCISES.find((s) => s.name === picked))}
+                options={QUICK_EXERCISES.map((s) => ({ value: s.name, label: name(s.name) }))}
               />
             )}
           </div>
@@ -1096,7 +1023,10 @@ export const FitnessTracker = ({ selectedDate }) => {
             label={wCalories ? t('calories.caloriesLabel') : t('fitness.liveCalorieEstimation')}
             value={num(wCalories ? Number(wCalories) : estimatedCalories)}
             unit={t('units.kcal')}
-            note={wCalories ? undefined : t('form.estimateNote').replace('{kg}', num(latestUserWeight))}
+            note={wCalories ? undefined : [
+              t('form.estimateNote').replace('{kg}', num(latestUserWeight)),
+              setsTime > 0 && t('exerciseInfo.timeNote').replace('{n}', num(setsTime)),
+            ].filter(Boolean).join(' ')}
           >
             {wCalories && estimatedCalories > 0 && Number(wCalories) !== estimatedCalories && (
               <button type="button" onClick={() => setWCalories('')} className="mt-2 min-h-9 text-[13px] font-bold underline underline-offset-2 cursor-pointer">

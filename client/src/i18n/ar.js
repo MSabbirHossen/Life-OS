@@ -624,6 +624,15 @@ export const ar = {
     overTimeEmpty: 'أضف قياسين لترى الرسم.',
     addMeasurement: 'أضف قياسًا',
   },
+  exerciseInfo: {
+    source: 'مصدر السعرات: الدليل الدولي للأنشطة البدنية',
+    photoBy: 'الصورة: {x}',
+    works: 'يشغّل: {x}',
+    alsoWorks: 'وأيضًا: {x}',
+    equipment: 'تحتاج إلى: {x}',
+    noEquipment: 'لا يحتاج إلى أدوات',
+    timeNote: 'حُسبت نحو {n} دقيقة للمجموعات مع الراحة.',
+  },
   foodInfo: {
     source: 'مصدر الأرقام: {x}',
     photoBy: 'الصورة: {x}',

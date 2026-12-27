@@ -2,6 +2,7 @@
 // journal questions. They are saved in English, so that a record means the same
 // in every language, and translated only when shown: English: [Bangla, Arabic].
 import { formatMoney } from '../utils/hijri.js';
+import { EXERCISE_NAMES, EXERCISE_WORDS } from './exerciseNames.js';
 import { FOOD_NAMES } from './foodNames.js';
 
 // Short names of everyday foods. The food database brings the rest (foodNames.js).
@@ -14,61 +15,13 @@ const FOODS = {
   ...FOOD_NAMES,
 };
 
+// The exercise database brings the names of exercises. These are the ones in older records.
 const EXERCISES = {
-  'Barbell Bench Press': ['বারবেল বেঞ্চ প্রেস', 'ضغط الصدر بالبار'],
-  'Incline Dumbbell Press': ['ইনক্লাইন ডাম্বেল প্রেস', 'ضغط صدر مائل بالدمبل'],
-  'Decline Bench Press': ['ডিক্লাইন বেঞ্চ প্রেস', 'ضغط صدر منحدر لأسفل'],
-  'Dumbbell Flyes': ['ডাম্বেল ফ্লাই', 'تفتيح الصدر بالدمبل'],
-  'Push-ups': ['বুকডন', 'تمرين الضغط'],
-  'Dips (Chest / Triceps)': ['ডিপস (বুক ও ট্রাইসেপস)', 'المتوازي (صدر وترايسبس)'],
-  'Cable Crossover': ['কেবল ক্রসওভার', 'تفتيح الصدر بالكابل'],
-  'Machine Chest Press': ['মেশিনে চেস্ট প্রেস', 'ضغط الصدر بالجهاز'],
-  'Deadlift (Conventional)': ['ডেডলিফট', 'الرفعة الميتة'],
-  'Barbell Bent-Over Row': ['বারবেল রো', 'تجديف بالبار منحنيًا'],
-  'Pull-ups / Chin-ups': ['পুল-আপ', 'تمرين العقلة'],
-  'Lat Pulldown': ['ল্যাট পুলডাউন', 'سحب علوي للظهر'],
-  'Seated Cable Row': ['বসে কেবল রো', 'تجديف بالكابل جالسًا'],
-  'Single-Arm Dumbbell Row': ['এক হাতে ডাম্বেল রো', 'تجديف بالدمبل بذراع واحدة'],
-  'T-Bar Row': ['টি-বার রো', 'تجديف بالبار الأرضي'],
-  'Face Pulls': ['ফেস পুল', 'سحب الكابل نحو الوجه'],
-  'Barbell Back Squat': ['বারবেল স্কোয়াট', 'سكوات خلفي بالبار'],
-  'Front Squat': ['সামনে বার রেখে স্কোয়াট', 'سكوات أمامي'],
-  'Romanian Deadlift (RDL)': ['রোমানিয়ান ডেডলিফট', 'الرفعة الميتة الرومانية'],
-  'Leg Press': ['লেগ প্রেস', 'ضغط الساقين'],
-  'Walking Dumbbell Lunges': ['ডাম্বেল নিয়ে লাঞ্জ', 'طعن بالمشي مع الدمبل'],
-  'Lying Hamstring Leg Curl': ['শুয়ে লেগ কার্ল', 'ثني الساقين مستلقيًا'],
-  'Leg Extension': ['লেগ এক্সটেনশন', 'مد الساقين'],
-  'Hip Thrust (Barbell)': ['বারবেল হিপ থ্রাস্ট', 'دفع الورك بالبار'],
-  'Standing Calf Raises': ['দাঁড়িয়ে কাফ রেইজ', 'رفع السمانة واقفًا'],
-  'Overhead Barbell Shoulder Press (OHP)': ['বারবেল শোল্ডার প্রেস', 'ضغط الكتف بالبار'],
-  'Seated Dumbbell Shoulder Press': ['বসে ডাম্বেল শোল্ডার প্রেস', 'ضغط الكتف بالدمبل جالسًا'],
-  'Dumbbell Lateral Raises': ['ডাম্বেল ল্যাটারাল রেইজ', 'رفع جانبي بالدمبل'],
-  'Barbell Bicep Curl': ['বারবেল বাইসেপ কার্ল', 'ثني البايسبس بالبار'],
-  'Dumbbell Hammer Curl': ['ডাম্বেল হ্যামার কার্ল', 'ثني المطرقة بالدمبل'],
-  'Triceps Cable Rope Pushdown': ['ট্রাইসেপস পুশডাউন', 'دفع الترايسبس بالحبل'],
-  'Skull Crushers (EZ Bar)': ['শুয়ে ট্রাইসেপস এক্সটেনশন', 'تمديد الترايسبس مستلقيًا'],
-  'Plank (Timed)': ['প্ল্যাঙ্ক', 'البلانك'],
-  'Hanging Leg Raises': ['ঝুলে পা তোলা', 'رفع الساقين معلقًا'],
-  'Ab Wheel Rollout': ['অ্যাব হুইল', 'عجلة البطن'],
-  'Cable Woodchoppers': ['কেবল উডচপার', 'لف الجذع بالكابل'],
-  'Outdoor Running': ['বাইরে দৌড়', 'الجري في الهواء الطلق'],
-  'Outdoor Running (6 mph / 10 km/h)': ['বাইরে দৌড় (ঘণ্টায় ১০ কিমি)', 'الجري في الهواء الطلق (١٠ كم/س)'],
-  'Treadmill Jogging (5 mph / 8 km/h)': ['ট্রেডমিলে জগিং (ঘণ্টায় ৮ কিমি)', 'هرولة على السير (٨ كم/س)'],
-  'Incline Treadmill Walking': ['ঢালু ট্রেডমিলে হাঁটা', 'المشي على سير مائل'],
-  'Stationary Cycling': ['ব্যায়ামের সাইকেল', 'دراجة ثابتة'],
-  'Stationary Cycling (Moderate)': ['ব্যায়ামের সাইকেল (মাঝারি গতি)', 'دراجة ثابتة (متوسط)'],
-  'Stationary Cycling (Vigorous)': ['ব্যায়ামের সাইকেল (জোরে)', 'دراجة ثابتة (شديد)'],
-  'Rowing Machine (Moderate)': ['রোয়িং মেশিন (মাঝারি গতি)', 'جهاز التجديف (متوسط)'],
-  'Rowing Machine (Vigorous HIIT)': ['রোয়িং মেশিন (জোরে)', 'جهاز التجديف (شديد)'],
-  'Elliptical Trainer': ['ইলিপটিক্যাল মেশিন', 'جهاز الإليبتيكال'],
-  'StairMaster / Stepmill': ['সিঁড়ি ভাঙার মেশিন', 'جهاز صعود الدرج'],
-  'Jump Rope (Skipping)': ['দড়িলাফ', 'نط الحبل'],
-  'HIIT Circuit (Burpees, Mountain Climbers)': ['অল্প সময়ে জোরালো ব্যায়াম (বার্পি, মাউন্টেন ক্লাইম্বার)', 'تمارين متقطعة شديدة (بيربي وتسلق الجبل)'],
-  'Swimming (Freestyle / Front Crawl)': ['সাঁতার', 'السباحة الحرة'],
-  'Football / Soccer': ['ফুটবল', 'كرة القدم'],
+  'Pull-ups / Chin-ups': ['পুল-আপ বা চিন-আপ', 'تمرين العقلة بأنواعه'],
   'Badminton / Tennis': ['ব্যাডমিন্টন বা টেনিস', 'الريشة أو التنس'],
-  'Boxing / Heavy Bag Training': ['বক্সিং', 'الملاكمة'],
-  'Yoga (Vinyasa Flow)': ['ইয়োগা', 'اليوغا'],
+  'Outdoor Running': ['বাইরে দৌড়', 'الجري في الهواء الطلق'],
+  'Stationary Cycling': ['ব্যায়ামের সাইকেল', 'دراجة ثابتة'],
+  ...EXERCISE_NAMES,
 };
 
 const NAMES = {
@@ -305,15 +258,8 @@ export const nameOf = (language, name) => {
 /** The saved (English) name for one shown or typed in the reader's language. */
 export const englishName = (language, text) => byName[language]?.get(squash(text)) || text;
 
-/**
- * The words to search exercises for: what the reader typed and the English names
- * it stands for, as they are listed in English. The server knows foods by all names.
- */
-export const searchWords = (language, text) => {
-  const query = squash(text);
-  if (!(language in COLUMN)) return [text.trim()];
-  const names = Object.entries(EXERCISES)
-    .filter(([, translated]) => squash(translated[COLUMN[language]]).includes(query))
-    .map(([en]) => en);
-  return [text.trim(), ...names.slice(0, 4)];
+/** Muscles or equipment from the exercise database as one line, in the reader's language. */
+export const exerciseWords = (language, words) => {
+  const line = words.map((word) => EXERCISE_WORDS[word]?.[COLUMN[language]] ?? word).join(language === 'ar' ? '، ' : ', ');
+  return line.charAt(0).toUpperCase() + line.slice(1);
 };

@@ -1,0 +1,48 @@
+# English|Bangla|Arabic|main muscles|also works|equipment|Compendium code|minutes
+Football / Soccer|ফুটবল|كرة القدم|quads,hamstrings|calves,glutes|ball|15610|60
+Football Match (Competitive)|ফুটবল ম্যাচ|مباراة كرة قدم|quads,hamstrings|calves,glutes|ball|15605|90
+Futsal|ফুটসাল|كرة قدم الصالات|quads,hamstrings|calves,glutes|ball|15195|40
+Cricket|ক্রিকেট|الكريكيت|shoulders,quads|forearms,obliques|bat and ball|15150|60
+Badminton|ব্যাডমিন্টন|الريشة الطائرة|shoulders,quads|calves,forearms|racket|15030|45
+Badminton (Competitive)|ব্যাডমিন্টন ম্যাচ|الريشة الطائرة (تنافسي)|shoulders,quads|calves,forearms|racket|15020|45
+Tennis|টেনিস|التنس|shoulders,quads|forearms,calves|racket|15675|60
+Tennis Doubles|ডাবলস টেনিস|التنس الزوجي|shoulders,quads|forearms,calves|racket|15685|60
+Table Tennis|টেবিল টেনিস|تنس الطاولة|shoulders,forearms|quads|racket|15660|45
+Squash|স্কোয়াশ|الإسكواش|quads,shoulders|glutes,forearms|racket|15652|45
+Basketball|বাস্কেটবল|كرة السلة|quads,calves|shoulders|ball|15055|45
+Shooting Baskets|বাস্কেটে বল ছোড়া|التصويب على السلة|shoulders,calves|quads|ball|15070|30
+Volleyball|ভলিবল|الكرة الطائرة|shoulders,quads|calves|ball|15710|45
+Beach Volleyball|বিচ ভলিবল|الكرة الطائرة الشاطئية|quads,shoulders|calves,glutes|ball|15725|45
+Handball|হ্যান্ডবল|كرة اليد|shoulders,quads|calves,chest|ball|15330|45
+Field Hockey|মাঠের হকি|هوكي الميدان|quads,hamstrings|lower back,forearms|stick and ball|15350|60
+Rugby|রাগবি|الرغبي|full body||ball|15560|60
+Touch Rugby|টাচ রাগবি|الرغبي باللمس|quads,hamstrings|calves|ball|15562|45
+Baseball / Softball|বেসবল বা সফটবল|البيسبول أو السوفتبول|shoulders,quads|forearms,obliques|bat and ball|15620|60
+Golf|গলফ|الغولف|obliques,shoulders|lower back,forearms|golf clubs|15255|90
+Bowling|বোলিং|البولينغ|shoulders,forearms|quads|ball|15092|45
+Billiards|বিলিয়ার্ড|البلياردو|forearms|lower back|cue|15080|45
+Archery|তিরন্দাজি|الرماية بالقوس|upper back,shoulders|forearms|bow|15010|45
+Frisbee|ফ্রিসবি|الفريسبي|shoulders,forearms|quads|frisbee|15240|30
+Boxing / Heavy Bag Training|বক্সিং|الملاكمة|shoulders,chest|abs,triceps|punching bag|15110|30
+Boxing Sparring|বক্সিং লড়াই|ملاكمة تدريبية مع شريك|shoulders,chest|abs,quads|gloves|15120|20
+Kickboxing|কিকবক্সিং|الكيك بوكسينغ|quads,shoulders|abs,glutes|gloves|15457|30
+Karate / Judo / Taekwondo|কারাতে, জুডো বা তায়কোয়ান্দো|الكاراتيه أو الجودو أو التايكوندو|full body||none|15430|45
+Martial Arts (Beginner)|মার্শাল আর্ট (শুরুর দিকে)|فنون القتال (للمبتدئين)|full body||none|15425|45
+Wrestling|কুস্তি|المصارعة|full body||mat|15730|20
+Fencing|ফেন্সিং (তলোয়ার খেলা)|المبارزة|quads,shoulders|forearms,calves|sword|15200|30
+Gymnastics|জিমন্যাস্টিকস|الجمباز|full body||none|15300|45
+Rock Climbing|পাথুরে দেয়াল বেয়ে ওঠা|تسلق الصخور|lats,forearms|biceps,abs|climbing gear|15537|45
+Horse Riding|ঘোড়ায় চড়া|ركوب الخيل|inner thighs,abs|lower back|horse|15370|45
+Skateboarding|স্কেটবোর্ডিং|التزلج على اللوح|quads,calves|abs|skateboard|15580|30
+Roller Skating|রোলার স্কেটিং|التزلج بالعجلات|glutes,quads|inner thighs|skates|15590|30
+Ice Skating|বরফে স্কেটিং|التزلج على الجليد|glutes,quads|inner thighs|skates|19030|45
+Skiing|বরফে স্কি|التزلج على الثلج|quads,glutes|abs,calves|skis|19160|60
+Snowboarding|স্নোবোর্ডিং|التزلج على الثلج باللوح|quads,glutes|abs,calves|snowboard|19201|60
+Rowing a Boat|নৌকা বাওয়া|التجديف بالقارب|upper back,lats|biceps,abs|boat|18070|45
+Kayaking|কায়াক চালানো|التجديف بالكاياك|lats,shoulders|abs,biceps|boat|18100|45
+Stand-up Paddleboarding|দাঁড়িয়ে প্যাডেল বোর্ড চালানো|التجديف واقفًا على اللوح|abs,shoulders|lats,quads|board|18224|45
+Surfing|সার্ফিং|ركوب الأمواج|shoulders,abs|lats,quads|board|18220|45
+Snorkeling|স্নরকেলিং|الغوص السطحي|quads,glutes|calves|pool|18210|45
+Scuba Diving|স্কুবা ডাইভিং|الغوص بالأسطوانة|quads,glutes|calves|diving gear|18202|45
+Water Polo|ওয়াটার পোলো|كرة الماء|shoulders,quads|abs|ball|18360|30
+Folk Dancing|লোকনৃত্য|الرقص الشعبي|quads,calves|glutes|none|03033|30

@@ -1,0 +1,137 @@
+# English|Bangla|Arabic|main muscles|also works|equipment|Compendium code|sets|reps|kg
+Barbell Bench Press|বারবেল বেঞ্চ প্রেস|ضغط الصدر بالبار|chest|triceps,shoulders|barbell|02054|4|10|40
+Incline Barbell Bench Press|ইনক্লাইন বারবেল বেঞ্চ প্রেস|ضغط صدر مائل بالبار|chest|shoulders,triceps|barbell|02054|3|10|30
+Decline Bench Press|ডিক্লাইন বেঞ্চ প্রেস|ضغط صدر منحدر لأسفل|chest|triceps|barbell|02054|3|10|40
+Close-Grip Bench Press|হাত কাছে রেখে বেঞ্চ প্রেস|ضغط صدر بقبضة ضيقة|triceps|chest,shoulders|barbell|02054|3|10|30
+Dumbbell Bench Press|ডাম্বেল বেঞ্চ প্রেস|ضغط الصدر بالدمبل|chest|triceps,shoulders|dumbbells|02054|3|10|16
+Incline Dumbbell Press|ইনক্লাইন ডাম্বেল প্রেস|ضغط صدر مائل بالدمبل|chest|shoulders,triceps|dumbbells|02054|3|12|14
+Dumbbell Flyes|ডাম্বেল ফ্লাই|تفتيح الصدر بالدمبل|chest|shoulders|dumbbells|02054|3|12|8
+Incline Dumbbell Flyes|ইনক্লাইন ডাম্বেল ফ্লাই|تفتيح صدر مائل بالدمبل|chest|shoulders|dumbbells|02054|3|12|8
+Dumbbell Pullover|ডাম্বেল পুলওভার|سحب الدمبل خلف الرأس|chest|lats,triceps|dumbbells|02054|3|12|12
+Cable Crossover|কেবল ক্রসওভার|تفتيح الصدر بالكابل|chest|shoulders|cable|02054|3|15|10
+Machine Chest Press|মেশিনে চেস্ট প্রেস|ضغط الصدر بالجهاز|chest|triceps,shoulders|machine|02054|3|12|30
+Pec Deck Machine|পেক ডেক মেশিন|جهاز تفتيح الصدر|chest|shoulders|machine|02054|3|12|25
+Smith Machine Bench Press|স্মিথ মেশিনে বেঞ্চ প্রেস|ضغط الصدر بجهاز سميث|chest|triceps,shoulders|smith|02054|3|10|30
+Push-ups|বুকডন|تمرين الضغط|chest|triceps,shoulders,abs|none|02022|3|15|0
+Knee Push-ups|হাঁটু মাটিতে রেখে বুকডন|تمرين الضغط على الركبتين|chest|triceps,shoulders|none|02056|3|12|0
+Incline Push-ups|উঁচুতে হাত রেখে বুকডন|تمرين ضغط مائل واليدان مرتفعتان|chest|triceps,shoulders|bench|02056|3|15|0
+Decline Push-ups|উঁচুতে পা রেখে বুকডন|تمرين ضغط والقدمان مرتفعتان|chest|shoulders,triceps|bench|02022|3|12|0
+Diamond Push-ups|দুই হাত একসঙ্গে রেখে বুকডন|تمرين الضغط الماسي|triceps|chest,shoulders|none|02022|3|10|0
+Wide Push-ups|হাত ছড়িয়ে বুকডন|تمرين ضغط بقبضة واسعة|chest|shoulders,triceps|none|02022|3|12|0
+Pike Push-ups|কোমর উঁচু করে বুকডন|تمرين ضغط والوركان مرفوعان|shoulders|triceps|none|02022|3|10|0
+Dips (Chest / Triceps)|ডিপস (বুক ও ট্রাইসেপস)|المتوازي (صدر وترايسبس)|triceps,chest|shoulders|dip bars|02022|3|10|0
+Bench Dips|বেঞ্চ ডিপস|غطس الترايسبس على المقعد|triceps|chest,shoulders|bench|02022|3|12|0
+Deadlift (Conventional)|ডেডলিফট|الرفعة الميتة|hamstrings,glutes,lower back|quads,upper back,forearms|barbell|02052|4|6|60
+Sumo Deadlift|সুমো ডেডলিফট|الرفعة الميتة سومو|glutes,inner thighs|hamstrings,quads,lower back|barbell|02052|4|6|60
+Trap Bar Deadlift|ট্র্যাপ বার ডেডলিফট|الرفعة الميتة بالبار السداسي|glutes,quads|hamstrings,lower back,upper back|trap bar|02052|4|6|60
+Dumbbell Deadlift|ডাম্বেল ডেডলিফট|الرفعة الميتة بالدمبل|hamstrings,glutes|lower back,forearms|dumbbells|02052|3|10|16
+Romanian Deadlift (RDL)|রোমানিয়ান ডেডলিফট|الرفعة الميتة الرومانية|hamstrings,glutes|lower back|barbell|02052|3|10|40
+Stiff-Leg Deadlift|পা সোজা রেখে ডেডলিফট|الرفعة الميتة بساقين مستقيمتين|hamstrings|glutes,lower back|barbell|02052|3|10|40
+Single-Leg Dumbbell Deadlift|এক পায়ে ডাম্বেল ডেডলিফট|الرفعة الميتة على ساق واحدة|hamstrings,glutes|lower back|dumbbells|02052|3|10|10
+Barbell Bent-Over Row|বারবেল রো|تجديف بالبار منحنيًا|lats,upper back|biceps,lower back|barbell|02054|4|10|35
+Pendlay Row|পেন্ডলে রো|تجديف بندلاي بالبار|upper back,lats|biceps,lower back|barbell|02054|4|8|35
+T-Bar Row|টি-বার রো|تجديف بالبار الأرضي|upper back,lats|biceps|t-bar|02054|3|10|25
+Single-Arm Dumbbell Row|এক হাতে ডাম্বেল রো|تجديف بالدمبل بذراع واحدة|lats|upper back,biceps|dumbbells|02054|3|12|14
+Seated Cable Row|বসে কেবল রো|تجديف بالكابل جالسًا|upper back,lats|biceps|cable|02054|3|12|30
+Machine Row|মেশিনে রো|تجديف بالجهاز|upper back,lats|biceps|machine|02054|3|12|30
+Inverted Row|বারের নিচে ঝুলে রো|تجديف مقلوب بوزن الجسم|upper back,lats|biceps|barbell|02022|3|10|0
+Pull-ups|পুল-আপ|تمرين العقلة|lats|biceps,upper back|pull-up bar|02022|3|8|0
+Chin-ups|চিন-আপ|تمرين العقلة بقبضة معكوسة|lats,biceps|upper back|pull-up bar|02022|3|8|0
+Assisted Pull-ups|মেশিনের সাহায্যে পুল-আপ|العقلة بمساعدة الجهاز|lats|biceps,upper back|machine|02054|3|10|0
+Muscle-ups|মাসল-আপ|تمرين العقلة مع الصعود فوق البار|lats,triceps|chest,biceps|pull-up bar|02057|3|5|0
+Lat Pulldown|ল্যাট পুলডাউন|سحب علوي للظهر|lats|biceps,upper back|cable|02054|3|12|35
+Close-Grip Lat Pulldown|হাত কাছে রেখে ল্যাট পুলডাউন|سحب علوي بقبضة ضيقة|lats|biceps|cable|02054|3|12|35
+Straight-Arm Pulldown|হাত সোজা রেখে পুলডাউন|سحب بذراعين مستقيمتين|lats|triceps|cable|02054|3|12|15
+Face Pulls|ফেস পুল|سحب الكابل نحو الوجه|shoulders|upper back,traps|cable|02054|3|15|12
+Barbell Shrugs|বারবেল শ্রাগ|رفع الكتفين بالبار|traps|forearms|barbell|02054|3|12|40
+Dumbbell Shrugs|ডাম্বেল শ্রাগ|رفع الكتفين بالدمبل|traps|forearms|dumbbells|02054|3|12|18
+Back Extension|ব্যাক এক্সটেনশন|تمديد الظهر|lower back|glutes,hamstrings|roman chair|02030|3|12|0
+Good Morning|গুড মর্নিং ব্যায়াম|انحناء للأمام والبار على الكتفين|hamstrings,lower back|glutes|barbell|02054|3|10|20
+Superman|উপুড় হয়ে হাত-পা তোলা|تمرين سوبرمان|lower back|glutes|none|02030|3|12|0
+Barbell Back Squat|বারবেল স্কোয়াট|سكوات خلفي بالبار|quads,glutes|hamstrings,lower back|barbell|02052|4|8|50
+Front Squat|সামনে বার রেখে স্কোয়াট|سكوات أمامي|quads|glutes,abs|barbell|02052|3|10|35
+Box Squat|বাক্সে বসে স্কোয়াট|سكوات على الصندوق|quads,glutes|hamstrings|barbell|02052|3|8|45
+Overhead Squat|মাথার ওপর বার রেখে স্কোয়াট|سكوات والبار فوق الرأس|quads,shoulders|glutes,abs|barbell|02052|3|8|20
+Smith Machine Squat|স্মিথ মেশিনে স্কোয়াট|سكوات بجهاز سميث|quads,glutes|hamstrings|smith|02052|3|10|40
+Hack Squat|হ্যাক স্কোয়াট|هاك سكوات|quads|glutes|machine|02052|3|10|40
+Goblet Squat|গবলেট স্কোয়াট|سكوات مع حمل الدمبل أمام الصدر|quads,glutes|abs|dumbbells|02052|3|12|14
+Dumbbell Squat|ডাম্বেল স্কোয়াট|سكوات بالدمبل|quads,glutes|hamstrings|dumbbells|02052|3|12|12
+Bodyweight Squat|খালি হাতে স্কোয়াট|سكوات بوزن الجسم|quads,glutes|hamstrings|none|02056|3|15|0
+Sumo Squat|পা ছড়িয়ে স্কোয়াট|سكوات سومو|inner thighs,glutes|quads|none|02056|3|15|0
+Jump Squat|লাফিয়ে স্কোয়াট|سكوات مع القفز|quads,glutes|calves|none|02057|3|12|0
+Pistol Squat|এক পায়ে স্কোয়াট|سكوات على ساق واحدة|quads,glutes|abs|none|02022|3|6|0
+Bulgarian Split Squat|বুলগেরিয়ান স্প্লিট স্কোয়াট|سكوات بلغاري|quads,glutes|hamstrings|dumbbells|02052|3|10|10
+Walking Dumbbell Lunges|ডাম্বেল নিয়ে লাঞ্জ|طعن بالمشي مع الدمبل|quads,glutes|hamstrings|dumbbells|02022|3|12|10
+Barbell Lunges|বারবেল নিয়ে লাঞ্জ|طعن بالبار|quads,glutes|hamstrings|barbell|02022|3|10|25
+Bodyweight Lunges|খালি হাতে লাঞ্জ|طعن بوزن الجسم|quads,glutes|hamstrings|none|02022|3|12|0
+Side Lunges|পাশে লাঞ্জ|طعن جانبي|inner thighs,glutes|quads|none|02022|3|12|0
+Step-ups|স্টেপ-আপ|الصعود على الصندوق|quads,glutes|hamstrings|box|02022|3|12|0
+Box Jumps|বাক্সে লাফ|القفز على الصندوق|quads,glutes|calves|box|02057|3|10|0
+Wall Push-ups|দেয়ালে হাত রেখে বুকডন|تمرين الضغط على الحائط|chest|triceps,shoulders|none|02024|3|15|0
+Leg Press|লেগ প্রেস|ضغط الساقين|quads,glutes|hamstrings|machine|02054|4|12|80
+Leg Extension|লেগ এক্সটেনশন|مد الساقين|quads||machine|02054|3|15|25
+Lying Hamstring Leg Curl|শুয়ে লেগ কার্ল|ثني الساقين مستلقيًا|hamstrings|calves|machine|02054|3|12|20
+Seated Leg Curl|বসে লেগ কার্ল|ثني الساقين جالسًا|hamstrings|calves|machine|02054|3|12|25
+Nordic Hamstring Curl|নর্ডিক হ্যামস্ট্রিং কার্ল|تمرين نورديك للفخذ الخلفي|hamstrings|glutes|none|02022|3|6|0
+Hip Thrust (Barbell)|বারবেল হিপ থ্রাস্ট|دفع الورك بالبار|glutes|hamstrings|barbell|02054|4|12|40
+Glute Bridge|গ্লুট ব্রিজ|تمرين الجسر|glutes|hamstrings,lower back|none|02056|3|15|0
+Single-Leg Glute Bridge|এক পায়ে গ্লুট ব্রিজ|تمرين الجسر بساق واحدة|glutes|hamstrings|none|02056|3|12|0
+Glute Kickbacks|হামাগুড়ি দিয়ে পেছনে পা তোলা|رفع الساق خلفًا على أربع|glutes|hamstrings|none|02056|3|15|0
+Cable Glute Kickback|কেবলে পেছনে পা তোলা|رفع الساق خلفًا بالكابل|glutes|hamstrings|cable|02054|3|12|8
+Hip Abduction Machine|হিপ অ্যাবডাকশন মেশিন|جهاز إبعاد الفخذين|glutes||machine|02054|3|15|25
+Hip Adduction Machine|হিপ অ্যাডাকশন মেশিন|جهاز ضم الفخذين|inner thighs||machine|02054|3|15|25
+Side-Lying Leg Raise|কাত হয়ে শুয়ে পা তোলা|رفع الساق مستلقيًا على الجانب|glutes||none|02024|3|15|0
+Standing Calf Raises|দাঁড়িয়ে কাফ রেইজ|رفع السمانة واقفًا|calves||machine|02054|4|15|30
+Seated Calf Raises|বসে কাফ রেইজ|رفع السمانة جالسًا|calves||machine|02054|4|15|20
+Bodyweight Calf Raises|খালি হাতে কাফ রেইজ|رفع السمانة بوزن الجسم|calves||none|02056|3|20|0
+Overhead Barbell Shoulder Press (OHP)|বারবেল শোল্ডার প্রেস|ضغط الكتف بالبار|shoulders|triceps|barbell|02054|4|8|25
+Push Press|পুশ প্রেস|ضغط الكتف مع دفع الساقين|shoulders|triceps,quads|barbell|02050|4|6|30
+Seated Dumbbell Shoulder Press|বসে ডাম্বেল শোল্ডার প্রেস|ضغط الكتف بالدمبل جالسًا|shoulders|triceps|dumbbells|02054|3|10|12
+Arnold Press|আর্নল্ড প্রেস|ضغط أرنولد|shoulders|triceps|dumbbells|02054|3|10|10
+Machine Shoulder Press|মেশিনে শোল্ডার প্রেস|ضغط الكتف بالجهاز|shoulders|triceps|machine|02054|3|12|20
+Dumbbell Lateral Raises|ডাম্বেল ল্যাটারাল রেইজ|رفع جانبي بالدمبل|shoulders|traps|dumbbells|02054|4|15|6
+Cable Lateral Raise|কেবল ল্যাটারাল রেইজ|رفع جانبي بالكابل|shoulders|traps|cable|02054|3|15|5
+Dumbbell Front Raise|ডাম্বেল ফ্রন্ট রেইজ|رفع أمامي بالدمبل|shoulders|chest|dumbbells|02054|3|12|6
+Rear Delt Flyes|ঝুঁকে ডাম্বেল ফ্লাই|رفرفة خلفية للكتف|shoulders|upper back|dumbbells|02054|3|15|5
+Reverse Pec Deck|রিভার্স পেক ডেক|جهاز الرفرفة الخلفية|shoulders|upper back|machine|02054|3|15|20
+Upright Row|আপরাইট রো|سحب البار إلى الذقن|shoulders,traps|biceps|barbell|02054|3|12|20
+Barbell Bicep Curl|বারবেল বাইসেপ কার্ল|ثني البايسبس بالبار|biceps|forearms|barbell|02054|3|10|20
+EZ Bar Curl|ইজি বার কার্ল|ثني البايسبس بالبار المتعرج|biceps|forearms|ez bar|02054|3|10|20
+Dumbbell Bicep Curl|ডাম্বেল বাইসেপ কার্ল|ثني البايسبس بالدمبل|biceps|forearms|dumbbells|02054|3|12|8
+Incline Dumbbell Curl|হেলান দিয়ে ডাম্বেল কার্ল|ثني البايسبس على مقعد مائل|biceps|forearms|dumbbells|02054|3|12|8
+Dumbbell Hammer Curl|ডাম্বেল হ্যামার কার্ল|ثني المطرقة بالدمبل|biceps,forearms||dumbbells|02054|3|12|8
+Concentration Curl|কনসেনট্রেশন কার্ল|ثني البايسبس بالتركيز|biceps||dumbbells|02054|3|12|8
+Preacher Curl|প্রিচার কার্ল|ثني البايسبس على المسند|biceps|forearms|ez bar|02054|3|10|18
+Cable Bicep Curl|কেবল বাইসেপ কার্ল|ثني البايسبس بالكابل|biceps|forearms|cable|02054|3|12|15
+Reverse Curl|রিভার্স কার্ল|ثني الذراعين بقبضة معكوسة|forearms|biceps|barbell|02054|3|12|15
+Wrist Curl|কব্জির কার্ল|ثني الرسغ|forearms||dumbbells|02054|3|15|8
+Triceps Cable Rope Pushdown|ট্রাইসেপস পুশডাউন|دفع الترايسبس بالحبل|triceps||cable|02054|3|12|15
+Skull Crushers (EZ Bar)|শুয়ে ট্রাইসেপস এক্সটেনশন|تمديد الترايسبس مستلقيًا|triceps||ez bar|02054|3|10|18
+Overhead Triceps Extension|মাথার ওপর ট্রাইসেপস এক্সটেনশন|تمديد الترايسبس فوق الرأس|triceps||dumbbells|02054|3|12|12
+Triceps Kickback|ট্রাইসেপস কিকব্যাক|مد الترايسبس للخلف|triceps||dumbbells|02054|3|12|6
+Crunches|ক্রাঞ্চ|تمرين طحن البطن|abs||none|02024|3|20|0
+Sit-ups|সিট-আপ|تمرين الجلوس من الاستلقاء|abs|hip flexors|none|02022|3|15|0
+Bicycle Crunches|বাইসাইকেল ক্রাঞ্চ|تمرين الدراجة للبطن|abs,obliques|hip flexors|none|02024|3|20|0
+Reverse Crunch|রিভার্স ক্রাঞ্চ|طحن البطن العكسي|abs|hip flexors|none|02024|3|15|0
+Decline Sit-ups|ঢালু বেঞ্চে সিট-আপ|تمرين البطن على مقعد منحدر|abs|hip flexors|bench|02022|3|15|0
+Cable Crunch|কেবল ক্রাঞ্চ|طحن البطن بالكابل|abs|obliques|cable|02054|3|15|20
+Lying Leg Raises|শুয়ে পা তোলা|رفع الساقين مستلقيًا|abs|hip flexors|none|02024|3|15|0
+Hanging Leg Raises|ঝুলে পা তোলা|رفع الساقين معلقًا|abs|hip flexors|pull-up bar|02022|3|12|0
+Hanging Knee Raises|ঝুলে হাঁটু তোলা|رفع الركبتين معلقًا|abs|hip flexors|pull-up bar|02022|3|12|0
+Flutter Kicks|ফ্লাটার কিক|رفرفة الساقين مستلقيًا|abs|hip flexors|none|02024|3|20|0
+V-ups|ভি-আপ|رفع اليدين والساقين معًا|abs|hip flexors|none|02022|3|12|0
+Russian Twist|রাশিয়ান টুইস্ট|اللف الروسي للبطن|obliques|abs|none|02024|3|20|0
+Cable Woodchoppers|কেবল উডচপার|لف الجذع بالكابل|obliques|abs,shoulders|cable|02054|3|15|12
+Dumbbell Side Bend|ডাম্বেল নিয়ে পাশে ঝোঁকা|انحناء جانبي بالدمبل|obliques||dumbbells|02054|3|15|12
+Ab Wheel Rollout|অ্যাব হুইল|عجلة البطن|abs|shoulders,lats|ab wheel|02022|3|10|0
+Dead Bug|চিত হয়ে উল্টো হাত-পা নামানো|تمرين الحشرة الميتة|abs|hip flexors|none|02024|3|12|0
+Bird Dog|হামাগুড়ি দিয়ে উল্টো হাত-পা তোলা|مد اليد والساق المتعاكستين على أربع|lower back|abs,glutes|none|02024|3|12|0
+Power Clean|পাওয়ার ক্লিন|رفعة الكلين|quads,glutes|traps,shoulders,hamstrings|barbell|02050|4|5|35
+Clean and Jerk|ক্লিন অ্যান্ড জার্ক|رفعة النطر|full body||barbell|02050|4|3|35
+Snatch|স্ন্যাচ|رفعة الخطف|full body||barbell|02050|4|3|25
+Barbell Thruster|বারবেল থ্রাস্টার|سكوات مع ضغط الكتف بالبار|quads,shoulders|glutes,triceps|barbell|02050|3|10|20
+Kettlebell Clean and Press|কেটলবেল ক্লিন অ্যান্ড প্রেস|رفع الكيتل بيل ثم الضغط|shoulders|glutes,triceps|kettlebell|02050|3|10|12
+Turkish Get-up|টার্কিশ গেট-আপ|النهوض التركي بالكيتل بيل|shoulders,abs|glutes,quads|kettlebell|02054|3|5|10
+Medicine Ball Slam|মেডিসিন বল আছড়ানো|رمي الكرة الطبية أرضًا|abs,lats|shoulders|medicine ball|02057|3|12|5
+Resistance Band Row|ব্যান্ড দিয়ে রো|تجديف بشريط المقاومة|upper back|biceps|band|02054|3|15|0
+Resistance Band Pull-Apart|ব্যান্ড দুই পাশে টানা|شد شريط المقاومة جانبًا|shoulders,upper back||band|02054|3|15|0

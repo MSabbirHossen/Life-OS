@@ -1,0 +1,28 @@
+# English|Bangla|Arabic|main muscles|also works|equipment|Compendium code|minutes
+Yoga|সাধারণ ইয়োগা|يوغا عامة|full body||mat|02175|30
+Yoga (Vinyasa Flow)|ইয়োগা (একটানা ভঙ্গি বদল)|يوغا فينياسا|full body||mat|02185|45
+Hatha Yoga|হঠ ইয়োগা|هاثا يوغا|full body||mat|02150|45
+Power Yoga|পাওয়ার ইয়োগা|يوغا القوة|full body||mat|02160|45
+Hot Yoga|গরম ঘরে ইয়োগা|اليوغا الساخنة|full body||mat|02155|60
+Sun Salutation|সূর্য নমস্কার|تحية الشمس|full body||mat|02180|15
+Stretching|স্ট্রেচিং|تمارين الإطالة|full body||none|02101|10
+Pilates|পিলাটিস|البيلاتس|abs|glutes,lower back|mat|02105|45
+Mat Pilates|মাদুরে পিলাটিস|بيلاتس على السجادة|abs|glutes,lower back|mat|02103|30
+Exercise Ball Workout|ব্যায়ামের বলে ব্যায়াম|تمارين على كرة التمرين|abs|glutes,lower back|exercise ball|02112|20
+Tai Chi|তাই চি|التاي تشي|quads|glutes,abs|none|15670|30
+Neck Stretch|ঘাড়ের স্ট্রেচ|إطالة الرقبة|neck|traps|none|02101|3
+Shoulder Stretch|কাঁধের স্ট্রেচ|إطالة الكتف|shoulders|upper back|none|02101|3
+Chest Stretch|বুকের স্ট্রেচ|إطالة الصدر|chest|shoulders|none|02101|3
+Triceps Stretch|ট্রাইসেপসের স্ট্রেচ|إطالة الترايسبس|triceps|shoulders|none|02101|3
+Hamstring Stretch|উরুর পেছনের স্ট্রেচ|إطالة الفخذ الخلفي|hamstrings|calves|none|02101|3
+Quad Stretch|উরুর সামনের স্ট্রেচ|إطالة الفخذ الأمامي|quads|hip flexors|none|02101|3
+Calf Stretch|পায়ের গোছার স্ট্রেচ|إطالة السمانة|calves||none|02101|3
+Hip Flexor Stretch|কুঁচকির সামনের স্ট্রেচ|إطالة عضلات الورك الأمامية|hip flexors|quads|none|02101|3
+Butterfly Stretch|প্রজাপতি স্ট্রেচ|إطالة الفراشة|inner thighs||none|02101|3
+Seated Forward Bend|বসে সামনে ঝোঁকা|الانحناء للأمام جالسًا|hamstrings|lower back|mat|02101|3
+Cat-Cow Stretch|বিড়াল-গরু স্ট্রেচ|إطالة القط والبقرة|lower back|abs|mat|02101|3
+Child's Pose|শিশু আসন|وضعية الطفل|lower back|lats|mat|02101|3
+Cobra Stretch|ভুজঙ্গাসন|وضعية الكوبرا|abs|lower back|mat|02101|3
+Downward Dog|অধোমুখ শ্বানাসন|وضعية الكلب المتجه لأسفل|hamstrings,calves|shoulders|mat|02101|3
+Spinal Twist|কোমর মোচড়ানো স্ট্রেচ|إطالة لف الجذع|obliques,lower back|glutes|mat|02101|3
+Foam Rolling|ফোম রোলার দিয়ে মালিশ|تدليك العضلات بالأسطوانة|full body||foam roller|02101|10

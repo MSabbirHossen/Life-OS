@@ -1,0 +1,64 @@
+# English|Bangla|Arabic|main muscles|also works|equipment|Compendium code|minutes
+Slow Walking|ধীরে হাঁটা|المشي ببطء|quads,calves|glutes|none|17152|30
+Walking|হাঁটা|المشي|quads,calves|glutes|none|17190|30
+Brisk Walking|দ্রুত হাঁটা|المشي السريع|quads,calves|glutes,hamstrings|none|17200|30
+Very Brisk Walking|খুব দ্রুত হাঁটা|المشي السريع جدًا|quads,calves|glutes,hamstrings|none|17220|30
+Walking the Dog|কুকুর নিয়ে হাঁটা|المشي مع الكلب|quads,calves|glutes|none|17165|30
+Treadmill Walking|ট্রেডমিলে হাঁটা|المشي على السير|quads,calves|glutes|treadmill|17355|30
+Incline Treadmill Walking|ঢালু ট্রেডমিলে হাঁটা|المشي على سير مائل|glutes,calves|hamstrings,quads|treadmill|17035|30
+Nordic Walking|লাঠি হাতে হাঁটা|المشي بالعصي|quads,calves|triceps,shoulders|walking poles|17304|30
+Hiking|পাহাড়ি পথে হাঁটা|المشي في الطبيعة|quads,glutes|calves,hamstrings|none|17080|60
+Backpacking|ব্যাগ কাঁধে পাহাড়ি পথে হাঁটা|المشي في الطبيعة بحقيبة ظهر|quads,glutes|calves,shoulders|backpack|17010|60
+Climbing Stairs|সিঁড়ি ভাঙা|صعود الدرج|quads,glutes|calves|none|17131|10
+Climbing Stairs (Fast)|দ্রুত সিঁড়ি ভাঙা|صعود الدرج بسرعة|quads,glutes|calves|none|17134|10
+Jogging|জগিং|الهرولة|quads,calves|hamstrings,glutes|none|12020|30
+Jogging in Place|এক জায়গায় দাঁড়িয়ে জগিং|الهرولة في المكان|quads,calves|hip flexors|none|12025|10
+Treadmill Jogging (5 mph / 8 km/h)|ট্রেডমিলে জগিং (ঘণ্টায় ৮ কিমি)|هرولة على السير (٨ كم/س)|quads,calves|hamstrings,glutes|treadmill|12030|30
+Outdoor Running (6 mph / 10 km/h)|বাইরে দৌড় (ঘণ্টায় ১০ কিমি)|الجري في الهواء الطلق (١٠ كم/س)|quads,hamstrings|calves,glutes|none|12050|30
+Running (7 mph / 11 km/h)|দৌড় (ঘণ্টায় ১১ কিমি)|الجري (١١ كم/س)|quads,hamstrings|calves,glutes|none|12070|30
+Running (8 mph / 13 km/h)|দৌড় (ঘণ্টায় ১৩ কিমি)|الجري (١٣ كم/س)|quads,hamstrings|calves,glutes|none|12090|20
+Running (10 mph / 16 km/h)|দৌড় (ঘণ্টায় ১৬ কিমি)|الجري (١٦ كم/س)|quads,hamstrings|calves,glutes|none|12120|15
+Trail Running|মেঠো পথে দৌড়|الجري في الطرق الوعرة|quads,hamstrings|calves,glutes|none|12140|30
+Uphill Running|চড়াইয়ে দৌড়|الجري صعودًا|glutes,quads|calves,hamstrings|none|12255|15
+Running Up Stairs|সিঁড়ি বেয়ে দৌড়ে ওঠা|صعود الدرج جريًا|quads,glutes|calves|none|12170|10
+Shuttle Runs|এপাশ-ওপাশ দৌড়|الجري المكوكي|quads,hamstrings|calves,glutes|none|02078|10
+Leisure Cycling|আরামে সাইকেল চালানো|ركوب الدراجة للنزهة|quads|glutes,calves|bicycle|01019|30
+Cycling (Moderate)|সাইকেল চালানো (মাঝারি গতি)|ركوب الدراجة (متوسط)|quads|glutes,hamstrings|bicycle|01030|45
+Cycling (Fast)|সাইকেল চালানো (দ্রুত)|ركوب الدراجة (سريع)|quads,glutes|hamstrings,calves|bicycle|01040|45
+Cycling to Work|সাইকেলে কাজে যাওয়া|الذهاب إلى العمل بالدراجة|quads|glutes,calves|bicycle|16002|20
+Stationary Cycling (Moderate)|ব্যায়ামের সাইকেল (মাঝারি গতি)|دراجة ثابتة (متوسط)|quads|glutes,hamstrings|exercise bike|01200|30
+Stationary Cycling (Vigorous)|ব্যায়ামের সাইকেল (জোরে)|دراجة ثابتة (شديد)|quads,glutes|hamstrings,calves|exercise bike|01270|30
+Arm Bike|হাতে ঘোরানো সাইকেল|دراجة الذراعين|shoulders,biceps|triceps|arm bike|02118|15
+Jump Rope (Skipping)|দড়িলাফ|نط الحبل|calves|quads,shoulders|jump rope|02068|15
+Jump Rope (Slow)|দড়িলাফ (ধীরে)|نط الحبل (ببطء)|calves|quads,shoulders|jump rope|15552|15
+Rowing Machine (Moderate)|রোয়িং মেশিন (মাঝারি গতি)|جهاز التجديف (متوسط)|upper back,quads|biceps,hamstrings|rowing machine|02071|20
+Rowing Machine (Vigorous)|রোয়িং মেশিন (জোরে)|جهاز التجديف (شديد)|upper back,quads|biceps,hamstrings|rowing machine|02070|20
+Rowing Machine (Vigorous HIIT)|রোয়িং মেশিন (খুব জোরে)|جهاز التجديف (شديد جدًا)|upper back,quads|biceps,hamstrings|rowing machine|02073|15
+Elliptical Trainer|ইলিপটিক্যাল মেশিন|جهاز الإليبتيكال|quads,glutes|hamstrings,shoulders|elliptical|02048|30
+Elliptical Trainer (Vigorous)|ইলিপটিক্যাল মেশিন (জোরে)|جهاز الإليبتيكال (شديد)|quads,glutes|hamstrings,shoulders|elliptical|02049|20
+StairMaster / Stepmill|সিঁড়ি ভাঙার মেশিন|جهاز صعود الدرج|glutes,quads|calves|stair climber|02065|20
+Ski Machine|স্কি মেশিন|جهاز التزلج|lats,triceps|abs,quads|ski machine|02080|15
+HIIT Circuit (Burpees, Mountain Climbers)|অল্প সময়ে জোরালো ব্যায়াম (বার্পি, মাউন্টেন ক্লাইম্বার)|تمارين متقطعة شديدة (بيربي وتسلق الجبل)|full body||none|02214|20
+HIIT (Moderate)|বিরতি দিয়ে জোরালো ব্যায়াম (মাঝারি)|تمارين متقطعة (متوسطة)|full body||none|02210|20
+Burpees|বার্পি|تمرين البيربي|full body||none|02214|5
+Mountain Climbers|মাউন্টেন ক্লাইম্বার|تمرين تسلق الجبل|abs,hip flexors|shoulders,quads|none|02214|5
+Jumping Jacks|জাম্পিং জ্যাক|القفز مع فتح الذراعين والساقين|calves,shoulders|quads|none|02020|10
+Battle Ropes|ভারী দড়ি দোলানো|حبال المعركة|shoulders,abs|forearms,upper back|battle ropes|02020|10
+Circuit Training|সার্কিট ট্রেনিং|التدريب الدائري|full body||gym|02035|30
+Circuit Training (Vigorous)|সার্কিট ট্রেনিং (জোরে)|التدريب الدائري (شديد)|full body||gym|02040|30
+Boot Camp|বুট ক্যাম্প|معسكر تدريبي|full body||none|02008|45
+Aerobics|অ্যারোবিকস|الأيروبيك|quads,calves|shoulders|none|02000|30
+Aerobics (Low Impact)|হালকা অ্যারোবিকস|أيروبيك خفيف|quads,calves|shoulders|none|02005|30
+Step Aerobics|স্টেপ অ্যারোবিকস|أيروبيك الدرجة|quads,glutes|calves|step|02002|30
+Zumba|জুম্বা|الزومبا|quads,calves|glutes,abs|none|02310|45
+Hula Hoop|হুলা হুপ|طوق الهولا هوب|abs,obliques|glutes|hoop|02230|15
+Trampoline|ট্রাম্পোলিন|الترامبولين|calves,quads|glutes|trampoline|15700|20
+Swimming (Freestyle / Front Crawl)|সাঁতার|السباحة الحرة|lats,shoulders|triceps,quads|pool|18290|30
+Swimming (Slow)|সাঁতার (ধীরে)|السباحة (ببطء)|lats,shoulders|triceps,quads|pool|18240|30
+Swimming (Fast)|সাঁতার (দ্রুত)|السباحة (بسرعة)|lats,shoulders|triceps,quads|pool|18230|20
+Breaststroke|ব্রেস্টস্ট্রোক সাঁতার|سباحة الصدر|chest,inner thighs|shoulders,triceps|pool|18265|30
+Backstroke|চিৎ সাঁতার|سباحة الظهر|lats,shoulders|hamstrings,glutes|pool|18255|30
+Butterfly Stroke|বাটারফ্লাই সাঁতার|سباحة الفراشة|shoulders,lats|abs,chest|pool|18270|10
+Treading Water|পানিতে ভেসে থাকা|الثبات في الماء|quads,shoulders|abs|pool|18350|15
+Water Aerobics|পানিতে অ্যারোবিকস|أيروبيك مائي|quads,shoulders|abs|pool|18355|30
+Water Walking|পানিতে হাঁটা|المشي في الماء|quads,calves|glutes|pool|18368|30

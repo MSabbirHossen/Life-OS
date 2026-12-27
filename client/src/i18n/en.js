@@ -624,6 +624,15 @@ export const en = {
     overTimeEmpty: 'Add two measurements to see a chart.',
     addMeasurement: 'Add a measurement',
   },
+  exerciseInfo: {
+    source: 'Calories from the Compendium of Physical Activities',
+    photoBy: 'Photo: {x}',
+    works: 'Works: {x}',
+    alsoWorks: 'Also: {x}',
+    equipment: 'You need: {x}',
+    noEquipment: 'No equipment needed',
+    timeNote: 'Counts about {n} minutes for the sets, with rests.',
+  },
   foodInfo: {
     source: 'Numbers from {x}',
     photoBy: 'Photo: {x}',
