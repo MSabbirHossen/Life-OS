@@ -14,6 +14,7 @@
     "postinstall": "npm --prefix client install && npm --prefix server install",
     "dev": "concurrently -n \"server,client\" -c \"blue,magenta\" \"npm:dev:server\" \"npm:dev:client\"",
     "start": "npm --prefix server start",
+    "sync:repos": "node scripts/sync-repos.mjs",
     "test:features": "node server/testAllRequirements.js",
     "test:auth-security": "node server/testAuthSecurity.js"
   },
