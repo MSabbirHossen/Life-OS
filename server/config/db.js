@@ -9,6 +9,7 @@ if (process.platform === 'win32' && !process.env.VERCEL) {
 }
 
 let cachedConn = null;
+let connecting = null;
 export let lastDbError = null;
 
 const seedDemoUser = async () => {
@@ -33,6 +34,9 @@ const seedDemoUser = async () => {
     console.warn('[Life OS] Demo seed notice:', err.message);
   }
 };
+
+const dropOldUsernameIndex = () =>
+  mongoose.connection.collection('users').dropIndex('username_1').catch(() => {});
 
 /**
  * Check if the Atlas host is reachable via DNS TXT lookup without hanging the driver.
@@ -59,12 +63,20 @@ const checkAtlasReachable = async (uri) => {
 
 /**
  * Connect to MongoDB with connection caching and fallback.
+ *
+ * Opening the app sends several requests at once. They share one attempt: a second
+ * mongoose.connect() returns before the first has finished, and with buffering off
+ * its queries would fail.
  */
-export const connectDB = async () => {
-  if (cachedConn && mongoose.connection.readyState === 1) {
-    return cachedConn;
-  }
+export const connectDB = () => {
+  if (cachedConn && mongoose.connection.readyState === 1) return Promise.resolve(cachedConn);
+  connecting ??= openConnection().finally(() => {
+    connecting = null;
+  });
+  return connecting;
+};
 
+const openConnection = async () => {
   // Prevent Mongoose from queuing queries for 10s if disconnected
   mongoose.set('bufferCommands', false);
 
@@ -91,12 +103,8 @@ export const connectDB = async () => {
       console.log(`[MongoDB Vercel Connected] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
       lastDbError = null;
 
-      try {
-        await mongoose.connection.collection('users').dropIndex('username_1');
-      } catch (e) {}
-
       cachedConn = conn;
-      await seedDemoUser();
+      await Promise.all([dropOldUsernameIndex(), seedDemoUser()]);
       return conn;
     } catch (err) {
       lastDbError = err.message;
@@ -120,12 +128,8 @@ export const connectDB = async () => {
       });
       console.log(`[MongoDB Connected] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
 
-      try {
-        await mongoose.connection.collection('users').dropIndex('username_1');
-      } catch (e) {}
-
       cachedConn = conn;
-      await seedDemoUser();
+      await Promise.all([dropOldUsernameIndex(), seedDemoUser()]);
       return conn;
     } catch (primaryError) {
       console.warn(`[MongoDB Primary Connection Failed]: ${primaryError.message}. Switching to fallback...`);
