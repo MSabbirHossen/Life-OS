@@ -12,29 +12,6 @@ let cachedConn = null;
 let connecting = null;
 export let lastDbError = null;
 
-const seedDemoUser = async () => {
-  try {
-    const existing = await mongoose.connection.collection('users').findOne({ email: 'demo@lifeos.app' });
-    if (!existing) {
-      const bcrypt = (await import('bcryptjs')).default;
-      const salt = await bcrypt.genSalt(10);
-      const hash = await bcrypt.hash('password123', salt);
-      await mongoose.connection.collection('users').insertOne({
-        name: 'Demo User',
-        email: 'demo@lifeos.app',
-        passwordHash: hash,
-        authProvider: 'email',
-        theme: 'system',
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-      console.log('[Life OS] Demo user ready: demo@lifeos.app');
-    }
-  } catch (err) {
-    console.warn('[Life OS] Demo seed notice:', err.message);
-  }
-};
-
 const dropOldUsernameIndex = () =>
   mongoose.connection.collection('users').dropIndex('username_1').catch(() => {});
 
@@ -104,7 +81,7 @@ const openConnection = async () => {
       lastDbError = null;
 
       cachedConn = conn;
-      await Promise.all([dropOldUsernameIndex(), seedDemoUser()]);
+      await dropOldUsernameIndex();
       return conn;
     } catch (err) {
       lastDbError = err.message;
@@ -129,7 +106,7 @@ const openConnection = async () => {
       console.log(`[MongoDB Connected] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
 
       cachedConn = conn;
-      await Promise.all([dropOldUsernameIndex(), seedDemoUser()]);
+      await dropOldUsernameIndex();
       return conn;
     } catch (primaryError) {
       console.warn(`[MongoDB Primary Connection Failed]: ${primaryError.message}. Switching to fallback...`);
@@ -146,7 +123,6 @@ const openConnection = async () => {
       const conn = await mongoose.connect(memoryUri);
       console.log(`[MongoDB Connected In-Memory Fallback] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
       cachedConn = conn;
-      await seedDemoUser();
       return conn;
     } catch (fallbackError) {
       console.error(`[MongoDB Fallback Error]: ${fallbackError.message}`);
