@@ -54,6 +54,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   const num = (n) => formatNumber(n, language);
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
+  const userId = user?._id || user?.id || null;
 
 
   const [salahLogs, setSalahLogs] = useState(() => getLocalCache(`/islamic/salah?date=${activeDate}`)?.data || []);
@@ -200,6 +201,13 @@ export const IslamicTracker = ({ selectedDate }) => {
       console.error('Failed to toggle adhkar', err);
       fetchData(false);
     }
+  };
+
+  // Finishing the morning or evening set in the counter ticks it off for that day.
+  const handleFinishAdhkar = (set, date) => {
+    if (date !== activeDate) return;
+    if (set === 'morning' && !adhkarLog.morningCompleted) handleToggleAdhkar('morning');
+    if (set === 'evening' && !adhkarLog.eveningCompleted) handleToggleAdhkar('evening');
   };
 
   // --- Hadiths Handlers ---
@@ -671,7 +679,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       {/* Tasbih beside Quran and hadith, vows below */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         <div className="md:row-span-2 min-w-0 flex flex-col [&>*]:flex-1">
-          <AdhkarCounter />
+          <AdhkarCounter key={userId || 'guest'} userId={userId} onFinish={handleFinishAdhkar} />
         </div>
 
         {/* 1. Quran Reading Goal Card */}

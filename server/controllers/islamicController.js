@@ -2,6 +2,7 @@ import { SalahLog } from '../models/SalahLog.js';
 import { SalahVow } from '../models/SalahVow.js';
 import { QuranLog } from '../models/QuranLog.js';
 import { AdhkarLog } from '../models/AdhkarLog.js';
+import { DhikrCount } from '../models/DhikrCount.js';
 import { HadithLog } from '../models/HadithLog.js';
 import { QadaLog } from '../models/QadaLog.js';
 import { IslamicFast } from '../models/IslamicFast.js';
@@ -406,6 +407,79 @@ export const logAdhkar = async (req, res) => {
     res.json(log);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to log Adhkar' });
+  }
+};
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const DHIKR_SETS = ['morning', 'evening', 'prayer', 'sleep', 'any'];
+
+// { set: { dhikr: times } } with only known sets, plain names and real numbers; null if it is not that.
+const cleanSaid = (said) => {
+  if (!said || typeof said !== 'object' || Array.isArray(said)) return null;
+  const clean = {};
+  for (const [set, dhikrs] of Object.entries(said)) {
+    if (!DHIKR_SETS.includes(set) || !dhikrs || typeof dhikrs !== 'object') return null;
+    const entries = Object.entries(dhikrs);
+    if (entries.length > 50) return null;
+    for (const [id, times] of entries) {
+      if (!/^[A-Za-z]{1,30}$/.test(id) || !Number.isInteger(times) || times < 0 || times > 1000000) return null;
+    }
+    const kept = entries.filter(([, times]) => times > 0);
+    if (kept.length) clean[set] = Object.fromEntries(kept);
+  }
+  return clean;
+};
+
+// One device's whole total for a day; replaces what that device sent before.
+export const saveDhikrCounts = async (req, res) => {
+  try {
+    const { date, device } = req.body;
+    const said = cleanSaid(req.body.said);
+    if (!DAY.test(date) || !/^[a-z0-9]{8,32}$/.test(device) || !said) {
+      return res.status(400).json({ message: 'Invalid dhikr counts' });
+    }
+
+    const save = () =>
+      DhikrCount.updateOne({ userId: req.user._id, date, device }, { $set: { said } }, { upsert: true });
+    // Two first sends at once: the second finds the document the first one made.
+    await save().catch((error) => (error.code === 11000 ? save() : Promise.reject(error)));
+
+    res.json({ date, said });
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to save dhikr counts' });
+  }
+};
+
+// Each day with something said or ticked, newest first.
+export const getDhikrHistory = async (req, res) => {
+  try {
+    const { from, to } = req.query;
+    if (!DAY.test(from) || !DAY.test(to)) return res.status(400).json({ message: 'from and to are required' });
+
+    const query = { userId: req.user._id, date: { $gte: from, $lte: to } };
+    const [counts, logs] = await Promise.all([DhikrCount.find(query).lean(), AdhkarLog.find(query).lean()]);
+
+    const days = new Map();
+    const dayOf = (date) => {
+      if (!days.has(date)) days.set(date, { date, morning: false, evening: false, said: {} });
+      return days.get(date);
+    };
+    for (const log of logs) {
+      if (!log.morningCompleted && !log.eveningCompleted) continue;
+      const day = dayOf(log.date);
+      day.morning ||= log.morningCompleted;
+      day.evening ||= log.eveningCompleted;
+    }
+    for (const { date, said } of counts) {
+      for (const [set, dhikrs] of Object.entries(said || {})) {
+        const total = (dayOf(date).said[set] ||= {});
+        for (const [id, times] of Object.entries(dhikrs)) total[id] = (total[id] || 0) + times;
+      }
+    }
+
+    res.json([...days.values()].sort((a, b) => (a.date < b.date ? 1 : -1)));
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch dhikr history' });
   }
 };
 

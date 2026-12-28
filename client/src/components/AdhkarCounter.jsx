@@ -1,234 +1,241 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card } from './Card';
-import { Badge } from './Badge';
-import { RotateCcw, Award, Repeat } from 'lucide-react';
+import { History, RotateCcw, Check, CheckCircle2, ChevronLeft, ChevronRight, Repeat } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { DhikrHistory } from './DhikrHistory';
+import { DHIKR, SETS, SET_ORDER } from '../config/adhkar';
+import api from '../utils/api';
+import { queueDay, sendDays } from '../utils/dhikrLog';
+import { getFormattedDate } from '../utils/dateHelpers';
+import { addCount, isDone, isSetDone, openAt, openNext, readCounts, restart, storageKey, writeCounts } from '../utils/adhkarCount';
 
-export const AdhkarCounter = () => {
-  const { t, num } = useLanguage();
+const RADIUS = 64;
+const AROUND = 2 * Math.PI * RADIUS;
+// Long enough to see that a round is complete, and to ignore a double tap.
+const PAUSE_MS = 700;
+// Counts go to the account once the tapping stops.
+const SEND_AFTER_MS = 3000;
 
-  const DHIKR_PRESETS = [
-    { id: 'subhanAllah', text: t('adhkar.subhanAllah', 'SubhanAllah'), arabic: 'سُبْحَانَ اللَّهِ', meaning: t('adhkar.subhanAllahMeaning', 'Glory be to Allah'), target: 33 },
-    { id: 'alhamdulillah', text: t('adhkar.alhamdulillah', 'Alhamdulillah'), arabic: 'الْحَمْدُ لِلَّهِ', meaning: t('adhkar.alhamdulillahMeaning', 'Praise be to Allah'), target: 33 },
-    { id: 'allahuAkbar', text: t('adhkar.allahuAkbar', 'Allahu Akbar'), arabic: 'اللَّهُ أَكْبَرُ', meaning: t('adhkar.allahuAkbarMeaning', 'Allah is the Greatest'), target: 34 },
-    { id: 'astaghfirullah', text: t('adhkar.astaghfirullah', 'Astaghfirullah'), arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: t('adhkar.astaghfirullahMeaning', 'I seek forgiveness from Allah'), target: 100 },
-    { id: 'laIlahaIllallah', text: t('adhkar.laIlahaIllallah', 'La ilaha illallah'), arabic: 'لَا إِلَٰهَ إِلَّا اللَّهُ', meaning: t('adhkar.laIlahaIllallahMeaning', 'There is no god but Allah'), target: 100 },
-    { id: 'salawat', text: t('adhkar.salawat', 'Salawat ﷺ'), arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ', meaning: t('adhkar.salawatMeaning', 'Peace & blessings upon Muhammad ﷺ'), target: 100 },
-  ];
+const load = (userId) => {
+  try {
+    return readCounts(localStorage.getItem(storageKey(userId)));
+  } catch {
+    return readCounts(null);
+  }
+};
 
-  const [selectedId, setSelectedId] = useState(DHIKR_PRESETS[0].id);
-  const selectedDhikr = DHIKR_PRESETS.find((d) => d.id === selectedId);
-  const [count, setCount] = useState(0);
-  const [totalLaps, setTotalLaps] = useState(0);
-  const [isTapping, setIsTapping] = useState(false);
-  const [justCompletedLap, setJustCompletedLap] = useState(false);
+const stepButton =
+  'min-h-10 px-3.5 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer';
+const roundButton =
+  'w-10 h-10 shrink-0 rounded-full flex items-center justify-center bg-subtle text-secondary hover:text-primary transition-colors cursor-pointer';
 
-  const radius = 64;
-  const circumference = 2 * Math.PI * radius;
-  const progress = Math.min(count / selectedDhikr.target, 1);
-  const strokeDashoffset = circumference - progress * circumference;
+/**
+ * `onFinish(set, date)` is called when the last dhikr of a set is completed.
+ * Give it `key={userId}` too: each account has its own counts.
+ */
+export const AdhkarCounter = ({ userId, onFinish }) => {
+  const { t, num, language } = useLanguage();
+  const [{ state, set }, setView] = useState(() => load(userId));
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [pausing, setPausing] = useState(false);
+  const timer = useRef(null);
+  const sendTimer = useRef(null);
 
-  const handleIncrement = () => {
-    setIsTapping(true);
-    setTimeout(() => setIsTapping(false), 140);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-    const nextCount = count + 1;
-    if (nextCount >= selectedDhikr.target) {
-      setCount(0);
-      setTotalLaps((prev) => prev + 1);
-      setJustCompletedLap(true);
-      setTimeout(() => setJustCompletedLap(false), 1500);
-    } else {
-      setCount(nextCount);
+  // Sends what is waiting on arrival, when back online, and before leaving.
+  useEffect(() => {
+    if (!userId) return undefined;
+    const send = () => {
+      clearTimeout(sendTimer.current);
+      // Offline: it stays on the device and goes next time.
+      sendDays(localStorage, userId, api).catch(() => {});
+    };
+    const onHidden = () => document.visibilityState === 'hidden' && send();
+    send();
+    window.addEventListener('online', send);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      send();
+      window.removeEventListener('online', send);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, [userId]);
+
+  // An app left open overnight starts the new day fresh.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && state.date !== getFormattedDate()) setView(load(userId));
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [state.date, userId]);
+
+  const show = (nextState, nextSet = set) => {
+    clearTimeout(timer.current);
+    setPausing(false);
+    setView({ state: nextState, set: nextSet });
+    try {
+      localStorage.setItem(storageKey(userId), writeCounts(nextState, nextSet));
+      if (userId && nextState.said !== state.said) {
+        queueDay(localStorage, userId, nextState);
+        clearTimeout(sendTimer.current);
+        sendTimer.current = setTimeout(() => sendDays(localStorage, userId, api).catch(() => {}), SEND_AFTER_MS);
+      }
+    } catch {
+      // Storage is full or off: the counter still works until the page closes.
     }
   };
 
-  const handleDecrement = (e) => {
-    e.stopPropagation();
-    if (count > 0) {
-      setCount((prev) => prev - 1);
-    }
+  const items = SETS[set];
+  const index = state.at[set];
+  const [id, times, book, number] = items[index];
+  const dhikr = DHIKR[id];
+  const count = state.counts[set][index];
+  const allDone = isSetDone(set, state.counts);
+  const finished = allDone && times > 0 && !pausing;
+  const timesText = (n) => (n === 0 ? t('adhkar.noNumber') : n === 1 ? t('adhkar.once') : t('adhkar.times').replace('{n}', num(n)));
+
+  const add = (by) => {
+    if (pausing || isDone(set, index, state.counts)) return;
+    const next = addCount(state, set, by);
+    show(next);
+    if (!isDone(set, index, next.counts)) return;
+    setPausing(true);
+    timer.current = setTimeout(() => show(openNext(next, set)), PAUSE_MS);
+    if (isSetDone(set, next.counts)) onFinish?.(set, next.date);
   };
 
-  const handleAddTen = (e) => {
-    e.stopPropagation();
-    setIsTapping(true);
-    setTimeout(() => setIsTapping(false), 140);
-    const nextCount = count + 10;
-    if (nextCount >= selectedDhikr.target) {
-      const extra = nextCount - selectedDhikr.target;
-      setCount(extra);
-      setTotalLaps((prev) => prev + 1);
-      setJustCompletedLap(true);
-      setTimeout(() => setJustCompletedLap(false), 1500);
-    } else {
-      setCount(nextCount);
-    }
-  };
-
-  const handleReset = () => {
-    setCount(0);
-    setTotalLaps(0);
-  };
-
-  const handleSelectDhikr = (d) => {
-    setSelectedId(d.id);
-    setCount(0);
-  };
+  const move = (by) => show(openAt(state, set, (index + by + items.length) % items.length));
 
   return (
-    <Card
-      hover
-      title={t('adhkar.title', 'Adhkar & Tasbih Counter')}
-      subtitle={t('adhkar.subtitle', 'Count your dhikr after prayer or at any time.')}
-      icon={Repeat}
-      badge={<Badge variant="success" size="xs">{t('spaces.deen')}</Badge>}
-    >
-      <div className="flex flex-col space-y-3.5 pt-1">
-        {/* Dhikr Presets Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 lg:grid-cols-3 gap-2">
-          {DHIKR_PRESETS.map((d) => {
-            const isSelected = selectedDhikr.id === d.id;
-            return (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => handleSelectDhikr(d)}
-                className={`px-2.5 py-1.5 rounded-2xl text-xs font-bold transition-all cursor-pointer border flex items-center justify-between gap-1.5 ${isSelected
-                  ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 ring-1 ring-emerald-500/30 font-extrabold'
-                  : 'bg-subtle text-primary border-theme hover:bg-surface hover:border-theme-strong font-bold'
-                  }`}
-              >
-                <span className="truncate">{d.text}</span>
-                <span
-                  className={`text-xs px-1.5 py-0.5 rounded-lg shrink-0 font-bold ${isSelected
-                    ? 'bg-emerald-500/25 text-emerald-950 dark:text-emerald-300'
-                    : 'bg-subtle text-secondary font-bold'
-                    }`}
-                >
-                  {num(d.target)}
-                </span>
-              </button>
-            );
-          })}
+    <Card hover title={t('adhkar.title')} subtitle={t('adhkar.subtitle')} icon={Repeat}>
+      <DhikrHistory isOpen={historyOpen} onClose={() => setHistoryOpen(false)} userId={userId} today={state} />
+      <div className="flex flex-col gap-3.5 pt-1">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('adhkar.choose')}>
+          {SET_ORDER.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={set === name}
+              onClick={() => show(openNext(state, name), name)}
+              className={`min-h-10 px-3.5 rounded-full text-xs font-bold border transition-colors cursor-pointer flex items-center gap-1.5 ${set === name
+                ? 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40'
+                : 'bg-subtle text-primary border-theme hover:border-theme-strong'
+                }`}
+            >
+              {name !== 'any' && isSetDone(name, state.counts) && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
+              {t(`adhkar.sets.${name}`)}
+            </button>
+          ))}
         </div>
 
-        {/* Selected Dhikr Display Card */}
-        <div className="text-center py-2.5 px-3 bg-subtle rounded-[22px] border border-theme/80 relative overflow-hidden">
-          <div className="absolute inset-0 bg-emerald-500/5 opacity-50 pointer-events-none" />
-          <p className="text-xl sm:text-2xl font-bold font-serif text-primary tracking-wide leading-relaxed drop-shadow-xs">
-            {selectedDhikr.arabic}
-          </p>
-          <p className="text-xs font-semibold text-secondary mt-0.5 max-w-md mx-auto truncate">
-            {selectedDhikr.meaning}
-          </p>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => move(-1)} className={roundButton} aria-label={t('adhkar.previous')}>
+            <ChevronLeft className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
+          <div className="flex-1 min-w-0 text-center" aria-live="polite">
+            <p className="m-0 text-sm font-bold text-primary">{dhikr.name[language] || dhikr.name.en}</p>
+            <p className="m-0 text-xs text-secondary">
+              {t('adhkar.position').replace('{n}', num(index + 1)).replace('{total}', num(items.length))} · {timesText(times)}
+            </p>
+          </div>
+          <button type="button" onClick={() => move(1)} className={roundButton} aria-label={t('adhkar.next')}>
+            <ChevronRight className="w-5 h-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
         </div>
 
-        {/* Big Interactive Circular Tasbih Counter */}
-        <div className="flex flex-col items-center justify-center my-0.5 relative">
-          <div
-            onClick={handleIncrement}
-            className={`relative w-36 h-36 sm:w-40 sm:h-40 rounded-full flex flex-col items-center justify-center cursor-pointer select-none transition-transform duration-150 active:scale-95 group ${isTapping ? 'scale-105' : ''
-              }`}
+        {/* One height for every dhikr, so the counter stays under the thumb. */}
+        <div key={`${set}-${index}`} tabIndex={0} className="h-64 overflow-y-auto px-3.5 py-3 bg-subtle rounded-[22px] border border-theme/80 flex flex-col">
+          <div className="my-auto text-center flex flex-col gap-2">
+            {dhikr.ar.map((part) => (
+              <p key={part} lang="ar" dir="rtl" className="hadith-text m-0 text-xl sm:text-2xl text-primary text-center!">
+                {part}
+              </p>
+            ))}
+            {language !== 'ar' && <p className="m-0 text-sm text-secondary">{dhikr[language] || dhikr.en}</p>}
+            <p className="m-0 text-xs font-semibold text-secondary">
+              {t(`adhkar.sources.${book}`)} {num(number, { useGrouping: false })}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => (finished ? show(restart(state, set)) : add(1))}
+            className="relative w-40 h-40 rounded-full cursor-pointer select-none touch-manipulation transition-transform duration-150 active:scale-95"
           >
-            {/* SVG Ring Progress */}
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 160 160" aria-hidden="true">
+              <circle cx="80" cy="80" r={RADIUS} className="text-secondary stroke-current" opacity="0.2" strokeWidth="9" fill="transparent" />
               <circle
                 cx="80"
                 cy="80"
-                r={radius}
-                className="text-subtle stroke-current"
-                strokeWidth="9"
-                fill="transparent"
-              />
-              <circle
-                cx="80"
-                cy="80"
-                r={radius}
+                r={RADIUS}
                 className="text-emerald-600 dark:text-emerald-400 stroke-current transition-all duration-200 ease-out"
                 strokeWidth="9"
                 strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
+                strokeDasharray={AROUND}
+                strokeDashoffset={AROUND * (1 - (times ? count / times : 0))}
+                opacity={times && count ? 1 : 0}
                 fill="transparent"
               />
             </svg>
-
-            {/* Inner Content */}
-            <div className="absolute inset-2.5 rounded-full bg-surface/95 border border-theme/50 flex flex-col items-center justify-center shadow-inner group-hover:border-emerald-500/30 transition-all">
-              {justCompletedLap ? (
-                <div className="flex flex-col items-center">
-                  <Award className="w-6 h-6 text-emerald-600 mb-0.5" />
-                  <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
-                    {t('deen.setDone', 'Set done')}
-                  </span>
-                </div>
+            <span className="absolute inset-[22px] rounded-full flex flex-col items-center justify-center text-center px-3">
+              {finished || pausing || isDone(set, index, state.counts) ? (
+                <>
+                  <CheckCircle2 className="w-7 h-7 text-emerald-600 dark:text-emerald-400 mb-1" aria-hidden="true" />
+                  <span className="text-xs font-bold text-primary">{finished ? t('adhkar.allDone') : t('adhkar.done')}</span>
+                  {finished && <span className="text-xs text-secondary mt-0.5">{t('adhkar.again')}</span>}
+                </>
               ) : (
                 <>
-                  <span className="text-3xl sm:text-4xl font-extrabold text-primary tracking-tight">
-                    {num(count)}
-                  </span>
-                  <div className="flex items-center gap-1 mt-0.5">
-                    <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300 tracking-wider">
-                      / {num(selectedDhikr.target)}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-secondary mt-0.5">
-                    {t('adhkar.tapToCount', 'Tap to count')}
-                  </span>
+                  <span className="text-4xl font-extrabold text-primary tracking-tight">{num(count)}</span>
+                  {times > 0 && <span className="text-xs font-bold text-emerald-900 dark:text-emerald-300">/ {num(times)}</span>}
+                  <span className="text-xs font-bold text-secondary mt-0.5">{t('adhkar.tap')}</span>
                 </>
               )}
-            </div>
-          </div>
+            </span>
+          </button>
 
-          {/* Quick Step Controls */}
-          <div className="flex items-center gap-2 mt-2">
-            <button
-              type="button"
-              onClick={handleDecrement}
-              disabled={count === 0}
-              className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title={t('adhkar.takeAway')}
-            >
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={() => show(addCount(state, set, -1))} disabled={count === 0 || pausing} className={stepButton} aria-label={t('adhkar.takeAway')}>
               <bdi>−{num(1)}</bdi>
             </button>
-            <button
-              type="button"
-              onClick={handleIncrement}
-              className="px-3.5 py-1 rounded-xl text-xs font-extrabold bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all cursor-pointer "
-            >
-              <bdi>+{num(1)}</bdi>
+            {(times === 0 || times > 10) && (
+              <button type="button" onClick={() => add(10)} disabled={pausing || isDone(set, index, state.counts)} className={stepButton} aria-label={t('adhkar.addTen')}>
+                <bdi>+{num(10)}</bdi>
+              </button>
+            )}
+            <button type="button" onClick={() => show(restart(state, set))} className={`${stepButton} flex items-center gap-1.5`}>
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> {t('adhkar.reset')}
             </button>
-            <button
-              type="button"
-              onClick={handleAddTen}
-              className="px-2.5 py-1 rounded-xl text-xs font-bold bg-subtle text-secondary hover:text-primary hover:bg-surface transition-all cursor-pointer"
-              title={t('adhkar.addTen')}
-            >
-              <bdi>+{num(10)}</bdi>
+            <button type="button" onClick={() => setHistoryOpen(true)} className={`${stepButton} flex items-center gap-1.5`}>
+              <History className="w-3.5 h-3.5" aria-hidden="true" /> {t('adhkar.history.open')}
             </button>
           </div>
         </div>
 
-        {/* Progress & Laps Summary Footer */}
-        <div className="flex items-center justify-between px-1 pt-2 border-t border-subtle/80 text-xs">
-          <div className="flex items-center gap-2">
-            <Badge variant="neutral" size="xs">
-              {t('adhkar.laps', 'Sets done')}: <strong className="ms-1 text-primary">{num(totalLaps)}</strong>
-            </Badge>
-            <span className="text-secondary font-medium text-xs">
-              {t('common.total', 'Total')}: <strong className="text-primary">{num(totalLaps * selectedDhikr.target + count)}</strong>
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="p-1.5 text-secondary hover:text-rose-500 hover:bg-rose-500/10 rounded-xl transition-colors flex items-center gap-1 text-xs font-bold cursor-pointer"
-            title={t('adhkar.reset')}
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> {t('adhkar.reset', 'Reset')}
-          </button>
-        </div>
+        <details className="border-t border-subtle/80 pt-2">
+          <summary className="min-h-10 flex items-center justify-center text-xs font-bold text-secondary cursor-pointer">{t('adhkar.all')}</summary>
+          <ul className="m-0 p-0 list-none flex flex-col gap-1">
+            {items.map(([itemId, itemTimes], i) => (
+              <li key={itemId}>
+                <button
+                  type="button"
+                  onClick={() => show(openAt(state, set, i))}
+                  aria-current={i === index ? 'true' : undefined}
+                  className={`w-full min-h-10 px-3 rounded-xl flex items-center justify-between gap-3 text-start text-xs cursor-pointer ${i === index ? 'bg-emerald-500/15 font-bold text-primary' : 'text-primary hover:bg-subtle'}`}
+                >
+                  <span className="min-w-0">{DHIKR[itemId].name[language] || DHIKR[itemId].name.en}</span>
+                  <span className="shrink-0 text-secondary flex items-center gap-1">
+                    {isDone(set, i, state.counts) ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" aria-label={t('adhkar.done')} /> : timesText(itemTimes)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </Card>
   );

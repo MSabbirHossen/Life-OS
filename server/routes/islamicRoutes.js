@@ -20,6 +20,8 @@ import {
   deleteQuranLog,
   getAdhkarLog,
   logAdhkar,
+  saveDhikrCounts,
+  getDhikrHistory,
   getIslamicFasts,
   logIslamicFast,
   deleteIslamicFast,
@@ -51,6 +53,8 @@ router.route('/quran').get(getQuranLogs).post(logQuran);
 router.route('/quran/:id').put(updateQuranLog).delete(deleteQuranLog);
 router.get('/reads', getReadMarks);
 router.route('/adhkar').get(getAdhkarLog).post(logAdhkar);
+router.post('/adhkar/counts', saveDhikrCounts);
+router.get('/adhkar/history', getDhikrHistory);
 
 // Islamic Fasting (Sawm / Siyam)
 router.route('/fasts').get(getIslamicFasts).post(logIslamicFast);
