@@ -6,6 +6,7 @@ import { formatDuration, formatLongDate } from '../../utils/hijri';
 import { between, dayTypeKey, fill } from '../../utils/plannerView';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
+import { ExerciseGuide } from '../ExerciseGuide';
 import { ExerciseThumb } from '../ExerciseInfo';
 import { useLineText } from './useLineText';
 
@@ -42,20 +43,23 @@ export const DayCard = ({ day, today, open, onToggle, canChange, canSwap, onStar
         <div className="px-3.5 sm:px-4 pb-4 flex flex-col gap-4">
           <ul className="m-0 p-0 list-none flex flex-col gap-1">
             {day.exercises.map((line) => (
-              <li key={line.slot} className="flex items-center gap-3 py-2">
-                <ExerciseThumb photo={line.photo} size="md" />
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-[15px] font-bold text-primary leading-snug">{name(line.name)}</h4>
-                  <p className="text-sm font-semibold text-secondary">{amount(line)}</p>
-                  <p className="text-[13px] text-muted">
-                    {done ? fill(t('planner.day.did'), { x: did(line) }) : [...hints(line), exerciseWords(language, line.muscles)].join(between(language))}
-                  </p>
+              <li key={line.slot} className="py-2">
+                <div className="flex items-center gap-3">
+                  <ExerciseThumb photo={line.photo} size="md" />
+                  <div className="flex-1 min-w-0">
+                    <h4 className="text-[15px] font-bold text-primary leading-snug">{name(line.name)}</h4>
+                    <p className="text-sm font-semibold text-secondary">{amount(line)}</p>
+                    <p className="text-[13px] text-muted">
+                      {done ? fill(t('planner.day.did'), { x: did(line) }) : [...hints(line), exerciseWords(language, line.muscles)].join(between(language))}
+                    </p>
+                  </div>
+                  {canSwap && day.status === 'planned' && line.swaps?.length > 0 && (
+                    <button type="button" onClick={() => onSwap(line)} className="icon-btn" title={fill(t('planner.day.swap'), { x: name(line.name) })} aria-label={fill(t('planner.day.swap'), { x: name(line.name) })}>
+                      <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
-                {canSwap && day.status === 'planned' && line.swaps?.length > 0 && (
-                  <button type="button" onClick={() => onSwap(line)} className="icon-btn" title={fill(t('planner.day.swap'), { x: name(line.name) })} aria-label={fill(t('planner.day.swap'), { x: name(line.name) })}>
-                    <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                )}
+                <ExerciseGuide key={line.id} id={line.id} name={name(line.name)} />
               </li>
             ))}
           </ul>
