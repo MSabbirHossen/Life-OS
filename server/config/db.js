@@ -79,12 +79,16 @@ const openConnection = async () => {
         // Vercel pauses an idle server and its connections can die meanwhile. Requests
         // sent into a dead one wait for many seconds, so old ones are replaced, not reused.
         maxIdleTimeMS: 10000,
+        // After a break up to ten copies of the server start at once. Each would send about
+        // 100 commands to set up what is already there, and swamp the small database.
+        // `npm run db:setup` does it instead, once, after a model has changed.
+        autoIndex: false,
+        autoCreate: false,
       });
       console.log(`[MongoDB Vercel Connected] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
       lastDbError = null;
 
       cachedConn = conn;
-      await dropOldUsernameIndex();
       return conn;
     } catch (err) {
       lastDbError = err.message;

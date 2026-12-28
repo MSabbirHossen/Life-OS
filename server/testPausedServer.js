@@ -32,8 +32,6 @@ const serve = async () => {
     );
     process.send({ statuses, ms: Date.now() - start, readyState });
   });
-  // Setting up the indexes keeps the connections busy for about a second after a start.
-  await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).init()));
   process.send('ready');
 };
 
