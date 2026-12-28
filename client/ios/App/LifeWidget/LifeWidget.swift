@@ -45,6 +45,12 @@ struct WidgetData: Decodable {
     let reminders: [Reminder]
     let labels: Labels
 
+    /// The countdowns use English digits unless the locale names others.
+    var locale: Locale {
+        let digits = ["ar": "@numbers=arab", "bn": "@numbers=beng"]
+        return Locale(identifier: language + (digits[language] ?? ""))
+    }
+
     static func load() -> WidgetData? {
         guard let text = UserDefaults(suiteName: "group.com.msabbirhossen.lifeos")?.string(forKey: "widget") else { return nil }
         return try? JSONDecoder().decode(WidgetData.self, from: Data(text.utf8))
@@ -83,23 +89,35 @@ struct LifeEntry: TimelineEntry {
 }
 
 struct LifeProvider: TimelineProvider {
+    /// The widget always shows the round clock, whatever its size.
+    var clock = false
+
     func placeholder(in context: Context) -> LifeEntry { LifeEntry(date: Date(), data: WidgetData.load()) }
 
     func getSnapshot(in context: Context, completion: @escaping (LifeEntry) -> Void) {
         completion(placeholder(in: context))
     }
 
-    // One entry for every moment in the next two days when something changes:
-    // a prayer or reminder passes, or a new day starts.
+    // One entry for every moment in the next two days when something changes: a
+    // prayer or reminder passes, or a new day starts. With the round clock 12 hours,
+    // also for its hand, every 10 minutes, and where its arcs start and end.
     func getTimeline(in context: Context, completion: @escaping (Timeline<LifeEntry>) -> Void) {
         let now = Date()
         let data = WidgetData.load()
         let calendar = Calendar.current
-        let end = calendar.date(byAdding: .day, value: 2, to: calendar.startOfDay(for: now)) ?? now.addingTimeInterval(172_800)
+        let today = calendar.startOfDay(for: now)
+        let hasClock = clock || context.family == .systemExtraLarge
+        let end = hasClock ? now.addingTimeInterval(12 * 3600) : calendar.date(byAdding: .day, value: 2, to: today) ?? now.addingTimeInterval(172_800)
         var moments: Set<Date> = [now, end]
-        if let midnight = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) { moments.insert(midnight) }
+        if let midnight = calendar.date(byAdding: .day, value: 1, to: today) { moments.insert(midnight) }
         data?.days.flatMap(\.prayers).forEach { moments.insert($0.date) }
         data?.reminders.forEach { moments.insert($0.date) }
+        if hasClock {
+            stride(from: 600.0, to: 12 * 3600, by: 600).forEach { moments.insert(now.addingTimeInterval($0)) }
+            data?.days.flatMap { ($0.arcs ?? []) + ($0.forbidden ?? []) }.flatMap { [$0.from, $0.to] }.forEach {
+                moments.insert(Date(timeIntervalSince1970: $0 / 1000))
+            }
+        }
         let entries = moments.filter { $0 >= now && $0 <= end }.sorted().map { LifeEntry(date: $0, data: data) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
@@ -117,7 +135,7 @@ struct LifeWidgetView: View {
         if let data = entry.data, let today = data.today(entry.date) {
             content(data, today)
                 .environment(\.layoutDirection, data.rtl ? .rightToLeft : .leftToRight)
-                .environment(\.locale, Locale(identifier: data.language))
+                .environment(\.locale, data.locale)
         } else {
             Text(entry.data?.labels.open ?? setupText)
                 .font(.footnote.weight(.semibold))
@@ -130,6 +148,7 @@ struct LifeWidgetView: View {
         switch family {
         case .accessoryRectangular: lockScreen(data, today)
         case .systemMedium: medium(data, today)
+        case .systemExtraLarge: extraLarge(data, today)
         default: large(data, today)
         }
     }
@@ -144,7 +163,7 @@ struct LifeWidgetView: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(today.hijri).font(.caption.weight(.semibold))
             if let next = data.next(entry.date) {
-                Text("\(next.prayer.name) \(next.prayer.time)").font(.headline)
+                Text(verbatim: "\(next.prayer.name) \(next.prayer.time)").font(.headline)
             }
             if let reminder = upcoming(data, 1).first {
                 Text(reminder.title).font(.caption)
@@ -164,29 +183,44 @@ struct LifeWidgetView: View {
         }
     }
 
-    private func large(_ data: WidgetData, _ today: WidgetData.Day) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            header(data, today)
-            prayerRow(data)
+    private func large(_ data: WidgetData, _ today: WidgetData.Day, roomy: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: roomy ? 14 : 12) {
+            header(data, today, roomy: roomy)
+            prayerRow(data, roomy: roomy)
             Divider()
-            Text(data.labels.reminders).font(.subheadline.weight(.bold))
-            reminders(data, 4)
+            Text(data.labels.reminders).font((roomy ? Font.headline : .subheadline).weight(.bold))
+            // As many as fit: the iPad mini has the least room.
+            ViewThatFits(in: .vertical) {
+                ForEach([4, 3, 2, 1], id: \.self) { count in
+                    VStack(alignment: .leading, spacing: roomy ? 14 : 12) { reminders(data, count, roomy: roomy) }
+                }
+            }
             Spacer(minLength: 0)
         }
     }
 
-    private func header(_ data: WidgetData, _ today: WidgetData.Day) -> some View {
+    /// iPad only: the round clock beside everything the large one shows.
+    private func extraLarge(_ data: WidgetData, _ today: WidgetData.Day) -> some View {
+        HStack(spacing: 20) {
+            if let face = ClockFace(date: entry.date, data: data) {
+                face.aspectRatio(1, contentMode: .fit)
+            }
+            large(data, today, roomy: true)
+        }
+    }
+
+    private func header(_ data: WidgetData, _ today: WidgetData.Day, roomy: Bool = false) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(today.hijri).font(.headline)
+                Text(today.hijri).font(roomy ? .title3.weight(.bold) : .headline)
                 Text([today.gregorian, data.city].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(roomy ? .subheadline : .caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             if let next = data.next(entry.date) {
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("\(next.prayer.name) \(next.prayer.time)").font(.headline).foregroundColor(.accent)
-                    countdown(to: next.prayer.date).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: "\(next.prayer.name) \(next.prayer.time)").font(roomy ? .title3.weight(.bold) : .headline).foregroundColor(.accent)
+                    countdown(to: next.prayer.date).font(roomy ? .subheadline : .caption).foregroundStyle(.secondary)
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -200,31 +234,30 @@ struct LifeWidgetView: View {
     }
 
     @ViewBuilder
-    private func prayerRow(_ data: WidgetData) -> some View {
+    private func prayerRow(_ data: WidgetData, roomy: Bool = false) -> some View {
         if let next = data.next(entry.date) {
             HStack(spacing: 4) {
                 ForEach(next.day.prayers, id: \.at) { prayer in
-                    let isNext = prayer.at == next.prayer.at
                     VStack(spacing: 2) {
-                        Text(prayer.name).font(.caption2.weight(.semibold))
-                        Text(prayer.time).font(.caption2.weight(.bold))
+                        Text(prayer.name).font((roomy ? Font.footnote : .caption2).weight(.semibold))
+                        Text(prayer.time).font((roomy ? Font.footnote : .caption2).weight(.bold))
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .padding(.vertical, 6)
+                    .padding(.vertical, roomy ? 12 : 6)
                     .padding(.horizontal, 2)
-                    .frame(maxWidth: .infinity)
-                    .foregroundColor(isNext ? .white : .primary)
-                    .background(isNext ? Color("WidgetHighlight") : Color.primary.opacity(0.07), in: RoundedRectangle(cornerRadius: 10))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .prayerCell(isNext: prayer.at == next.prayer.at)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
         } else {
             Text(data.city.isEmpty ? data.labels.chooseCity : data.labels.open).font(.footnote)
         }
     }
 
     @ViewBuilder
-    private func reminders(_ data: WidgetData, _ count: Int) -> some View {
+    private func reminders(_ data: WidgetData, _ count: Int, roomy: Bool = false) -> some View {
         let list = upcoming(data, count)
         if list.isEmpty {
             Text(data.labels.noReminders).font(.footnote).foregroundStyle(.secondary)
@@ -232,16 +265,67 @@ struct LifeWidgetView: View {
         ForEach(Array(list.enumerated()), id: \.offset) { _, reminder in
             HStack(spacing: 8) {
                 Image(systemName: "bell.fill").font(.caption2).foregroundColor(.accent)
-                Text(reminder.title).font(.footnote.weight(.semibold))
+                Text(reminder.title).font((roomy ? Font.subheadline : .footnote).weight(.semibold))
                 Spacer(minLength: 4)
-                Text(reminder.detail).font(.caption).foregroundStyle(.secondary).layoutPriority(1)
+                Text(reminder.detail).font(roomy ? .footnote : .caption).foregroundStyle(.secondary).layoutPriority(1)
             }
             .lineLimit(1)
         }
     }
 }
 
+/// Colours for one prayer. Tinted and clear home screens keep only how see-through a
+/// colour is, so there the next prayer is a stronger shade instead of white on indigo.
+private struct PrayerCell: ViewModifier {
+    @Environment(\.widgetRenderingMode) private var mode
+    let isNext: Bool
+
+    func body(content: Content) -> some View {
+        let filled = isNext && mode == .fullColor
+        content
+            .foregroundColor(filled ? .white : .primary)
+            .background(filled ? Color("WidgetHighlight") : Color.primary.opacity(isNext ? 0.25 : 0.07), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
 private extension View {
+    func prayerCell(isNext: Bool) -> some View { modifier(PrayerCell(isNext: isNext)) }
+}
+
+/// The five prayers under each other, filling the height, with the next one marked.
+struct PrayerList: View {
+    let day: WidgetData.Day
+    let next: WidgetData.Prayer
+
+    // One text size for all five: the largest that fits the longest row.
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            rows(.footnote)
+            rows(.caption)
+            rows(.caption2)
+        }
+    }
+
+    private func rows(_ font: Font) -> some View {
+        VStack(spacing: 3) {
+            ForEach(day.prayers, id: \.at) { prayer in
+                HStack(spacing: 4) {
+                    Text(prayer.name).fontWeight(.semibold)
+                    Spacer(minLength: 2)
+                    Text(prayer.time).fontWeight(.bold)
+                }
+                .font(font)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, maxHeight: 40)
+                .prayerCell(isNext: prayer.at == next.at)
+            }
+        }
+    }
+}
+
+extension View {
     @ViewBuilder
     func widgetSurface() -> some View {
         if #available(iOSApplicationExtension 17.0, *) {
@@ -256,6 +340,7 @@ private extension View {
 struct LifeWidgets: WidgetBundle {
     var body: some Widget {
         PrayerClock()
+        PrayerTimes()
         PrayerCountdown()
         LifeWidget()
     }
@@ -276,6 +361,43 @@ struct LifeWidget: Widget {
         }
         .configurationDisplayName(inPhoneLanguage("Life OS", bn: "লাইফ ওএস", ar: "لايف أو إس"))
         .description(inPhoneLanguage("Hijri date, prayer times and reminders.", bn: "হিজরি তারিখ, সালাতের সময় ও রিমাইন্ডার।", ar: "التاريخ الهجري ومواقيت الصلاة والتذكيرات."))
-        .supportedFamilies([.systemMedium, .systemLarge, .accessoryRectangular])
+        .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge, .accessoryRectangular])
+    }
+}
+
+/// Today's five prayer times (tomorrow's after Isha).
+struct PrayerTimes: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "PrayerTimes", provider: LifeProvider()) { entry in
+            PrayerTimesView(entry: entry).widgetSurface()
+        }
+        .configurationDisplayName(inPhoneLanguage("Prayer times", bn: "সালাতের সময়", ar: "مواقيت الصلاة"))
+        .description(inPhoneLanguage("The five prayer times.", bn: "পাঁচ ওয়াক্ত সালাতের সময়।", ar: "مواقيت الصلوات الخمس."))
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+struct PrayerTimesView: View {
+    let entry: LifeEntry
+
+    var body: some View {
+        if let data = entry.data, let next = data.next(entry.date) {
+            PrayerList(day: next.day, next: next.prayer)
+                .environment(\.layoutDirection, data.rtl ? .rightToLeft : .leftToRight)
+                .environment(\.locale, data.locale)
+        } else {
+            SetupMessage(data: entry.data)
+        }
+    }
+}
+
+/// When there are no prayer times to show: what to do about it.
+struct SetupMessage: View {
+    let data: WidgetData?
+
+    var body: some View {
+        Text(data.map { $0.city.isEmpty ? $0.labels.chooseCity : $0.labels.open } ?? setupText)
+            .font(.footnote.weight(.semibold))
+            .multilineTextAlignment(.center)
     }
 }
