@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { ArrowUpRight, Download } from 'lucide-react';
+import { ArrowUpRight, Download, FileArchive } from 'lucide-react';
 import { BentoHeader, Meta, Tile } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { APK_URL, RELEASES_URL, findAndroidApp } from '../config/appDownload';
+import { APK_URL, RELEASES_URL, ZIP_URL, findAndroidApp } from '../config/appDownload';
 import { useLanguage } from '../context/LanguageContext';
 import { isNativeApp } from '../utils/platform';
 
@@ -45,12 +45,20 @@ const AndroidDownload = () => {
             <Download className="w-4 h-4" aria-hidden="true" />
             {t('download.androidButton')}
           </a>
+          {app.hasZip && (
+            <a href={ZIP_URL} className={`${pill.base} ${pill.surface} no-underline`}>
+              <FileArchive className="w-4 h-4" aria-hidden="true" />
+              {t('download.zipButton')}
+            </a>
+          )}
           <Meta>
             {app.version && `${t('download.version').replace('{version}', digits(app.version))} · `}
             {t('download.size').replace('{size}', num(app.megabytes, { maximumFractionDigits: 0 }))}
           </Meta>
         </div>
+        {app.isTest && <p className="text-[15px] font-semibold leading-relaxed">{t('download.testNote')}</p>}
         {steps}
+        {app.hasZip && <Meta>{t('download.zipNote')}</Meta>}
       </>
     );
   }

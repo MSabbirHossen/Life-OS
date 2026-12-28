@@ -8,7 +8,8 @@ How to build the Life OS Android beta and install it on the Redmi Note 11 Pro.
 - **Minimum Android version:** 8.0
 
 > **Status (2026-12-28):** debug and signed release builds work on the build Mac (the signed one was tested with a
-> throwaway key). The real release key has not been created and nothing has been published yet.
+> throwaway key). The real release key has not been created yet, so the first
+> published version, `v1.0-beta.1`, is a debug build the owner approved as a test version (2026-12-29).
 
 ## 1. Before you build
 
@@ -154,8 +155,11 @@ The website's **Get the app** page (`/download`) and the README link to the newe
 3. From the folder that has `life-os.apk` (that exact name), attach it to a normal release (not a draft or pre-release):
 
    ```sh
-   gh release create v1.0 life-os.apk --repo MSabbirHossen/Life-OS --title "Life OS 1.0" --notes "First Android release"
+   zip life-os.zip life-os.apk
+   gh release create v1.0 life-os.apk life-os.zip --repo MSabbirHossen/Life-OS --title "Life OS 1.0" --notes "First Android release"
    ```
 
 The page asks GitHub for the newest release, so the button, version and size appear without a new deployment.
-Until then it says the Android app is not out yet. Every later release needs the file too, or the link stops working.
+Until then it says the Android app is not out yet. Every later release needs both files too, or the links stop working.
+A tag with `beta` in it shows the "test version" note on the page; for the final app use a tag without it, and remove the
+test version note from the README.

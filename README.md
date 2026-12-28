@@ -11,10 +11,12 @@ A comprehensive, production-ready single-user personal operating system and dash
 | Device | How to get it |
 |---|---|
 | Web | [life-os-lime-pi.vercel.app](https://life-os-lime-pi.vercel.app) |
-| Android 8 or newer | [Download `life-os.apk`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk) (works once the first release is published) |
+| Android 8 or newer | [`life-os.apk`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk) or [`life-os.zip`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.zip) (the same app, zipped) |
 | iPhone and iPad | Not in the App Store yet. Open the web app in Safari, tap **Share**, then **Add to Home Screen** |
 
-**Installing on Android:** open the downloaded file, allow installing apps from that source if the phone asks, tap **Install**, then sign in.
+**Installing on Android:** open the downloaded file, allow installing apps from that source if the phone asks, tap **Install**, then sign in. If you took the zip, unzip it first.
+
+> The current Android app is a **test version**. When the final signed version comes out, uninstall this one before installing it.
 
 In the web app, the same downloads are under **Get the app** in the profile menu, on the phone's **More** page and on the sign-in page.
 
