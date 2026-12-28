@@ -138,7 +138,7 @@ const AppLayout = ({ selectedDate, setSelectedDate }) => {
           <PageFrame key={pathname} path={pathname} />
         </Suspense>
       </main>
-      <MobileTabBar onOpenLog={openLog} />
+      <MobileTabBar onOpenLog={openLog} isLogOpen={isLogOpen} />
       <QuickLogSheet isOpen={isLogOpen} onClose={closeLog} />
     </div>
   );

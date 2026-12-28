@@ -394,7 +394,7 @@ export const Dashboard = ({ selectedDate }) => {
                   key={prayer}
                   type="button"
                   onClick={() => handleCycleSalah(prayer)}
-                  className={`min-h-16 rounded-[18px] px-3.5 py-3 flex flex-col items-start justify-center gap-0.5 text-start cursor-pointer transition-colors ${SALAH_TONES[cfg.tone]}`}
+                  className={`min-h-16 rounded-[18px] px-3.5 sm:px-2.5 py-3 flex flex-col items-start justify-center gap-0.5 text-start cursor-pointer transition-colors ${SALAH_TONES[cfg.tone]}`}
                   aria-label={`${t(`dashboard.salah${prayer}`, prayer)}: ${t(cfg.key, cfg.fallback)}`}
                 >
                   <span className="font-bold text-base">{t(`dashboard.salah${prayer}`, prayer)}</span>

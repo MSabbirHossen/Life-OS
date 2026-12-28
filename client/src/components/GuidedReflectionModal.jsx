@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { PenLine, Shuffle } from 'lucide-react';
+import { PenLine, Shuffle, Signature } from 'lucide-react';
 import { moodOptions, toggle } from '../config/moods';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -50,7 +50,7 @@ const pickQuestion = (current) => {
 
 const EMPTY = { answer: '', moods: [], highlights: '', gratitude: '', tomorrow: '' };
 
-export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuccess }) => {
+export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuccess, onWriteByHand }) => {
   const { t, language, name } = useLanguage();
   const { user } = useAuth();
   const [question, setQuestion] = useState(GUIDED_QUESTIONS[0]);
@@ -135,12 +135,20 @@ export const GuidedReflectionModal = ({ isOpen, onClose, selectedDate, onSaveSuc
             data-autofocus
             className="textarea-base !bg-surface mt-4 mb-3"
           />
-          <LabelAction onClick={() => setQuestion(pickQuestion(question))}>
-            <span className="inline-flex items-center gap-1.5">
-              <Shuffle className="w-4 h-4" aria-hidden="true" />
-              {t('reflection.shufflePrompt')}
-            </span>
-          </LabelAction>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <LabelAction onClick={() => setQuestion(pickQuestion(question))}>
+              <span className="inline-flex items-center gap-1.5">
+                <Shuffle className="w-4 h-4" aria-hidden="true" />
+                {t('reflection.shufflePrompt')}
+              </span>
+            </LabelAction>
+            <LabelAction onClick={() => onWriteByHand({ question, ...form, gratitude })}>
+              <span className="inline-flex items-center gap-1.5">
+                <Signature className="w-4 h-4" aria-hidden="true" />
+                {t('journal.ink.answer')}
+              </span>
+            </LabelAction>
+          </div>
         </div>
 
         <Choices label={t('reflection.mood')} optional value={form.moods} onChange={(m) => set({ moods: toggle(form.moods, m) })} options={moodOptions(t)} />

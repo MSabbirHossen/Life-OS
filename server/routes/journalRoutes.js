@@ -2,6 +2,7 @@ import express from 'express';
 import {
   getJournalPrompt,
   getJournalEntries,
+  getJournalInk,
   createJournalEntry,
   updateJournalEntry,
   deleteJournalEntry,
@@ -14,6 +15,7 @@ router.use(protect);
 
 router.get('/prompt', getJournalPrompt);
 router.route('/').get(getJournalEntries).post(createJournalEntry);
+router.get('/:id/ink', getJournalInk);
 router.route('/:id').put(updateJournalEntry).delete(deleteJournalEntry);
 
 export default router;

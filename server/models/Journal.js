@@ -53,6 +53,16 @@ const journalSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    // Handwriting: the pen strokes as JSON, written and read by client/src/utils/ink.js.
+    // Left out of queries because it is large; `hasInk` says whether there is any.
+    ink: {
+      type: String,
+      select: false,
+    },
+    hasInk: {
+      type: Boolean,
+      default: false,
+    },
     autoTags: {
       type: [String],
       default: [],

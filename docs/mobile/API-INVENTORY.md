@@ -43,6 +43,7 @@ Taken from `server/server.js` and `server/routes/*.js` on 2026-12-13 (commit `7f
 | --- | --- |
 | GET | `/prompt` |
 | GET, POST | `/` |
+| GET | `/:id/ink` (handwriting; entries only say `hasInk`) |
 | PUT, DELETE | `/:id` |
 
 ## Time Tracker (`/api/time-tracker`) 🔒

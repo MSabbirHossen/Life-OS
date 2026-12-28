@@ -2,12 +2,35 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Fonts: DM Sans for English, with Bricolage Grotesque for headings, SolaimanLipi
+   for Bangla and Noto Naskh Arabic for Arabic. One list serves all three
+   languages; the browser picks by letter. The system fonts come last because
+   they have Arabic letters of their own.
+   SolaimanLipi is not on Google Fonts like the others (see index.html), so it
+   comes from jsDelivr, fixed to one commit. */
+@font-face {
+  font-family: SolaimanLipi;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/maateen/bangla-web-fonts@4b0c4170b5f8967dba0fae3af846dd0860eb214d/fonts/solaiman-lipi/solaimanlipi-normal-v1.0.ttf') format('truetype');
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: SolaimanLipi;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/maateen/bangla-web-fonts@4b0c4170b5f8967dba0fae3af846dd0860eb214d/fonts/solaiman-lipi/solaimanlipi-bold-v1.0.ttf') format('truetype');
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+}
+
 /* Soft Bento design tokens exposed to Tailwind (bg-accent/10, text-muted,
    font-heading …). The values here are the light theme; :root and
    [data-theme="dark"] below override them at runtime. */
 @theme {
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --font-sans: 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', sans-serif;
   --color-bg: #F3F1FA;
   --color-surface: #FFFFFF;
   --color-accent: #4B3FD1;
@@ -55,8 +78,8 @@
 
 :root {
   /* Fonts */
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --font-sans: 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', sans-serif;
 
   /* Soft Bento — light. Lavender ground, white tiles, one indigo accent. */
   --color-bg: #F3F1FA;
@@ -193,10 +216,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* Bangla and Arabic headings keep their own script fonts. */
+/* Tight spacing is for English letters only. */
 [lang="bn"] :is(h1, h2, h3, h4, h5, h6),
 [dir="rtl"] :is(h1, h2, h3, h4, h5, h6) {
-  font-family: inherit;
   letter-spacing: 0;
 }
 
@@ -529,25 +551,6 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Multilingual Font Families. The variables cover text and numbers styled with
-   font-sans or font-heading: the English fonts have no Bangla or Arabic digits. */
-html[lang="bn"] {
-  --font-sans: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-sans);
-}
-html[lang="ar"] {
-  --font-sans: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-sans);
-}
-
-body.font-bengali, [lang="bn"] {
-  font-family: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
-
-body.font-arabic, [lang="ar"], [dir="rtl"] {
-  font-family: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
-
 /* Bangla and Arabic letters reach above and below the line: cut long text off at
    the side only. */
 html:is([lang="bn"], [lang="ar"]) .truncate {
@@ -562,11 +565,9 @@ html:is([lang="bn"], [lang="ar"]) .truncate {
 
 /* Arabic of the Quran and hadith, with all its marks */
 [lang="ar"].quran-text {
-  font-family: 'Amiri Quran', 'Amiri', 'Cairo', serif !important;
   line-height: 2.2;
 }
 [lang="ar"].hadith-text {
-  font-family: 'Amiri', 'Cairo', serif !important;
   line-height: 2;
 }
 
@@ -693,10 +694,6 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   font-weight: 800 !important;
   line-height: 1.25 !important;
   color: var(--color-text-primary) !important;
-}
-[lang="bn"] .lifeos-swal-title,
-[dir="rtl"] .lifeos-swal-title {
-  font-family: inherit !important;
 }
 
 .lifeos-swal-text {
@@ -878,8 +875,11 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   padding-bottom: calc(var(--safe-bottom) + 0.625em) !important;
 }
 
-/* Bottom tab bar, above the gesture / navigation bar. */
+/* Bottom tab bar, above the gesture / navigation bar. The bar is dark in both
+   themes and has a dip that slides to the open tab; that tab's icon sits in a
+   circle above the dip. Only the bar and the circle take taps. */
 .mobile-tab-bar {
+  --tab-move: 0.48s cubic-bezier(0.4, 0, 0.15, 1);
   position: fixed;
   left: 0;
   right: 0;
@@ -888,9 +888,160 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   padding-bottom: var(--safe-bottom);
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
-  background: var(--color-surface);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -2px 16px rgb(29 26 46 / 0.08);
+  background: var(--color-bg); /* seen in the dip, so no page text shows there */
+  overflow-x: clip; /* the shape is wider than the screen */
+  pointer-events: none;
+}
+
+.tab-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 36rem;
+  height: var(--tab-bar-height);
+  margin-inline: auto;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* One tab wide, so moving by 100% is moving by one tab. */
+.tab-slider {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 20%;
+  transform: translateX(calc(var(--tab-position) * 100%));
+  transition: transform var(--tab-move);
+  will-change: transform;
+}
+[dir="rtl"] .tab-slider {
+  transform: translateX(calc(var(--tab-position) * -100%));
+}
+/* Under a finger it follows closely instead of gliding. */
+.tab-track[data-held] .tab-slider {
+  transition-duration: 0.08s;
+  transition-timing-function: linear;
+}
+
+/* The dip, with the bar carried on to both sides of it and below it. */
+.tab-shape {
+  bottom: calc(-1 * var(--safe-bottom));
+  color: var(--tile-ink-bg);
+}
+.tab-shape svg {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 61px);
+  width: 122px;
+  height: 40px;
+  overflow: visible; /* the path goes on down past the screen's edge */
+  fill: currentColor;
+}
+.tab-shape::before,
+.tab-shape::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200vw;
+  background: currentColor;
+  pointer-events: auto;
+}
+/* They overlap the curve by a pixel, so no hairline shows between them. */
+.tab-shape::before {
+  right: calc(50% + 60px);
+}
+
+.tab-shape::after {
+  left: calc(50% + 60px);
+}
+.tab-circle {
+  position: absolute;
+  top: -1.4375rem;
+  left: calc(50% - 1.4375rem);
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 12px var(--color-accent-glow);
+  pointer-events: auto;
+}
+.tab-circle svg {
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.16s 0.1s, transform 0.24s 0.1s;
+}
+.tab-circle svg[data-lit] {
+  opacity: 1;
+  transform: none;
+}
+.tab-circle svg[data-open] {
+  transform: rotate(135deg);
+}
+
+.tab-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.25rem 0.5rem;
+  border-radius: 16px;
+  color: var(--tile-ink-muted);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.25s ease;
+}
+.tab-item[data-lit] {
+  color: var(--tile-ink-fg);
+}
+.tab-item:focus-visible {
+  outline: 2px solid var(--tile-ink-fg);
+  outline-offset: -4px;
+}
+.tab-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
+}
+/* The open tab's icon is the one in the circle. */
+.tab-item[data-lit] .tab-icon {
+  opacity: 0;
+  transform: translateY(-1rem) scale(0.7);
+}
+.tab-item:not([data-lit]):active .tab-icon {
+  transform: translateY(-3px) scale(1.1);
+}
+.tab-label {
+  max-width: 100%;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-slider,
+  .tab-circle svg,
+  .tab-item,
+  .tab-icon {
+    transition: none;
+  }
 }
 
 /* Settings is long: on phones its save bar stays above the tab bar. */
@@ -898,7 +1049,7 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   .settings-save {
     position: fixed;
     inset-inline: 0.75rem;
-    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 1.25rem);
+    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 2rem); /* clear of the circle */
     z-index: 20;
     box-shadow: var(--shadow-hover);
   }
@@ -980,7 +1131,7 @@ body.swal2-toast-shown .swal2-container.swal2-center {
 }
 
 /* Header and tab bar don't change between tabs: they sit above the morph
-   untouched (the pills inside them still glide). */
+   untouched. The header's pill still glides; the tab bar moves its own. */
 .app-header {
   view-transition-name: site-header;
 }
@@ -995,8 +1146,7 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   animation: none;
 }
 
-::view-transition-group(space-pill),
-::view-transition-group(tab-pill) {
+::view-transition-group(space-pill) {
   z-index: 11;
 }
 
@@ -1054,8 +1204,6 @@ body.swal2-toast-shown .swal2-container.swal2-center {
 ::view-transition-new(space-pill),
 ::view-transition-old(sub-pill),
 ::view-transition-new(sub-pill),
-::view-transition-old(tab-pill),
-::view-transition-new(tab-pill),
 ::view-transition-old(hero-tile),
 ::view-transition-new(hero-tile) {
   height: 100%;
@@ -1307,6 +1455,83 @@ html.modal-open body {
   .modal-overlay[data-closing] > .modal-panel {
     animation: modalPopOut 0.16s ease-in forwards;
   }
+}
+
+/* Covers the whole screen, for writing by hand. */
+.modal-overlay:has(> .modal-full) { padding: 0; }
+.modal-panel.modal-full {
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  border-radius: 0;
+}
+.modal-full > .modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- Writing by hand (components/InkPad.jsx) ---------- */
+.ink-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.ink-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+.ink-group {
+  display: flex;
+  flex-shrink: 0;
+}
+.ink-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ink-tool:disabled { opacity: 0.35; cursor: default; }
+.ink-tool[aria-pressed='true'] {
+  background: var(--tone-indigo-bg);
+  color: var(--tone-indigo-fg);
+}
+/* The empty edges keep the pen away from the swipe that goes back. */
+.ink-desk {
+  height: 100%;
+  padding-inline: 0.5rem;
+  background: var(--color-bg-subtle);
+}
+@media (min-width: 640px) {
+  .ink-desk { padding-inline: 1.75rem; }
+}
+.ink-paper {
+  position: relative;
+  height: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  background: var(--color-surface);
+}
+.ink-paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 @keyframes modalFade { from { opacity: 0; } }

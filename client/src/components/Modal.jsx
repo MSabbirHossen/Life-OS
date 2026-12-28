@@ -15,6 +15,7 @@ const SIZES = {
   sm: 'sm:max-w-md',
   md: 'sm:max-w-xl',
   lg: 'sm:max-w-3xl',
+  full: 'modal-full',
 };
 
 const TONES = {
@@ -39,7 +40,7 @@ const lockScroll = () => {
   root.classList.add('modal-open');
 };
 
-const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indigo', size = 'md', children }) => {
+const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indigo', size = 'md', header, children }) => {
   const { t } = useLanguage();
   const titleId = useId();
   const subtitleId = useId();
@@ -170,7 +171,8 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-labelledby={header ? undefined : titleId}
+        aria-label={header ? title : undefined}
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
         inert={closing}
@@ -183,33 +185,35 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
           if (choice && !choice.closest('[data-untracked]')) changed.current = true;
         }}
       >
-        <div
-          className="modal-header"
-          data-scrolled={scrolled || undefined}
-          onPointerDown={onPullStart}
-          onPointerMove={onPull}
-          onPointerUp={onPullEnd}
-          onPointerCancel={onPullEnd}
-        >
-          <span className="modal-grip" aria-hidden="true" />
-          {Icon && (
-            <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${TONES[tone]}`} aria-hidden="true">
-              <Icon className="w-5 h-5" strokeWidth={2.2} />
-            </span>
-          )}
-          <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-xl font-extrabold text-primary leading-tight">{title}</h2>
-            {subtitle && <p id={subtitleId} className="text-sm text-muted mt-0.5 line-clamp-2">{subtitle}</p>}
-          </div>
-          <button
-            type="button"
-            onClick={leave}
-            className="w-11 h-11 -me-1.5 rounded-full text-secondary hover:text-primary hover:bg-subtle flex items-center justify-center transition-colors cursor-pointer shrink-0"
-            aria-label={t('common.close', 'Close')}
+        {header || (
+          <div
+            className="modal-header"
+            data-scrolled={scrolled || undefined}
+            onPointerDown={onPullStart}
+            onPointerMove={onPull}
+            onPointerUp={onPullEnd}
+            onPointerCancel={onPullEnd}
           >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
-        </div>
+            <span className="modal-grip" aria-hidden="true" />
+            {Icon && (
+              <span className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${TONES[tone]}`} aria-hidden="true">
+                <Icon className="w-5 h-5" strokeWidth={2.2} />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
+              <h2 id={titleId} className="text-xl font-extrabold text-primary leading-tight">{title}</h2>
+              {subtitle && <p id={subtitleId} className="text-sm text-muted mt-0.5 line-clamp-2">{subtitle}</p>}
+            </div>
+            <button
+              type="button"
+              onClick={leave}
+              className="w-11 h-11 -me-1.5 rounded-full text-secondary hover:text-primary hover:bg-subtle flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label={t('common.close', 'Close')}
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
 
         <div className="modal-body" onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 4)}>
           <ModalContext.Provider value={context}>{children}</ModalContext.Provider>
@@ -222,7 +226,7 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
 
 // A dialog on wide screens, a bottom sheet on phones. `icon` and `tone` carry
 // the colour of the space it belongs to: teal (Deen, money), indigo (growth),
-// coral (body).
+// coral (body). `header` takes the place of the usual title bar.
 export const Modal = ({ isOpen, ...props }) => {
   const [mounted, setMounted] = useState(isOpen);
   if (isOpen && !mounted) setMounted(true);

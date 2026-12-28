@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 
@@ -42,15 +42,47 @@ const waitForPage = (pathname, limit = 700) =>
  */
 export const useMorphNavigation = () => {
   const navigate = useNavigate();
+  // navigate changes with every page. Read it through a ref, so the listener
+  // is added once and still knows about a morph that began on the last page.
+  const navigateRef = useRef(navigate);
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     if (typeof document.startViewTransition !== 'function') return undefined;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const root = document.documentElement;
+    let running = null;
+    let missedTap = null;
+
+    // Click what was under a missed tap. The browser needs a frame or more
+    // after a morph before it can find it.
+    const passOnTap = (framesLeft = 20) => {
+      requestAnimationFrame(() => {
+        if (!missedTap) return;
+        const found = document.elementFromPoint(missedTap.x, missedTap.y);
+        if ((!found || found === root) && framesLeft > 0) {
+          passOnTap(framesLeft - 1);
+          return;
+        }
+        missedTap = null;
+        found?.closest('a[href], button')?.click();
+      });
+    };
 
     // Capture phase: runs before React Router's own link handler, which then
     // sees the event as handled and does not navigate a second time.
     const onClick = (event) => {
+      // During a morph the browser sends every tap to <html>, not to what is
+      // under the finger. End the morph and pass the tap on, so quick taps count.
+      if ((running || missedTap) && event.target === root) {
+        missedTap = { x: event.clientX, y: event.clientY };
+        running?.skipTransition();
+        return;
+      }
+      missedTap = null; // a newer tap that did land wins
+
       if (event.defaultPrevented || event.button !== 0) return;
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (reduceMotion.matches || root.classList.contains('morphing')) return;
@@ -68,20 +100,23 @@ export const useMorphNavigation = () => {
       root.classList.add('morphing');
 
       const transition = document.startViewTransition(async () => {
-        flushSync(() => navigate(url.pathname + url.search + url.hash));
+        flushSync(() => navigateRef.current(url.pathname + url.search + url.hash));
         await waitForPage(url.pathname);
         nameParts(true);
       });
 
+      running = transition;
       transition.finished.finally(() => {
+        running = null;
         root.classList.remove('morphing');
         nameParts(false);
+        if (missedTap) passOnTap();
       });
     };
 
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [navigate]);
+  }, []);
 };
 
 export default useMorphNavigation;

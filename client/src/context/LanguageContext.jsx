@@ -39,17 +39,6 @@ export const LanguageProvider = ({ children }) => {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
     document.title = getTranslation(language, 'common.appName');
-    
-    // Set appropriate font class for the language
-    if (language === 'bn') {
-      document.body.classList.add('font-bengali');
-      document.body.classList.remove('font-arabic');
-    } else if (language === 'ar') {
-      document.body.classList.add('font-arabic');
-      document.body.classList.remove('font-bengali');
-    } else {
-      document.body.classList.remove('font-bengali', 'font-arabic');
-    }
 
     try {
       localStorage.setItem('lifeos_language', language);
