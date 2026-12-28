@@ -76,6 +76,9 @@ const openConnection = async () => {
         connectTimeoutMS: 6000,
         socketTimeoutMS: 30000,
         maxPoolSize: 10,
+        // Vercel pauses an idle server and its connections can die meanwhile. Requests
+        // sent into a dead one wait for many seconds, so old ones are replaced, not reused.
+        maxIdleTimeMS: 10000,
       });
       console.log(`[MongoDB Vercel Connected] Host: ${conn.connection.host} | DB: ${conn.connection.name}`);
       lastDbError = null;
