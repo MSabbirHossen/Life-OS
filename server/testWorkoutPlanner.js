@@ -73,6 +73,14 @@ const checkWeek = (profile, week, about) => {
 };
 
 const planner = {
+  'every exercise a plan can use has a how-to guide': async () => {
+    const { guideFor } = await import('../client/src/i18n/exerciseGuides.js');
+    const ids = new Set(['tai-chi', ...Object.values(data.MAIN_LIFTS)]);
+    for (const list of Object.values(data.MOVES)) for (const x of list) ids.add(x.id);
+    for (const list of [...Object.values(data.CARDIO), ...Object.values(data.GYM_CARDIO)]) for (const [id] of list) ids.add(id);
+    for (const id of data.LADDERS.flat(3)) if (typeof id === 'string' && exerciseById(id)) ids.add(id);
+    assert.deepEqual([...ids].filter((id) => !guideFor(id, 'en')), []);
+  },
   'every kind of person gets a week that fits their days, time, equipment and sore joints': () => {
     let count = 0;
     for (const goal of data.GOALS) for (const experience of Object.keys(data.LEVELS)) for (const place of data.PLACES) {

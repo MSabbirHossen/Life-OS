@@ -5,6 +5,7 @@ import { useWeightUnit } from '../../hooks/useWeightUnit';
 import { formatDuration } from '../../utils/hijri';
 import { between, dayTypeKey, draftOf, fill, saveDraft, startResults } from '../../utils/plannerView';
 import { DateInput } from '../DateInput';
+import { ExerciseGuide } from '../ExerciseGuide';
 import { ExerciseThumb } from '../ExerciseInfo';
 import { Choices, NumberField } from '../FormKit';
 import { NumberBox } from '../LocalInputs';
@@ -41,6 +42,7 @@ const Exercise = ({ line, value, onChange }) => {
           <Check className="w-5 h-5" strokeWidth={3} aria-hidden="true" />
         </button>
       </div>
+      <ExerciseGuide id={line.id} name={label} />
 
       {value.done && !strength && (
         <NumberField label={t('planner.log.minutes')} stepBy={5} min={1} max={600} step="1" inputMode="numeric" required value={value.minutes} onChange={(minutes) => onChange({ ...value, minutes })} />

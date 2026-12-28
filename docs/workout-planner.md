@@ -36,6 +36,14 @@ No study gives these exact numbers. They are careful guesses and may be changed.
 - Reps go up first, then the weight. This is common practice, but we found no study that tests it directly.
 - Body weight changes the plan only after 3 weigh-ins over at least 12 days.
 
+## How to do each exercise
+
+`client/src/i18n/exerciseGuides.js` holds a guide for every exercise a plan can use: the movement, where each part of the body goes, the breathing and three things to avoid, in English, Bangla and Arabic. Lines that many exercises share are written once in `GUIDE_LINES`. `node server/testWorkoutPlanner.js` fails when an exercise in the plan data has no guide.
+
+- Breathing (out on the effort, in on the way back, never held): [Mayo Clinic](https://www.mayoclinic.org/healthy-lifestyle/fitness/in-depth/weight-training/art-20045842). Seen as: Summary.
+- Pull the bar down in front, not behind the neck: [NASM](https://blog.nasm.org/biomechanics-of-the-lat-pulldown). Seen as: Summary.
+- Everything else is common coaching advice, written for this app. No trainer or physiotherapist has checked it.
+
 ## Safety
 
 - From 16 years. No fat-loss plan under 18, and no target below a BMI of 18.5.
