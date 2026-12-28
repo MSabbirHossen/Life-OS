@@ -4,7 +4,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import {
   INK_COLORS, INK_SIZES, LINE_HEIGHT, MAX_INK, PAPER_WIDTH,
-  decodeInk, drawStroke, drawStrokeEnd, encodeInk, inkRange, strokeLength, strokeTouches,
+  decodeInk, drawItem, drawStroke, encodeInk, inkRange, isText, loadTextFont, measureText, strokeLength, strokeTouches, withQuestion,
 } from '../utils/ink';
 import { Button } from './Button';
 import { Modal } from './Modal';
@@ -42,16 +42,17 @@ const Tool = ({ label, icon: Icon, children, ...rest }) => (
 /*
  * A lined page over the whole screen. The pen writes and fingers move the page;
  * the hand resting on the screen while the pen writes is ignored. The page goes
- * on for as long as there is writing. `onDone` gets the ink, or null when
+ * on for as long as there is writing. A `question` is printed on the page, under
+ * what was written before. `onDone` gets the ink, or null when
  * nothing was changed.
  */
-export const InkPad = ({ ink, onDone }) => {
+export const InkPad = ({ ink, question = '', onDone }) => {
   const { t } = useLanguage();
   const { effectiveTheme } = useTheme();
   const [settings, setSettings] = useState(readSettings);
   const [tool, setTool] = useState('pen');
   const [full, setFull] = useState(false);
-  const [firstStrokes] = useState(() => decodeInk(ink));
+  const [firstStrokes] = useState(() => withQuestion(decodeInk(ink), question, measureText));
   // What is on the page, and the pages before and after it for undo and redo.
   const [page, setPage] = useState({ strokes: firstStrokes, undo: [], redo: [] });
 
@@ -81,7 +82,7 @@ export const InkPad = ({ ink, onDone }) => {
     let undo = [];
     let redo = [];
     let view = { width: 0, height: 0, scale: 1, density: 1, line: '', thumb: '' };
-    let scroll = 0;
+    let scroll = null; // Set once the size of the page is known.
     let frame = 0;
     let glide = 0;
     let stroke = null; // { id, type, color, size, points }
@@ -124,8 +125,7 @@ export const InkPad = ({ ink, onDone }) => {
       for (const s of strokes) {
         const { top, bottom } = rangeOf(s);
         if (bottom + 10 < scroll || top - 10 > scroll + shown) continue;
-        drawStroke(ctx, s, colorOf(s));
-        drawStrokeEnd(ctx, s);
+        drawItem(ctx, s, latest.current.theme || 'light');
       }
       if (stroke) drawStroke(ctx, stroke, colorOf(stroke));
 
@@ -226,6 +226,7 @@ export const InkPad = ({ ink, onDone }) => {
           const px = eraser.x + ((x - eraser.x) * i) / steps;
           const py = eraser.y + ((y - eraser.y) * i) / steps;
           strokes = strokes.filter((s) => {
+            if (isText(s)) return true; // Printed, like the lines.
             const { top, bottom } = rangeOf(s);
             return py < top - 20 || py > bottom + 20 || !strokeTouches(s, px, py, ERASER_RADIUS);
           });
@@ -367,8 +368,8 @@ export const InkPad = ({ ink, onDone }) => {
       undo: () => step(true),
       redo: () => step(false),
       clear: () => {
-        if (!strokes.length) return;
-        change([]);
+        if (strokes.every(isText)) return;
+        change(strokes.filter(isText));
         scrollTo(0);
       },
       restyle: () => {
@@ -393,11 +394,16 @@ export const InkPad = ({ ink, onDone }) => {
       canvas.width = Math.round(width * density);
       canvas.height = Math.round(height * density);
       box = canvas.getBoundingClientRect();
+      if (scroll === null) {
+        const asked = question && firstStrokes.findLast(isText);
+        scroll = asked ? Math.max(0, asked.y - 2 * LINE_HEIGHT) : 0;
+      }
       scroll = Math.min(scroll, maxScroll());
       draw(); // Right away: a resized canvas is empty.
     });
     observer.observe(canvas);
     padRef.current.restyle();
+    loadTextFont(firstStrokes).then((ready) => ready && redraw());
 
     const listeners = [
       ['pointerdown', onDown], ['pointermove', onMove], ['pointerup', onUp], ['pointercancel', onUp],
@@ -410,7 +416,7 @@ export const InkPad = ({ ink, onDone }) => {
       cancelAnimationFrame(frame);
       stopGlide();
     };
-  }, [firstStrokes, choose]);
+  }, [firstStrokes, question, choose]);
 
   useEffect(() => {
     padRef.current.restyle();
@@ -471,7 +477,7 @@ export const InkPad = ({ ink, onDone }) => {
         <div className="ink-group">
           <Tool label={t('journal.ink.undo')} icon={Undo2} disabled={!page.undo.length} onClick={() => padRef.current.undo()} />
           <Tool label={t('journal.ink.redo')} icon={Redo2} disabled={!page.redo.length} onClick={() => padRef.current.redo()} />
-          <Tool label={t('journal.ink.clear')} icon={Trash2} disabled={!page.strokes.length} onClick={() => padRef.current.clear()} />
+          <Tool label={t('journal.ink.clear')} icon={Trash2} disabled={page.strokes.every(isText)} onClick={() => padRef.current.clear()} />
           <Tool label={t('journal.ink.finger')} icon={Hand} aria-pressed={settings.finger} onClick={() => choose({ finger: !settings.finger, penSeen: true })} />
         </div>
       </div>
@@ -484,7 +490,7 @@ export const InkPad = ({ ink, onDone }) => {
       <div className="ink-desk">
         <div className="ink-paper">
           <canvas ref={canvasRef} role="img" aria-label={t('journal.ink.page')} />
-          {!page.strokes.length && (
+          {page.strokes.every(isText) && (
             <p className="absolute inset-x-6 top-1/3 text-center text-base text-muted pointer-events-none">
               {t(settings.finger ? 'journal.ink.hintFinger' : 'journal.ink.hintPen')}
             </p>

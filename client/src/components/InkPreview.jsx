@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import api from '../utils/api';
-import { INK_COLORS, PAPER_WIDTH, decodeInk, drawStroke, drawStrokeEnd, inkRange } from '../utils/ink';
+import { PAPER_WIDTH, decodeInk, drawItem, inkRange, isText, loadTextFont } from '../utils/ink';
 import { Logo } from './Logo';
 
 const EDGE = 24;
@@ -32,6 +32,11 @@ export const InkPreview = ({ ink, label, maxHeight = 320 }) => {
   const long = height > maxHeight + 40;
   const shown = long && !open ? maxHeight : height;
 
+  const [fontReady, setFontReady] = useState(false);
+  useEffect(() => {
+    loadTextFont(strokes).then((ready) => ready && setFontReady(true));
+  }, [strokes]);
+
   useEffect(() => {
     if (!width || !shown) return;
     const canvas = canvasRef.current;
@@ -40,15 +45,14 @@ export const InkPreview = ({ ink, label, maxHeight = 320 }) => {
     canvas.height = Math.round(shown * density);
     const ctx = canvas.getContext('2d');
     ctx.setTransform(density * scale, 0, 0, density * scale, 0, (EDGE - top) * density * scale);
-    for (const stroke of strokes) {
-      drawStroke(ctx, stroke, INK_COLORS[stroke.color][effectiveTheme]);
-      drawStrokeEnd(ctx, stroke);
-    }
-  }, [strokes, width, shown, scale, top, effectiveTheme]);
+    for (const item of strokes) drawItem(ctx, item, effectiveTheme);
+  }, [strokes, width, shown, scale, top, effectiveTheme, fontReady]);
+
+  const questions = strokes.filter(isText).map((item) => item.lines.join(' '));
 
   return (
     <div ref={boxRef} className="min-w-0">
-      <canvas ref={canvasRef} role="img" aria-label={label} className="block w-full" style={{ height: shown }} />
+      <canvas ref={canvasRef} role="img" aria-label={[label, ...questions].join('. ')} className="block w-full" style={{ height: shown }} />
       {long && (
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="relative z-10 text-[13px] font-semibold text-accent cursor-pointer">
           {t(open ? 'logs.less' : 'logs.more')}

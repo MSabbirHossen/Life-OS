@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { MAX_INK, decodeInk, encodeInk, inkRange, strokeLength, strokeTouches } from '../src/utils/ink.js';
+import { MAX_INK, decodeInk, encodeInk, inkRange, strokeLength, strokeTouches, withQuestion } from '../src/utils/ink.js';
 
 const stroke = { color: 'blue', size: 4, points: [10, 20, 0.5, 30.25, 40.5, 0.62, 28, 400, 1] };
 
@@ -31,6 +31,28 @@ test('the length of the strokes tells how long the saved text is', () => {
 test('finds where the writing starts and ends', () => {
   assert.deepEqual(inkRange([stroke]), { top: 20, bottom: 400 });
   assert.deepEqual(inkRange([]), { top: 0, bottom: 0 });
+});
+
+const measure = (text) => text.length * 20;
+
+test('a question is broken into lines, stays the same after saving and is added once', () => {
+  const long = 'What would you like to remember about today when you read this again next year?';
+  const asked = withQuestion([], long, measure);
+  assert.equal(asked[0].lines.length, 2);
+  assert.equal(asked[0].lines.join(' '), long);
+  const page = [...asked, stroke];
+  assert.deepEqual(decodeInk(encodeInk(page)), page);
+  assert.equal(withQuestion(page, long, measure), page);
+});
+
+test('a new question goes under the writing, and Arabic runs from the right', () => {
+  const [, question] = withQuestion([stroke], 'ماذا تعلّمت اليوم؟', measure);
+  assert.ok(question.y - 48 > 400);
+  assert.equal(question.rtl, true);
+});
+
+test('a question without an answer is not saved', () => {
+  assert.equal(encodeInk(withQuestion([], 'Why?', measure)), '');
 });
 
 test('the eraser hits a line between its points, and a dot', () => {

@@ -546,6 +546,7 @@ export const en = {
     noMood: 'Choose a mood when you write and it shows here.',
     ink: {
       write: 'Write by hand',
+      answer: 'Answer by hand',
       title: 'Handwriting',
       more: 'Add to it',
       done: 'Done',

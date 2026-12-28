@@ -2,6 +2,8 @@
 // end, so a page written on a tablet looks the same on a phone.
 //
 // A stroke is { color, size, points }, with points as [x, y, pressure, ...].
+// A question printed on the page is { lines, y, rtl }: its lines of text as they
+// were first broken, the first one standing on the ruled line at `y`.
 export const PAPER_WIDTH = 1000;
 export const LINE_HEIGHT = 56;
 // Keep in step with MAX_INK in server/controllers/journalController.js.
@@ -15,6 +17,13 @@ export const INK_COLORS = {
   red: { light: '#C62F3B', dark: '#FF9A9A' },
   green: { light: '#0F7A50', dark: '#7FDCAE' },
 };
+
+const TEXT_COLOR = { light: '#3529A8', dark: '#C9C2FB' };
+const TEXT_FONT = "600 34px 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', sans-serif";
+const TEXT_EDGE = 40;
+const TEXT_WIDTH = PAPER_WIDTH - TEXT_EDGE * 2;
+
+export const isText = (item) => Boolean(item.lines);
 
 // Positions are kept to a quarter of a unit and pressure to a hundredth, as the
 // difference from the point before: that keeps the numbers short.
@@ -42,22 +51,36 @@ const unpackPoints = (steps) => {
 
 const packStroke = ({ color, size, points }) => [color, size, packPoints(points)];
 
-export const strokeLength = (stroke) => JSON.stringify(packStroke(stroke)).length + 1;
+const packText = ({ y, lines, rtl }) => [y, lines, rtl ? 1 : 0];
 
-export const encodeInk = (strokes) => (strokes.length ? JSON.stringify({ v: 1, s: strokes.map(packStroke) }) : '');
+export const strokeLength = (item) => JSON.stringify(isText(item) ? packText(item) : packStroke(item)).length + 1;
+
+// A question nobody answered is an empty page.
+export const encodeInk = (items) => {
+  const texts = items.filter(isText);
+  const strokes = items.filter((item) => !isText(item));
+  if (!strokes.length) return '';
+  return JSON.stringify({ v: 1, s: strokes.map(packStroke), ...(texts.length ? { q: texts.map(packText) } : {}) });
+};
+
+const unpackTexts = (q) =>
+  (Array.isArray(q) ? q : [])
+    .filter((text) => Array.isArray(text) && Number.isFinite(text[0]) && Array.isArray(text[1]) && text[1].every((line) => typeof line === 'string'))
+    .map(([y, lines, rtl]) => ({ y, lines, rtl: rtl === 1 }));
 
 export const decodeInk = (text) => {
   if (!text) return [];
   try {
-    const { v, s } = JSON.parse(text);
+    const { v, s, q } = JSON.parse(text);
     if (v !== 1) return [];
-    return s
+    const strokes = s
       .filter(([, , steps]) => Array.isArray(steps) && steps.length >= 3 && steps.length % 3 === 0 && steps.every(Number.isFinite))
       .map(([color, size, steps]) => ({
         color: Object.hasOwn(INK_COLORS, color) ? color : 'black',
         size: Number(size) || INK_SIZES.medium,
         points: unpackPoints(steps),
       }));
+    return [...unpackTexts(q), ...strokes];
   } catch {
     return [];
   }
@@ -67,7 +90,13 @@ export const decodeInk = (text) => {
 export const inkRange = (strokes) => {
   let top = Infinity;
   let bottom = 0;
-  for (const { points } of strokes) {
+  for (const item of strokes) {
+    if (isText(item)) {
+      top = Math.min(top, item.y - 48);
+      bottom = Math.max(bottom, item.y + (item.lines.length - 1) * LINE_HEIGHT + 12);
+      continue;
+    }
+    const { points } = item;
     for (let i = 1; i < points.length; i += 3) {
       if (points[i] < top) top = points[i];
       if (points[i] > bottom) bottom = points[i];
@@ -90,6 +119,52 @@ export const strokeTouches = ({ points, size }, x, y, radius) => {
     if (distanceToSegment(x, y, points[from], points[from + 1], points[i], points[i + 1]) <= reach) return true;
   }
   return false;
+};
+
+// Adds a question under what is already on the page, unless it is there. `measure`
+// gives the width of a text.
+export const withQuestion = (items, question, measure) => {
+  const words = question.trim().split(/\s+/);
+  if (!words[0] || items.some((item) => isText(item) && item.lines.join(' ') === words.join(' '))) return items;
+  const lines = [words[0]];
+  for (const word of words.slice(1)) {
+    const longer = `${lines[lines.length - 1]} ${word}`;
+    if (measure(longer) <= TEXT_WIDTH) lines[lines.length - 1] = longer;
+    else lines.push(word);
+  }
+  const y = items.length ? (Math.ceil(inkRange(items).bottom / LINE_HEIGHT) + 2) * LINE_HEIGHT : 2 * LINE_HEIGHT;
+  return [...items, { lines, y, rtl: /[\u0600-\u06FF]/.test(question) }];
+};
+
+export const measureText = (text) => {
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = TEXT_FONT;
+  return ctx.measureText(text).width;
+};
+
+// A canvas doesn't wait for web fonts. Resolves to true when it is worth drawing
+// again.
+export const loadTextFont = async (items) => {
+  const text = items.filter(isText).flatMap((item) => item.lines).join('');
+  if (!text) return false;
+  return document.fonts.load(TEXT_FONT, text).then(() => true, () => false);
+};
+
+const drawText = (ctx, { lines, y, rtl }, theme) => {
+  ctx.fillStyle = TEXT_COLOR[theme];
+  ctx.font = TEXT_FONT;
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  ctx.textAlign = 'start';
+  lines.forEach((line, i) => ctx.fillText(line, rtl ? PAPER_WIDTH - TEXT_EDGE : TEXT_EDGE, y + i * LINE_HEIGHT - 15, TEXT_WIDTH));
+};
+
+export const drawItem = (ctx, item, theme) => {
+  if (isText(item)) {
+    drawText(ctx, item, theme);
+    return;
+  }
+  drawStroke(ctx, item, INK_COLORS[item.color][theme]);
+  drawStrokeEnd(ctx, item);
 };
 
 // Draws a stroke from its point number `from` on, so a line that is being

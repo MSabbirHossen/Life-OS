@@ -73,6 +73,7 @@ export const Journal = ({ selectedDate }) => {
   const [inkChanged, setInkChanged] = useState(false);
   const [inkFailed, setInkFailed] = useState(false);
   const [isPadOpen, setIsPadOpen] = useState(false);
+  const [padQuestion, setPadQuestion] = useState('');
   const inkRef = useRef(null);
   const inkFor = useRef(null); // The entry the form is showing.
   useBackSwipeGuard(isModalOpen);
@@ -181,9 +182,24 @@ export const Journal = ({ selectedDate }) => {
     setIsModalOpen(true);
   };
 
-  const openPad = () => {
-    openCreateModal();
+  // The question is printed on the page in the language it was read in.
+  const openPad = (question) => {
+    setPadQuestion(question ? name(question) : '');
     setIsPadOpen(true);
+  };
+
+  // `typed` is what was already filled in next to the question.
+  const answerByHand = (question, typed = {}) => {
+    const written = entries.find((e) => e.date === (selectedDate || getFormattedDate()));
+    openCreateModal();
+    // A typed answer keeps the question it belongs to.
+    if (typed.answer?.trim() || !written?.promptAnswer) setFormPromptQuestion(question);
+    if (typed.answer?.trim()) setPromptAnswer(typed.answer);
+    if (typed.moods?.length) setSelectedMoods(typed.moods);
+    if (typed.highlights?.trim()) setHighlights(typed.highlights);
+    if (typed.gratitude?.length) setGratitudeList(typed.gratitude);
+    if (typed.tomorrow?.trim()) setNotesForTomorrow(typed.tomorrow);
+    openPad(question);
   };
 
   const gratitudeRef = useRef(null);
@@ -333,7 +349,14 @@ export const Journal = ({ selectedDate }) => {
               <PenLine className="w-4 h-4" aria-hidden="true" />
               {t('journal.guided', 'Answer a question')}
             </button>
-            <button type="button" onClick={openPad} className={`${pill.base} ${pill.surface} rounded-full max-md:hidden`}>
+            <button
+              type="button"
+              onClick={() => {
+                openCreateModal();
+                openPad();
+              }}
+              className={`${pill.base} ${pill.surface} rounded-full max-md:hidden`}
+            >
               <Signature className="w-4 h-4" aria-hidden="true" />
               {t('journal.ink.write')}
             </button>
@@ -359,6 +382,12 @@ export const Journal = ({ selectedDate }) => {
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t('journal.answer', 'Answer it')}
             </button>
+            {prompt?.question && (
+              <button type="button" onClick={() => answerByHand(prompt.question)} className={`${pill.base} ${pill.surface}`}>
+                <Signature className="w-4 h-4" aria-hidden="true" />
+                {t('journal.ink.answer')}
+              </button>
+            )}
             <button type="button" onClick={fetchPrompt} disabled={loadingPrompt} className={`${pill.base} ${pill.surface} disabled:opacity-60`}>
               <RefreshCw className={`w-4 h-4 ${loadingPrompt ? 'animate-spin' : ''}`} aria-hidden="true" />
               {t('journal.another', 'Another prompt')}
@@ -495,7 +524,7 @@ export const Journal = ({ selectedDate }) => {
                     <InkPreview ink={ink} label={inkLabel(formDate)} maxHeight={220} />
                   </div>
                 )}
-                <button type="button" onClick={() => setIsPadOpen(true)} className={`${pill.base} ${pill.subtle} w-full justify-center`}>
+                <button type="button" onClick={() => openPad()} className={`${pill.base} ${pill.subtle} w-full justify-center`}>
                   <Signature className="w-4 h-4" aria-hidden="true" />
                   {t(ink ? 'journal.ink.more' : 'journal.ink.write')}
                 </button>
@@ -514,8 +543,14 @@ export const Journal = ({ selectedDate }) => {
                 placeholder={t('reflection.writeReflectionPrompt')}
                 value={promptAnswer}
                 onChange={(e) => setPromptAnswer(e.target.value)}
-                className="textarea-base !bg-surface mt-3"
+                className="textarea-base !bg-surface mt-3 mb-2"
               />
+              {ink !== null && (
+                <LabelAction onClick={() => openPad(formPromptQuestion)}>
+                  <Signature className="w-4 h-4" aria-hidden="true" />
+                  {t('journal.ink.answer')}
+                </LabelAction>
+              )}
             </div>
           )}
 
@@ -569,12 +604,16 @@ export const Journal = ({ selectedDate }) => {
       </Modal>
 
       {/* After the form, so that it opens on top of it. */}
-      {isPadOpen && ink !== null && <InkPad ink={ink} onDone={closePad} />}
+      {isPadOpen && ink !== null && <InkPad ink={ink} question={padQuestion} onDone={closePad} />}
 
       {/* Guided Reflection Modal */}
       <GuidedReflectionModal
         isOpen={isGuidedModalOpen}
         onClose={() => setIsGuidedModalOpen(false)}
+        onWriteByHand={({ question, ...typed }) => {
+          setIsGuidedModalOpen(false);
+          answerByHand(question, typed);
+        }}
         selectedDate={activeDate}
         onSaveSuccess={() => {
           fetchEntries();
