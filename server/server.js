@@ -95,6 +95,8 @@ app.use(
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     exposedHeaders: [REVISION_HEADER],
+    // Browsers remember the answer (Chrome for two hours at most) instead of asking before every request
+    maxAge: 7200,
   })
 );
 
