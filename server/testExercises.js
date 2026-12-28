@@ -57,8 +57,11 @@ const checks = {
     for (const [id, photo] of Object.entries(EXERCISE_PHOTOS)) {
       assert.ok(EXERCISE_LIBRARY.some((e) => e.id === id), id);
       assert.ok(fs.existsSync(path.join(folder, `${id}.webp`)), id);
-      assert.ok(photo.drawing || photo.licence && /^https:\/\/(commons\.wikimedia\.org|wger\.de)\//.test(photo.page), id);
+      assert.ok(photo.drawing || photo.licence && /^https:\/\/(commons\.wikimedia\.org|wger\.de|github\.com\/everkinetic)\//.test(photo.page), id);
     }
+  },
+  'every picture is a drawing, not a photo of a real person': () => {
+    for (const [id, photo] of Object.entries(EXERCISE_PHOTOS)) assert.ok(photo.drawing || photo.artist === 'Everkinetic', id);
   },
   'the calories follow MET × weight × hours, and the page gives the same answer': () => {
     assert.equal(calculateWorkoutCalories({ met: 9.3, trackingType: 'duration', weightKg: 70, durationMinutes: 30 }), 326);

@@ -28,7 +28,17 @@ The muscles, equipment and usual sets, reps and minutes were written for this pr
 - `strength.txt`, `strength-timed.txt`, `cardio.txt`, `sports.txt`, `flexibility.txt`: the exercises, one per line. The first line says what each column is. The best known come first, because the search keeps that order.
 - `words.txt`: muscles and equipment in three languages.
 - `sources/`: the values copied from the Compendium.
-- `photos.json`: file, artist, licence and page of every picture in `client/public/exercises/`. The photos are from Wikimedia Commons and the drawings are by Everkinetic, from Wikimedia Commons and [wger](https://wger.de). All are free to use with credit, cropped and made smaller. The app shows the credit next to the chosen exercise. Slower or harder versions of an exercise may share its photo. The ones marked `drawing` were drawn for this app; their sources are in `drawings/`. Other pictures on wger were left out, because many were copied from other websites.
+- `photos.json`: file, artist, licence and page of every picture in `client/public/exercises/`. The app shows the credit next to the chosen exercise.
+- `draw/`: draws the pictures marked `drawing`. `figure.mjs` is the man, the other files hold one pose per exercise.
+- `drawings/`: those drawings as SVG, made by `draw/render.mjs`.
+
+## Pictures
+
+Every exercise shows the same kind of picture: a man without a face, in black lines on white. No photos of real people.
+
+- 97 are by Everkinetic, from Wikimedia Commons, [wger](https://wger.de) and [their own collection](https://github.com/everkinetic/data). They are free to use with credit (CC BY-SA). Look there first for a new exercise.
+- 184 were drawn for this app in the same style. To change one, edit its pose and run `node scripts/workouts/draw/render.mjs <id>`, then the build. Look at the result: a pose can be out of reach or go off the page.
+- Other pictures on wger were left out, because many were copied from other websites.
 
 ## API
 

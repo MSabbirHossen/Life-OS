@@ -930,7 +930,7 @@ export const ar = {
   },
   exerciseInfo: {
     source: 'مصدر السعرات: الدليل الدولي للأنشطة البدنية',
-    photoBy: 'الصورة: {x}',
+    photoBy: 'الرسم: {x}',
     drawing: 'الصورة رسم أُعد لتطبيق لايف أو إس',
     works: 'يشغّل: {x}',
     alsoWorks: 'وأيضًا: {x}',
