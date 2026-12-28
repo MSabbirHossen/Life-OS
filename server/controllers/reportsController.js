@@ -16,6 +16,7 @@ import { SalahLog } from '../models/SalahLog.js';
 import { SalahVow } from '../models/SalahVow.js';
 import { QuranLog } from '../models/QuranLog.js';
 import { AdhkarLog } from '../models/AdhkarLog.js';
+import { DhikrCount } from '../models/DhikrCount.js';
 import { IslamicFast } from '../models/IslamicFast.js';
 import { QadaLog } from '../models/QadaLog.js';
 import { HadithLog } from '../models/HadithLog.js';
@@ -84,6 +85,7 @@ export const exportUserDataJson = async (req, res) => {
       salahVows,
       quranLogs,
       adhkarLogs,
+      dhikrCounts,
       fasts,
       qadaLogs,
       hadithLogs,
@@ -110,6 +112,7 @@ export const exportUserDataJson = async (req, res) => {
       SalahVow.find({ userId }),
       QuranLog.find({ userId }),
       AdhkarLog.find({ userId }),
+      DhikrCount.find({ userId }),
       IslamicFast.find({ userId }),
       QadaLog.find({ userId }),
       HadithLog.find({ userId }),
@@ -145,6 +148,7 @@ export const exportUserDataJson = async (req, res) => {
       salahVows,
       quranLogs,
       adhkarLogs,
+      dhikrCounts,
       fasts,
       qadaLogs,
       hadithLogs,
