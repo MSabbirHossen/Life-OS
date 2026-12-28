@@ -127,6 +127,16 @@ const checks = {
       assert.doesNotMatch(res.body.message, /secret/);
     }
   },
+  'logs the reason when Google wraps the error in a list': async () => {
+    const logged = [];
+    const { error } = console;
+    console.error = (...parts) => logged.push(parts.join(' '));
+    replies = [{ status: 403, json: [{ error: { code: 403, message: 'Permission denied on the service.', status: 'PERMISSION_DENIED' } }] }];
+    const res = await post('/meals/scan', { image });
+    console.error = error;
+    assert.deepEqual([res.status, res.body.code], [503, 'unavailable']);
+    assert.match(logged.join(), /Permission denied on the service/);
+  },
   'tries once more when Gemini is overloaded': async () => {
     calls = [];
     replies = [failure(503, 'service_unavailable'), answer([rice])];

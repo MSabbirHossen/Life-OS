@@ -124,7 +124,9 @@ const ask = async (body, signal) => {
     body: JSON.stringify(body),
     signal,
   });
-  return { status: res.status, data: await res.json().catch(() => null) };
+  // Google wraps some errors, such as a refused key, in a list.
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data: Array.isArray(data) ? data[0] : data };
 };
 
 // Never pass on a 401 or 403: the app would sign the user out.
