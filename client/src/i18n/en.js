@@ -955,7 +955,7 @@ export const en = {
     title: 'Scan your food',
     subtitle: 'Take a photo to see roughly how many calories it has',
     intro: 'Show the whole plate in good light. A fork or a hand in view helps to judge the size.',
-    privacy: 'The photo is sent to Claude, an AI made by Anthropic, to be read. Life OS does not keep it.',
+    privacy: 'The photo is sent to Gemini, an AI made by Google, to be read. Google may use it to improve its products, and people there may see it, so show only the food. Life OS does not keep it.',
     take: 'Take a photo',
     choose: 'Choose a photo',
     scanning: 'Reading your photo…',

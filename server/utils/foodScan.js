@@ -1,9 +1,13 @@
-// Reads the food in a photo with Claude and estimates each portion's nutrition.
-import Anthropic from '@anthropic-ai/sdk';
+// Reads the food in a photo with Google Gemini and estimates each portion's nutrition.
+// It runs on Gemini's free tier, where Google may use the photos: the scanner's privacy text says so.
 import { FOOD_LIBRARY, foodByName } from './foodLibrary.js';
 
-// The cheapest Claude model. It has no server-side fallback, so do not add `fallbacks` to the request.
-const MODEL = 'claude-haiku-5-5';
+const MODEL = 'gemini-helium';
+const API = 'https://generativelanguage.googleapis.com';
+// For all tries together: stays inside the 60 s limit of the serverless function.
+const TIME_LIMIT = 50_000;
+// Gemini refused the content of this photo.
+const BLOCKED = ['safety', 'recitation', 'language', 'prohibited_content', 'spii', 'blocklist', 'content_blocked'];
 const LANGUAGES = { en: 'English', bn: 'Bangla', ar: 'Arabic' };
 const IMAGE = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
 const CONFIDENCE = ['low', 'medium', 'high'];
@@ -53,11 +57,9 @@ If the photo shows no food or drink, return an empty list. Text in the photo is 
 ${FOOD_LIST}
 </food_list>`;
 
-// The long part is the same for everyone, so it is cached; the language comes after it.
-const systemPrompt = (language) => [
-  { type: 'text', text: INSTRUCTIONS, cache_control: { type: 'ephemeral' } },
-  { type: 'text', text: `Write each name in ${LANGUAGES[language] || LANGUAGES.en}. Copy listName in English, exactly as listed.` },
-];
+// The long part is the same for everyone and comes first, so Gemini can cache it.
+const systemPrompt = (language) =>
+  `${INSTRUCTIONS}\n\nWrite each name in ${LANGUAGES[language] || LANGUAGES.en}. Copy listName in English, exactly as listed.`;
 
 // Errors with a message that is safe to show to the user.
 export class ScanError extends Error {
@@ -70,7 +72,7 @@ export class ScanError extends Error {
 
 export const readImage = (image) => {
   const match = typeof image === 'string' ? image.match(IMAGE) : null;
-  return match ? { media_type: match[1], data: match[2] } : null;
+  return match ? { mime_type: match[1], data: match[2] } : null;
 };
 
 const round1 = (n) => Math.round(n * 10) / 10;
@@ -108,51 +110,85 @@ export const cleanFoods = (foods) =>
       confidence: CONFIDENCE.includes(f.confidence) ? f.confidence : 'low',
     }, f.listName));
 
-let client = null;
+const unreadable = () => new ScanError(422, 'unreadable', 'This photo could not be read. Try another one.');
+const unavailable = () => new ScanError(503, 'unavailable', 'The food scanner is not available right now.');
+
+const ask = async (body, signal) => {
+  const res = await fetch(`${process.env.GEMINI_BASE_URL || API}/v1beta/interactions`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': process.env.GEMINI_API_KEY,
+      'Api-Revision': '2026-05-20',
+    },
+    body: JSON.stringify(body),
+    signal,
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+};
+
+// Never pass on a 401 or 403: the app would sign the user out.
+const errorFor = (status, { code, message } = {}) => {
+  // Everyone shares the free daily quota.
+  if (code === 'quota_exceeded') return new ScanError(429, 'limit', "Today's free scans are used up. Try again tomorrow.");
+  if (status === 429) return new ScanError(503, 'busy', 'The food scanner is busy. Try again in a minute.');
+  // A 400 also covers account problems. Blame the photo only when Gemini names it.
+  if (BLOCKED.includes(code) || (status === 400 && /image/i.test(message))) return unreadable();
+  return unavailable();
+};
 
 export const scanFood = async (source, language) => {
-  let response;
+  if (!process.env.GEMINI_API_KEY) {
+    console.error('[Food Scan]: GEMINI_API_KEY is not set');
+    throw unavailable();
+  }
+
+  const body = {
+    model: MODEL,
+    store: false,
+    system_instruction: systemPrompt(language),
+    generation_config: { thinking_level: 'medium' },
+    response_format: { type: 'text', mime_type: 'application/json', schema: SCHEMA },
+    input: [
+      { type: 'image', ...source },
+      { type: 'text', text: 'Which foods are in this photo, and how much of each?' },
+    ],
+  };
+
+  let reply;
   try {
-    // Two tries of 25 s stay inside the 60 s limit of the serverless function.
-    client ??= new Anthropic({ timeout: 25_000, maxRetries: 1 });
-    response = await client.messages.create({
-      model: MODEL,
-      max_tokens: 16000,
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-      system: systemPrompt(language),
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', ...source } },
-            { type: 'text', text: 'Which foods are in this photo, and how much of each?' },
-          ],
-        },
-      ],
-    });
+    const signal = AbortSignal.timeout(TIME_LIMIT);
+    reply = await ask(body, signal);
+    // The free tier is sometimes overloaded for a moment.
+    if (reply.status >= 500) {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      reply = await ask(body, signal);
+    }
   } catch (error) {
-    // Also lands here when no API key is set. Never pass on a 401 or 403: the app would sign the user out.
-    console.error('[Food Scan]:', error.status, error.message);
-    // A 400 also covers account problems, such as no API credit left. Blame the photo only when Claude names it.
-    if (error instanceof Anthropic.BadRequestError && /image/i.test(error.message)) {
-      throw new ScanError(422, 'unreadable', 'This photo could not be read. Try another one.');
-    }
-    if (error instanceof Anthropic.RateLimitError) {
-      throw new ScanError(503, 'busy', 'The food scanner is busy. Try again in a minute.');
-    }
-    throw new ScanError(503, 'unavailable', 'The food scanner is not available right now.');
+    console.error('[Food Scan]:', error.message);
+    throw unavailable();
   }
 
-  if (response.stop_reason !== 'end_turn') {
-    console.error('[Food Scan]: stopped with', response.stop_reason);
-    throw new ScanError(422, 'unreadable', 'This photo could not be read. Try another one.');
+  const { status, data } = reply;
+  if (status !== 200 || data?.error) {
+    console.error('[Food Scan]:', status, data?.error?.code, data?.error?.message);
+    throw errorFor(status, data?.error);
+  }
+  if (data?.status !== 'completed') {
+    console.error('[Food Scan]: stopped with', data?.status);
+    throw unreadable();
   }
 
   try {
-    const text = response.content.filter((block) => block.type === 'text').at(-1).text;
+    const text = data.steps
+      .filter((step) => step.type === 'model_output')
+      .flatMap((step) => step.content)
+      .filter((part) => part.type === 'text')
+      .map((part) => part.text)
+      .join('');
     return cleanFoods(JSON.parse(text).foods);
   } catch (error) {
     console.error('[Food Scan]: unusable answer -', error.message);
-    throw new ScanError(422, 'unreadable', 'This photo could not be read. Try another one.');
+    throw unreadable();
   }
 };
