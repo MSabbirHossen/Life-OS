@@ -134,7 +134,8 @@ export const scanFood = async (source, language) => {
   } catch (error) {
     // Also lands here when no API key is set. Never pass on a 401 or 403: the app would sign the user out.
     console.error('[Food Scan]:', error.status, error.message);
-    if (error instanceof Anthropic.BadRequestError) {
+    // A 400 also covers account problems, such as no API credit left. Blame the photo only when Claude names it.
+    if (error instanceof Anthropic.BadRequestError && /image/i.test(error.message)) {
       throw new ScanError(422, 'unreadable', 'This photo could not be read. Try another one.');
     }
     if (error instanceof Anthropic.RateLimitError) {
