@@ -72,6 +72,14 @@ test('signing material is ignored by Git', () => {
   }
 });
 
+test('release signing reads its passwords from the ignored file only', () => {
+  assert.match(appGradle, /rootProject\.file\('keystore\.properties'\)/);
+  assert.doesNotMatch(appGradle, /(storePassword|keyPassword)[\s=]+['"]/);
+  assert.match(appGradle, /signingConfig signingConfigs\.findByName\('release'\)/);
+  const example = read('android/keystore.properties.example');
+  for (const name of ['storePassword', 'keyPassword']) assert.match(example, new RegExp(`^${name}=$`, 'm'));
+});
+
 test('launcher icon and splash use the Life OS vector mark', async () => {
   const { readdirSync } = await import('node:fs');
   const res = new URL('../android/app/src/main/res/', import.meta.url);
