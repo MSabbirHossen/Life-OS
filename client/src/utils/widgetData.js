@@ -52,6 +52,8 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
     rtl,
     city: city ? cityName(city, language) : '',
     clock: prayer.clock,
+    // The notification that stays in the panel (Android).
+    countdown: prayer.countdown,
     // From yesterday, for phones in another time zone than the city.
     days: Array.from({ length: WIDGET_DAYS + 1 }, (_, i) => {
       const date = addDays(today, i - 1);
@@ -76,6 +78,9 @@ export const buildWidgetData = ({ prayer, daily, events, today, language, rtl, t
       noReminders: t('prayer.noReminders'),
       chooseCity: t('prayer.chooseCity'),
       open: t('prayer.openToUpdate'),
+      countdown: t('prayer.countdown'),
+      adhkar: t('deen.adhkar'),
+      times: t('prayer.title'),
     },
   };
 };

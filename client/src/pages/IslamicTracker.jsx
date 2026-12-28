@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
 import { LogList, LogRow, LogText, LogTick } from '../components/Log';
@@ -72,6 +73,14 @@ export const IslamicTracker = ({ selectedDate }) => {
     breakdown: {},
   });
   const [loading, setLoading] = useState(() => !getLocalCache(`/islamic/salah?date=${activeDate}`));
+
+  // The countdown notification's button opens here.
+  const { hash, key } = useLocation();
+  useEffect(() => {
+    if (hash !== '#adhkar' || loading) return undefined;
+    const id = window.setTimeout(() => document.getElementById('adhkar')?.scrollIntoView({ block: 'start' }), 100);
+    return () => window.clearTimeout(id);
+  }, [hash, key, loading]);
 
   // Modals State
   const [isVowModalOpen, setIsVowModalOpen] = useState(false);
@@ -612,7 +621,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         </Tile>
 
         {/* Adhkar */}
-        <Tile title={t('deen.adhkar', 'Adhkar')}>
+        <Tile id="adhkar" title={t('deen.adhkar', 'Adhkar')}>
           <div className="grid grid-cols-2 gap-2.5">
             {[
               { id: 'morning', icon: Sun, done: adhkarLog.morningCompleted, label: t('deen.morning', 'Morning') },

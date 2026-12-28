@@ -82,6 +82,12 @@ public class VerseReminders extends BroadcastReceiver {
     private static void show(Context context, Intent intent) {
         String item = intent.getStringExtra("item");
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        JSONObject page = new JSONObject();
+        try {
+            page.put("path", "/reflect").put("item", item);
+        } catch (JSONException ignored) {
+            // Only text goes in.
+        }
         PendingIntent read = PendingIntent.getBroadcast(
             context,
             item.hashCode(),
@@ -100,7 +106,7 @@ public class VerseReminders extends BroadcastReceiver {
                     .setContentTitle(intent.getStringExtra("title"))
                     .setContentText(intent.getStringExtra("body"))
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(intent.getStringExtra("largeBody")))
-                    .setContentIntent(PendingIntent.getActivity(context, item.hashCode(), openIntent(context, item), flags))
+                    .setContentIntent(PendingIntent.getActivity(context, item.hashCode(), openIntent(context, FIRST_ID, page), flags))
                     .addAction(0, store(context).getString("read", ""), read)
                     .setAutoCancel(true)
                     .build()
@@ -108,11 +114,10 @@ public class VerseReminders extends BroadcastReceiver {
     }
 
     /** Opens the app like a tap on the notifications plugin's own ones, so the page gets the same event. */
-    private static Intent openIntent(Context context, String item) {
+    static Intent openIntent(Context context, int id, JSONObject extra) {
         String notification = "{}";
         try {
-            JSONObject extra = new JSONObject().put("path", "/reflect").put("item", item);
-            notification = new JSONObject().put("id", FIRST_ID).put("extra", extra).toString();
+            notification = new JSONObject().put("id", id).put("extra", extra).toString();
         } catch (JSONException ignored) {
             // Only text goes in.
         }
@@ -121,7 +126,7 @@ public class VerseReminders extends BroadcastReceiver {
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP)
             // The plugin's names (LocalNotificationManager.kt), its spelling included.
-            .putExtra("LocalNotificationId", FIRST_ID)
+            .putExtra("LocalNotificationId", id)
             .putExtra("LocalNotificationUserAction", "tap")
             .putExtra("LocalNotficationObject", notification);
     }

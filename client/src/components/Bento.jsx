@@ -19,6 +19,7 @@ const headerButton =
 // One bento tile. Optional header link (`link`) or button (`action`), and a
 // privacy blur with its own eye button.
 export const Tile = ({
+  id,
   tone = 'plain',
   className = '',
   title,
@@ -33,7 +34,7 @@ export const Tile = ({
   const { isRTL } = useLanguage();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   return (
-    <section data-tile className={`bento-tile relative rounded-[24px] sm:rounded-[28px] p-4 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
+    <section id={id} data-tile className={`scroll-mt-24 bento-tile relative rounded-[24px] sm:rounded-[28px] p-4 sm:p-6 flex flex-col gap-4 min-w-0 ${TILE_TONES[tone]} ${className}`}>
       {(title || link || action || onToggleBlur) && (
         <div className="flex items-center justify-between gap-3 min-h-8">
           {title && <h2 className="text-lg font-bold leading-tight">{title}</h2>}

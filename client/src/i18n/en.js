@@ -1637,6 +1637,9 @@ export const en = {
     askBody: 'Tap to record it.',
     askNotYet: 'Not yet',
     askFailed: "The prayer couldn't be recorded",
+    countdown: 'Countdown in the notification panel',
+    countdownHint: 'Always shows the next prayer and the time left. It makes no sound.',
+    countdownIphone: 'To see the countdown on your Lock Screen, touch and hold the Lock Screen, tap Customize, then add the Life OS prayer countdown widget.',
     noReminders: 'No reminders coming up',
     openToUpdate: 'Open Life OS to update',
     methods: {

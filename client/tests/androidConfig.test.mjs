@@ -61,6 +61,9 @@ test('the widget is registered and other apps cannot call it', () => {
   assert.match(receiver, /android:name="\.LifeWidget"/);
   assert.match(receiver, /android:exported="false"/);
   assert.match(receiver, /@xml\/life_widget_info/);
+  // The countdown notification comes back after a restart and an update.
+  assert.match(receiver, /BOOT_COMPLETED/);
+  assert.match(receiver, /MY_PACKAGE_REPLACED/);
 });
 
 test('signing material is ignored by Git', () => {

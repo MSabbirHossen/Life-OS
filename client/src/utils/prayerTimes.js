@@ -34,7 +34,8 @@ export const defaultMethod = (city) => COUNTRY_METHOD[city?.country] || 'MuslimW
 export const defaultAsr = (city) => (HANAFI.includes(city?.country) ? 'hanafi' : 'standard');
 
 // Saved choices over the defaults. An empty method or Asr follows the city's
-// country. Notifications start off: the suggested city may be wrong.
+// country. Notifications start off: the suggested city may be wrong. The silent
+// countdown in the notification panel names its city, so it starts on.
 export const loadPrayerSettings = (storage, timeZone = deviceTimeZone()) => {
   let s = {};
   try {
@@ -48,6 +49,7 @@ export const loadPrayerSettings = (storage, timeZone = deviceTimeZone()) => {
     asr: ['standard', 'hanafi'].includes(s.asr) ? s.asr : '',
     clock: CLOCKS.includes(s.clock) ? s.clock : 'current',
     notify: s.notify === true,
+    countdown: s.countdown !== false,
     ask: s.ask !== false,
     before: BEFORE.includes(s.before) ? s.before : 0,
     muted: Array.isArray(s.muted) ? PRAYERS.filter((p) => s.muted.includes(p)) : [],
