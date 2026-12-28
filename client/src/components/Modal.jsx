@@ -40,7 +40,7 @@ const lockScroll = () => {
   root.classList.add('modal-open');
 };
 
-const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indigo', size = 'md', header, children }) => {
+const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indigo', size = 'md', curved = false, header, children }) => {
   const { t } = useLanguage();
   const titleId = useId();
   const subtitleId = useId();
@@ -176,7 +176,7 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
         inert={closing}
-        className={`modal-panel ${SIZES[size]}`}
+        className={`modal-panel ${SIZES[size]} ${curved ? 'modal-curved' : ''}`}
         onInput={(e) => {
           if (!e.target.closest('[data-untracked]')) changed.current = true;
         }}
@@ -207,7 +207,7 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
             <button
               type="button"
               onClick={leave}
-              className="w-11 h-11 -me-1.5 rounded-full text-secondary hover:text-primary hover:bg-subtle flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="modal-close w-11 h-11 -me-1.5 rounded-full text-secondary hover:text-primary hover:bg-subtle flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label={t('common.close', 'Close')}
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -226,7 +226,8 @@ const ModalView = ({ closing, onClose, title, subtitle, icon: Icon, tone = 'indi
 
 // A dialog on wide screens, a bottom sheet on phones. `icon` and `tone` carry
 // the colour of the space it belongs to: teal (Deen, money), indigo (growth),
-// coral (body). `header` takes the place of the usual title bar.
+// coral (body). `header` takes the place of the usual title bar. `curved` gives
+// it the look of the bottom bar: dark, with the close button in a dip on top.
 export const Modal = ({ isOpen, ...props }) => {
   const [mounted, setMounted] = useState(isOpen);
   if (isOpen && !mounted) setMounted(true);
