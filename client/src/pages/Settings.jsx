@@ -71,7 +71,6 @@ const LANGUAGE_OPTIONS = [
   {
     code: 'bn',
     nativeLabel: 'বাংলা',
-    fontClass: 'font-bengali',
     badgeCode: 'বাং',
     badgeBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
     badgeText: 'text-emerald-600 dark:text-emerald-400',
@@ -79,7 +78,6 @@ const LANGUAGE_OPTIONS = [
   {
     code: 'ar',
     nativeLabel: 'العربية',
-    fontClass: 'font-arabic',
     badgeCode: 'ع',
     badgeBg: 'bg-amber-500/10 dark:bg-amber-500/15',
     badgeText: 'text-amber-600 dark:text-amber-400',
@@ -328,7 +326,7 @@ export const Settings = () => {
                           {lang.badgeCode}
                         </div>
                         <div className="min-w-0">
-                          <span className={`text-sm font-bold block truncate text-primary ${lang.fontClass || ''}`}>
+                          <span className="text-sm font-bold block truncate text-primary">
                             {lang.nativeLabel}
                           </span>
                           <span className="text-xs text-secondary block truncate">

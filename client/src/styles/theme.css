@@ -2,12 +2,64 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/* Fonts: Times New Roman for English, SolaimanLipi for Bangla, Noto Naskh Arabic
+   for Arabic. One list serves all three languages; the browser picks by letter.
+   - Times New Roman comes from the device. It has Arabic letters of its own, so
+     unicode-range leaves those to Noto Naskh Arabic.
+   - Phones without it (Android) use Tinos, which has the same letter widths.
+   - Tinos and Noto Naskh Arabic load in index.html. SolaimanLipi is not on
+     Google Fonts, so it comes from jsDelivr, fixed to one commit. */
+@font-face {
+  font-family: 'Times New Roman';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Times New Roman'), local('TimesNewRomanPSMT');
+  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
+}
+@font-face {
+  font-family: 'Times New Roman';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
+  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
+}
+@font-face {
+  font-family: 'Times New Roman';
+  font-style: italic;
+  font-weight: 400;
+  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
+  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
+}
+@font-face {
+  font-family: 'Times New Roman';
+  font-style: italic;
+  font-weight: 700;
+  src: local('Times New Roman Bold Italic'), local('TimesNewRomanPS-BoldItalicMT');
+  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
+}
+@font-face {
+  font-family: SolaimanLipi;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/maateen/bangla-web-fonts@4b0c4170b5f8967dba0fae3af846dd0860eb214d/fonts/solaiman-lipi/solaimanlipi-normal-v1.0.ttf') format('truetype');
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: SolaimanLipi;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('https://cdn.jsdelivr.net/gh/maateen/bangla-web-fonts@4b0c4170b5f8967dba0fae3af846dd0860eb214d/fonts/solaiman-lipi/solaimanlipi-bold-v1.0.ttf') format('truetype');
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D, U+25CC;
+}
+
 /* Soft Bento design tokens exposed to Tailwind (bg-accent/10, text-muted,
    font-heading …). The values here are the light theme; :root and
    [data-theme="dark"] below override them at runtime. */
 @theme {
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --font-sans: 'Times New Roman', Tinos, SolaimanLipi, 'Noto Naskh Arabic', serif;
+  --font-heading: var(--font-sans);
   --color-bg: #F3F1FA;
   --color-surface: #FFFFFF;
   --color-accent: #4B3FD1;
@@ -55,8 +107,8 @@
 
 :root {
   /* Fonts */
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Bricolage Grotesque', 'DM Sans', sans-serif;
+  --font-sans: 'Times New Roman', Tinos, SolaimanLipi, 'Noto Naskh Arabic', serif;
+  --font-heading: var(--font-sans);
 
   /* Soft Bento — light. Lavender ground, white tiles, one indigo accent. */
   --color-bg: #F3F1FA;
@@ -193,10 +245,9 @@ h1, h2, h3, h4, h5, h6 {
   letter-spacing: -0.02em;
 }
 
-/* Bangla and Arabic headings keep their own script fonts. */
+/* Tight spacing is for English letters only. */
 [lang="bn"] :is(h1, h2, h3, h4, h5, h6),
 [dir="rtl"] :is(h1, h2, h3, h4, h5, h6) {
-  font-family: inherit;
   letter-spacing: 0;
 }
 
@@ -529,25 +580,6 @@ html, body {
   overflow-x: hidden;
 }
 
-/* Multilingual Font Families. The variables cover text and numbers styled with
-   font-sans or font-heading: the English fonts have no Bangla or Arabic digits. */
-html[lang="bn"] {
-  --font-sans: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-sans);
-}
-html[lang="ar"] {
-  --font-sans: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: var(--font-sans);
-}
-
-body.font-bengali, [lang="bn"] {
-  font-family: 'Hind Siliguri', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
-
-body.font-arabic, [lang="ar"], [dir="rtl"] {
-  font-family: 'Cairo', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
-
 /* Bangla and Arabic letters reach above and below the line: cut long text off at
    the side only. */
 html:is([lang="bn"], [lang="ar"]) .truncate {
@@ -562,11 +594,9 @@ html:is([lang="bn"], [lang="ar"]) .truncate {
 
 /* Arabic of the Quran and hadith, with all its marks */
 [lang="ar"].quran-text {
-  font-family: 'Amiri Quran', 'Amiri', 'Cairo', serif !important;
   line-height: 2.2;
 }
 [lang="ar"].hadith-text {
-  font-family: 'Amiri', 'Cairo', serif !important;
   line-height: 2;
 }
 
@@ -693,10 +723,6 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   font-weight: 800 !important;
   line-height: 1.25 !important;
   color: var(--color-text-primary) !important;
-}
-[lang="bn"] .lifeos-swal-title,
-[dir="rtl"] .lifeos-swal-title {
-  font-family: inherit !important;
 }
 
 .lifeos-swal-text {
