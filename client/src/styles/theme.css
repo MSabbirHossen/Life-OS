@@ -2,41 +2,12 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* Fonts: Times New Roman for English, SolaimanLipi for Bangla, Noto Naskh Arabic
-   for Arabic. One list serves all three languages; the browser picks by letter.
-   - Times New Roman comes from the device. It has Arabic letters of its own, so
-     unicode-range leaves those to Noto Naskh Arabic.
-   - Phones without it (Android) use Tinos, which has the same letter widths.
-   - Tinos and Noto Naskh Arabic load in index.html. SolaimanLipi is not on
-     Google Fonts, so it comes from jsDelivr, fixed to one commit. */
-@font-face {
-  font-family: 'Times New Roman';
-  font-style: normal;
-  font-weight: 400;
-  src: local('Times New Roman'), local('TimesNewRomanPSMT');
-  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
-}
-@font-face {
-  font-family: 'Times New Roman';
-  font-style: normal;
-  font-weight: 700;
-  src: local('Times New Roman Bold'), local('TimesNewRomanPS-BoldMT');
-  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
-}
-@font-face {
-  font-family: 'Times New Roman';
-  font-style: italic;
-  font-weight: 400;
-  src: local('Times New Roman Italic'), local('TimesNewRomanPS-ItalicMT');
-  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
-}
-@font-face {
-  font-family: 'Times New Roman';
-  font-style: italic;
-  font-weight: 700;
-  src: local('Times New Roman Bold Italic'), local('TimesNewRomanPS-BoldItalicMT');
-  unicode-range: U+0000-058F, U+1E00-1FFF, U+2010-2027, U+2030-205E, U+2070-218F, U+2200-22FF;
-}
+/* Fonts: DM Sans for English, with Bricolage Grotesque for headings, SolaimanLipi
+   for Bangla and Noto Naskh Arabic for Arabic. One list serves all three
+   languages; the browser picks by letter. The system fonts come last because
+   they have Arabic letters of their own.
+   SolaimanLipi is not on Google Fonts like the others (see index.html), so it
+   comes from jsDelivr, fixed to one commit. */
 @font-face {
   font-family: SolaimanLipi;
   font-style: normal;
@@ -58,8 +29,8 @@
    font-heading …). The values here are the light theme; :root and
    [data-theme="dark"] below override them at runtime. */
 @theme {
-  --font-sans: 'Times New Roman', Tinos, SolaimanLipi, 'Noto Naskh Arabic', serif;
-  --font-heading: var(--font-sans);
+  --font-sans: 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', sans-serif;
   --color-bg: #F3F1FA;
   --color-surface: #FFFFFF;
   --color-accent: #4B3FD1;
@@ -107,8 +78,8 @@
 
 :root {
   /* Fonts */
-  --font-sans: 'Times New Roman', Tinos, SolaimanLipi, 'Noto Naskh Arabic', serif;
-  --font-heading: var(--font-sans);
+  --font-sans: 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Bricolage Grotesque', 'DM Sans', SolaimanLipi, 'Noto Naskh Arabic', sans-serif;
 
   /* Soft Bento — light. Lavender ground, white tiles, one indigo accent. */
   --color-bg: #F3F1FA;
