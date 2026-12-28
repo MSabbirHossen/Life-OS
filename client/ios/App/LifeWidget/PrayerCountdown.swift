@@ -22,7 +22,7 @@ struct PrayerCountdownView: View {
         if let data = entry.data, let next = data.next(entry.date)?.prayer {
             content(data, next)
                 .environment(\.layoutDirection, data.rtl ? .rightToLeft : .leftToRight)
-                .environment(\.locale, Locale(identifier: data.language))
+                .environment(\.locale, data.locale)
         } else {
             Text(entry.data.map { $0.city.isEmpty ? $0.labels.chooseCity : $0.labels.open } ?? setupText)
                 .font(.caption2)
@@ -35,7 +35,7 @@ struct PrayerCountdownView: View {
         let left = Text(timerInterval: entry.date...max(entry.date, next.date), countsDown: true)
         switch family {
         case .accessoryInline:
-            Text("\(next.name) \(next.time)")
+            Text(verbatim: "\(next.name) \(next.time)")
         case .accessoryCircular:
             ZStack {
                 AccessoryWidgetBackground()

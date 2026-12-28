@@ -1,10 +1,15 @@
 import { Goal } from '../models/Goal.js';
 import { HabitLog } from '../models/HabitLog.js';
 import { StudySession } from '../models/StudySession.js';
+import { Habit } from '../models/Habit.js';
+import { assertOwnedIds, sendOwnershipError } from '../utils/ownership.js';
 
 export const getGoals = async (req, res) => {
   try {
-    const goals = await Goal.find({ userId: req.user._id }).populate('linkedHabitIds').sort({ createdAt: -1 });
+    // Only the caller's habits are populated; references to other users' habits are dropped.
+    const goals = await Goal.find({ userId: req.user._id })
+      .populate({ path: 'linkedHabitIds', match: { userId: req.user._id } })
+      .sort({ createdAt: -1 });
     const todayStr = new Date().toISOString().split('T')[0];
 
     // Compute dynamic completion progress from linked habits and study sessions
@@ -86,7 +91,7 @@ export const createGoal = async (req, res) => {
 
     if (!title?.trim()) return res.status(400).json({ message: 'Goal title is required' });
 
-    const habitIds = linkedHabitIds || linkedHabits || [];
+    const habitIds = await assertOwnedIds(Habit, linkedHabitIds || linkedHabits || [], req.user._id, 'habit');
 
     const goal = await Goal.create({
       userId: req.user._id,
@@ -103,6 +108,7 @@ export const createGoal = async (req, res) => {
 
     res.status(201).json(goal);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to create goal' });
   }
 };
@@ -129,7 +135,9 @@ export const updateGoal = async (req, res) => {
     if (type) goal.type = type;
     if (category) goal.category = category;
     if (description !== undefined) goal.description = description.trim();
-    if (linkedHabitIds || linkedHabits) goal.linkedHabitIds = linkedHabitIds || linkedHabits;
+    if (linkedHabitIds || linkedHabits) {
+      goal.linkedHabitIds = await assertOwnedIds(Habit, linkedHabitIds || linkedHabits, req.user._id, 'habit');
+    }
     if (targetDate !== undefined) goal.targetDate = targetDate;
     if (targetCompletions !== undefined) goal.targetCompletions = Number(targetCompletions);
     if (manualProgressPercent !== undefined) {
@@ -140,6 +148,7 @@ export const updateGoal = async (req, res) => {
     const updated = await goal.save();
     res.json(updated);
   } catch (error) {
+    if (sendOwnershipError(res, error)) return;
     res.status(500).json({ message: error.message || 'Failed to update goal' });
   }
 };
