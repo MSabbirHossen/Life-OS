@@ -2,13 +2,14 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse, Download } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
 import { serverMessage } from '../i18n/serverMessages';
 import { showSuccessToast, showErrorToast } from '../utils/alerts';
 import { OfflineBanner } from '../components/OfflineBanner';
+import { DOWNLOAD_PATH } from '../config/appDownload';
 import { isNativeApp, isIosApp, hasNativeLayout } from '../utils/platform';
 import { getGoogleIdToken, googleErrorMessage } from '../utils/nativeGoogle';
 import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
@@ -628,6 +629,12 @@ export const Auth = () => {
           <p className="text-[13px] text-muted mt-2 font-medium">
             {t('auth.notSaved')}
           </p>
+          {!isNativeApp && (
+            <Link to={DOWNLOAD_PATH} className="mt-3 min-h-11 px-3 inline-flex items-center gap-2 text-sm font-semibold text-accent no-underline hover:underline">
+              <Download className="w-4 h-4" aria-hidden="true" />
+              {t('nav.download')}
+            </Link>
+          )}
         </div>
       </div>
       </div>

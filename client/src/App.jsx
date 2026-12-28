@@ -19,6 +19,7 @@ import { canNotify } from './utils/notifications';
 import { isNativeApp, hasNativeLayout } from './utils/platform';
 import { useMorphNavigation } from './hooks/useMorphNavigation';
 import { getTranslation } from './i18n';
+import { DOWNLOAD_PATH } from './config/appDownload';
 
 // Pages are code-split per route so the first load stays small.
 const PAGE_LOADERS = {
@@ -42,6 +43,7 @@ const PAGE_LOADERS = {
   Settings: () => import('./pages/Settings'),
   More: () => import('./pages/More'),
   DeveloperInfo: () => import('./pages/DeveloperInfo'),
+  DownloadApp: () => import('./pages/DownloadApp'),
 };
 
 const lazyPage = (name) =>
@@ -67,6 +69,7 @@ const Reports = lazyPage('Reports');
 const Settings = lazyPage('Settings');
 const More = lazyPage('More');
 const DeveloperInfo = lazyPage('DeveloperInfo');
+const DownloadApp = lazyPage('DownloadApp');
 
 // Fetch every page's code once the first screen is up, so later tab
 // switches never wait on the network.
@@ -208,6 +211,7 @@ export function App() {
                   <Route path="/settings" element={<Settings selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/more" element={<More />} />
                   <Route path="/developer" element={<DeveloperInfo />} />
+                  <Route path={DOWNLOAD_PATH} element={<DownloadApp />} />
                 </Route>
 
                 <Route path="*" element={<Navigate to="/dashboard" replace />} />
