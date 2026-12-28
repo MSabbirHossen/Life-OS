@@ -37,6 +37,12 @@ import { REVISION_HEADER, trackChanges } from './middleware/trackChanges.js';
 // Life OS Backend Engine
 const app = express();
 
+// On Vercel every request comes through Vercel's proxy, which puts the visitor's own address
+// in X-Forwarded-For. Trust that one proxy only (never `true`): req.ip is then the last address
+// in the header, so a visitor cannot dodge the sign-in limit by sending a made-up one.
+// Elsewhere there is no proxy, and the header is ignored.
+if (process.env.VERCEL) app.set('trust proxy', 1);
+
 // Enable GZIP compression for all responses
 app.use(compression());
 
