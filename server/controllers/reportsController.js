@@ -97,7 +97,7 @@ export const exportUserDataJson = async (req, res) => {
       workoutPlans,
       workoutPlanWeeks,
     ] = await Promise.all([
-      Journal.find({ userId }),
+      Journal.find({ userId }).select('+ink'),
       TimeLog.find({ userId }),
       StudySession.find({ userId }),
       StudyTopic.find({ userId }),

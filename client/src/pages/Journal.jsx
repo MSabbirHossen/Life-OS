@@ -19,11 +19,16 @@ import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { GuidedReflectionModal } from '../components/GuidedReflectionModal';
+import { InkPad } from '../components/InkPad';
+import { EntryInk, InkLoadFailed, InkPreview, loadInk } from '../components/InkPreview';
+import { Logo } from '../components/Logo';
+import { useBackSwipeGuard } from '../hooks/useBackSwipeGuard';
 import {
   BookOpen,
   Plus,
   RefreshCw,
   PenLine,
+  Signature,
   X,
 } from 'lucide-react';
 
@@ -62,6 +67,42 @@ export const Journal = ({ selectedDate }) => {
   const [notesForTomorrow, setNotesForTomorrow] = useState('');
   const [promptAnswer, setPromptAnswer] = useState('');
   const [formPromptQuestion, setFormPromptQuestion] = useState('');
+
+  // Handwriting: null while it loads, and only sent when it was changed.
+  const [ink, setInk] = useState('');
+  const [inkChanged, setInkChanged] = useState(false);
+  const [inkFailed, setInkFailed] = useState(false);
+  const [isPadOpen, setIsPadOpen] = useState(false);
+  const inkRef = useRef(null);
+  const inkFor = useRef(null); // The entry the form is showing.
+  useBackSwipeGuard(isModalOpen);
+
+  const showInk = async (entry) => {
+    inkFor.current = entry;
+    setInkChanged(false);
+    setInkFailed(false);
+    setInk(entry?.hasInk ? null : '');
+    if (!entry?.hasInk) return;
+    try {
+      const saved = await loadInk(entry);
+      if (inkFor.current === entry) setInk(saved);
+    } catch (err) {
+      console.error('Failed to load handwriting', err);
+      if (inkFor.current === entry) setInkFailed(true);
+    }
+  };
+
+  const changeInk = (next) => {
+    setInk(next);
+    setInkChanged(true);
+    // Tells the modal that there is something to lose.
+    inkRef.current?.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+
+  const closePad = (next) => {
+    setIsPadOpen(false);
+    if (next !== null) changeInk(next);
+  };
 
   // Fetch Guided Prompt
   const fetchPrompt = async () => {
@@ -121,6 +162,7 @@ export const Journal = ({ selectedDate }) => {
     setNotesForTomorrow('');
     setPromptAnswer('');
     setFormPromptQuestion(prompt ? prompt.question : '');
+    showInk(null);
     setIsModalOpen(true);
   };
 
@@ -135,7 +177,13 @@ export const Journal = ({ selectedDate }) => {
     setNotesForTomorrow(entry.notesForTomorrow || '');
     setPromptAnswer(entry.promptAnswer || '');
     setFormPromptQuestion(entry.promptQuestion || (prompt ? prompt.question : ''));
+    showInk(entry);
     setIsModalOpen(true);
+  };
+
+  const openPad = () => {
+    openCreateModal();
+    setIsPadOpen(true);
   };
 
   const gratitudeRef = useRef(null);
@@ -156,7 +204,7 @@ export const Journal = ({ selectedDate }) => {
   };
 
   const isEmptyEntry =
-    !selectedMoods.length && ![summary, highlights, problemsFaced, notesForTomorrow, promptAnswer, ...gratitudeList].some((text) => text.trim());
+    ink === '' && !selectedMoods.length && ![summary, highlights, problemsFaced, notesForTomorrow, promptAnswer, ...gratitudeList].some((text) => text.trim());
 
   const handleSubmit = async () => {
     const payload = {
@@ -169,12 +217,15 @@ export const Journal = ({ selectedDate }) => {
       notesForTomorrow,
       promptQuestion: formPromptQuestion,
       promptAnswer,
+      ...(inkChanged ? { ink } : {}),
     };
 
     if (!user) {
       const mockEntry = {
         _id: editingEntry?._id || `guest-journal-${Date.now()}`,
         ...payload,
+        ink: ink || '',
+        hasInk: Boolean(ink),
         createdAt: new Date().toISOString(),
       };
       if (editingEntry) {
@@ -189,15 +240,21 @@ export const Journal = ({ selectedDate }) => {
     }
 
     try {
+      let saved;
       if (editingEntry) {
-        await api.put(`/journal/${editingEntry._id}`, payload);
-        notifyUpdated('Journal entry');
+        saved = await api.put(`/journal/${editingEntry._id}`, payload);
       } else {
         // The chosen day may already have an entry. Blanks are left out, so they
         // don't erase what is in it.
-        await api.post('/journal', Object.fromEntries(Object.entries(payload).filter(([, value]) => value.length > 0)));
-        notifyCreated('Journal entry');
+        saved = await api.post('/journal', Object.fromEntries(Object.entries(payload).filter(([, value]) => value.length > 0)));
       }
+      // A server without this feature drops handwriting and says nothing.
+      if (inkChanged && ink && !saved.data?.hasInk) {
+        notifyError(null, t('journal.ink.notSaved'));
+        return;
+      }
+      if (editingEntry) notifyUpdated('Journal entry');
+      else notifyCreated('Journal entry');
       setIsModalOpen(false);
       fetchEntries();
     } catch (err) {
@@ -263,6 +320,8 @@ export const Journal = ({ selectedDate }) => {
     return MOODS.find((o) => o.value === best[0]) || { value: best[0], emoji: '📝' };
   })();
 
+  const inkLabel = (date) => t('journal.ink.label').replace('{date}', formatLongDate(date, language));
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
       <BentoHeader
@@ -273,6 +332,10 @@ export const Journal = ({ selectedDate }) => {
             <button type="button" onClick={() => setIsGuidedModalOpen(true)} className={`${pill.base} ${pill.surface} rounded-full`}>
               <PenLine className="w-4 h-4" aria-hidden="true" />
               {t('journal.guided', 'Answer a question')}
+            </button>
+            <button type="button" onClick={openPad} className={`${pill.base} ${pill.surface} rounded-full max-md:hidden`}>
+              <Signature className="w-4 h-4" aria-hidden="true" />
+              {t('journal.ink.write')}
             </button>
             <button type="button" onClick={openCreateModal} className={`${pill.base} ${pill.primary} rounded-full`}>
               <Plus className="w-4 h-4" aria-hidden="true" />
@@ -376,6 +439,7 @@ export const Journal = ({ selectedDate }) => {
                 onDelete={() => handleDelete(entry._id)}
               >
                 <LogText className="mt-1 text-[15px] text-primary leading-relaxed">{entry.summary}</LogText>
+                {entry.hasInk && <EntryInk entry={entry} label={inkLabel(entry.date)} />}
                 {entry.promptQuestion && entry.promptAnswer && (
                   <div className="mt-1 ps-3 border-s-2 border-[var(--color-accent)]">
                     <p dir="auto" className="text-[13px] font-semibold text-muted">{name(entry.promptQuestion)}</p>
@@ -397,7 +461,10 @@ export const Journal = ({ selectedDate }) => {
 
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setIsPadOpen(false);
+        }}
         title={t(editingEntry ? 'reflection.editEntry' : 'reflection.newEntry')}
         subtitle={formatLongDate(formDate, language)}
         icon={BookOpen}
@@ -409,6 +476,32 @@ export const Journal = ({ selectedDate }) => {
           <Field label={t('form.howWasToday')} optional>
             <textarea rows={4} value={summary} onChange={(e) => setSummary(e.target.value)} className="textarea-base" data-autofocus />
           </Field>
+
+          <div ref={inkRef} role="group" aria-labelledby="ink-label">
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span id="ink-label" className="text-sm font-semibold text-secondary">
+                {t('journal.ink.title')} <span className="font-normal text-muted">({t('form.optional')})</span>
+              </span>
+              {ink && <LabelAction onClick={() => changeInk('')}>{t('journal.ink.remove')}</LabelAction>}
+            </div>
+            {inkFailed ? (
+              <InkLoadFailed onRetry={() => showInk(editingEntry)} />
+            ) : ink === null ? (
+              <Logo size="xs" loading />
+            ) : (
+              <>
+                {ink && (
+                  <div className="mb-2 p-2 rounded-[14px] border border-theme">
+                    <InkPreview ink={ink} label={inkLabel(formDate)} maxHeight={220} />
+                  </div>
+                )}
+                <button type="button" onClick={() => setIsPadOpen(true)} className={`${pill.base} ${pill.subtle} w-full justify-center`}>
+                  <Signature className="w-4 h-4" aria-hidden="true" />
+                  {t(ink ? 'journal.ink.more' : 'journal.ink.write')}
+                </button>
+              </>
+            )}
+          </div>
 
           <Choices label={t('reflection.mood')} optional value={selectedMoods} onChange={(m) => setSelectedMoods(toggle(selectedMoods, m))} options={moodOptions(t)} />
 
@@ -474,6 +567,9 @@ export const Journal = ({ selectedDate }) => {
           <ModalFooter disabled={isEmptyEntry} submitLabel={editingEntry ? t('settings.saveChanges') : undefined} />
         </ModalForm>
       </Modal>
+
+      {/* After the form, so that it opens on top of it. */}
+      {isPadOpen && ink !== null && <InkPad ink={ink} onDone={closePad} />}
 
       {/* Guided Reflection Modal */}
       <GuidedReflectionModal

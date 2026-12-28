@@ -1457,6 +1457,83 @@ html.modal-open body {
   }
 }
 
+/* Covers the whole screen, for writing by hand. */
+.modal-overlay:has(> .modal-full) { padding: 0; }
+.modal-panel.modal-full {
+  height: 100%;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+  border-radius: 0;
+}
+.modal-full > .modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ---------- Writing by hand (components/InkPad.jsx) ---------- */
+.ink-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+.ink-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+.ink-group {
+  display: flex;
+  flex-shrink: 0;
+}
+.ink-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 14px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.ink-tool:disabled { opacity: 0.35; cursor: default; }
+.ink-tool[aria-pressed='true'] {
+  background: var(--tone-indigo-bg);
+  color: var(--tone-indigo-fg);
+}
+/* The empty edges keep the pen away from the swipe that goes back. */
+.ink-desk {
+  height: 100%;
+  padding-inline: 0.5rem;
+  background: var(--color-bg-subtle);
+}
+@media (min-width: 640px) {
+  .ink-desk { padding-inline: 1.75rem; }
+}
+.ink-paper {
+  position: relative;
+  height: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  background: var(--color-surface);
+}
+.ink-paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 @keyframes modalFade { from { opacity: 0; } }
 @keyframes modalFadeOut { to { opacity: 0; } }
 @keyframes sheetIn { from { transform: translateY(100%); } }

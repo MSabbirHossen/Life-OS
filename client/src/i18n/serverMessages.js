@@ -124,6 +124,16 @@ const MESSAGES = [
     bn: 'পরিকল্পনার এই অংশ আর বদলানো যাবে না।',
     ar: 'لم يعد بالإمكان تغيير هذا الجزء من الخطة.',
   }],
+  [/^This day already has handwriting/, {
+    en: 'This day already has handwriting. Open that entry to add to it.',
+    bn: 'এই দিনে আগেই হাতের লেখা আছে। যোগ করতে সেই লেখাটি খুলুন।',
+    ar: 'لهذا اليوم كتابة بخط اليد من قبل. افتح تلك التدوينة لتضيف إليها.',
+  }],
+  [/^Handwriting could not be read/, {
+    en: "Your handwriting couldn't be saved. Try again.",
+    bn: 'হাতের লেখা সেভ হয়নি। আবার চেষ্টা করুন।',
+    ar: 'تعذّر حفظ خط يدك. حاول مرة أخرى.',
+  }],
   [/Google|invalid_token/, google],
   [/^(Session ended|Not authorized|User no longer exists)/, signInAgain],
   [/temporarily unavailable|Database connection|not available right now/, later],

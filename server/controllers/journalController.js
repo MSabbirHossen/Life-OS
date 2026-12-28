@@ -24,6 +24,32 @@ const generateAutoTags = (text) => {
   return Array.from(matchedTags);
 };
 
+// Leaves room for the text of the entry in the 1 MB a request may have.
+// Keep in step with MAX_INK in client/src/utils/ink.js.
+const MAX_INK = 900_000;
+
+// '' means the handwriting was cleared.
+const isInk = (ink) => {
+  if (ink === '') return true;
+  if (typeof ink !== 'string' || ink.length > MAX_INK) return false;
+  try {
+    const { v, s } = JSON.parse(ink);
+    return v === 1 && Array.isArray(s);
+  } catch {
+    return false;
+  }
+};
+
+const setInk = (entry, ink) => {
+  entry.ink = ink;
+  entry.hasInk = ink !== '';
+};
+
+const withoutInk = (entry) => {
+  const { ink: _ink, ...rest } = entry.toJSON();
+  return rest;
+};
+
 // @desc    Get a random journal question
 // @route   GET /api/journal/prompt
 // @access  Private
@@ -54,6 +80,21 @@ export const getJournalEntries = async (req, res) => {
   }
 };
 
+// @desc    Get the handwriting of an entry
+// @route   GET /api/journal/:id/ink
+// @access  Private
+export const getJournalInk = async (req, res) => {
+  try {
+    const entry = await Journal.findOne({ _id: req.params.id, userId: req.user._id }).select('+ink');
+    if (!entry) {
+      return res.status(404).json({ message: 'Journal entry not found' });
+    }
+    res.json({ ink: entry.ink || '' });
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch handwriting' });
+  }
+};
+
 // @desc    Create or upsert a journal entry for a date
 // @route   POST /api/journal
 // @access  Private
@@ -70,10 +111,15 @@ export const createJournalEntry = async (req, res) => {
       promptQuestion,
       promptAnswer,
       photos,
+      ink,
     } = req.body;
 
     if (!date) {
       return res.status(400).json({ message: 'Date is required for a journal entry' });
+    }
+
+    if (ink !== undefined && !isInk(ink)) {
+      return res.status(400).json({ message: 'Handwriting could not be read' });
     }
 
     // Combined text for auto-tagging
@@ -90,7 +136,13 @@ export const createJournalEntry = async (req, res) => {
     // Upsert entry per user and date
     let entry = await Journal.findOne({ userId: req.user._id, date });
 
+    // Text can be typed again, a page of handwriting can't: never replace one unseen.
+    if (entry?.hasInk && ink) {
+      return res.status(409).json({ message: 'This day already has handwriting' });
+    }
+
     if (entry) {
+      if (ink !== undefined) setInk(entry, ink);
       entry.summary = summary !== undefined ? summary : entry.summary;
       entry.moods = moods || entry.moods;
       entry.highlights = highlights !== undefined ? highlights : entry.highlights;
@@ -115,11 +167,12 @@ export const createJournalEntry = async (req, res) => {
         promptQuestion: promptQuestion || '',
         promptAnswer: promptAnswer || '',
         photos: photos || [],
+        ...(ink ? { ink, hasInk: true } : {}),
         autoTags,
       });
     }
 
-    res.status(201).json(entry);
+    res.status(201).json(withoutInk(entry));
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to create journal entry' });
   }
@@ -146,8 +199,14 @@ export const updateJournalEntry = async (req, res) => {
       promptQuestion,
       promptAnswer,
       photos,
+      ink,
     } = req.body;
 
+    if (ink !== undefined && !isInk(ink)) {
+      return res.status(400).json({ message: 'Handwriting could not be read' });
+    }
+
+    if (ink !== undefined) setInk(entry, ink);
     if (summary !== undefined) entry.summary = summary;
     if (moods !== undefined) entry.moods = moods;
     if (highlights !== undefined) entry.highlights = highlights;
@@ -165,7 +224,7 @@ export const updateJournalEntry = async (req, res) => {
     entry.autoTags = generateAutoTags(combinedText);
 
     const updatedEntry = await entry.save();
-    res.json(updatedEntry);
+    res.json(withoutInk(updatedEntry));
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update journal entry' });
   }
