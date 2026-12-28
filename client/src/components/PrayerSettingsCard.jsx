@@ -4,7 +4,7 @@ import { MoonStar } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { CITIES } from '../config/cities';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
-import { canNotify, deviceNotifications } from '../utils/notifications';
+import { canNotify, deviceNotifications, platform } from '../utils/notifications';
 import { isNativeApp } from '../utils/platform';
 import { BEFORE, CLOCKS, METHODS, PRAYERS, cityFor, cityName, defaultAsr, defaultMethod, prayerName } from '../utils/prayerTimes';
 import { Button } from './Button';
@@ -72,6 +72,11 @@ export const PrayerSettingsCard = () => {
     // Saving the city too: until now it may only have been a suggestion.
     change({ notify: true, city: settings.city });
   };
+  const allowCountdown = async () => {
+    await deviceNotifications.requestPermissions().catch(() => {});
+    await check();
+    change({ countdown: true, city: settings.city });
+  };
   const allowExact = async () => {
     await deviceNotifications.changeExactNotificationSetting().catch(() => {});
     check();
@@ -110,6 +115,15 @@ export const PrayerSettingsCard = () => {
 
           {canNotify && city && (
             <div className="flex flex-col gap-3">
+              {platform === 'android' && (
+                <SwitchRow
+                  label={t('prayer.countdown')}
+                  hint={t('prayer.countdownHint')}
+                  on={settings.countdown}
+                  onToggle={() => (settings.countdown ? change({ countdown: false }) : allowCountdown())}
+                />
+              )}
+              {platform === 'ios' && <p className="px-1 text-[13px] text-muted">{t('prayer.countdownIphone')}</p>}
               <SwitchRow
                 label={t('prayer.notify')}
                 hint={t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}
@@ -117,10 +131,10 @@ export const PrayerSettingsCard = () => {
                 onToggle={() => (settings.notify ? change({ notify: false }) : allow())}
               />
 
-              {settings.notify && !allowed && (
+              {(settings.notify || (platform === 'android' && settings.countdown)) && !allowed && (
                 <div role="alert" className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
                   <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
-                  <Button type="button" variant="secondary" size="sm" onClick={allow}>{t('reminders.allow')}</Button>
+                  <Button type="button" variant="secondary" size="sm" onClick={settings.notify ? allow : allowCountdown}>{t('reminders.allow')}</Button>
                 </div>
               )}
               {settings.notify && allowed && !exact && (

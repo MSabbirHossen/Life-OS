@@ -45,17 +45,18 @@ public class LifeWidget extends AppWidgetProvider {
         refresh(context);
     }
 
-    /** Redraws both widgets, and plans the next redraw while one is in use. */
+    /** Redraws both widgets and the countdown notification, and plans the next redraw while one is in use. */
     static void refresh(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, LifeWidget.class));
         int[] clocks = manager.getAppWidgetIds(new ComponentName(context, PrayerClock.class));
-        if (ids.length == 0 && clocks.length == 0) {
+        long now = System.currentTimeMillis();
+        JSONObject data = load(context);
+        PrayerCountdown.refresh(context, data, now);
+        if (ids.length == 0 && clocks.length == 0 && !PrayerCountdown.isOn(data)) {
             context.getSystemService(AlarmManager.class).cancel(updateIntent(context));
             return;
         }
-        long now = System.currentTimeMillis();
-        JSONObject data = load(context);
         for (int id : ids) manager.updateAppWidget(id, draw(context, data, now, manager.getAppWidgetOptions(id)));
         for (int id : clocks) manager.updateAppWidget(id, PrayerClock.draw(context, data, now, manager.getAppWidgetOptions(id)));
         scheduleNext(context, data, now, clocks.length > 0);
@@ -65,7 +66,14 @@ public class LifeWidget extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
-        if (REFRESH.equals(action) || Intent.ACTION_TIME_CHANGED.equals(action) || Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+        if (
+            REFRESH.equals(action) ||
+            Intent.ACTION_TIME_CHANGED.equals(action) ||
+            Intent.ACTION_TIMEZONE_CHANGED.equals(action) ||
+            // Android forgets alarms and notifications when it restarts or the app is updated.
+            Intent.ACTION_BOOT_COMPLETED.equals(action) ||
+            Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
+        ) {
             refresh(context);
         }
     }

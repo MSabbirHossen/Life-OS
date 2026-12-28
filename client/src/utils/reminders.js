@@ -92,12 +92,13 @@ export const askOnce = async (plugin, storage) => {
 };
 
 // The page a tapped reminder opens; only known pages are accepted. Calendar
-// events open on their day, verses and hadith on their text, and a prayer to
-// record on its question.
+// events open on their day, verses and hadith on their text, a prayer to record
+// on its question, and the countdown's adhkar button on the adhkar.
 export const pathForReminder = (event) => {
-  const { path, date, item, record } = event?.notification?.extra || {};
+  const { path, date, item, record, section } = event?.notification?.extra || {};
   if (path === '/calendar') return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `/calendar?date=${date}` : path;
   if (path === VERSES_PATH) return parseItem(item) ? `${path}?item=${item}` : path;
   if (path === '/islamic' && prayerToRecord(new Map([['record', record], ['date', date]]))) return `${path}?record=${record}&date=${date}`;
+  if (path === '/islamic' && section === 'adhkar') return `${path}#adhkar`;
   return REMINDERS.find((r) => r.path === path)?.path || '/dashboard';
 };

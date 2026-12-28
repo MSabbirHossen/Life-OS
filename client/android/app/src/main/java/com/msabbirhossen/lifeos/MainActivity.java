@@ -17,4 +17,11 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        // At once, from what was saved last: some phones block the redraw after a restart or an update.
+        LifeWidget.refresh(this);
+    }
 }

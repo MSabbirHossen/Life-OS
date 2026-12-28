@@ -256,6 +256,7 @@ private extension View {
 struct LifeWidgets: WidgetBundle {
     var body: some Widget {
         PrayerClock()
+        PrayerCountdown()
         LifeWidget()
     }
 }

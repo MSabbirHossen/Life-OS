@@ -64,6 +64,8 @@ test('settings suggest a city by time zone but never notify by themselves', () =
   const fresh = loadPrayerSettings(store(), 'Asia/Riyadh');
   assert.equal(fresh.city, 'madinah');
   assert.equal(fresh.clock, 'current');
+  assert.equal(fresh.countdown, true);
+  assert.equal(loadPrayerSettings(store({ [PRAYER_KEY]: '{"countdown":false}' }), 'Asia/Riyadh').countdown, false);
   assert.equal(loadPrayerSettings(store(), 'Asia/Dhaka').city, 'dhaka');
   assert.equal(fresh.notify, false);
   assert.equal(loadPrayerSettings(store(), 'Pacific/Fiji').city, 'madinah');
@@ -106,6 +108,8 @@ test('30 minutes after a prayer starts, the device asks to record it, unless it 
   assert.deepEqual(buildPrayerQuestions({ ...s, ask: false }, now, t, true), []);
   assert.deepEqual(buildPrayerQuestions({ ...s, notify: false }, now, t, true), []);
   assert.equal(pathForReminder({ notification: { extra: { path: '/islamic', record: 'x', date: '2026-12-24' } } }), '/islamic');
+  // The countdown notification's button.
+  assert.equal(pathForReminder({ notification: { extra: { path: '/islamic', section: 'adhkar' } } }), '/islamic#adhkar');
 });
 
 test('the clock shows the time left for the current prayer, or until the next one', () => {
@@ -181,6 +185,7 @@ test('the widget gets Hijri dates, prayers and upcoming reminders in order', () 
   assert.equal(clock(fajr.to, 'Asia/Riyadh'), '06:35');
   assert.equal(clock(isha.to, 'Asia/Riyadh'), '23:11');
   assert.equal(today.forbidden.length, 3);
+  assert.equal(data.countdown, true);
   assert.equal(today.forbidden[0].from, fajr.to);
   assert.equal(data.reminders[0].title, 'Class');
   assert.equal(data.reminders[1].title, 'Daily reminder');
