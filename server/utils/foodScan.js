@@ -2,7 +2,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { FOOD_LIBRARY, foodByName } from './foodLibrary.js';
 
-const MODEL = 'claude-opus-5-6';
+// The cheapest Claude model. It has no server-side fallback, so do not add `fallbacks` to the request.
+const MODEL = 'claude-haiku-5-5';
 const LANGUAGES = { en: 'English', bn: 'Bangla', ar: 'Arabic' };
 const IMAGE = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
 const CONFIDENCE = ['low', 'medium', 'high'];
@@ -114,12 +115,10 @@ export const scanFood = async (source, language) => {
   try {
     // Two tries of 25 s stay inside the 60 s limit of the serverless function.
     client ??= new Anthropic({ timeout: 25_000, maxRetries: 1 });
-    response = await client.beta.messages.create({
+    response = await client.messages.create({
       model: MODEL,
       max_tokens: 16000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+      output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
       system: systemPrompt(language),
       messages: [
         {

@@ -44,7 +44,7 @@ const post = async (path, body, auth = `Bearer ${token}`) => {
 };
 const answer = (foods, stop_reason = 'end_turn') => ({
   json: {
-    id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-opus-5-6', stop_reason, stop_sequence: null,
+    id: 'msg_1', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', stop_reason, stop_sequence: null,
     usage: { input_tokens: 1, output_tokens: 1 },
     content: [{ type: 'thinking', thinking: '', signature: 'x' }, { type: 'text', text: typeof foods === 'string' ? foods : JSON.stringify({ foods }) }],
   },
@@ -71,6 +71,8 @@ const checks = {
     assert.equal(res.status, 200);
     assert.deepEqual(res.body.foods, [{ ...rice, amount: 180 }]);
     assert.deepEqual(calls[0].body.messages[0].content[0].source, { type: 'base64', media_type: 'image/jpeg', data: '/9j/4AAQ' });
+    assert.equal(calls[0].body.model, 'claude-haiku-5-5');
+    assert.equal('fallbacks' in calls[0].body, false); // this model does not take them
     const [shared, own] = calls[0].body.system;
     assert.match(shared.text, /Kacchi Biryani: 350/);
     assert.deepEqual(shared.cache_control, { type: 'ephemeral' });
