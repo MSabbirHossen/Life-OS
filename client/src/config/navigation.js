@@ -105,13 +105,13 @@ export const MORE_PATHS = ['/more', '/settings', '/developer'];
 
 // The Log sheet's quick actions: each opens the page where that entry is made.
 export const LOG_ACTIONS = [
-  { id: 'event', path: '/calendar?new=1', icon: CalendarDays, labelKey: 'log.event', fallback: 'Event', tone: 'indigo' },
-  { id: 'prayer', path: '/islamic', icon: Moon, labelKey: 'log.prayer', fallback: 'Prayer', tone: 'teal' },
-  { id: 'habit', path: '/habits', icon: CheckSquare, labelKey: 'log.habit', fallback: 'Habit', tone: 'indigo' },
-  { id: 'study', path: '/study', icon: GraduationCap, labelKey: 'log.study', fallback: 'Study', tone: 'indigo' },
-  { id: 'focus', path: '/time-tracker', icon: Timer, labelKey: 'log.focus', fallback: 'Focus', tone: 'indigo' },
-  { id: 'meal', path: '/calories', icon: Utensils, labelKey: 'log.meal', fallback: 'Meal', tone: 'coral' },
-  { id: 'workout', path: '/fitness', icon: Dumbbell, labelKey: 'log.workout', fallback: 'Workout', tone: 'coral' },
-  { id: 'expense', path: '/finance', icon: Wallet, labelKey: 'log.expense', fallback: 'Expense', tone: 'teal' },
-  { id: 'journal', path: '/journal', icon: PenLine, labelKey: 'log.journal', fallback: 'Journal', tone: 'indigo' },
+  { id: 'event', path: '/calendar?new=1', icon: CalendarDays, labelKey: 'log.event', fallback: 'Event' },
+  { id: 'prayer', path: '/islamic', icon: Moon, labelKey: 'log.prayer', fallback: 'Prayer' },
+  { id: 'habit', path: '/habits', icon: CheckSquare, labelKey: 'log.habit', fallback: 'Habit' },
+  { id: 'study', path: '/study', icon: GraduationCap, labelKey: 'log.study', fallback: 'Study' },
+  { id: 'focus', path: '/time-tracker', icon: Timer, labelKey: 'log.focus', fallback: 'Focus' },
+  { id: 'meal', path: '/calories', icon: Utensils, labelKey: 'log.meal', fallback: 'Meal' },
+  { id: 'workout', path: '/fitness', icon: Dumbbell, labelKey: 'log.workout', fallback: 'Workout' },
+  { id: 'expense', path: '/finance', icon: Wallet, labelKey: 'log.expense', fallback: 'Expense' },
+  { id: 'journal', path: '/journal', icon: PenLine, labelKey: 'log.journal', fallback: 'Journal' },
 ];
