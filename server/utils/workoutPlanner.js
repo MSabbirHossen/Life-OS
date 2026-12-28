@@ -260,6 +260,9 @@ const strengthLine = (profile, state, { move, id }, slot, sets, easy) => {
   });
 };
 
+// These come last in a day, so a short day never reaches them.
+const LAST_IN_LINE = [['abs', 'core'], ['calves', 'calves']];
+
 /** One week of training from `startDate`, as `state` says it should be. */
 export const buildWeek = ({ profile, state, number, startDate }) => {
   const dates = Array.from({ length: 7 }, (_, i) => addDays(startDate, i)).filter((d) => profile.days.includes(weekday(d)));
@@ -295,6 +298,7 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
   });
   const all = () => days.flatMap((d) => d.lines);
   const time = (day) => day.lines.reduce((sum, x) => sum + secondsOf(x), 0);
+  const focusMoves = new Set((profile.focus || []).flatMap((area) => FOCUS_MOVES[area]));
   const groupsOf = (line) => Object.keys(MUSCLE_GROUPS).filter((g) => line.muscles.some((m) => MUSCLE_GROUPS[g].includes(m)));
 
   // 2. Small exercises for muscles that already get enough go out.
@@ -306,7 +310,36 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     }
   }
 
-  // 3. More sets where a muscle is furthest from its target, as long as there is time.
+  // 3. A muscle that got nothing, because its exercise comes last in the day, gets one after all:
+  // in the time that is free, or in place of a small exercise the week can do without.
+  for (const [group, move] of LAST_IN_LINE) {
+    if (setsPerMuscle(all())[group] > 0) continue;
+    const places = days.filter((d) => d.type.startsWith('full') || DAY_TYPES[d.type].includes(move)).flatMap((day) => {
+      const slot = `${day.type}:${move}`;
+      const option = pick(profile, state, move, slot, new Set(day.lines.map((x) => x.id)), thisWeek);
+      return option ? [{ day, free: day.room - time(day), lineWith: (sets) => strengthLine(profile, state, option, slot, sets, false) }] : [];
+    });
+    const roomiest = places.sort((a, b) => b.free - a.free)[0];
+    if (!roomiest) continue;
+    const sets = [2, 1].find((n) => secondsOf(roomiest.lineWith(n)) <= roomiest.free);
+    if (sets) {
+      roomiest.day.lines.push(roomiest.lineWith(sets));
+      continue;
+    }
+    // One that was there last week stays more easily, so that it does not come and go.
+    const enough = places.some(({ day }) => state.choices?.[`${day.type}:${move}`]) ? 0.25 : 0.5;
+    const swaps = places.flatMap((place) => place.day.lines.map((out) => {
+      const without = setsPerMuscle(all().filter((x) => x !== out));
+      return { ...place, out, spare: Math.min(...groupsOf(out).map((g) => without[g] / targets[g])) };
+    })).filter(({ out, spare, free, lineWith }) =>
+      !BIG_MOVES.has(out.move) && !focusMoves.has(out.move) && spare >= enough && secondsOf(lineWith(1)) <= free + secondsOf(out));
+    const best = swaps.sort((a, b) => b.spare - a.spare)[0];
+    if (!best) continue;
+    const fits = secondsOf(best.lineWith(2)) <= best.free + secondsOf(best.out) ? 2 : 1;
+    best.day.lines = [...best.day.lines.filter((x) => x !== best.out), best.lineWith(fits)];
+  }
+
+  // 4. More sets where a muscle is furthest from its target, as long as there is time.
   for (;;) {
     const have = setsPerMuscle(all());
     let best = null;
@@ -325,7 +358,7 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     best.line.sets += 1;
   }
 
-  // 4. After a poor week or a break there is a limit. Lower targets alone change nothing
+  // 5. After a poor week or a break there is a limit. Lower targets alone change nothing
   // when time already kept the sets below them.
   if (state.mostSets) {
     const count = () => all().reduce((sum, x) => sum + x.sets, 0);
@@ -339,7 +372,7 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     }
   }
 
-  // 5. An easy week: the same exercises and weights, half the sets.
+  // 6. An easy week: the same exercises and weights, half the sets.
   if (state.easyWeek) {
     for (const day of days) {
       day.lines = day.lines.map((line) =>
@@ -348,7 +381,7 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     }
   }
 
-  // 6. Cardio: on the other days, after strength when there is time, and what is left as walks.
+  // 7. Cardio: on the other days, after strength when there is time, and what is left as walks.
   const cardio = chooseCardio(profile, state);
   const credit = cardioCredit(cardio.met);
   const wanted = round(state.cardio * (state.easyWeek ? 0.8 : 1), 5);
@@ -403,7 +436,7 @@ const tipsFor = (profile, sets, targets) => {
   const kit = kitFor(profile);
   if (sets.back < targets.back / 2 && !kit.has('band') && !kit.has('dumbbells')) tips.push('pullKit');
   const short = Object.keys(sets).filter((g) => sets[g] < targets[g] * 0.6 && g !== 'calves' && !(g === 'back' && tips.length));
-  if (short.length >= 3) tips.push('moreTime');
+  if (short.length >= 3 || !sets.calves) tips.push('moreTime');
   return tips;
 };
 
