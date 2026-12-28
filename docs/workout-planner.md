@@ -29,6 +29,7 @@ No study gives these exact numbers. They are careful guesses and may be changed.
 
 - Sets per muscle by experience: 8, 11 or 14, times a factor for the goal.
 - After a good week 7% more sets; after a poor one 15% less; after a long break 20% less, with 10% lighter weights.
+- When there is less to do, the week always has fewer sets than the one before, also on short days where time was already the limit. Good weeks raise that limit again by about 7%.
 - Half the sets in an easy week, after 5 weeks (7 for beginners).
 - First weights, marked "guess" in the app.
 - Reps go up first, then the weight. This is common practice, but we found no study that tests it directly.

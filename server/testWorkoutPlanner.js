@@ -154,6 +154,37 @@ const planner = {
     const healed = next(profile, finish(sore.week), { checkIn: { pain: [] } });
     assert.deepEqual(healed.state.pain, []);
   },
+  'less really is less, also when a short day has no room for more sets': () => {
+    const tired = { checkIn: { energy: 'low', soreness: 'high', pain: [] } };
+    for (const minutes of data.MINUTES) {
+      for (const place of data.PLACES) {
+        for (const days of [[1, 4], [1, 3, 5], [1, 2, 4, 5]]) {
+          const about = `${minutes} minutes, ${place}, ${days.length} days`;
+          const { profile, week } = first({ minutes, place, days });
+          const out = next(profile, finish(week), tired);
+          assert.equal(out.review.decision, 'easier', about);
+          assert.ok(totalSets(out.week) < totalSets(week), about);
+          assert.ok(strength(out.week).every((x) => x.sets >= 1), about);
+          const away = next(profile, finish(week), { today: P.addDays(week.endDate, 30) });
+          assert.ok(totalSets(away.week) < totalSets(week), about);
+          // "The amount stays the same" is true too, and after good weeks the limit no longer matters.
+          let now = next(profile, finish(out.week), { checkIn: { energy: 'low', pain: [] } });
+          assert.equal(now.review.decision, 'steady', about);
+          assert.equal(totalSets(now.week), totalSets(out.week), about);
+          const { mostSets, ...free } = now.state;
+          assert.ok(mostSets, about);
+          let open = { week: { ...now.week, state: free } };
+          for (let i = 0; i < 12; i += 1) {
+            now = next(profile, finish(now.week));
+            open = next(profile, finish(open.week));
+          }
+          assert.equal(totalSets(now.week), totalSets(open.week), about);
+          // Other days or minutes start without the old limit.
+          assert.equal(P.adjustState(out.state, profile, { ...profile, minutes: minutes === 75 ? 60 : 75 }).mostSets, undefined);
+        }
+      }
+    }
+  },
   'an empty week is repeated, and a long break starts lighter': () => {
     const { profile, week } = first();
     const repeat = next(profile, week);

@@ -36,7 +36,7 @@ const Steps = ({ profile, latest, onSave }) => {
     return {
       goal: '', experience: '', focus: [],
       sex: known.age ? known.gender : '', age: known.age ?? '',
-      weight: units.toShown(latest.weightKg || Number(known.weightKg)),
+      weight: units.toShown(latest.weightKg || Number(known.weightKg) || null),
       height: units.heightToShown(latest.heightCm || Number(known.heightCm)),
       target: '', avoid: [], healthCondition: null,
       days: [1, 3, 5], minutes: 45, place: '', extras: [], cardio: 'walking',

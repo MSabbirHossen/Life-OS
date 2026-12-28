@@ -8,6 +8,7 @@ import api from '../utils/api';
 import { notifyError, notifyGuestAction, showConfirmDialog, showSuccessToast } from '../utils/alerts';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { formatDuration, formatLongDate } from '../utils/hijri';
+import { notifyStreakUpdate } from '../utils/streakEvents';
 import { between, currentWeekOf, dayTypeKey, fill, isWeekOver, nextDayOf } from '../utils/plannerView';
 import { Bar, BentoHeader, Big, Meta, Tile } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -121,6 +122,7 @@ export const WorkoutPlanner = () => {
       ? await send(() => api.put(`/workout-plan/weeks/${week._id}/days/${day.date}`, { ...body, today }))
       : guestDay(day, body);
     if (saved) setSession(null);
+    if (saved && user) notifyStreakUpdate();
     if (saved && user && body.status === 'done') showSuccessToast(t('planner.log.saved'));
     return Boolean(saved);
   };
