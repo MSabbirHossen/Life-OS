@@ -846,7 +846,7 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
   --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
-  --tab-bar-height: 5.25rem; /* the bar and the gap under it */
+  --tab-bar-height: 4.5rem;
 }
 
 /* On the root, not on body: body is a scroll container of its own (overflow-x
@@ -875,32 +875,31 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   padding-bottom: calc(var(--safe-bottom) + 0.625em) !important;
 }
 
-/* Bottom tab bar: floats above the gesture / navigation bar. The page fades out
-   behind it, and only the bar itself takes taps. */
+/* Bottom tab bar, above the gesture / navigation bar. The bar is dark in both
+   themes and has a dip that slides to the open tab; that tab's icon sits in a
+   circle above the dip. Only the bar and the circle take taps. */
 .mobile-tab-bar {
+  --tab-move: 0.48s cubic-bezier(0.4, 0, 0.15, 1);
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 30;
-  padding: 1.5rem calc(0.75rem + var(--safe-right)) max(0.625rem, var(--safe-bottom)) calc(0.75rem + var(--safe-left));
-  background: linear-gradient(to top, var(--color-bg) 30%, transparent);
+  padding-bottom: var(--safe-bottom);
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+  background: var(--color-bg); /* seen in the dip, so no page text shows there */
+  overflow-x: clip; /* the shape is wider than the screen */
   pointer-events: none;
 }
 
 .tab-track {
-  --tab-spring: cubic-bezier(0.3, 1.22, 0.5, 1);
   position: relative;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: center;
-  max-width: 30rem;
-  height: 4.5rem;
+  max-width: 36rem;
+  height: var(--tab-bar-height);
   margin-inline: auto;
-  border-radius: 28px;
-  background: var(--color-surface);
-  box-shadow: var(--shadow-hover), 0 0 0 1px var(--color-border);
-  pointer-events: auto;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -909,31 +908,84 @@ body.swal2-toast-shown .swal2-container.swal2-center {
 }
 
 /* One tab wide, so moving by 100% is moving by one tab. */
-.tab-highlight {
+.tab-slider {
   position: absolute;
-  inset-block: 0.4375rem;
+  top: 0;
   inset-inline-start: 0;
   width: 20%;
-  padding-inline: 0.375rem;
   transform: translateX(calc(var(--tab-position) * 100%));
-  transition: transform 0.42s var(--tab-spring), opacity 0.2s ease;
+  transition: transform var(--tab-move);
+  will-change: transform;
 }
-[dir="rtl"] .tab-highlight {
+[dir="rtl"] .tab-slider {
   transform: translateX(calc(var(--tab-position) * -100%));
 }
-.tab-highlight[data-hidden] {
-  opacity: 0;
-}
-.tab-highlight > span {
-  display: block;
-  height: 100%;
-  border-radius: 21px;
-  background: var(--tone-indigo-bg);
-}
-/* Under a finger it follows closely instead of springing. */
-.tab-track[data-held] .tab-highlight {
+/* Under a finger it follows closely instead of gliding. */
+.tab-track[data-held] .tab-slider {
   transition-duration: 0.08s;
   transition-timing-function: linear;
+}
+
+/* The dip, with the bar carried on to both sides of it and below it. */
+.tab-shape {
+  bottom: calc(-1 * var(--safe-bottom));
+  color: var(--tile-ink-bg);
+}
+.tab-shape svg {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 61px);
+  width: 122px;
+  height: 40px;
+  overflow: visible; /* the path goes on down past the screen's edge */
+  fill: currentColor;
+}
+.tab-shape::before,
+.tab-shape::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200vw;
+  background: currentColor;
+  pointer-events: auto;
+}
+/* They overlap the curve by a pixel, so no hairline shows between them. */
+.tab-shape::before {
+  right: calc(50% + 60px);
+}
+
+.tab-shape::after {
+  left: calc(50% + 60px);
+}
+.tab-circle {
+  position: absolute;
+  top: -1.4375rem;
+  left: calc(50% - 1.4375rem);
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  border-radius: 50%;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 4px 12px var(--color-accent-glow);
+  pointer-events: auto;
+}
+.tab-circle svg {
+  grid-area: 1 / 1;
+  width: 1.5rem;
+  height: 1.5rem;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.16s 0.1s, transform 0.24s 0.1s;
+}
+.tab-circle svg[data-lit] {
+  opacity: 1;
+  transform: none;
+}
+.tab-circle svg[data-open] {
+  transform: rotate(135deg);
 }
 
 .tab-item {
@@ -941,68 +993,53 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 0.125rem;
-  height: 3.625rem;
-  padding-inline: 0.5rem;
-  border-radius: 21px;
-  color: var(--color-text-muted);
-  transition: color 0.2s ease, transform 0.3s var(--tab-spring);
+  justify-content: flex-end;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  padding: 0 0.25rem 0.5rem;
+  border-radius: 16px;
+  color: var(--tile-ink-muted);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.25s ease;
 }
 .tab-item[data-lit] {
-  color: var(--tone-indigo-fg);
+  color: var(--tile-ink-fg);
 }
-.tab-item:active {
-  transform: scale(0.92);
-}
-.tab-item:focus-visible,
-.tab-log:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.tab-item:focus-visible {
+  outline: 2px solid var(--tile-ink-fg);
+  outline-offset: -4px;
 }
 .tab-icon {
   width: 1.5rem;
   height: 1.5rem;
   flex-shrink: 0;
-  transition: transform 0.42s var(--tab-spring);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
 }
+/* The open tab's icon is the one in the circle. */
 .tab-item[data-lit] .tab-icon {
-  transform: translateY(-1px) scale(1.12);
+  opacity: 0;
+  transform: translateY(-1rem) scale(0.7);
 }
-
-.tab-log {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 20px;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  box-shadow: 0 6px 16px var(--color-accent-glow);
-  cursor: pointer;
-  transition: transform 0.3s var(--tab-spring), border-radius 0.3s ease;
+.tab-item:not([data-lit]):active .tab-icon {
+  transform: translateY(-3px) scale(1.1);
 }
-.tab-log:active {
-  transform: scale(0.88);
-}
-.tab-log svg {
-  transition: transform 0.42s var(--tab-spring);
-}
-.tab-log[data-open] {
-  border-radius: 50%;
-}
-.tab-log[data-open] svg {
-  transform: rotate(135deg);
+.tab-label {
+  max-width: 100%;
+  overflow-x: clip;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-highlight,
+  .tab-slider,
+  .tab-circle svg,
   .tab-item,
-  .tab-icon,
-  .tab-log,
-  .tab-log svg {
+  .tab-icon {
     transition: none;
   }
 }
@@ -1012,7 +1049,7 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   .settings-save {
     position: fixed;
     inset-inline: 0.75rem;
-    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 1.25rem);
+    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 2rem); /* clear of the circle */
     z-index: 20;
     box-shadow: var(--shadow-hover);
   }

@@ -6,6 +6,7 @@ import { getSpaceForPath, MORE_SPACE_IDS, MORE_PATHS } from '../config/navigatio
 
 const LOG_SLOT = 2;
 const LAST_SLOT = 4;
+const OFF_BAR = -2; // no tab is open: the dip waits outside the screen
 const DRAG_START_PX = 8;
 
 const getActiveTab = (pathname) => {
@@ -14,17 +15,10 @@ const getActiveTab = (pathname) => {
   return MORE_PATHS.some((p) => pathname.startsWith(p)) ? 'more' : null;
 };
 
-// The tab under a dragged highlight. The middle slot is the Log button, so
-// there the nearer tab beside it wins.
-const slotAt = (position) => {
-  const slot = Math.round(position);
-  if (slot !== LOG_SLOT) return slot;
-  return position < LOG_SLOT ? LOG_SLOT - 1 : LOG_SLOT + 1;
-};
-
 // Phones and small tablets: Today, Deen, Log, Growth, More. Body, Money,
-// Journal, Insights and Settings live under More. One highlight moves between
-// the tabs; it can also be dragged along the bar and let go on a tab.
+// Journal, Insights and Settings live under More. The bar has a dip that slides
+// to the open tab, with that tab's icon in a circle above it. The circle can
+// also be dragged along the bar and let go on a tab.
 export const MobileTabBar = ({ onOpenLog, isLogOpen = false }) => {
   const { t, isRTL } = useLanguage();
   const { pathname } = useLocation();
@@ -33,41 +27,44 @@ export const MobileTabBar = ({ onOpenLog, isLogOpen = false }) => {
   const tabs = [
     { id: 'today', path: '/dashboard', label: t('tabs.today', 'Today'), icon: Home },
     { id: 'deen', path: '/islamic', label: t('tabs.deen', 'Deen'), icon: Moon },
-    { id: 'log' },
+    { id: 'log', label: t('log.button', 'Add'), icon: Plus },
     { id: 'growth', path: '/habits', label: t('tabs.growth', 'Growth'), icon: Sprout },
     { id: 'more', path: '/more', label: t('tabs.more', 'More'), icon: MoreHorizontal },
   ];
   const activeSlot = tabs.findIndex((tab) => tab.id === activeTab);
 
-  // { position, held }: where the highlight is while dragged (0 to 4). After
+  const restingSlot = isLogOpen ? LOG_SLOT : activeSlot;
+
+  // { position, held }: where the circle is while dragged (0 to 4). After
   // letting go it stays on the chosen tab until that page opens.
   const [drag, setDrag] = useState(null);
   const press = useRef(null);
   const trackRef = useRef(null);
-  const blobRef = useRef(null);
-  const previousSlot = useRef(activeSlot);
+  const circleRef = useRef(null);
+  const previousSlot = useRef(restingSlot);
 
-  const position = drag ? drag.position : activeSlot;
-  const litSlot = drag ? slotAt(drag.position) : activeSlot;
+  const position = drag ? drag.position : restingSlot;
+  const litSlot = Math.round(position);
+  const held = Boolean(drag?.held);
 
   useEffect(() => setDrag(null), [pathname]);
 
-  // The highlight stretches on its way to a new tab, more for a longer trip.
+  // On its way to a new tab the circle sinks behind the bar and comes up again
+  // with the new icon. Under a finger it stays up.
   useEffect(() => {
-    const distance = Math.abs(litSlot - previousSlot.current);
-    const cameFromNowhere = previousSlot.current < 0;
+    const from = previousSlot.current;
     previousSlot.current = litSlot;
-    if (!distance || cameFromNowhere || litSlot < 0) return;
+    if (held || from === litSlot || from < 0 || litSlot < 0) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    blobRef.current?.animate?.(
+    circleRef.current?.animate?.(
       [
-        { transform: 'none' },
-        { transform: `scale(${1 + distance * 0.09}, 0.86)`, offset: 0.35 },
+        { transform: 'none', easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+        { transform: 'translateY(3.75rem) scale(0.8)', offset: 0.42, easing: 'cubic-bezier(0.2, 0.9, 0.3, 1.25)' },
         { transform: 'none' },
       ],
-      { duration: 420, easing: 'ease-out' },
+      { duration: 480 },
     );
-  }, [litSlot]);
+  }, [litSlot, held]);
 
   const positionOf = (clientX) => {
     const box = trackRef.current.getBoundingClientRect();
@@ -76,7 +73,7 @@ export const MobileTabBar = ({ onOpenLog, isLogOpen = false }) => {
   };
 
   const onPointerDown = (event) => {
-    if (!event.isPrimary || event.button !== 0 || event.target.closest('button')) return;
+    if (!event.isPrimary || event.button !== 0) return;
     press.current = { x: event.clientX, dragging: false };
   };
 
@@ -94,13 +91,11 @@ export const MobileTabBar = ({ onOpenLog, isLogOpen = false }) => {
     const wasDragging = press.current?.dragging;
     press.current = null;
     if (!wasDragging) return;
-    const slot = slotAt(positionOf(event.clientX));
-    if (slot === activeSlot) {
-      setDrag(null);
-      return;
-    }
-    setDrag({ position: slot, held: false });
-    // A real link click, so the page morph runs as it does for a tap.
+    const slot = Math.round(positionOf(event.clientX));
+    // The add sheet opens on this page, so there the circle needs no holding.
+    setDrag(slot === activeSlot || slot === LOG_SLOT ? null : { position: slot, held: false });
+    if (slot === activeSlot) return;
+    // A real click, so the page morph runs as it does for a tap.
     trackRef.current.querySelector(`[data-slot="${slot}"]`)?.click();
   };
 
@@ -114,48 +109,50 @@ export const MobileTabBar = ({ onOpenLog, isLogOpen = false }) => {
       <ul
         ref={trackRef}
         className="tab-track"
-        data-held={drag?.held || undefined}
-        style={{ '--tab-position': Math.max(0, position) }}
+        data-held={held || undefined}
+        style={{ '--tab-position': position < 0 ? OFF_BAR : position }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
       >
-        <li className="tab-highlight" data-hidden={position < 0 || undefined} role="presentation" aria-hidden="true">
-          <span ref={blobRef} />
+        <li className="tab-slider" role="presentation" aria-hidden="true">
+          <span ref={circleRef} className="tab-circle">
+            {tabs.map(({ id, icon: Icon }, slot) => (
+              <Icon key={id} data-lit={litSlot === slot || undefined} data-open={(id === 'log' && isLogOpen) || undefined} strokeWidth={2.3} />
+            ))}
+          </span>
+        </li>
+        {/* The bar itself: one shape with a dip in it, moved sideways. */}
+        <li className="tab-slider tab-shape" role="presentation" aria-hidden="true">
+          <svg viewBox="0 0 122 40">
+            <path d="M0 0C18 0 26 8 33 19C40 31 48 38 61 38C74 38 82 31 89 19C96 8 104 0 122 0V160H0Z" />
+          </svg>
         </li>
         {tabs.map((tab, slot) => {
-          if (tab.id === 'log') {
-            return (
-              <li key="log" className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={onOpenLog}
-                  className="tab-log"
-                  data-open={isLogOpen || undefined}
-                  aria-haspopup="dialog"
-                  aria-expanded={isLogOpen}
-                  aria-label={t('log.title', 'Log something')}
-                >
-                  <Plus className="w-7 h-7" strokeWidth={2.4} aria-hidden="true" />
-                </button>
-              </li>
-            );
-          }
           const Icon = tab.icon;
+          const shared = {
+            'data-slot': slot,
+            'data-lit': litSlot === slot || undefined,
+            className: 'tab-item',
+          };
+          const content = (
+            <>
+              <Icon className="tab-icon" strokeWidth={2.2} aria-hidden="true" />
+              <span className="tab-label">{tab.label}</span>
+            </>
+          );
           return (
             <li key={tab.id} className="min-w-0">
-              <Link
-                to={tab.path}
-                draggable={false}
-                data-slot={slot}
-                data-lit={litSlot === slot || undefined}
-                aria-current={activeSlot === slot ? 'page' : undefined}
-                className="tab-item"
-              >
-                <Icon className="tab-icon" strokeWidth={2.2} aria-hidden="true" />
-                <span className="text-xs leading-normal font-bold truncate max-w-full">{tab.label}</span>
-              </Link>
+              {tab.id === 'log' ? (
+                <button type="button" onClick={onOpenLog} aria-haspopup="dialog" aria-expanded={isLogOpen} {...shared}>
+                  {content}
+                </button>
+              ) : (
+                <Link to={tab.path} draggable={false} aria-current={activeSlot === slot ? 'page' : undefined} {...shared}>
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}
