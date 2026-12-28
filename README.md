@@ -2,6 +2,24 @@
 
 A comprehensive, production-ready single-user personal operating system and dashboard. Built with React (Vite), TailwindCSS, Node.js (Express), and MongoDB (Mongoose).
 
+**[Open the web app](https://life-os-lime-pi.vercel.app)** · **[Get the phone app](https://life-os-lime-pi.vercel.app/download)** · **[All releases](https://github.com/MSabbirHossen/Life-OS/releases)**
+
+---
+
+## 📱 Get the App
+
+| Device | How to get it |
+|---|---|
+| Web | [life-os-lime-pi.vercel.app](https://life-os-lime-pi.vercel.app) |
+| Android 8 or newer | [Download `life-os.apk`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk) (works once the first release is published) |
+| iPhone and iPad | Not in the App Store yet. Open the web app in Safari, tap **Share**, then **Add to Home Screen** |
+
+**Installing on Android:** open the downloaded file, allow installing apps from that source if the phone asks, tap **Install**, then sign in.
+
+In the web app, the same downloads are under **Get the app** in the profile menu, on the phone's **More** page and on the sign-in page.
+
+To build the apps yourself or publish a new version, see [Android](docs/mobile/ANDROID-BETA-RELEASE.md) and [iOS](docs/mobile/IOS-SETUP.md).
+
 ---
 
 ## 🌟 Overview & Features
@@ -23,7 +41,8 @@ Life OS integrates 10 core personal management modules into a single, unified wo
 
 ## 🏗️ Architecture & Stack
 
-- **Frontend:** React 18, Vite, Recharts, Lucide Icons, Vanilla CSS Design System with Light/Dark Mode tokens.
+- **Frontend:** React 19, Vite 8, Tailwind CSS v4 with light and dark design tokens, React Router 7, Recharts, Lucide Icons.
+- **Phone apps:** Capacitor 9 projects for Android (`client/android`) and iOS (`client/ios`), built from the same React code.
 - **Backend:** Node.js, Express 5, Mongoose 9, JWT Authentication (bcryptjs password hashing).
 - **Security:** Helmet HTTP security headers, Express Rate Limiting on auth endpoints, CORS origin restriction, `.env` secret isolation.
 - **Database Resilience:** MongoDB Atlas connection with instant pre-checked fallback to `mongodb-memory-server` for offline/restricted environments.
@@ -39,15 +58,10 @@ Life OS integrates 10 core personal management modules into a single, unified wo
 ### 1. Clone & Install Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/lifeos.git
-cd lifeos
+git clone https://github.com/MSabbirHossen/Life-OS.git
+cd Life-OS
 
-# Install Backend dependencies
-cd server
-npm install
-
-# Install Frontend dependencies
-cd ../client
+# Install everything (also installs client/ and server/)
 npm install
 ```
 
@@ -58,20 +72,17 @@ PORT=5050
 MONGODB_URI=mongodb+srv://user:pass@cluster0.example.mongodb.net/lifeOsDB
 JWT_SECRET=your_super_secret_jwt_key_here
 NODE_ENV=development
-CLIENT_ORIGIN=http://localhost:5173
+CLIENT_ORIGIN=http://localhost:3000
 ANTHROPIC_API_KEY=optional_key_for_the_food_scanner
 ```
 
 ### 3. Run Development Servers
 ```bash
-# Terminal 1: Backend Server (from server/)
-npm run dev
-
-# Terminal 2: Frontend App (from client/)
+# From the repo root: the API on port 5050 and the web app on port 3000
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 

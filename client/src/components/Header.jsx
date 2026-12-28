@@ -3,10 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Sun, Moon, Monitor, LogOut, LogIn, Globe, Check, Plus, Settings, Code2 } from 'lucide-react';
+import { Sun, Moon, Monitor, LogOut, LogIn, Globe, Check, Plus, Settings, Code2, Download } from 'lucide-react';
 import { Logo } from './Logo';
 import { SpaceNav } from './SpaceNav';
 import { useBackHandler } from '../hooks/useBackHandler';
+import { DOWNLOAD_PATH } from '../config/appDownload';
+import { isNativeApp } from '../utils/platform';
 
 // Closes a dropdown on an outside click or Escape.
 const useDismiss = (open, setOpen) => {
@@ -163,6 +165,12 @@ export const Header = ({ onOpenLog }) => {
                   <Settings className="w-4 h-4 shrink-0" />
                   {t('nav.settings', 'Settings')}
                 </button>
+                {!isNativeApp && (
+                  <button type="button" onClick={() => goTo(DOWNLOAD_PATH)} className="menu-item">
+                    <Download className="w-4 h-4 shrink-0" />
+                    {t('nav.download')}
+                  </button>
+                )}
                 <button type="button" onClick={() => goTo('/developer')} className="menu-item">
                   <Code2 className="w-4 h-4 shrink-0" />
                   {t('nav.developer', 'Developer Info')}

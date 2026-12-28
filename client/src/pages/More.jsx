@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Settings, Code2, ChevronRight, ChevronLeft, LogIn, LogOut } from 'lucide-react';
+import { Settings, Code2, Download, ChevronRight, ChevronLeft, LogIn, LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { DOWNLOAD_PATH } from '../config/appDownload';
+import { isNativeApp } from '../utils/platform';
 import { SPACES, MORE_SPACE_IDS, spacePath } from '../config/navigation';
 
 const TILE_TONES = {
@@ -71,6 +73,12 @@ export const More = () => {
           <span className="flex items-center gap-3"><Settings className="w-5 h-5 text-muted" />{t('nav.settings', 'Settings')}</span>
           <Chevron className="w-4 h-4 text-muted" />
         </Link>
+        {!isNativeApp && (
+          <Link to={DOWNLOAD_PATH} className={rowClass}>
+            <span className="flex items-center gap-3"><Download className="w-5 h-5 text-muted" />{t('nav.download')}</span>
+            <Chevron className="w-4 h-4 text-muted" />
+          </Link>
+        )}
         <Link to="/developer" className={rowClass}>
           <span className="flex items-center gap-3"><Code2 className="w-5 h-5 text-muted" />{t('nav.developer', 'Developer Info')}</span>
           <Chevron className="w-4 h-4 text-muted" />

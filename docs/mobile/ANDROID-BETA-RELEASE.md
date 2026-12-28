@@ -7,7 +7,8 @@ How to build the Life OS Android beta and install it on the Redmi Note 11 Pro.
 - **Version:** 1.0 (versionCode 1)
 - **Minimum Android version:** 8.0
 
-> **Status (2026-12-15):** these steps have **not been run yet**. No JDK or Android SDK is installed on the build Mac, so no APK has been built and nothing has been tested on a device. Every command below comes from the project configuration, not from a completed run.
+> **Status (2026-12-28):** debug and signed release builds work on the build Mac (the signed one was tested with a
+> throwaway key). The real release key has not been created and nothing has been published yet.
 
 ## 1. Before you build
 
@@ -96,13 +97,65 @@ Do these checks on the real Redmi, then record the results in `DECEMBER-31-EXECU
 - Chrome on the Mac: open `chrome://inspect`, then **Life OS** under the phone, then **inspect**. WebView debugging is on in debug builds only.
 - Logs: `adb logcat | grep -iE "Capacitor|chromium|lifeos"`
 
-## 6. Release build (later, owner only)
+## 6. Signed release build (owner only)
 
-A signed release build needs an upload key that **you** create and keep:
+### Once: create the key
+
+Only you should do this. `keytool` asks for a password; choose a long one and save it in your password manager.
 
 ```sh
-keytool -genkeypair -v -keystore ~/keys/lifeos-upload.jks -alias lifeos \
-  -keyalg RSA -keysize 4096 -validity 10000
+mkdir -p ~/keys
+/opt/homebrew/opt/openjdk@21/bin/keytool -genkeypair -v -keystore ~/keys/lifeos-upload.jks -alias lifeos -keyalg RSA -keysize 4096 -validity 10000
+cp client/android/keystore.properties.example client/android/keystore.properties
 ```
 
-Keep the keystore and its passwords out of the repository. `*.jks`, `*.keystore` and `keystore.properties` are gitignored, and a unit test checks that they stay ignored. Release signing configuration will be added when it's needed. It is not part of the debug beta.
+Fill in `client/android/keystore.properties`: the full path of the key (`~` does not work) and the password, which is
+the same for `storePassword` and `keyPassword`.
+
+- **Back up `lifeos-upload.jks` and its password somewhere other than this Mac.** Without them you can never update
+  the app: everyone would have to uninstall it and install a new one.
+- Never commit either file. `*.jks`, `*.keystore` and `keystore.properties` are gitignored, and a unit test checks that.
+
+### Once: allow Google sign-in for this key
+
+Google sign-in on Android checks which key signed the app. Print the key's SHA-1:
+
+```sh
+/opt/homebrew/opt/openjdk@21/bin/keytool -list -v -keystore ~/keys/lifeos-upload.jks -alias lifeos
+```
+
+In Google Cloud Console, in the same project as the web client ID, create an OAuth client of type **Android** with the
+package name `com.msabbirhossen.lifeos` and that SHA-1. The app keeps using the web client ID. Email sign-in works without this.
+
+### Every release
+
+From `client/`:
+
+```sh
+npm run build && npx cap sync android
+cd android
+JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=~/Library/Android/sdk ./gradlew assembleRelease
+cp app/build/outputs/apk/release/app-release.apk ~/Desktop/life-os.apk
+```
+
+If the output is `app-release-unsigned.apk`, `keystore.properties` is missing. If the build says it "has no …", a value is empty.
+
+Release builds are shrunk by R8, which debug builds are not, so install the release APK on a phone and run the checks in
+section 4 before publishing. A phone that has the debug app needs it uninstalled first (section 3, "Updating").
+
+## 7. Publish it for download (owner only)
+
+The website's **Get the app** page (`/download`) and the README link to the newest GitHub release:
+`https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk`
+
+1. Raise `versionCode` and `versionName` in `client/android/app/build.gradle`.
+2. Build the signed APK and check it on a phone (section 6). Don't publish the debug APK: anyone with a phone
+   and a cable can inspect it, and moving to the upload key later forces everyone to uninstall first.
+3. From the folder that has `life-os.apk` (that exact name), attach it to a normal release (not a draft or pre-release):
+
+   ```sh
+   gh release create v1.0 life-os.apk --repo MSabbirHossen/Life-OS --title "Life OS 1.0" --notes "First Android release"
+   ```
+
+The page asks GitHub for the newest release, so the button, version and size appear without a new deployment.
+Until then it says the Android app is not out yet. Every later release needs the file too, or the link stops working.

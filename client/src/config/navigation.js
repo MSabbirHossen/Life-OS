@@ -14,6 +14,7 @@ import {
   PenLine,
   CalendarDays,
 } from 'lucide-react';
+import { DOWNLOAD_PATH } from './appDownload';
 
 // The seven spaces of Life OS. Each space groups one or more existing pages;
 // the first route is where the space opens. Labels are translation keys with
@@ -93,7 +94,7 @@ export const SPACES = [
 export const spacePath = (space) => space.routes[0].path;
 
 // The space a URL belongs to, or null for pages outside the seven spaces
-// (Settings, Developer info, More).
+// (Settings, Developer info, Get the app, More).
 export const getSpaceForPath = (pathname) =>
   SPACES.find((space) => space.routes.some((r) => pathname === r.path || pathname.startsWith(`${r.path}/`))) || null;
 
@@ -101,7 +102,7 @@ export const getSpaceForPath = (pathname) =>
 export const MORE_SPACE_IDS = ['body', 'money', 'journal', 'insights'];
 
 // Paths that light up the phone's More tab.
-export const MORE_PATHS = ['/more', '/settings', '/developer'];
+export const MORE_PATHS = ['/more', '/settings', '/developer', DOWNLOAD_PATH];
 
 // The Log sheet's quick actions: each opens the page where that entry is made.
 export const LOG_ACTIONS = [
