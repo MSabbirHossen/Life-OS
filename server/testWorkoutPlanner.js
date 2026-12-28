@@ -90,6 +90,27 @@ const planner = {
     const { week } = first();
     for (const group of ['chest', 'back', 'shoulders', 'quads', 'hamstrings']) assert.ok(week.muscles.find((m) => m.group === group).sets >= 10, group);
   },
+  'calves and abs come last in a day, and still get their sets': () => {
+    const setsOf = (week, group) => week.muscles.find((m) => m.group === group).sets;
+    // A beginner with dumbbells, 3 x 45 minutes: this week used to have no calf exercise and time to spare.
+    const { week } = first({ goal: 'lose_fat', experience: 'new', place: 'dumbbells', minutes: 45, age: 30, weightKg: 78, heightCm: 172 });
+    assert.ok(setsOf(week, 'calves') >= 2 && strength(week).some((x) => x.move === 'calves'));
+    for (const goal of data.GOALS) for (const experience of Object.keys(data.LEVELS)) for (const place of data.PLACES) {
+      for (const minutes of data.MINUTES) for (const days of [[1, 4], [1, 3, 5], [1, 2, 4, 5], [1, 2, 3, 4, 5, 6]]) {
+        const about = JSON.stringify({ goal, experience, place, minutes, days });
+        const made = first({ goal, experience, place, minutes, days });
+        if (minutes >= 60) assert.ok(setsOf(made.week, 'calves') > 0 && setsOf(made.week, 'abs') > 0, about);
+        // Where there really is no time, the week says so.
+        if (!setsOf(made.week, 'calves')) assert.ok(made.week.tips.includes('moreTime'), about);
+      }
+    }
+    // It is still there after months of good weeks.
+    let now = { profile: { ...person, goal: 'lose_fat', experience: 'new', place: 'dumbbells', minutes: 45 }, week };
+    for (let i = 0; i < 14; i += 1) {
+      now = { ...now, week: next(now.profile, finish(now.week)).week };
+      assert.ok(setsOf(now.week, 'calves') > 0, `week ${i + 2}`);
+    }
+  },
   'strength days lie apart, and beginners lift on three days at most': () => {
     const { week } = first({ experience: 'new', days: [1, 2, 3, 4, 5] });
     const lifting = week.days.filter((d) => d.type !== 'cardio').map((d) => d.date);
