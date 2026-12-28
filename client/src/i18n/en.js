@@ -855,7 +855,7 @@ export const en = {
     muscles: {
       title: 'Sets for each muscle',
       text: 'A helping muscle counts half.',
-      of: '{a} of {b}',
+      of: 'Sets: {a}, target: {b}',
     },
     history: {
       title: 'Weeks so far',
