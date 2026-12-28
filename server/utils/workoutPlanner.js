@@ -325,7 +325,21 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     best.line.sets += 1;
   }
 
-  // 4. An easy week: the same exercises and weights, half the sets.
+  // 4. After a poor week or a break there is a limit. Lower targets alone change nothing
+  // when time already kept the sets below them.
+  if (state.mostSets) {
+    const count = () => all().reduce((sum, x) => sum + x.sets, 0);
+    const limit = Math.max(state.mostSets, Math.ceil(count() * 0.6));
+    while (count() > limit) {
+      const have = setsPerMuscle(all());
+      const plenty = (line) => Math.min(...groupsOf(line).map((g) => have[g] / targets[g]));
+      const line = all().filter((x) => x.sets > 1).sort((a, b) => b.sets - a.sets || plenty(b) - plenty(a))[0];
+      if (!line) break;
+      line.sets -= 1;
+    }
+  }
+
+  // 5. An easy week: the same exercises and weights, half the sets.
   if (state.easyWeek) {
     for (const day of days) {
       day.lines = day.lines.map((line) =>
@@ -334,7 +348,7 @@ export const buildWeek = ({ profile, state, number, startDate }) => {
     }
   }
 
-  // 5. Cardio: on the other days, after strength when there is time, and what is left as walks.
+  // 6. Cardio: on the other days, after strength when there is time, and what is left as walks.
   const cardio = chooseCardio(profile, state);
   const credit = cardioCredit(cardio.met);
   const wanted = round(state.cardio * (state.easyWeek ? 0.8 : 1), 5);
@@ -414,7 +428,10 @@ export const adjustState = (state, before, after) => {
   const same = before.goal === after.goal && before.experience === after.experience && isGentle(before) === isGentle(after);
   // Another goal or place asks for other exercises.
   const sameKit = after.place === before.place && String(after.extras) === String(before.extras);
-  return { ...state, choices: same && sameKit ? state.choices : {}, volume: same ? state.volume : fresh.volume, cardio: same ? state.cardio : Math.max(fresh.cardio, Math.min(state.cardio, cardioGoal(after))) };
+  // The limit after a poor week was counted for the days and minutes of that time.
+  const { mostSets, ...rest } = state;
+  const sameTime = after.minutes === before.minutes && after.days.length === before.days.length;
+  return { ...rest, ...(mostSets && same && sameKit && sameTime ? { mostSets } : {}), choices: same && sameKit ? state.choices : {}, volume: same ? state.volume : fresh.volume, cardio: same ? state.cardio : Math.max(fresh.cardio, Math.min(state.cardio, cardioGoal(after))) };
 };
 
 // ---------------------------------------------------------------- after a week
@@ -605,6 +622,10 @@ export const reviewWeek = ({ profile, week, weights = [], extraCardio = 0, check
   // --- amount of training
   const volumeBy = { return: 0.8, easier: 0.85, smaller: 0.85, progress: 1.07 }[decision] ?? 1;
   next.volume = tidy(clamp(state.volume * volumeBy, 0.6, isGentle(profile) ? 1.1 : MOST_VOLUME[levelOf(profile)]));
+  const setsNow = week.days.flatMap((d) => d.exercises).reduce((sum, x) => sum + (x.sets || 0), 0);
+  // An easy week has half the sets, so it says nothing about the normal amount.
+  if (volumeBy < 1 && !state.easyWeek) next.mostSets = Math.min(setsNow - 1, Math.floor(setsNow * volumeBy));
+  else if (volumeBy > 1 && state.mostSets) next.mostSets = state.mostSets + Math.max(2, Math.round(state.mostSets * 0.07));
   next.weeks = decision === 'return' || decision === 'easyWeek' ? 0 : weeks;
   next.easyWeek = decision === 'easyWeek';
   let cardio = state.cardio * ({ return: 0.8, easier: 0.9, smaller: 0.85 }[decision] ?? 1);
