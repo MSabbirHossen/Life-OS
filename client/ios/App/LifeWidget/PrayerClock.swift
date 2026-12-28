@@ -1,66 +1,72 @@
 import SwiftUI
 import WidgetKit
 
-/// The small round clock: the time left for the current prayer (between prayers,
-/// or when chosen in the app: until the next one), inside a 24-hour ring (midnight at the top) with an arc for each prayer's time and the
-/// forbidden times in red.
+/// The round clock alone, small or large, or beside the five prayer times (medium).
 struct PrayerClock: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PrayerClock", provider: ClockProvider()) { entry in
+        StaticConfiguration(kind: "PrayerClock", provider: LifeProvider(clock: true)) { entry in
             PrayerClockView(entry: entry).clockSurface()
         }
         .configurationDisplayName(inPhoneLanguage("Prayer clock", bn: "সালাতের ঘড়ি", ar: "ساعة الصلاة"))
         .description(inPhoneLanguage("Time left for the current prayer.", bn: "এই ওয়াক্তের বাকি সময়।", ar: "الوقت المتبقي للصلاة الحالية."))
-        .supportedFamilies([.systemSmall])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }
 }
 
-struct ClockProvider: TimelineProvider {
-    func placeholder(in context: Context) -> LifeEntry { LifeEntry(date: Date(), data: WidgetData.load()) }
-
-    func getSnapshot(in context: Context, completion: @escaping (LifeEntry) -> Void) {
-        completion(placeholder(in: context))
-    }
-
-    // The hand moves every 10 minutes and when a forbidden time starts or ends,
-    // and the text when a prayer's time starts or ends; the countdown runs by itself.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<LifeEntry>) -> Void) {
-        let now = Date()
-        let end = now.addingTimeInterval(12 * 3600)
-        let data = WidgetData.load()
-        var moments = Set(stride(from: 0.0, through: 12 * 3600, by: 600).map { now.addingTimeInterval($0) })
-        data?.days.flatMap(\.prayers).forEach { if $0.date > now && $0.date < end { moments.insert($0.date) } }
-        data?.days.flatMap { ($0.arcs ?? []) + ($0.forbidden ?? []) }.flatMap { [$0.from, $0.to] }.forEach {
-            let date = Date(timeIntervalSince1970: $0 / 1000)
-            if date > now && date < end { moments.insert(date) }
-        }
-        completion(Timeline(entries: moments.sorted().map { LifeEntry(date: $0, data: data) }, policy: .atEnd))
-    }
-}
-
 struct PrayerClockView: View {
+    @Environment(\.widgetFamily) private var family
     let entry: LifeEntry
 
     var body: some View {
-        if let data = entry.data, let next = data.next(entry.date), let today = data.today(entry.date), let arcs = today.arcs {
-            GeometryReader { geo in
-                let side = min(geo.size.width, geo.size.height)
-                ZStack {
-                    Canvas { context, size in draw(&context, size, arcs, today.forbidden ?? [], next.prayer.at) }
-                    center(data, data.clock == "next" ? nil : data.current(entry.date), next.prayer, side)
+        if let data = entry.data, let next = data.next(entry.date), let face = ClockFace(date: entry.date, data: data) {
+            if family == .systemMedium {
+                HStack(spacing: 12) {
+                    face.aspectRatio(1, contentMode: .fit)
+                    PrayerList(day: next.day, next: next.prayer).padding(.vertical, 14)
                 }
+                .padding(.horizontal, 14)
+                .environment(\.layoutDirection, data.rtl ? .rightToLeft : .leftToRight)
+                .environment(\.locale, data.locale)
+            } else {
+                face
             }
-            .environment(\.layoutDirection, .leftToRight)
-            .environment(\.locale, Locale(identifier: data.language))
         } else {
-            Text(message).font(.footnote.weight(.semibold)).multilineTextAlignment(.center).padding()
+            SetupMessage(data: entry.data).padding()
         }
     }
+}
 
-    private var message: String {
-        guard let data = entry.data else { return setupText }
-        return data.city.isEmpty ? data.labels.chooseCity : data.labels.open
+/// The time left for the current prayer (between prayers, or when chosen in the app:
+/// until the next one), inside a 24-hour ring (midnight at the top) with an arc for
+/// each prayer's time and the forbidden times in red.
+struct ClockFace: View {
+    let date: Date
+    let data: WidgetData
+    private let next: WidgetData.Prayer
+    private let arcs: [WidgetData.Arc]
+    private let forbidden: [WidgetData.Arc]
+
+    /// nil when there are no prayer times for this day.
+    init?(date: Date, data: WidgetData) {
+        guard let next = data.next(date), let today = data.today(date), let arcs = today.arcs else { return nil }
+        self.date = date
+        self.data = data
+        self.next = next.prayer
+        self.arcs = arcs
+        forbidden = today.forbidden ?? []
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            ZStack {
+                Canvas { context, size in draw(&context, size, arcs, forbidden, next.at) }
+                center(data, data.clock == "next" ? nil : data.current(date), next, side)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .environment(\.locale, data.locale)
     }
 
     private func center(_ data: WidgetData, _ current: (prayer: WidgetData.Prayer, until: Date)?, _ next: WidgetData.Prayer, _ side: CGFloat) -> some View {
@@ -71,7 +77,7 @@ struct PrayerClockView: View {
         return VStack(spacing: side * 0.004) {
             Text(heading).font(.system(size: side * 0.06, weight: .semibold, design: .rounded)).foregroundColor(.secondary)
             Text(name).font(.system(size: side * 0.1, weight: .bold, design: .rounded)).foregroundColor(Color("WidgetAccent"))
-            Text(timerInterval: entry.date...max(entry.date, until), countsDown: true)
+            Text(timerInterval: date...max(date, until), countsDown: true)
                 .font(.system(size: side * 0.135, weight: .heavy, design: .rounded)).monospacedDigit()
                 .multilineTextAlignment(.center)
             Text(note).font(.system(size: side * 0.06, weight: .semibold, design: .rounded)).foregroundColor(.secondary)
@@ -95,9 +101,14 @@ struct PrayerClockView: View {
             Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
         }
 
-        context.stroke(circle(middle, radius), with: .color(.primary.opacity(0.06)), lineWidth: thickness)
+        // The ring leaves a gap around the dot for the current time. Painting the gap in
+        // the background colour would show as a solid spot on a tinted home screen.
+        let now = date.timeIntervalSince1970 * 1000
+        let dot = point(angle(now), radius)
+        var ring = context
+        ring.clip(to: circle(dot, side * 0.052), options: .inverse)
+        ring.stroke(circle(middle, radius), with: .color(.primary.opacity(0.06)), lineWidth: thickness)
 
-        let now = entry.date.timeIntervalSince1970 * 1000
         for arc in arcs {
             // Room for the round ends and a gap to the next arc.
             let start = angle(arc.from) + 6
@@ -107,14 +118,14 @@ struct PrayerClockView: View {
             // Isha can last past 12 am: then the time belongs to yesterday's arc.
             let isNow = [now, now + 86_400_000].contains { arc.from <= $0 && $0 < arc.to }
             let strength = isNow ? 1 : arc.from == next ? 0.5 : 0.2
-            context.stroke(path, with: .color(accent.opacity(strength)), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
+            ring.stroke(path, with: .color(accent.opacity(strength)), style: StrokeStyle(lineWidth: thickness, lineCap: .round))
         }
 
         for time in forbidden {
             let start = angle(time.from)
             var path = Path()
             path.addArc(center: middle, radius: radius, startAngle: .degrees(start), endAngle: .degrees(start + (time.to - time.from) / 86_400_000 * 360), clockwise: false)
-            context.stroke(path, with: .color(Color("WidgetForbidden")), lineWidth: thickness)
+            ring.stroke(path, with: .color(Color("WidgetForbidden")), lineWidth: thickness)
         }
 
         // Midnight at the top, noon at the bottom.
@@ -125,8 +136,6 @@ struct PrayerClockView: View {
             )
         }
 
-        let dot = point(angle(now), radius)
-        context.fill(circle(dot, side * 0.052), with: .color(Color("WidgetBackground")))
         let isForbidden = forbidden.contains { $0.from <= now && now < $0.to }
         context.fill(circle(dot, side * 0.034), with: .color(isForbidden ? Color("WidgetForbidden") : accent))
     }
