@@ -6,6 +6,53 @@ A comprehensive, production-ready single-user personal operating system and dash
 
 ---
 
+## 📸 Screenshots
+
+### Home, light and dark
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/home-light.webp" alt="Light: the home page"><br><sub><b>Light</b></sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/home-dark.webp" alt="Dark: the home page"><br><sub><b>Dark</b></sub></td>
+  </tr>
+</table>
+
+### Inside the app
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/calendar-light.webp" alt="Calendar"><br><sub><b>Calendar</b></sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/finance-dark.webp" alt="Money"><br><sub><b>Money</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/islamic-light.webp" alt="Deen: salah, Quran and prayer times"><br><sub><b>Deen</b></sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/habits-dark.webp" alt="Habits"><br><sub><b>Habits</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/planner-light.webp" alt="Workout planner"><br><sub><b>Workout planner</b></sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/calories-dark.webp" alt="Food"><br><sub><b>Food</b></sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/journal-light.webp" alt="Journal"><br><sub><b>Journal</b></sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/study-dark.webp" alt="Study"><br><sub><b>Study</b></sub></td>
+  </tr>
+</table>
+
+### On the phone
+
+<table>
+  <tr>
+    <td width="25%" align="center"><img src="docs/screenshots/phone-dashboard-light.webp" alt="Today"><br><sub><b>Today</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/phone-islamic-dark.webp" alt="Deen"><br><sub><b>Deen</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/phone-habits-light.webp" alt="Habits"><br><sub><b>Habits</b></sub></td>
+    <td width="25%" align="center"><img src="docs/screenshots/phone-finance-dark.webp" alt="Money"><br><sub><b>Money</b></sub></td>
+  </tr>
+</table>
+
+<sub>All names and numbers in these pictures are sample data.</sub>
+
+---
+
 ## 📱 Get the App
 
 | Device | How to get it |
