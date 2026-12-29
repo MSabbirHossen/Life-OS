@@ -6,6 +6,23 @@ A comprehensive, production-ready single-user personal operating system and dash
 
 ---
 
+## 📑 Table of Contents
+
+- [Screenshots](#-screenshots)
+  - [Home, light and dark](#home-light-and-dark)
+  - [Inside the app](#inside-the-app)
+  - [On the phone](#on-the-phone)
+- [Get the App](#-get-the-app)
+- [Overview & Features](#-overview--features)
+- [Architecture & Stack](#%EF%B8%8F-architecture--stack)
+- [Quickstart & Development Setup](#-quickstart--development-setup)
+- [Running Verification Test Suites](#-running-verification-test-suites)
+- [Security & Production Hardening](#%EF%B8%8F-security--production-hardening)
+- [Deployment & Rollback Strategy](#-deployment--rollback-strategy)
+- [License](#-license)
+
+---
+
 ## 📸 Screenshots
 
 ### Home, light and dark
