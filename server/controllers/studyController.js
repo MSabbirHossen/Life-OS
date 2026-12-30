@@ -1,7 +1,9 @@
 import { StudySession } from '../models/StudySession.js';
 import { StudyTopic } from '../models/StudyTopic.js';
+import { TimeLog } from '../models/TimeLog.js';
 import { Goal } from '../models/Goal.js';
 import { Habit } from '../models/Habit.js';
+import { studyFromTime } from '../utils/studyTime.js';
 import { findOwnedDocument, isEmptyReference, ownedIdOrNone, sendOwnershipError } from '../utils/ownership.js';
 
 const TOPIC_FIELDS = 'title subject completedChapters totalChapters status';
@@ -26,6 +28,24 @@ export const getStudySessions = async (req, res) => {
       .populate(ownTopicPopulate(req.user._id))
       .sort({ date: -1, createdAt: -1 });
     res.json(sessions);
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch study sessions' });
+  }
+};
+
+// @desc    A day's study written on the Time page that no session covers
+// @route   GET /api/study/from-time?date=YYYY-MM-DD
+// @access  Private
+export const getStudyFromTime = async (req, res) => {
+  try {
+    const { date } = req.query;
+    if (typeof date !== 'string' || !date) return res.status(400).json({ message: 'Date is required' });
+    const userId = req.user._id;
+    const [sessions, logs] = await Promise.all([
+      StudySession.find({ userId, date }).lean(),
+      TimeLog.find({ userId, date, category: 'Study' }).sort({ startTime: 1 }).lean(),
+    ]);
+    res.json(studyFromTime(sessions, logs));
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to fetch study sessions' });
   }

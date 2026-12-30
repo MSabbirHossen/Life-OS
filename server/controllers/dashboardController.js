@@ -8,6 +8,7 @@ import { Transaction } from '../models/Transaction.js';
 import { SalahLog } from '../models/SalahLog.js';
 import { Habit } from '../models/Habit.js';
 import { HabitLog } from '../models/HabitLog.js';
+import { studyFromTime } from '../utils/studyTime.js';
 import { countPlanned, weekRange } from '../utils/habitPlan.js';
 import { Goal } from '../models/Goal.js';
 import { WaterLog } from '../models/WaterLog.js';
@@ -111,6 +112,9 @@ export const getDashboardSummary = async (req, res) => {
     timeLogs.forEach((item) => {
       timeByCategory[item.category] = (timeByCategory[item.category] || 0) + item.durationMinutes;
     });
+
+    // Study: the Study page's sessions, and what the Time page adds to them
+    const extraStudy = studyFromTime(studies, timeLogs);
 
     // Calories & Net Balance Calculation
     const totalCaloriesIn = meals.reduce((sum, item) => sum + (item.totalCalories || 0), 0);
@@ -229,8 +233,8 @@ export const getDashboardSummary = async (req, res) => {
           count: timeLogs.length,
         },
         study: {
-          totalMinutes: studies.reduce((sum, s) => sum + s.durationMinutes, 0),
-          sessionsCount: studies.length,
+          totalMinutes: studies.reduce((sum, s) => sum + s.durationMinutes, 0) + extraStudy.reduce((sum, l) => sum + l.studyMinutes, 0),
+          sessionsCount: studies.length + extraStudy.length,
         },
         calories: {
           consumed: totalCaloriesIn,

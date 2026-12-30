@@ -17,7 +17,7 @@ import { showTime } from '../utils/eventTime';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
-import { notePrayer } from '../utils/prayerLog';
+import { isPrayed, notePrayer } from '../utils/prayerLog';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { PlanTile } from '../components/calendar/PlanTile';
 import { formatDuration, formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
@@ -50,7 +50,6 @@ const SALAH_TONES = {
 // Time-category bar colours (light enough on both themes).
 const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', '#0E7C9E', '#9792B0'];
 
-const isPrayed = (status) => status !== 'pending' && status !== 'missed';
 
 // ---------------------------------------------------------------------------
 // Building blocks

@@ -1069,6 +1069,7 @@ export const ar = {
     },
   },
   study: {
+    fromTime: 'من صفحة الوقت',
     logSession: 'سجّل الدراسة',
     sessionDate: 'التاريخ',
     subjectPlaceholder: 'مثال: النحو',
@@ -1271,6 +1272,13 @@ export const ar = {
     },
   },
   fasting: {
+    longFast: 'سُجّل هذا الصيام {time}، من {start} إلى {end}. هل بقي المؤقّت يعمل؟',
+    setRealEnd: 'حدّد النهاية الحقيقية',
+    realEndTitle: 'متى انتهى الصيام؟',
+    realEndHint: 'بدأ في {start}، والمؤقّت يعرض {time}. حدّد متى توقفت فعلًا ليبقى المجموع صحيحًا.',
+    realEndLabel: 'انتهى',
+    realEndInvalid: 'اختر وقتًا بعد البداية وليس في المستقبل.',
+    realEndAsSaved: 'المؤقّت صحيح',
     title: 'الصيام المتقطع',
     subtitle: 'احسب وقت صيامك وشاهد كم أكملت.',
     startFast: 'ابدأ الصيام',

@@ -31,7 +31,7 @@ import { formatDisplayDate, getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { notePrayer } from '../utils/prayerLog';
+import { isPrayed, notePrayer } from '../utils/prayerLog';
 import { prayerName } from '../utils/prayerTimes';
 import { formatHijri, formatLongDate } from '../utils/hijri';
 
@@ -436,7 +436,7 @@ export const QadaMatrix = ({ selectedDate }) => {
   const totalRemainingAll = Math.max(0, totalOwedAll - totalCompletedAll);
   const overallProgressPercent = totalOwedAll > 0 ? Math.round((totalCompletedAll / totalOwedAll) * 100) : 100;
 
-  const prayedToday = salahLogs.filter((l) => l.status && l.status !== 'missed' && l.status !== 'unlogged').length;
+  const prayedToday = salahLogs.filter((l) => isPrayed(l.status)).length;
 
   const calcDays = calculateDays(calcStartDate, calcEndDate);
   const calcMissed = Math.max(0, calcDays - Number(calcExcusedDays || 0));

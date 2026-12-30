@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { getFormattedDate } from '../utils/dateHelpers';
+import { isPrayed } from '../utils/prayerLog';
 import { useSyncRefresh } from './useSyncRefresh';
 
 // The 7 dates ending on `endDate` (YYYY-MM-DD), oldest first.
@@ -20,7 +21,7 @@ const toDay = (date, payload) => {
   const s = payload?.summary || {};
   const map = s.salah?.prayerMap;
   const prayers = map
-    ? PRAYERS.filter((p) => map[p] && map[p] !== 'pending' && map[p] !== 'missed').length
+    ? PRAYERS.filter((p) => isPrayed(map[p])).length
     : s.salah?.completedCount || 0;
   return {
     date,

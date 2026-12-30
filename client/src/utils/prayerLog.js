@@ -21,7 +21,10 @@ const save = (storage, date, ids) => {
   storage.setItem(LOGGED_KEY, JSON.stringify(Object.fromEntries(days.slice(0, 3))));
 };
 
-const isLogged = (status) => Boolean(status) && status !== 'pending';
+const isLogged = (status) => Boolean(status) && status !== 'pending' && status !== 'unlogged';
+
+// Whether a status counts as prayed. Every page counts with this.
+export const isPrayed = (status) => isLogged(status) && status !== 'missed';
 
 // The server's logs of one day: [{ salah: 'Fajr', status }].
 export const saveLogged = (storage, date, logs) =>
