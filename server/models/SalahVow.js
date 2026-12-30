@@ -15,7 +15,7 @@ const salahVowSchema = new mongoose.Schema(
     },
     relatedSalah: {
       type: String,
-      enum: ['All', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'],
+      enum: ['All', 'Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'],
       default: 'All',
     },
     startDate: {

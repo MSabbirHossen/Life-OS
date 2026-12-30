@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Check, ExternalLink, Shuffle } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Bell, Check, ExternalLink, Shuffle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BentoHeader, Meta, Tile } from '../components/Bento';
 import { Button } from '../components/Button';
 import { VerseLog } from '../components/VerseLog';
-import { VerseSettingsCard } from '../components/VerseSettingsCard';
 import { notifyError } from '../utils/alerts';
 import { canNotify } from '../utils/notifications';
 import { VERSE_LOG_CHANGED, VERSE_LOG_KEY, logFor } from '../utils/verseLog';
@@ -130,7 +129,12 @@ export const Reflect = () => {
 
       <VerseLog entries={log} signedIn={Boolean(user)} onRemove={remove} />
 
-      {canNotify && <VerseSettingsCard />}
+      {canNotify && (
+        <Link to="/settings#verses" className="inline-flex items-center gap-2 min-h-11 text-sm font-bold text-accent">
+          <Bell className="w-4 h-4" aria-hidden="true" />
+          {t('verses.inSettings')}
+        </Link>
+      )}
     </div>
   );
 };

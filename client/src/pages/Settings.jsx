@@ -17,7 +17,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
 import { notifyUpdated, notifyError, showSuccessToast, notifyGuestAction, showLoginRequired } from '../utils/alerts';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Settings as SettingsIcon,
   User,
@@ -115,6 +115,14 @@ export const Settings = () => {
   // Shows what was changed on another device, but leaves alone what is being
   // edited here: a field that no longer has the value it was given.
   const given = useRef(null);
+  // The verse page links to its reminders here.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash !== '#verses') return undefined;
+    const id = window.setTimeout(() => document.getElementById('verses')?.scrollIntoView({ block: 'start' }), 100);
+    return () => window.clearTimeout(id);
+  }, [hash]);
+
   useEffect(() => {
     if (!user) return;
     const next = {
@@ -347,7 +355,7 @@ export const Settings = () => {
 
             <PrayerSettingsCard />
 
-            {canNotify && <VerseSettingsCard />}
+            {canNotify && <div id="verses" className="scroll-mt-24"><VerseSettingsCard /></div>}
 
             {canNotify && <RemindersCard />}
 
