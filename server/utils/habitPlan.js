@@ -27,3 +27,25 @@ export const countPlanned = (habits, weekLogs, date) =>
     if (frequency === 'weekly') return doneDates.length === 0;
     return true;
   }).length;
+
+// How many days' worth a goal's habits have been done. A day counts in full when
+// every linked habit due that day was done, and in part otherwise. Weekly habits
+// have no set day, so they only count on the days they were done. `logs` are
+// the completed logs of those habits.
+export const goalDays = (habits, logs) => {
+  const byDate = new Map();
+  for (const { date, habitId } of logs) byDate.set(date, (byDate.get(date) || new Set()).add(String(habitId)));
+
+  let days = 0;
+  for (const [date, done] of byDate) {
+    const due = habits.filter((habit) => {
+      if (done.has(String(habit._id))) return true;
+      if (habit.archived || (habit.createdAt && new Date(habit.createdAt).toISOString().slice(0, 10) > date)) return false;
+      const frequency = (habit.targetFrequency || 'daily').toLowerCase();
+      if (frequency === 'weekly') return false;
+      return frequency !== 'custom' || !habit.customDays?.length || habit.customDays.includes(DAY_CODES[dayOfWeek(date)]);
+    }).length;
+    if (due) days += done.size / due;
+  }
+  return Math.round(days * 10) / 10;
+};

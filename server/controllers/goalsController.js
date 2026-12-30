@@ -3,6 +3,7 @@ import { HabitLog } from '../models/HabitLog.js';
 import { StudySession } from '../models/StudySession.js';
 import { Habit } from '../models/Habit.js';
 import { assertOwnedIds, sendOwnershipError } from '../utils/ownership.js';
+import { goalDays } from '../utils/habitPlan.js';
 
 export const getGoals = async (req, res) => {
   try {
@@ -33,7 +34,7 @@ export const getGoals = async (req, res) => {
             completed: true,
           });
 
-          totalCompletedCount = completedLogs.length;
+          totalCompletedCount = goalDays(goal.linkedHabitIds, completedLogs);
           const targetCompletions = goal.targetCompletions || 30;
           habitPercent = Math.min(100, Math.round((totalCompletedCount / targetCompletions) * 100));
 
