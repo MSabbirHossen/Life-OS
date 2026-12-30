@@ -99,6 +99,36 @@ const MESSAGES = [
     bn: 'গুগলে এই ইমেইল এখনো যাচাই হয়নি। আগে গুগলে যাচাই করুন।',
     ar: 'لم تؤكد غوغل هذا البريد بعد. أكّده لدى غوغل أولًا.',
   }],
+  [/^A medical issue needs a doctor/, {
+    en: 'With a medical issue, please see a doctor. This diet plan is not for you.',
+    bn: 'শারীরিক সমস্যা থাকলে ডাক্তার দেখান। এই খাবারের পরিকল্পনা আপনার জন্য নয়।',
+    ar: 'مع وجود مشكلة صحية راجع طبيبًا. خطة الطعام هذه لا تناسبك.',
+  }],
+  [/^The diet planner is for adults/, {
+    en: 'The diet planner is for people aged 18 and over.',
+    bn: 'খাবারের পরিকল্পনা ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
+    ar: 'خطة الطعام لمن بلغ ١٨ عامًا فأكثر.',
+  }],
+  [/^Losing weight from 65/, {
+    en: 'From 65, talk to a doctor before losing weight. You can choose “Keep my weight and eat better”.',
+    bn: '৬৫ বছর বা তার বেশি হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ওজন ঠিক রেখে ভালো খাওয়া” বেছে নিতে পারেন।',
+    ar: 'من سن ٦٥ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «الحفاظ على وزني مع أكل أفضل».',
+  }],
+  [/^A very low weight needs a doctor/, {
+    en: 'Your weight is very low for your height. Please see a doctor before you change how you eat.',
+    bn: 'উচ্চতার তুলনায় আপনার ওজন খুব কম। খাওয়ার নিয়ম বদলানোর আগে ডাক্তার দেখান।',
+    ar: 'وزنك منخفض جدًا بالنسبة إلى طولك. راجع طبيبًا قبل أن تغيّر طريقة أكلك.',
+  }],
+  [/^This diet week is not over/, {
+    en: 'This week is not over yet. You can plan the next one on its last day.',
+    bn: 'এ সপ্তাহ এখনো শেষ হয়নি। শেষ দিনে পরের সপ্তাহ সাজাতে পারবেন।',
+    ar: 'لم ينتهِ هذا الأسبوع بعد. يمكنك تخطيط الأسبوع التالي في آخر يوم منه.',
+  }],
+  [/^This meal is still to come/, {
+    en: 'This meal is on a later day. Tick it when you have eaten it.',
+    bn: 'এই খাবার সামনের কোনো দিনের। খাওয়ার পরে টিক দিন।',
+    ar: 'هذه الوجبة ليوم قادم. علّمها بعد أن تأكلها.',
+  }],
   [/^The planner is for people aged 16/, {
     en: 'The planner is for people aged 16 and over.',
     bn: 'এই পরিকল্পনা ১৬ বছর বা তার বেশি বয়সীদের জন্য।',

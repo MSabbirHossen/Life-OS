@@ -73,6 +73,14 @@ const mealSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Set when the entry came from a meal of the diet planner.
+    planWeekId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'DietPlanWeek',
+    },
+    planSlot: {
+      type: String,
+    },
   },
   {
     timestamps: true,
