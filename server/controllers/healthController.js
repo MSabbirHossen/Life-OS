@@ -3,6 +3,7 @@ import { Meal } from '../models/Meal.js';
 import { Workout } from '../models/Workout.js';
 import { WorkoutType } from '../models/WorkoutType.js';
 import { BodyMetric } from '../models/BodyMetric.js';
+import { readBody, readBodyChange, saveBody } from '../utils/bodyProfile.js';
 import { WaterLog } from '../models/WaterLog.js';
 import { FoodItem } from '../models/FoodItem.js';
 import { User } from '../models/User.js';
@@ -726,6 +727,28 @@ export const searchWorkoutTypes = async (req, res) => {
 };
 
 // --- Body Metrics & Water ---
+
+// Age, height, weight and target weight, the same for every page.
+export const getBody = async (req, res) => {
+  try {
+    res.json(await readBody(req.user._id));
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch the body details' });
+  }
+};
+
+export const updateBody = async (req, res) => {
+  try {
+    const { change, error } = readBodyChange(req.body);
+    if (error) return res.status(400).json({ message: error });
+    const { date } = req.body;
+    const day = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : new Date().toISOString().slice(0, 10);
+    await saveBody(req.user._id, change, day);
+    return res.json(await readBody(req.user._id));
+  } catch (error) {
+    return res.status(500).json({ message: error.message || 'Failed to save the body details' });
+  }
+};
 
 export const getBodyMetrics = async (req, res) => {
   try {

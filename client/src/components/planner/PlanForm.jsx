@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Target } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useWeightUnit } from '../../hooks/useWeightUnit';
-import { getSavedMacroSettings } from '../../utils/calorieCalculator';
 import { formatLongDate } from '../../utils/hijri';
 import { camel, fill } from '../../utils/plannerView';
 import { Modal, ModalFooter, ModalForm } from '../Modal';
@@ -21,24 +20,26 @@ const toggle = (list, value, most = Infinity) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value].slice(-most);
 
 // Three short steps: the goal, the body, the training.
-const Steps = ({ profile, latest, onSave }) => {
+const Steps = ({ profile, known, onSave }) => {
   const { t, language, num } = useLanguage();
   const units = useWeightUnit();
   const [step, setStep] = useState(1);
+  // What was known on opening, in kg and cm, and as rounded for the screen.
+  const [saved] = useState(() => {
+    const { weightKg, heightCm, targetWeightKg } = profile ?? known;
+    return { weight: weightKg ?? null, height: heightCm ?? null, target: targetWeightKg ?? null };
+  });
+  const [given] = useState(() => ({ weight: units.toShown(saved.weight), height: units.heightToShown(saved.height), target: units.toShown(saved.target) }));
   const [form, setForm] = useState(() => {
+    const { weight, height, target } = given;
     if (profile) {
-      return {
-        ...profile,
-        weight: units.toShown(profile.weightKg), height: units.heightToShown(profile.heightCm), target: units.toShown(profile.targetWeightKg),
-      };
+      return { ...profile, weight, height, target };
     }
-    const known = getSavedMacroSettings()?.bodyProfile || {};
     return {
       goal: '', experience: '', focus: [],
-      sex: known.age ? known.gender : '', age: known.age ?? '',
-      weight: units.toShown(latest.weightKg || Number(known.weightKg) || null),
-      height: units.heightToShown(latest.heightCm || Number(known.heightCm)),
-      target: '', avoid: [], healthCondition: null,
+      sex: known.sex ?? '', age: known.age ?? '',
+      weight, height, target,
+      avoid: [], healthCondition: null,
       days: [1, 3, 5], minutes: 45, place: '', extras: [], cardio: 'walking',
     };
   });
@@ -52,17 +53,24 @@ const Steps = ({ profile, latest, onSave }) => {
   ][step - 1];
 
   const submit = async () => {
+    if (step === 1 && !profile && ['', given.target].includes(form.target)) {
+      // The target from the settings, when it goes with this goal.
+      const fits = form.goal === 'lose_fat' ? given.target < given.weight : given.target > given.weight;
+      set('target')(fits ? given.target : '');
+    }
     if (step < STEPS) {
       setStep(step + 1);
       return;
     }
     const { weight, height, target, ...rest } = form;
+    // What was left alone goes back unrounded, so it does not count as a new measurement.
+    const exact = (shown, field, convert) => (shown === given[field] ? saved[field] : convert(shown));
     await onSave({
       ...rest,
       age: Number(form.age),
-      weightKg: units.toKg(weight),
-      heightCm: units.heightToCm(height),
-      targetWeightKg: hasTarget ? units.toKg(target) : null,
+      weightKg: exact(weight, 'weight', units.toKg),
+      heightCm: exact(height, 'height', units.heightToCm),
+      targetWeightKg: hasTarget ? exact(target, 'target', units.toKg) : null,
     });
   };
 
@@ -154,8 +162,8 @@ const Steps = ({ profile, latest, onSave }) => {
   );
 };
 
-/** `profile` is there when the settings of a plan are changed. */
-export const PlanForm = ({ isOpen, onClose, profile, latest, onSave }) => {
+/** `profile` is there when the settings of a plan are changed; `known` is the body as saved before. */
+export const PlanForm = ({ isOpen, onClose, profile, known, onSave }) => {
   const { t } = useLanguage();
   const [round, setRound] = useState(0);
   // Every opening starts at the first step.
@@ -164,7 +172,7 @@ export const PlanForm = ({ isOpen, onClose, profile, latest, onSave }) => {
   }, [isOpen]);
   return (
     <Modal isOpen={isOpen} onClose={onClose} icon={Target} tone="coral" title={t(profile ? 'planner.form.editTitle' : 'planner.form.newTitle')}>
-      <Steps key={round} profile={profile} latest={latest} onSave={onSave} />
+      <Steps key={round} profile={profile} known={known} onSave={onSave} />
     </Modal>
   );
 };

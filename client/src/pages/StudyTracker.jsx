@@ -512,6 +512,7 @@ export const StudyTracker = ({ selectedDate }) => {
   };
 
 
+  const studyGoal = user?.dailyStudyMinutesGoal || 0; // From Settings.
   const totalMinutes = sessions.reduce((sum, s) => sum + (s.durationMinutes || 0), 0) + timeStudy.reduce((sum, l) => sum + l.studyMinutes, 0);
   const sessionCount = sessions.length + timeStudy.length;
   const completedTopics = topics.filter((t) => t.status === 'completed').length;
@@ -577,7 +578,14 @@ export const StudyTracker = ({ selectedDate }) => {
             <Big className="text-[3rem]">{formatDuration(totalMinutes, language)}</Big>
             <Meta className="pb-1">{t(sessionCount === 1 ? 'growth.sessionOne' : 'growth.sessions', '{n} sessions').replace('{n}', num(sessionCount))}</Meta>
           </div>
-          <Meta>{t('growth.studyHint', 'Time you have logged today')}</Meta>
+          {studyGoal > 0 && <Bar value={totalMinutes / studyGoal} color="currentColor" label={t('settings.dailyStudyTarget')} />}
+          <Meta>
+            {studyGoal > 0
+              ? totalMinutes >= studyGoal
+                ? t('growth.studyGoalDone').replace('{goal}', formatDuration(studyGoal, language))
+                : t('growth.studyGoalLeft').replace('{left}', formatDuration(studyGoal - totalMinutes, language)).replace('{goal}', formatDuration(studyGoal, language))
+              : t('growth.studyHint', 'Time you have logged today')}
+          </Meta>
         </Tile>
         <Tile tone="teal" title={t('growth.topicsDone', 'Topics finished')}>
           <Big>{num(completedTopics)} / {num(topics.length)}</Big>
