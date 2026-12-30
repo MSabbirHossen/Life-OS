@@ -7,7 +7,8 @@ The button beside "New event" on the Calendar page. The app reads the calendars 
 not sent to Life OS or kept.
 
 - It is a copy made when the user asks for it, not a live sync. Importing again adds what is new, updates what changed
-  and removes what is gone. Events the user changed in Life OS stay as they are. One they deleted in Life OS comes back.
+  and removes what is gone. Events the user changed in Life OS stay as they are. One they deleted in Life OS comes back;
+  one they marked as done does not.
 - Repeats that Life OS lacks (every second week, the last Friday, …) come in as single days, from one year back to two
   years ahead.
 - Declined invitations, working locations and Google Tasks are left out.

@@ -1,7 +1,7 @@
 import React from 'react';
-import { Bell, MapPin, Plus, Repeat } from 'lucide-react';
+import { Bell, Check, MapPin, Plus, Repeat } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
-import { onDay, partOnDay } from '../../utils/calendar';
+import { isOver, onDay, partOnDay } from '../../utils/calendar';
 import { getFormattedDate } from '../../utils/dateHelpers';
 import { formatEventTime } from '../../utils/eventTime';
 import { eventVars } from './eventStyles';
@@ -24,8 +24,9 @@ const stateOf = (occurrence, date) => {
   return now < to ? 'now' : 'past';
 };
 
-// One day's events in order. With onAdd, an empty day offers to add one.
-export const DayList = ({ occurrences, date, onOpen, onAdd }) => {
+// One day's events in order. With onAdd, an empty day offers to add one. Events
+// whose time has passed have a button to mark them as done.
+export const DayList = ({ occurrences, date, onOpen, onAdd, onDone }) => {
   const { t, language } = useLanguage();
   const list = onDay(occurrences, date);
 
@@ -53,12 +54,11 @@ export const DayList = ({ occurrences, date, onOpen, onAdd }) => {
       {list.map((o) => {
         const state = stateOf(o, date);
         return (
-          <li key={o.key}>
+          <li key={o.key} style={eventVars(o.event)} className="event-soft rounded-2xl flex items-center">
             <button
               type="button"
               onClick={() => onOpen(o)}
-              style={eventVars(o.event)}
-              className="event-soft w-full min-h-14 flex items-stretch gap-3 p-3 rounded-2xl text-start cursor-pointer"
+              className="flex-1 min-w-0 min-h-14 flex items-stretch gap-3 p-3 rounded-2xl text-start cursor-pointer"
             >
               <span className={`event-line w-1.5 rounded-full shrink-0 ${state === 'past' ? 'opacity-40' : ''}`} aria-hidden="true" />
               <span className="flex-1 min-w-0 flex flex-col gap-0.5">
@@ -81,6 +81,19 @@ export const DayList = ({ occurrences, date, onOpen, onAdd }) => {
                 {o.event.repeat && o.event.repeat !== 'none' && <Repeat className="w-3.5 h-3.5" role="img" aria-label={t('calendar.repeats')} />}
               </span>
             </button>
+            {onDone && isOver(o) && (
+              <button
+                type="button"
+                onClick={() => onDone(o)}
+                aria-label={`${t('calendar.markDone')}: ${o.event.title}`}
+                title={t('calendar.markDone')}
+                className="group shrink-0 w-11 h-11 me-1.5 rounded-full flex items-center justify-center cursor-pointer"
+              >
+                <span className="w-7 h-7 rounded-full border-2 border-[var(--color-accent)] text-accent group-hover:bg-accent group-hover:text-[var(--color-on-accent)] flex items-center justify-center transition-colors" aria-hidden="true">
+                  <Check className="w-4 h-4" strokeWidth={3} />
+                </span>
+              </button>
+            )}
           </li>
         );
       })}

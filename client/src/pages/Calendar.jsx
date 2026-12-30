@@ -17,7 +17,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSwipe } from '../hooks/useSwipe';
 import api from '../utils/api';
 import { notifyError, notifyGuestAction, showLoginRequired, showSuccessToast } from '../utils/alerts';
-import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, weekOf } from '../utils/calendar';
+import { addDays, addMonths, isDate, monthGrid, occurrencesBetween, onDay, planDelete, planDone, planEdit, weekOf } from '../utils/calendar';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { CALENDAR_CHANGED } from '../utils/eventReminders';
 import { formatDay } from '../utils/eventTime';
@@ -128,7 +128,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
     }
   };
 
-  const apply = async (event, plan, message, remind) => {
+  const apply = async (event, plan, message, remind, send = () => applyForUser(event, plan)) => {
     if (!user) {
       applyForGuest(event, plan);
       closeDialog();
@@ -137,7 +137,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
     }
     setSaving(true);
     try {
-      await applyForUser(event, plan);
+      await send();
       closeDialog();
       showSuccessToast(message);
       // Reloads this page's events and, in the app, sets the phone's reminders.
@@ -161,6 +161,11 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
   const handleDelete = (scope) => {
     const { event, start } = dialog.occurrence;
     return apply(event, planDelete(event, scope, start), t('calendar.deleted'), false);
+  };
+
+  const handleDone = ({ event, start }) => {
+    if (saving) return;
+    apply(event, planDone(event, start), t('calendar.markedDone'), false, () => api.post(`/calendar/events/${event._id}/done`, { date: start }));
   };
 
   const step = (n) =>
@@ -285,7 +290,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
               </h2>
               <p className="text-sm text-muted">{formatHijri(date, language)}</p>
             </div>
-            <DayList occurrences={occurrences} date={date} onOpen={openEvent} onAdd={addEvent} />
+            <DayList occurrences={occurrences} date={date} onOpen={openEvent} onAdd={addEvent} onDone={handleDone} />
           </section>
         </div>
       )}
@@ -327,7 +332,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
       )}
 
       {view === 'list' && (
-        <ListView key={month} from={`${month}-01`} to={listEnd} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} />
+        <ListView key={month} from={`${month}-01`} to={listEnd} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} onDone={handleDone} />
       )}
 
       {picking && (
@@ -359,6 +364,7 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
           onClose={closeDialog}
           onSave={handleSave}
           onDelete={handleDelete}
+          onDone={handleDone}
         />
       )}
     </div>

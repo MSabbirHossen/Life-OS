@@ -85,6 +85,14 @@ export const readEvent = (body, existing = {}) => {
   if (!Array.isArray(skips) || skips.length > 5000 || !skips.every(isDate)) return { error: 'Choose a valid date' };
   e.skipDates = [...new Set(skips)].sort();
 
+  // Not in FIELDS: marking a day as done is no change to the event, so a Google
+  // import still updates it. Only set when sent, so an import keeps what is saved.
+  if (body?.doneDates !== undefined) {
+    const done = body.doneDates;
+    if (!Array.isArray(done) || done.length > 5000 || !done.every(isDate)) return { error: 'Choose a valid date' };
+    e.doneDates = [...new Set(done)].sort();
+  }
+
   if (e.reminderMinutes === undefined || e.reminderMinutes === '') e.reminderMinutes = null;
   if (e.reminderMinutes !== null && (!Number.isInteger(e.reminderMinutes) || e.reminderMinutes < 0 || e.reminderMinutes > 40320)) {
     return { error: 'Unknown reminder option' };
