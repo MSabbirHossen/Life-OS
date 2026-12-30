@@ -5,7 +5,7 @@ import { getFormattedDate } from './dateHelpers.js';
 
 export const DAY_CODES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const HABIT_CATEGORIES = ['Health', 'Learning', 'Productivity', 'Project / Work', 'Deen', 'Mindset', 'Other'];
+export const HABIT_CATEGORIES = ['Health', 'Learning', 'Productivity', 'Project / Work', 'Deen', 'Family & Home', 'Mindset', 'Other'];
 
 // Older habits were saved under other names for the same categories.
 const CATEGORY_ALIASES = {

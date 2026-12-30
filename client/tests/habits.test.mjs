@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryOf, groupHabits, habitStatus, isPlanned, readAutoFrom, weekOf, weekProgress } from '../src/utils/habits.js';
+import { categoryOf, groupHabits, HABIT_CATEGORIES, habitStatus, isPlanned, readAutoFrom, weekOf, weekProgress } from '../src/utils/habits.js';
+import { en } from '../src/i18n/en.js';
+import { bn } from '../src/i18n/bn.js';
+import { ar } from '../src/i18n/ar.js';
 
 const SUN = '2026-12-27';
 const WED = '2026-12-30';
@@ -73,4 +76,10 @@ test('reads which tracker ticks a habit', () => {
   assert.deepEqual(readAutoFrom('salah'), { tracker: 'salah', prayer: '' });
   assert.deepEqual(readAutoFrom('sleep'), { tracker: 'sleep', prayer: '' });
   for (const none of ['', undefined, 'other']) assert.deepEqual(readAutoFrom(none), { tracker: '', prayer: '' });
+});
+
+test('every category has a name in all three languages', () => {
+  for (const words of [en, bn, ar]) {
+    for (const category of HABIT_CATEGORIES) assert.ok(words.habits.categories[category], category);
+  }
 });
