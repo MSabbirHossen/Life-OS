@@ -104,15 +104,16 @@ export const MORE_SPACE_IDS = ['body', 'money', 'journal', 'insights'];
 // Paths that light up the phone's More tab.
 export const MORE_PATHS = ['/more', '/settings', '/developer', DOWNLOAD_PATH];
 
-// The Log sheet's quick actions: each opens the page where that entry is made.
+// The Log sheet's quick actions. ?new=1 opens the form too (hooks/useNewEntry.js);
+// prayers and habits are ticked on their page.
 export const LOG_ACTIONS = [
   { id: 'event', path: '/calendar?new=1', icon: CalendarDays, labelKey: 'log.event', fallback: 'Event' },
   { id: 'prayer', path: '/islamic', icon: Moon, labelKey: 'log.prayer', fallback: 'Prayer' },
   { id: 'habit', path: '/habits', icon: CheckSquare, labelKey: 'log.habit', fallback: 'Habit' },
-  { id: 'study', path: '/study', icon: GraduationCap, labelKey: 'log.study', fallback: 'Study' },
-  { id: 'focus', path: '/time-tracker', icon: Timer, labelKey: 'log.focus', fallback: 'Focus' },
-  { id: 'meal', path: '/calories', icon: Utensils, labelKey: 'log.meal', fallback: 'Meal' },
-  { id: 'workout', path: '/fitness', icon: Dumbbell, labelKey: 'log.workout', fallback: 'Workout' },
-  { id: 'expense', path: '/finance', icon: Wallet, labelKey: 'log.expense', fallback: 'Expense' },
-  { id: 'journal', path: '/journal', icon: PenLine, labelKey: 'log.journal', fallback: 'Journal' },
+  { id: 'study', path: '/study?new=1', icon: GraduationCap, labelKey: 'log.study', fallback: 'Study' },
+  { id: 'focus', path: '/time-tracker?new=1', icon: Timer, labelKey: 'log.focus', fallback: 'Focus' },
+  { id: 'meal', path: '/calories?new=1', icon: Utensils, labelKey: 'log.meal', fallback: 'Meal' },
+  { id: 'workout', path: '/fitness?new=1', icon: Dumbbell, labelKey: 'log.workout', fallback: 'Workout' },
+  { id: 'expense', path: '/finance?new=1', icon: Wallet, labelKey: 'log.expense', fallback: 'Expense' },
+  { id: 'journal', path: '/journal?new=1', icon: PenLine, labelKey: 'log.journal', fallback: 'Journal' },
 ];

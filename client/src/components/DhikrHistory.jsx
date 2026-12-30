@@ -13,7 +13,7 @@ const Day = ({ day, open }) => {
   const sets = SET_ORDER.filter((set) => day.said[set]);
   const total = totalOf(day.said);
   return (
-    <details open={open} className="rounded-[18px] bg-subtle px-4 py-1">
+    <details open={open} className="rounded-lg bg-subtle px-4 py-1">
       <summary className="min-h-12 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 cursor-pointer">
         <span className="text-sm font-bold text-primary">
           {formatLongDate(day.date, language, { weekday: 'short', day: 'numeric', month: 'long' })}

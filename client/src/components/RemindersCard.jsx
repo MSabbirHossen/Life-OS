@@ -49,7 +49,7 @@ export const RemindersCard = () => {
   return (
     <Card title={t('reminders.title')} subtitle={t('reminders.subtitle')} icon={Bell}>
       {!allowed && (
-        <div role="alert" className="mb-3 p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
+        <div role="alert" className="mb-3 p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
           <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
           <Button type="button" variant="secondary" size="sm" onClick={allow}>{t('reminders.allow')}</Button>
         </div>

@@ -479,8 +479,8 @@ export const IslamicTracker = ({ selectedDate }) => {
                 type="button"
                 onClick={() => handleToggleAdhkar(a.id)}
                 aria-pressed={a.done}
-                className={`min-h-20 rounded-[18px] p-3.5 flex flex-col items-start justify-between gap-2 text-start cursor-pointer transition-colors ${
-                  a.done ? 'bg-[#0F7A6B] text-white' : 'bg-subtle text-primary hover:bg-[var(--tone-teal-bg)]'
+                className={`min-h-20 rounded-lg p-3.5 flex flex-col items-start justify-between gap-2 text-start cursor-pointer transition-colors ${
+                  a.done ? 'bg-emerald-600 text-white' : 'bg-subtle text-primary hover:bg-[var(--tone-teal-bg)]'
                 }`}
               >
                 {a.done ? <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> : <a.icon className="w-5 h-5" aria-hidden="true" />}
@@ -501,7 +501,7 @@ export const IslamicTracker = ({ selectedDate }) => {
               </div>
               <Bar
                 value={totalQadaMadeUp / totalQadaOwed}
-                color="#D4562A"
+                color="var(--tone-coral-strong)"
                 label={t('deen.qadaProgress', 'Qada progress')}
               />
               <Meta>{t('deen.qadaMadeUp', '{n} made up so far').replace('{n}', num(totalQadaMadeUp))}</Meta>
@@ -527,18 +527,13 @@ export const IslamicTracker = ({ selectedDate }) => {
           title={t('islamic.quranProgress', 'Quran Reading Goal')}
           subtitle={t('islamic.quranProgressSubtitle', 'What you read today')}
           icon={BookOpen}
-          badge={
-            <Badge variant="purple" size="xs">
-              {t(totalQuranPagesToday === 1 ? 'logs.page' : 'logs.pages').replace('{n}', num(totalQuranPagesToday))}
-            </Badge>
-          }
         >
           {quranLogs.length === 0 ? (
             <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
-              <div className="w-12 h-12 rounded-[22px] bg-purple-500/10 text-purple-400 flex items-center justify-center mb-2.5">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center mb-2.5">
                 <BookOpen className="w-6 h-6" />
               </div>
-              <p className="text-xs text-secondary font-medium">
+              <p className="m-0 text-sm text-muted">
                 {t('logs.noReading')}
               </p>
             </div>
@@ -583,10 +578,10 @@ export const IslamicTracker = ({ selectedDate }) => {
         >
           {hadiths.length === 0 ? (
             <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
-              <div className="w-12 h-12 rounded-[22px] bg-indigo-500/10 text-indigo-400 flex items-center justify-center mb-2.5">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center mb-2.5">
                 <Quote className="w-6 h-6" />
               </div>
-              <p className="text-xs text-secondary font-medium">
+              <p className="m-0 text-sm text-muted">
                 {t('islamic.noHadithRecorded', 'No hadith saved yet')}
               </p>
               <Button

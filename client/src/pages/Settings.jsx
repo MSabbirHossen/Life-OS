@@ -1,8 +1,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { BentoHeader } from '../components/Bento';
-import { pill } from '../components/bentoStyles';
 import { Card } from '../components/Card';
+import { AccountCard } from '../components/AccountCard';
 import { Button } from '../components/Button';
 import { NumberBox } from '../components/LocalInputs';
 import { currencyLabel, currencyName } from '../utils/locale';
@@ -17,19 +16,14 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
 import api from '../utils/api';
-import { notifyUpdated, notifyError, showSuccessToast, notifyGuestAction, showLoginRequired } from '../utils/alerts';
+import { notifyError, showSuccessToast, notifyGuestAction, showLoginRequired } from '../utils/alerts';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  Settings as SettingsIcon,
-  User,
   Sun,
   Moon,
   Monitor,
   Target,
   Download,
-  Save,
-  CheckCircle2,
-  Lock,
   Code2,
   ExternalLink,
   Coins,
@@ -85,37 +79,34 @@ const LANGUAGE_OPTIONS = [
   },
 ];
 
+// What the goals can be; anything else isn't saved.
+const GOALS = { calories: [500, 10000], study: [1, 1440], weight: [20, 400] };
+const inRange = (value, [low, high]) => value !== '' && Number(value) >= low && Number(value) <= high;
+
 export const Settings = () => {
   const { t, language, setLanguage, num } = useLanguage();
   const { user, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
 
-  // Profile Form
   const [name, setName] = useState(user?.name || '');
-  const [email, setEmail] = useState(user?.email || '');
-
-  // Currency Preference
-  const [currency, setCurrency] = useState(() => {
-    return user?.currency || localStorage.getItem('lifeos_currency') || 'USD';
-  });
+  const [currency, setCurrency] = useState(() => user?.currency || localStorage.getItem('lifeos_currency') || 'USD');
   const [customCurrency, setCustomCurrency] = useState('');
   const [isCustom, setIsCustom] = useState(false);
-
-  // Goals Preferences
   const [calorieGoal, setCalorieGoal] = useState(user?.dailyCalorieGoal || 2000);
   const [weightGoal, setWeightGoal] = useState('');
   const [studyMinutesGoal, setStudyMinutesGoal] = useState(user?.dailyStudyMinutesGoal || 120);
-
-  // Status message
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const effectiveCurrency = (isCustom ? customCurrency.trim().toUpperCase() : currency) || 'USD';
 
-  // Shows what was changed on another device, but leaves alone what is being
-  // edited here: a field that no longer has the value it was given.
-  const given = useRef(null);
+  const showCurrency = (code) => {
+    const isListed = CURRENCY_OPTIONS.some((c) => c.code === code);
+    setCurrency(isListed ? code : 'CUSTOM');
+    setIsCustom(!isListed);
+    setCustomCurrency(isListed ? '' : code);
+  };
+
   // The verse page links to its reminders here.
   const { hash } = useLocation();
   useEffect(() => {
@@ -124,14 +115,15 @@ export const Settings = () => {
     return () => window.clearTimeout(id);
   }, [hash]);
 
+  // What is saved now. Changes from another device are shown, but a field that
+  // no longer has its saved value is being edited here and is left alone.
+  const given = useRef(null);
   useEffect(() => {
-    if (!user) return;
     const next = {
-      name: user.name || '',
-      email: user.email || '',
-      calorieGoal: user.dailyCalorieGoal || 2000,
-      studyMinutesGoal: user.dailyStudyMinutesGoal || 120,
-      currency: (user.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase(),
+      name: user?.name || '',
+      calorieGoal: user?.dailyCalorieGoal || 2000,
+      studyMinutesGoal: user?.dailyStudyMinutesGoal || 120,
+      currency: (user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase(),
     };
     const before = given.current;
     given.current = next;
@@ -139,15 +131,9 @@ export const Settings = () => {
       if (!before || String(shown) === String(before[key])) set(next[key]);
     };
     update('name', name, setName);
-    update('email', email, setEmail);
     update('calorieGoal', calorieGoal, setCalorieGoal);
     update('studyMinutesGoal', studyMinutesGoal, setStudyMinutesGoal);
-    update('currency', effectiveCurrency, (code) => {
-      const isListed = CURRENCY_OPTIONS.some((c) => c.code === code);
-      setCurrency(isListed ? code : 'CUSTOM');
-      setIsCustom(!isListed);
-      setCustomCurrency(isListed ? '' : code);
-    });
+    update('currency', effectiveCurrency, showCurrency);
     // Only when the account changes, not while typing.
   }, [user]);
 
@@ -170,49 +156,83 @@ export const Settings = () => {
   }, [loadWeightGoal]);
   useSyncRefresh(loadWeightGoal);
 
-  const handleSaveSettings = async (e) => {
-    if (e && e.preventDefault) e.preventDefault();
+  // What was changed here and can be saved, as { profile, weight }.
+  const findChanges = () => {
+    const saved = given.current;
+    const profile = {};
+    if (!saved) return { profile };
+    if (name.trim() && name.trim() !== saved.name) profile.name = name.trim();
+    if (inRange(calorieGoal, GOALS.calories) && Number(calorieGoal) !== saved.calorieGoal) profile.dailyCalorieGoal = Number(calorieGoal);
+    if (inRange(studyMinutesGoal, GOALS.study) && Number(studyMinutesGoal) !== saved.studyMinutesGoal) {
+      profile.dailyStudyMinutesGoal = Number(studyMinutesGoal);
+    }
+    const code = isCustom ? customCurrency.trim().toUpperCase() : currency;
+    if (/^[A-Z]{3,6}$/.test(code) && code !== 'CUSTOM' && code !== saved.currency) profile.currency = code;
+    const weightChanged =
+      String(weightGoal) !== String(givenWeightGoal.current) && (weightGoal === '' || inRange(weightGoal, GOALS.weight));
+    return { profile, ...(weightChanged && { weight: weightGoal === '' ? null : Number(weightGoal) }) };
+  };
 
-    const resolvedCurrency = (isCustom ? customCurrency.trim().toUpperCase() : currency) || 'USD';
-    localStorage.setItem('lifeos_currency', resolvedCurrency);
+  const saveChanges = async () => {
+    const { profile, weight } = findChanges();
+    const hasProfile = Object.keys(profile).length > 0;
+    if (!hasProfile && weight === undefined) return;
 
     if (!user) {
+      if (profile.currency) localStorage.setItem('lifeos_currency', profile.currency);
+      given.current = {
+        name: profile.name ?? given.current.name,
+        calorieGoal: profile.dailyCalorieGoal ?? given.current.calorieGoal,
+        studyMinutesGoal: profile.dailyStudyMinutesGoal ?? given.current.studyMinutesGoal,
+        currency: profile.currency ?? given.current.currency,
+      };
+      if (weight !== undefined) givenWeightGoal.current = weight ?? '';
       notifyGuestAction();
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
       return;
     }
 
-    setSaving(true);
-    setSaveSuccess(false);
-
     try {
-      const payload = {
-        name,
-        currency: resolvedCurrency,
-        dailyCalorieGoal: Number(calorieGoal),
-        dailyStudyMinutesGoal: Number(studyMinutesGoal),
-      };
-
-      if (String(weightGoal) !== String(givenWeightGoal.current)) {
-        const { data } = await api.put('/body', { targetWeightKg: weightGoal === '' ? null : Number(weightGoal) });
+      if (weight !== undefined) {
+        const { data } = await api.put('/body', { targetWeightKg: weight });
         givenWeightGoal.current = data.targetWeightKg ?? '';
       }
-      if (updateUser) {
-        await updateUser(payload);
-      } else {
-        await api.put('/auth/profile', payload);
-      }
-
-      notifyUpdated('Settings');
-      setSaveSuccess(true);
-      setTimeout(() => setSaveSuccess(false), 3000);
+      if (hasProfile) await updateUser(profile);
+      setSaveFailed(false);
+      showSuccessToast(t('settings.savedSuccessfully'));
     } catch (err) {
-      console.error('Failed to update settings', err);
+      console.error('Failed to save the settings', err);
+      setSaveFailed(true);
       notifyError(err, t('toast.saveFailed'));
-    } finally {
-      setSaving(false);
     }
+  };
+
+  // Saves shortly after the last change, one save at a time, and at once when
+  // the page is left.
+  const latest = useRef(saveChanges);
+  latest.current = saveChanges;
+  const queue = useRef(Promise.resolve());
+  const save = useCallback(() => {
+    queue.current = queue.current.then(() => latest.current());
+  }, []);
+  useEffect(() => {
+    const id = window.setTimeout(save, 900);
+    return () => window.clearTimeout(id);
+  }, [name, currency, customCurrency, isCustom, calorieGoal, studyMinutesGoal, weightGoal, save]);
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && save();
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      save();
+    };
+  }, [save]);
+
+  // A field left empty or out of range goes back to what is saved.
+  const settle = () => {
+    if (!name.trim()) setName(given.current.name);
+    if (!inRange(calorieGoal, GOALS.calories)) setCalorieGoal(given.current.calorieGoal);
+    if (!inRange(studyMinutesGoal, GOALS.study)) setStudyMinutesGoal(given.current.studyMinutesGoal);
+    if (weightGoal !== '' && !inRange(weightGoal, GOALS.weight)) setWeightGoal(givenWeightGoal.current);
   };
 
   const handleExportData = async () => {
@@ -244,33 +264,15 @@ export const Settings = () => {
     }
   };
 
-  const saveButton = (
-    <Button type="submit" form="settings-form" variant="primary" size="md" icon={Save} loading={saving} className="font-bold px-5 shrink-0">
-      {t('settings.saveAllPreferences')}
-    </Button>
-  );
-
   return (
     <div className="space-y-5 animate-fade-in max-w-6xl mx-auto pb-8">
       <BentoHeader
         title={t('settings.title', 'Settings')}
-        subtitle={t('settings.subtitle', 'Configure appearance, localization, units, data backups, and account settings.')}
-        actions={
-          <button type="button" onClick={handleSaveSettings} disabled={saving} className={`${pill.base} ${pill.primary} disabled:opacity-60 max-lg:hidden`}>
-            <Save className="w-4 h-4" />
-            {t('settings.saveAllPreferences')}
-          </button>
-        }
+        subtitle={t('settings.autosave')}
+        actions={saveFailed && <Button variant="secondary" onClick={save}>{t('settings.notSaved')}</Button>}
       />
 
-      {saveSuccess && (
-        <div role="status" className="px-4 py-3 rounded-2xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center gap-2 text-sm font-semibold animate-fade-in">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          {t('settings.savedSuccessfully')}
-        </div>
-      )}
-
-      <form id="settings-form" onSubmit={handleSaveSettings} className="settings-form space-y-5">
+      <div onBlur={settle}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* LEFT COLUMN: Appearance, Language, Profile & Data (col-span-6) */}
           <div className="lg:col-span-6 space-y-5">
@@ -393,7 +395,7 @@ export const Settings = () => {
             >
               <div className="space-y-3">
                 {/* 1.1 Calorie Target */}
-                <div className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Flame className="w-4 h-4" />
@@ -409,7 +411,7 @@ export const Settings = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
                       <NumberBox
-                                                min="0"
+                        min="500"
                         max="10000"
                         step="1"
                         value={calorieGoal}
@@ -440,7 +442,7 @@ export const Settings = () => {
                 </div>
 
                 {/* 1.2 Target Weight */}
-                <div className="p-4 rounded-[22px] bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Scale className="w-4 h-4" />
@@ -456,7 +458,7 @@ export const Settings = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
                       <NumberBox
-                                                step="0.1"
+                        step="0.1"
                         min="20"
                         max="400"
                         value={weightGoal}
@@ -471,7 +473,7 @@ export const Settings = () => {
                 </div>
 
                 {/* 1.3 Daily Study Target */}
-                <div className="p-4 rounded-[22px] bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <BookOpen className="w-4 h-4" />
@@ -489,7 +491,7 @@ export const Settings = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="relative w-32">
                       <NumberBox
-                                                min="0"
+                        min="1"
                         max="1440"
                         step="1"
                         value={studyMinutesGoal}
@@ -530,7 +532,7 @@ export const Settings = () => {
             >
               <div className="space-y-3.5">
                 {/* Live Financial Formatting Preview Banner */}
-                <div className="p-4 rounded-[22px] bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-between gap-3">
+                <div className="p-4 rounded-xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
                       <Wallet className="w-4 h-4" />
@@ -667,53 +669,7 @@ export const Settings = () => {
               </div>
             </Card>
 
-            {/* User Profile Card */}
-            <Card
-              title={t('settings.userProfile')}
-              subtitle={t('settings.userProfileSubtitle')}
-              icon={User}
-              headerClassName="pb-2.5"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[13px] font-semibold text-secondary mb-1">
-                    {t('settings.fullName')}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="input-base font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[13px] font-semibold text-secondary">
-                      {t('settings.emailAddress')}
-                    </label>
-                    <span className="text-xs font-bold text-muted flex items-center gap-1">
-                      <Lock className="w-3 h-3" /> {t('settings.readOnly')}
-                    </span>
-                  </div>
-                  <input
-                    type="email"
-                    disabled
-                    value={email}
-                    className="input-base font-semibold opacity-60 cursor-not-allowed"
-                  />
-                </div>
-              </div>
-            </Card>
-
-            <div className="hidden lg:flex p-6 rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] items-center justify-between gap-4">
-              <div>
-                <span className="font-heading text-lg font-bold block">{t('settings.saveChanges', 'Save changes')}</span>
-                <span className="text-sm text-[var(--tile-ink-muted)]">{t('settings.saveHint')}</span>
-              </div>
-              {saveButton}
-            </div>
+            <AccountCard name={name} onName={setName} />
 
             {/* Data Ownership & Backup Card */}
             <Card
@@ -722,7 +678,7 @@ export const Settings = () => {
               icon={Download}
               headerClassName="pb-2.5"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-subtle">
                 <div>
                   <span className="text-sm font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
                   <p className="text-[13px] text-secondary mt-0.5 max-w-sm">
@@ -750,7 +706,7 @@ export const Settings = () => {
               icon={Code2}
               headerClassName="pb-2.5"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-[22px] bg-subtle">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-subtle">
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
                     {t('developer.initials')}
@@ -774,17 +730,7 @@ export const Settings = () => {
             </Card>
           </div>
         </div>
-      </form>
-
-      {/* Phones: always in reach above the tab bar. On <body>, because the page's
-          own animation would stop it from staying put. */}
-      {createPortal(
-        <div className="settings-save lg:hidden p-2.5 ps-5 rounded-full bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] flex items-center justify-between gap-4">
-          <span className="font-heading text-base font-bold">{t('settings.saveChanges', 'Save changes')}</span>
-          {saveButton}
-        </div>,
-        document.body
-      )}
+      </div>
     </div>
   );
 };

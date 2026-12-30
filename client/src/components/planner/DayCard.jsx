@@ -19,9 +19,9 @@ export const DayCard = ({ day, today, open, onToggle, canChange, canSwap, onStar
   const left = day.exercises.find((x) => x.kind === 'strength')?.left;
 
   return (
-    <li className="bg-surface card-shadow rounded-[24px]">
-      <button type="button" aria-expanded={open} onClick={onToggle} className="w-full flex items-center gap-3 p-3.5 sm:p-4 text-start cursor-pointer rounded-[24px]">
-        <span className={`w-12 h-12 rounded-2xl shrink-0 flex flex-col items-center justify-center ${done ? 'bg-[#0F7A6B] text-white' : 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]'}`} aria-hidden="true">
+    <li className="bg-surface card-shadow rounded-xl">
+      <button type="button" aria-expanded={open} onClick={onToggle} className="w-full flex items-center gap-3 p-3.5 sm:p-4 text-start cursor-pointer rounded-xl">
+        <span className={`w-12 h-12 rounded-2xl shrink-0 flex flex-col items-center justify-center ${done ? 'bg-emerald-600 text-white' : 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]'}`} aria-hidden="true">
           {done ? <Check className="w-6 h-6" strokeWidth={3} /> : <span className="font-heading text-lg font-extrabold leading-none">{num(Number(day.date.slice(8)))}</span>}
         </span>
         <span className="flex-1 min-w-0">

@@ -83,9 +83,9 @@ const PageFallback = () => (
     <span className="sr-only">{getTranslation(document.documentElement.lang || 'en', 'common.loading')}</span>
     <div className="h-10 w-64 max-w-full rounded-2xl bg-subtle animate-pulse" />
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse sm:col-span-2" />
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse sm:col-span-2" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse" />
     </div>
   </div>
 );

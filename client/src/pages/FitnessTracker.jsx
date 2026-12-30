@@ -20,6 +20,9 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { PREFERENCES_APPLIED, notePreference } from '../utils/preferences';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
+import { useNewEntry } from '../hooks/useNewEntry';
+import { recentOf } from '../utils/startingValues';
+import { RepeatStrip } from '../components/RepeatStrip';
 import { exerciseNamed, searchExercises } from '../utils/search';
 import { calculateWorkoutCalories, setsMinutes } from '../utils/workoutCalories';
 import { QUICK_EXERCISES } from '../config/quickExercises';
@@ -162,6 +165,7 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [mNotes, setMNotes] = useState('');
 
   const [targetWeight, setTargetWeight] = useState(null); // kg, from Settings or the planner
+  const [savedHeight, setSavedHeight] = useState(null); // cm
   const [loadError, setLoadError] = useState(false);
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
@@ -176,6 +180,7 @@ export const FitnessTracker = ({ selectedDate }) => {
       setLoadError(false);
       setBodyMetrics(metricsRes.data || []);
       setTargetWeight(bodyRes.data?.targetWeightKg || null);
+      setSavedHeight(bodyRes.data?.heightCm || null);
     } catch (err) {
       console.error('Failed to fetch fitness data', err);
       setLoadError(isLoadFailure(err));
@@ -206,9 +211,11 @@ export const FitnessTracker = ({ selectedDate }) => {
 
   // Live BMI & Weight Status Calculation
   const liveBmi = useMemo(() => {
-    if (!mWeight || !mHeight) return null;
+    // A height saved before still counts when the field is left empty.
+    const height = mHeight || (savedHeight && (unitSystem === 'metric' ? savedHeight : cmToIn(savedHeight)));
+    if (!mWeight || !height) return null;
     const w = parseFloat(mWeight);
-    const h = parseFloat(mHeight);
+    const h = parseFloat(height);
     if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) return null;
     const weightKg = unitSystem === 'metric' ? w : w * 0.453592;
     const heightM = unitSystem === 'metric' ? h / 100 : (h * 2.54) / 100;
@@ -217,7 +224,7 @@ export const FitnessTracker = ({ selectedDate }) => {
     if (isNaN(bmiVal) || !isFinite(bmiVal)) return null;
     const kind = bmiVal < 18.5 ? 'under' : bmiVal < 25 ? 'normal' : bmiVal < 30 ? 'over' : 'obese';
     return { bmi: Number(bmiVal.toFixed(1)), kind };
-  }, [mWeight, mHeight, unitSystem]);
+  }, [mWeight, mHeight, savedHeight, unitSystem]);
 
   // Autocomplete Workout Types Search
   useEffect(() => {
@@ -277,7 +284,21 @@ export const FitnessTracker = ({ selectedDate }) => {
     setShowWSuggestions(false);
   };
 
+  // Workouts of the last month, to log one again.
+  const [recentWorkouts, setRecentWorkouts] = useState([]);
+  const loadRecentWorkouts = async () => {
+    if (!user) return;
+    const from = getFormattedDate(new Date(Date.now() - 30 * 86400000));
+    try {
+      const { data } = await api.get(`/workouts?from=${from}&to=${getFormattedDate()}`);
+      setRecentWorkouts(recentOf(Array.isArray(data) ? data : [], (w) => w.name));
+    } catch (err) {
+      console.error('Failed to load recent workouts', err); // The form works without them.
+    }
+  };
+
   const openCreateWorkoutModal = () => {
+    loadRecentWorkouts();
     setEditingWorkoutId(null);
     setSelectedWorkoutType(null);
     setWDate(currentDate);
@@ -293,8 +314,18 @@ export const FitnessTracker = ({ selectedDate }) => {
     setIsWorkoutModalOpen(true);
   };
 
+  useNewEntry(() => openCreateWorkoutModal(), !loading);
+
   const handleEditWorkout = (w) => {
     setEditingWorkoutId(w._id);
+    setWDate(w.date || currentDate);
+    setWNotes(w.notes || '');
+    fillWorkout(w);
+    setIsWorkoutModalOpen(true);
+  };
+
+  // Puts a saved exercise in the form, with its sets or minutes.
+  const fillWorkout = (w) => {
     setSelectedWorkoutType({ name: w.name }); // Don't search until the name changes.
     // Calories the app worked out keep following the sets and minutes; a number the user typed stays.
     const followEstimate = (met) => {
@@ -309,7 +340,6 @@ export const FitnessTracker = ({ selectedDate }) => {
         setSelectedWorkoutType((now) => (now?.name === w.name && !now.met ? found : now));
       })
       .catch(() => {}); // Only the picture and the estimate need it.
-    setWDate(w.date || currentDate);
     setWName(name(w.name || ''));
     setWTrackingType(w.trackingType || (w.sets > 0 ? 'sets_reps' : 'duration'));
     setWSets(w.sets !== undefined && w.sets !== null ? w.sets : '');
@@ -318,8 +348,6 @@ export const FitnessTracker = ({ selectedDate }) => {
     setWDuration(w.durationMinutes !== undefined && w.durationMinutes !== null ? w.durationMinutes : '');
     setWCalories(w.caloriesBurned !== undefined && w.caloriesBurned !== null ? w.caloriesBurned : '');
     setWTarget(w.target || 'Muscle');
-    setWNotes(w.notes || '');
-    setIsWorkoutModalOpen(true);
   };
 
   const openCreateMetricModal = () => {
@@ -778,7 +806,7 @@ export const FitnessTracker = ({ selectedDate }) => {
           }
         >
           {activeMetrics.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-[22px] border border-dashed border-theme mt-2 p-6 text-center">
+            <div className="h-64 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-xl border border-dashed border-theme mt-2 p-6 text-center">
               <Scale className="w-10 h-10 text-muted mb-2 stroke-1" />
               <p className="font-bold text-primary text-sm not-italic">{t('logs.noMeasurements')}</p>
               <p className="text-secondary mt-1 max-w-xs">
@@ -844,7 +872,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                         if (active && payload && payload.length) {
                           const fullDate = payload[0]?.payload?.fullDate || label;
                           return (
-                            <div className="bg-subtle rounded-[22px] shadow-xl p-3 text-xs space-y-1.5 min-w-[180px]">
+                            <div className="bg-subtle rounded-xl shadow-xl p-3 text-xs space-y-1.5 min-w-[180px]">
                               <span className="font-bold text-primary block pb-1 border-b border-subtle">
                                 {formatDisplayDate(fullDate)}
                               </span>
@@ -953,6 +981,17 @@ export const FitnessTracker = ({ selectedDate }) => {
         size="md"
       >
         <ModalForm onSubmit={handleWorkoutSubmit}>
+          {!editingWorkoutId && (
+            <RepeatStrip
+              onPick={fillWorkout}
+              entries={recentWorkouts.map((w) => ({
+                id: w._id,
+                label: `${name(w.name)} · ${w.sets > 0 ? `${num(w.sets)} × ${num(w.reps)}` : formatDuration(w.durationMinutes, language)}`,
+                entry: w,
+              }))}
+            />
+          )}
+
           <div className="flex flex-col gap-2.5">
             <SuggestField
               label={t('fitness.searchServerLib')}
@@ -1082,10 +1121,10 @@ export const FitnessTracker = ({ selectedDate }) => {
             ]}
           />
 
-          <NumberField label={t('fitness.weight')} unit={weightUnit} stepBy={0.1} value={mWeight} onChange={setMWeight} inputClassName="!text-2xl !font-extrabold" placeholder={isImperial ? '154' : '70'} data-autofocus />
+          <NumberField label={t('fitness.weight')} unit={weightUnit} stepBy={0.1} value={mWeight} onChange={setMWeight} inputClassName="!text-2xl !font-extrabold" placeholder={latestWeight ? showWeight(latestWeight) : undefined} data-autofocus />
 
           <div className="grid grid-cols-2 gap-3">
-            <NumberField label={t('fitness.height')} unit={lengthUnit} value={mHeight} onChange={setMHeight} />
+            <NumberField label={t('fitness.height')} unit={lengthUnit} value={mHeight} onChange={setMHeight} placeholder={savedHeight ? num(isImperial ? cmToIn(savedHeight) : savedHeight) : undefined} hint={savedHeight ? t('form.heightKept') : undefined} />
             <NumberField label={t('fitness.bodyFat')} unit={t('units.percent')} max={100} value={mBodyFat} onChange={setMBodyFat} />
           </div>
 

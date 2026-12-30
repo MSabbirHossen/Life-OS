@@ -97,9 +97,8 @@ export const AuthProvider = ({ children }) => {
     fetchUser();
   }, [loadProfile]);
 
-  const login = async (email, password) => {
-    const res = await api.post('/auth/login', { email, password });
-    const { token, ...userData } = res.data;
+  // Every way of signing in ends with this answer.
+  const signedIn = async ({ token, ...userData }) => {
     const savedCurrency = localStorage.getItem('lifeos_currency');
     if (!userData.currency && savedCurrency) {
       userData.currency = savedCurrency;
@@ -109,46 +108,45 @@ export const AuthProvider = ({ children }) => {
     await tokenStore.setToken(token);
     localStorage.setItem('lifeos_user', JSON.stringify(userData));
     setUser(userData);
+  };
+
+  const login = async (email, password) => {
+    const res = await api.post('/auth/login', { email, password });
+    await signedIn(res.data);
     fetchFastingData();
     return res.data;
   };
 
   const register = async (name, email, password) => {
     const res = await api.post('/auth/register', { name, email, password });
-    const { token, ...userData } = res.data;
-    const savedCurrency = localStorage.getItem('lifeos_currency');
-    if (!userData.currency && savedCurrency) {
-      userData.currency = savedCurrency;
-    } else if (userData.currency) {
-      localStorage.setItem('lifeos_currency', userData.currency);
-    }
-    await tokenStore.setToken(token);
-    localStorage.setItem('lifeos_user', JSON.stringify(userData));
-    setUser(userData);
+    await signedIn(res.data);
     fetchFastingData();
     return res.data;
   };
 
   const loginWithGoogle = async (credentialOrParams) => {
-    let payload = {};
-    if (typeof credentialOrParams === 'object' && credentialOrParams !== null) {
-      payload = credentialOrParams;
-    } else {
-      payload = { credential: credentialOrParams };
-    }
+    const payload =
+      typeof credentialOrParams === 'object' && credentialOrParams !== null ? credentialOrParams : { credential: credentialOrParams };
     const res = await api.post('/auth/google', payload);
-    const { token, ...userData } = res.data;
-    const savedCurrency = localStorage.getItem('lifeos_currency');
-    if (!userData.currency && savedCurrency) {
-      userData.currency = savedCurrency;
-    } else if (userData.currency) {
-      localStorage.setItem('lifeos_currency', userData.currency);
-    }
-    await tokenStore.setToken(token);
-    localStorage.setItem('lifeos_user', JSON.stringify(userData));
-    setUser(userData);
+    await signedIn(res.data);
     fetchFastingData();
     return res.data;
+  };
+
+  // Signs out the other devices; this one goes on with the token in the answer.
+  const changePassword = async (currentPassword, newPassword) => {
+    const res = await api.put('/auth/password', { currentPassword, newPassword });
+    await signedIn(res.data);
+  };
+
+  // `proof` is { password }, or { email } for an account without a password.
+  const deleteAccount = async (proof) => {
+    await api.delete('/auth/account', { data: proof });
+    logout();
+    // Nothing of the account stays on this device; the look and language do.
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('lifeos_') && !['lifeos_theme', 'lifeos_language'].includes(key))
+      .forEach((key) => localStorage.removeItem(key));
   };
 
   const logout = () => {
@@ -159,34 +157,17 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // Fails when it couldn't be saved, so that the page can say so.
   const updateUser = async (updatedData) => {
-    if (updatedData.currency) {
-      localStorage.setItem('lifeos_currency', updatedData.currency);
-    }
-    try {
-      const res = await api.put('/auth/profile', updatedData);
-      const { token: _token, ...profile } = res.data;
-      const savedCurrency = localStorage.getItem('lifeos_currency');
-      const merged = {
-        ...profile,
-        currency: profile.currency || updatedData.currency || savedCurrency || 'USD',
-      };
-      setUser(merged);
-      localStorage.setItem('lifeos_user', JSON.stringify(merged));
-      return merged;
-    } catch (err) {
-      console.warn('Backend update notice (updating local state):', err.message);
-      const currentUser = JSON.parse(localStorage.getItem('lifeos_user') || '{}');
-      const savedCurrency = localStorage.getItem('lifeos_currency');
-      const merged = {
-        ...currentUser,
-        ...updatedData,
-        currency: updatedData.currency || currentUser.currency || savedCurrency || 'USD',
-      };
-      setUser(merged);
-      localStorage.setItem('lifeos_user', JSON.stringify(merged));
-      return merged;
-    }
+    const asked = tokenStore.getToken();
+    const { data } = await api.put('/auth/profile', updatedData);
+    // Signed out, or in as someone else, while it was saving.
+    if (tokenStore.getToken() !== asked) return null;
+    const { token: _token, ...profile } = data;
+    if (profile.currency) localStorage.setItem('lifeos_currency', profile.currency);
+    setUser(profile);
+    localStorage.setItem('lifeos_user', JSON.stringify(profile));
+    return profile;
   };
 
   return (
@@ -199,6 +180,8 @@ export const AuthProvider = ({ children }) => {
         loginWithGoogle,
         logout,
         updateUser,
+        changePassword,
+        deleteAccount,
         refreshUser,
       }}
     >

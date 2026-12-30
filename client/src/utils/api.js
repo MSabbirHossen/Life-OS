@@ -166,7 +166,8 @@ api.interceptors.response.use(
         url.includes('/auth/register') ||
         url.includes('/auth/google');
 
-      const hadToken = tokenStore.hasToken();
+      // A request sent before the password was changed says nothing about the new token.
+      const hadToken = tokenStore.hasToken() && error.config?.headers?.Authorization === `Bearer ${tokenStore.getToken()}`;
 
       // If user had a token that is now invalid/expired, reset credentials
       if (hadToken && !isAuthAttempt) {

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Utensils } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
-const SIZES = { sm: 'w-10 h-10 rounded-[12px]', md: 'w-14 h-14 rounded-[16px]', lg: 'w-24 h-24 rounded-[20px]' };
+const SIZES = { sm: 'w-10 h-10 rounded-sm', md: 'w-14 h-14 rounded-md', lg: 'w-24 h-24 rounded-lg' };
 
 /** A photo, or a plain icon when there is none or it cannot be loaded. The name is always next to it. */
 export const Thumb = ({ photo, icon: Icon, size = 'sm' }) => {

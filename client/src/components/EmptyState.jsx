@@ -12,7 +12,7 @@ export const EmptyState = ({
   className = '',
 }) => {
   return (
-    <div className={`flex flex-col items-center justify-center px-6 py-10 text-center bg-surface card-shadow rounded-[28px] ${className}`}>
+    <div className={`flex flex-col items-center justify-center px-6 py-10 text-center bg-surface card-shadow rounded-2xl ${className}`}>
       {Icon && (
         <div className="w-14 h-14 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center mb-4 shrink-0">
           <Icon className="w-6 h-6" />

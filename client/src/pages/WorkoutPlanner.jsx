@@ -345,7 +345,7 @@ export const WorkoutPlanner = () => {
         <ul data-untracked className="m-0 p-0 pb-5 list-none flex flex-col gap-1">
           {swap?.line.swaps.map((other) => (
             <li key={other.id}>
-              <button type="button" disabled={swapping} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-[18px] text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
+              <button type="button" disabled={swapping} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-lg text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
                 <ExerciseThumb photo={other.photo} size="md" />
                 <span className="text-[15px] font-bold text-primary">{name(other.name)}</span>
               </button>

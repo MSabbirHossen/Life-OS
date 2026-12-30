@@ -157,7 +157,7 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs 
             </div>
           </Summary>
         ) : (
-          <p className="p-4 rounded-[20px] bg-subtle text-sm text-secondary">{t('calculatorModal.needBody')}</p>
+          <p className="p-4 rounded-lg bg-subtle text-sm text-secondary">{t('calculatorModal.needBody')}</p>
         )}
 
         <ModalFooter submitLabel={t('calculatorModal.applyTargets')} />

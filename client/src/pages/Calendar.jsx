@@ -279,10 +279,10 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
 
       {view === 'month' && (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] gap-4 items-start">
-          <section className="bg-surface rounded-[24px] card-shadow p-2.5 md:px-0 md:pb-0 md:pt-4 md:overflow-hidden min-w-0" {...swipe}>
+          <section className="bg-surface rounded-xl card-shadow p-2.5 md:px-0 md:pb-0 md:pt-4 md:overflow-hidden min-w-0" {...swipe}>
             <MonthView date={date} today={today} occurrences={occurrences} wide={wide} onSelect={setSelectedDate} onOpen={openEvent} />
           </section>
-          <section className="lg:sticky lg:top-24 md:bg-surface md:rounded-[24px] md:card-shadow md:p-5 flex flex-col gap-3">
+          <section className="lg:sticky lg:top-24 md:bg-surface md:rounded-xl md:card-shadow md:p-5 flex flex-col gap-3">
             <div className="px-1 md:px-0">
               <h2 className="text-lg font-bold text-primary leading-tight">
                 {date === today ? `${t('common.today')}, ` : ''}
@@ -296,13 +296,13 @@ export const Calendar = ({ selectedDate, setSelectedDate }) => {
       )}
 
       {view === 'week' && (
-        <section className="bg-surface rounded-[24px] card-shadow p-4">
+        <section className="bg-surface rounded-xl card-shadow p-4">
           <TimeGrid days={week} today={today} occurrences={occurrences} onOpen={openEvent} onAdd={addEvent} onSelectDay={(d) => { setSelectedDate(d); setView('day'); }} />
         </section>
       )}
 
       {view === 'day' && (
-        <section className="bg-surface rounded-[24px] card-shadow p-2.5 md:p-4 flex flex-col gap-3" {...swipe}>
+        <section className="bg-surface rounded-xl card-shadow p-2.5 md:p-4 flex flex-col gap-3" {...swipe}>
           <div className="grid grid-cols-7 gap-1">
             {week.map((day) => (
               <button

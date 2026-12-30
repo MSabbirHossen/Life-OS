@@ -277,7 +277,7 @@ export const ModalForm = ({ onSubmit, children, className = '', ...rest }) => {
 
 // Cancel and the main action, always in view at the bottom of the modal.
 // `start` sits on the other side: a delete button or a short summary.
-export const ModalFooter = ({ submitLabel, submitIcon, onSubmit, disabled = false, loading = false, cancelLabel, onCancel, start }) => {
+export const ModalFooter = ({ submitLabel, submitIcon, submitVariant, onSubmit, disabled = false, loading = false, cancelLabel, onCancel, start }) => {
   const { t } = useLanguage();
   const { busy, close } = useContext(ModalContext);
   const working = busy || loading;
@@ -290,6 +290,7 @@ export const ModalFooter = ({ submitLabel, submitIcon, onSubmit, disabled = fals
       </Button>
       <Button
         type={onSubmit ? 'button' : 'submit'}
+        variant={submitVariant}
         size="lg"
         icon={submitIcon}
         loading={working}

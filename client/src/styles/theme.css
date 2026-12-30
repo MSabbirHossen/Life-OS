@@ -128,6 +128,7 @@
   --tone-indigo-fg: #3529A8;
   --tone-coral-bg: #FFE9DE;
   --tone-coral-fg: #8A3414;
+  --tone-coral-strong: #D4562A; /* bars on coral */
   --tile-ink-bg: #1D1A2E;
   --tile-ink-fg: #FFFFFF;
   --tile-ink-muted: #C7C2DD;
@@ -1041,23 +1042,6 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   .tab-item,
   .tab-icon {
     transition: none;
-  }
-}
-
-/* Settings is long: on phones its save bar stays above the tab bar. */
-@media (max-width: 1023.98px) {
-  .settings-save {
-    position: fixed;
-    inset-inline: 0.75rem;
-    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 2rem); /* clear of the circle */
-    z-index: 20;
-    box-shadow: var(--shadow-hover);
-  }
-  .settings-form {
-    padding-bottom: 5.5rem;
-  }
-  .native-layout.keyboard-open .settings-save {
-    bottom: 0.75rem;
   }
 }
 

@@ -33,7 +33,7 @@ export const HabitCard = ({ habit, date, onToggle, onEdit }) => {
   const picked = habit.targetFrequency === 'custom' && habit.customDays?.length ? habit.customDays : DAY_CODES;
 
   return (
-    <li className="bg-surface card-shadow rounded-[24px] p-3 sm:p-3.5 flex items-start sm:items-center gap-3 min-w-0">
+    <li className="bg-surface card-shadow rounded-xl p-3 sm:p-3.5 flex items-start sm:items-center gap-3 min-w-0">
       <button
         type="button"
         onClick={() => onToggle(habit)}
@@ -42,8 +42,8 @@ export const HabitCard = ({ habit, date, onToggle, onEdit }) => {
         title={t(done ? 'habits.markNotDone' : 'habits.markDone').replace('{name}', habit.name)}
         className={`w-12 h-12 rounded-full shrink-0 flex items-center justify-center border-2 cursor-pointer transition-colors ${
           done
-            ? 'bg-[#0F7A6B] border-[#0F7A6B] text-white'
-            : 'border-theme-strong text-transparent hover:border-[#0F7A6B] hover:text-[#0F7A6B] active:bg-[var(--tone-teal-bg)]'
+            ? 'bg-emerald-600 border-emerald-600 text-white'
+            : 'border-theme-strong text-transparent hover:border-emerald-600 hover:text-emerald-600 active:bg-[var(--tone-teal-bg)]'
         }`}
       >
         <Check className="w-6 h-6" strokeWidth={3} aria-hidden="true" />

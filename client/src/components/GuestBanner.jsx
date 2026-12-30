@@ -20,7 +20,7 @@ export const GuestBanner = () => {
   };
 
   return (
-    <div className="mb-5 rounded-[28px] bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] p-4 sm:p-5 animate-fade-in">
+    <div className="mb-5 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] p-4 sm:p-5 animate-fade-in">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-start sm:items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">

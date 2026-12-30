@@ -85,12 +85,12 @@ export const DeveloperInfo = () => {
         {/* Who */}
         <Tile tone="ink" className="lg:col-span-2">
           <div className="flex items-center gap-4">
-            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-[24px] bg-white/10 text-[#C9C2FB] shrink-0 flex items-center justify-center font-heading text-2xl sm:text-3xl font-extrabold" aria-hidden="true">
+            <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white/10 text-indigo-300 shrink-0 flex items-center justify-center font-heading text-2xl sm:text-3xl font-extrabold" aria-hidden="true">
               {t('developer.initials')}
             </span>
             <div className="min-w-0">
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">{t('developer.name')}</h2>
-              <p className="text-sm font-semibold text-[#C9C2FB]">{t('developer.role')}</p>
+              <p className="text-sm font-semibold text-indigo-300">{t('developer.role')}</p>
             </div>
           </div>
           <p className="text-[15px] leading-relaxed max-w-[60ch]">{t('developer.bio')}</p>
@@ -120,7 +120,7 @@ export const DeveloperInfo = () => {
           <ul className="m-0 p-0 -mx-2 list-none flex flex-col gap-1">
             {CHATS.map((chat) => (
               <li key={chat.id} className="flex items-center gap-1">
-                <a {...outside(chat.link)} className="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-[18px] no-underline text-primary hover:bg-subtle transition-colors">
+                <a {...outside(chat.link)} className="flex-1 min-w-0 flex items-center gap-3 p-2 rounded-lg no-underline text-primary hover:bg-subtle transition-colors">
                   <BrandMark {...chat} />
                   <span className="min-w-0">
                     <span className="block text-[15px] font-bold">{t(`developer.links.${chat.id}`)}</span>
@@ -139,7 +139,7 @@ export const DeveloperInfo = () => {
         <ul className="m-0 p-0 list-none grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {PROFILES.map((profile) => (
             <li key={profile.id}>
-              <a {...outside(profile.link)} className="group h-full flex items-center gap-3 p-3 sm:p-4 rounded-[24px] bg-surface card-shadow no-underline text-primary hover:bg-[var(--color-surface-hover)] transition-colors">
+              <a {...outside(profile.link)} className="group h-full flex items-center gap-3 p-3 sm:p-4 rounded-xl bg-surface card-shadow no-underline text-primary hover:bg-[var(--color-surface-hover)] transition-colors">
                 <BrandMark {...profile} />
                 <span className="flex-1 min-w-0">
                   <span className="block text-[15px] font-bold">{t(`developer.links.${profile.id}`)}</span>
@@ -158,7 +158,7 @@ export const DeveloperInfo = () => {
           {VENTURES.map(({ id, name: title }) => {
             const Icon = VENTURE_ICONS[id];
             return (
-              <li key={id} className="flex items-center gap-3 p-3 sm:p-4 rounded-[24px] border border-dashed border-theme-strong text-primary">
+              <li key={id} className="flex items-center gap-3 p-3 sm:p-4 rounded-xl border border-dashed border-theme-strong text-primary">
                 <span className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]" aria-hidden="true">
                   <Icon className="w-5 h-5" />
                 </span>

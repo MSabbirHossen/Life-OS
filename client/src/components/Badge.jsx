@@ -1,5 +1,33 @@
 import React from 'react';
 
+// Colours of the theme: background and text, light and dark.
+const NEUTRAL = 'bg-subtle text-secondary';
+const INDIGO = 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]';
+const TEAL = 'bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)]';
+const AMBER = 'bg-[var(--color-warning-bg)] text-[var(--color-warning)]';
+const CORAL = 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]';
+const DANGER = 'bg-[var(--color-danger-bg)] text-[var(--color-danger)]';
+
+const VARIANTS = {
+  neutral: NEUTRAL,
+  primary: INDIGO,
+  cerulean: INDIGO,
+  indigo: INDIGO,
+  info: INDIGO,
+  sky: INDIGO,
+  cyan: INDIGO,
+  blue: INDIGO,
+  purple: INDIGO,
+  success: TEAL,
+  emerald: TEAL,
+  teal: TEAL,
+  warning: AMBER,
+  amber: AMBER,
+  orange: CORAL,
+  danger: DANGER,
+  rose: DANGER,
+};
+
 export const Badge = ({
   children,
   variant = 'neutral',
@@ -8,46 +36,6 @@ export const Badge = ({
   className = '',
   icon: Icon,
 }) => {
-  const variants = {
-    neutral: 'bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-200 border-slate-300 dark:border-zinc-700',
-    primary: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
-    cerulean: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
-    sky: 'bg-[#7B6FF0]/15 dark:bg-[#7B6FF0]/25 text-[#2B2380] dark:text-[#8FDFFF] border-[#7B6FF0]/40 dark:border-[#7B6FF0]/50',
-    info: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
-    indigo: 'bg-[#4B3FD1]/15 dark:bg-[#4B3FD1]/25 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 dark:border-[#4B3FD1]/50',
-    success: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 dark:border-emerald-500/50',
-    emerald: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 dark:border-emerald-500/50',
-    teal: 'bg-teal-500/15 dark:bg-teal-500/20 text-teal-950 dark:text-teal-300 border-teal-500/40 dark:border-teal-500/50',
-    warning: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-950 dark:text-amber-300 border-amber-500/40 dark:border-amber-500/50',
-    amber: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-950 dark:text-amber-300 border-amber-500/40 dark:border-amber-500/50',
-    orange: 'bg-orange-500/15 dark:bg-orange-500/20 text-orange-950 dark:text-orange-300 border-orange-500/40 dark:border-orange-500/50',
-    danger: 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-950 dark:text-rose-300 border-rose-500/40 dark:border-rose-500/50',
-    rose: 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-950 dark:text-rose-300 border-rose-500/40 dark:border-rose-500/50',
-    purple: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-950 dark:text-purple-300 border-purple-500/40 dark:border-purple-500/50',
-    cyan: 'bg-[#7B6FF0]/15 dark:bg-[#7B6FF0]/25 text-[#2B2380] dark:text-[#8FDFFF] border-[#7B6FF0]/40 dark:border-[#7B6FF0]/50',
-    blue: 'bg-[#2B2380]/15 dark:bg-[#2B2380]/30 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/35 dark:border-[#2B2380]/50',
-  };
-
-  const dotColors = {
-    neutral: 'bg-slate-500',
-    primary: 'bg-[#4B3FD1]',
-    cerulean: 'bg-[#4B3FD1]',
-    sky: 'bg-[#7B6FF0]',
-    info: 'bg-[#4B3FD1]',
-    indigo: 'bg-[#4B3FD1]',
-    success: 'bg-emerald-600',
-    emerald: 'bg-emerald-600',
-    teal: 'bg-teal-600',
-    warning: 'bg-amber-600',
-    amber: 'bg-amber-600',
-    orange: 'bg-orange-600',
-    danger: 'bg-rose-600',
-    rose: 'bg-rose-600',
-    purple: 'bg-purple-600',
-    cyan: 'bg-[#7B6FF0]',
-    blue: 'bg-[#2B2380]',
-  };
-
   const sizes = {
     xs: 'px-2 py-0.5 text-xs gap-1',
     sm: 'px-2.5 py-0.5 text-xs gap-1.5',
@@ -56,10 +44,10 @@ export const Badge = ({
 
   return (
     <span
-      className={`inline-flex items-center font-semibold rounded-full border-0 ${variants[variant] || variants.neutral} ${sizes[size] || sizes.md} ${className}`}
+      className={`inline-flex items-center font-semibold rounded-full ${VARIANTS[variant] || NEUTRAL} ${sizes[size] || sizes.md} ${className}`}
     >
       {dot && (
-        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotColors[variant] || dotColors.neutral}`} />
+        <span className={`w-1.5 h-1.5 rounded-full shrink-0 bg-current`} />
       )}
       {Icon && <Icon className="w-3 h-3 shrink-0" />}
       {children}

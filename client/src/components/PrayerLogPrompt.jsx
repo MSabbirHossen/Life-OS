@@ -76,7 +76,7 @@ export const PrayerLogPrompt = ({ onSaved }) => {
             type="button"
             disabled={Boolean(saving)}
             onClick={() => answer(status)}
-            className={`min-h-24 p-4 rounded-[20px] flex flex-col items-start justify-between gap-3 text-start text-base font-bold cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${saving && saving !== status ? 'opacity-40' : ''} ${tone}`}
+            className={`min-h-24 p-4 rounded-lg flex flex-col items-start justify-between gap-3 text-start text-base font-bold cursor-pointer transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${saving && saving !== status ? 'opacity-40' : ''} ${tone}`}
           >
             <Icon className="w-5 h-5" strokeWidth={2.4} aria-hidden="true" />
             {t(`today.status.${status}`)}

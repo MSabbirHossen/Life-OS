@@ -1,16 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Card } from '../components/Card';
-import { Badge } from '../components/Badge';
+import { LogHeader } from '../components/Log';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, LabelAction, More, NumberField, Summary } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import {
-  Compass,
   Plus,
-  Minus,
+  Undo2,
   Edit2,
   Clock,
   Calculator,
@@ -38,14 +36,7 @@ const nameOf = (prayer, t) => (prayer === 'Witr' ? t('form.witr') : prayerName(p
 
 const PERIODS = { m3: 3, m6: 6, y1: 12, y2: 24, y3: 36, y5: 60, y10: 120 };
 
-const PRAYER_META = {
-  Fajr: { icon: Sunrise },
-  Dhuhr: { icon: Sun },
-  Asr: { icon: Clock },
-  Maghrib: { icon: Sunset },
-  Isha: { icon: Moon },
-  Witr: { icon: Star },
-};
+const PRAYER_ICONS = { Fajr: Sunrise, Dhuhr: Sun, Asr: Clock, Maghrib: Sunset, Isha: Moon, Witr: Star };
 
 export const QadaMatrix = () => {
   const { t, num, percent } = useLanguage();
@@ -286,7 +277,7 @@ export const QadaMatrix = () => {
           </div>
           <Bar
             value={totalOwedAll > 0 ? totalCompletedAll / totalOwedAll : 0}
-            color="#D4562A"
+            color="var(--tone-coral-strong)"
             height={12}
             label={t('deen.qadaProgress', 'Qada progress')}
           />
@@ -306,155 +297,63 @@ export const QadaMatrix = () => {
         </Tile>
       </div>
 
-      {/* Missed prayers Section */}
       <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold">
-              <Compass className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-primary tracking-tight">
-                  {t('qada.missedPrayers')}
-                </h2>
-                
-              </div>
-              <p className="text-xs text-secondary">
-                {t('qada.missedPrayersHint')}
-              </p>
-            </div>
-          </div>
-        </div>
+        <LogHeader title={t('qada.missedPrayers')} />
 
-        {/* 6 Responsive Prayer Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {ALL_PRAYERS.map((prayer) => {
-            const record = qadaData.find((q) => q.prayerName === prayer) || {
-              prayerName: prayer,
-              totalOwed: 0,
-              totalCompleted: 0,
-            };
-            const remaining = Math.max(0, record.totalOwed - record.totalCompleted);
-            const share =
-              record.totalOwed > 0
-                ? Math.min(100, Math.round((record.totalCompleted / record.totalOwed) * 100))
-                : 100;
-            const isCompleted = record.totalOwed > 0 && remaining === 0;
-
-            const prayerCfg = PRAYER_META[prayer] || { icon: Clock };
-            const PrayerIcon = prayerCfg.icon;
+            const record = qadaData.find((q) => q.prayerName === prayer) || { prayerName: prayer, totalOwed: 0, totalCompleted: 0 };
+            const left = Math.max(0, record.totalOwed - record.totalCompleted);
+            const Icon = PRAYER_ICONS[prayer];
+            const editLabel = `${t('common.edit')}: ${nameOf(prayer, t)}`;
 
             return (
-              <Card
-                key={prayer}
-                hover
-                title={nameOf(prayer, t)}
-                subtitle={t(`qada.about.${prayer}`)}
-                icon={PrayerIcon}
-                badge={
-                  <div className="flex items-center gap-1.5">
-                    {prayer === 'Witr' && (
-                      <Badge variant="purple" size="xs">{t('qada.wajib')}</Badge>
-                    )}
-                    <Badge
-                      variant={
-                        record.totalOwed === 0
-                          ? 'neutral'
-                          : isCompleted
-                          ? 'success'
-                          : share > 50
-                          ? 'info'
-                          : 'warning'
-                      }
-                      size="xs"
-                    >
-                      {record.totalOwed === 0 ? t('qada.noneOwed') : isCompleted ? t('qada.allMadeUp') : t('qada.shareDone').replace('{n}', percent(share))}
-                    </Badge>
+              <Tile key={prayer}>
+                <div className="flex items-center gap-3">
+                  <span className="w-11 h-11 rounded-2xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex items-center justify-center shrink-0" aria-hidden="true">
+                    <Icon className="w-5 h-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-lg font-bold leading-tight">{nameOf(prayer, t)}</h3>
+                    <Meta className="text-muted">
+                      {t(`qada.about.${prayer}`)}
+                      {prayer === 'Witr' && ` · ${t('qada.wajib')}`}
+                    </Meta>
                   </div>
-                }
-                className="overflow-hidden"
-              >
-                {/* 3 Metric Badges: Owed, Made Up, Remaining */}
-                <div className="grid grid-cols-3 gap-1.5 my-0.5 text-center">
-                  <div className="bg-subtle rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-xs font-extrabold text-secondary truncate">
-                      {t('qada.owed')}
-                    </span>
-                    <span className="text-xs sm:text-sm font-extrabold text-primary mt-0.5 truncate">
-                      {num(record.totalOwed)}
-                    </span>
-                  </div>
-
-                  <div className="bg-emerald-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-xs font-extrabold text-emerald-950 dark:text-emerald-300 truncate">
-                      {t('qada.madeUp')}
-                    </span>
-                    <span className="text-xs sm:text-sm font-extrabold text-emerald-950 dark:text-emerald-300 mt-0.5 truncate">
-                      {num(record.totalCompleted)}
-                    </span>
-                  </div>
-
-                  <div className="bg-rose-500/15 rounded-xl p-1.5 flex flex-col justify-center min-w-0">
-                    <span className="text-xs font-extrabold text-rose-950 dark:text-rose-300 truncate">
-                      {t('qada.left')}
-                    </span>
-                    <span className="text-xs sm:text-sm font-extrabold text-rose-950 dark:text-rose-300 mt-0.5 truncate">
-                      {num(remaining)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Progress bar */}
-                {record.totalOwed > 0 && (
-                <div className="mt-2.5 space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-xs font-semibold text-secondary">{t('qada.progress')}</span>
-                    <span className="text-xs font-bold text-primary">{percent(share)}</span>
-                  </div>
-                  <div className="h-1.5 bg-subtle rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-[var(--color-success)] rounded-full transition-all duration-300"
-                      style={{ width: `${share}%` }}
-                    />
-                  </div>
-                </div>
-                )}
-
-                {/* Log a made-up prayer, step back, or edit the totals */}
-                <div className="mt-2.5 pt-2 border-t border-subtle flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleStep(prayer, -1)}
-                      disabled={record.totalCompleted <= 0}
-                      className="icon-btn bg-subtle disabled:opacity-30 disabled:cursor-not-allowed"
-                      title={t('qada.removeOne')}
-                      aria-label={t('qada.removeOne')}
-                    >
-                      <Minus className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleStep(prayer, 1)}
-                      className="h-9 px-4 rounded-full bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 hover:bg-emerald-500/25 transition-all text-xs font-extrabold flex items-center gap-1 cursor-pointer active:scale-95"
-                      title={t('qada.addOne')}
-                    >
-                      <Plus className="w-3 h-3 stroke-[3]" />
-                      <span>{t('qada.addOne')}</span>
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(record)}
-                    className="icon-btn"
-                    title={`${t('common.edit')}: ${nameOf(prayer, t)}`}
-                    aria-label={`${t('common.edit')}: ${nameOf(prayer, t)}`}
-                  >
+                  <button type="button" onClick={() => handleOpenEdit(record)} className="icon-btn" title={editLabel} aria-label={editLabel}>
                     <Edit2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
-              </Card>
+
+                {left > 0 ? (
+                  <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
+                    <Big>{num(left)}</Big>
+                    <Meta className="pb-1 text-muted">{t('deen.qadaLeft', 'prayers left to make up')}</Meta>
+                  </div>
+                ) : (
+                  <p className="m-0 font-heading text-xl font-bold leading-snug">{t(record.totalOwed > 0 ? 'qada.allMadeUp' : 'qada.noneOwed')}</p>
+                )}
+                {record.totalOwed > 0 && (
+                  <Bar value={record.totalCompleted / record.totalOwed} color="var(--color-success)" label={t('deen.qadaProgress', 'Qada progress')} />
+                )}
+
+                <div className="mt-auto flex items-center gap-2">
+                  <button type="button" onClick={() => handleStep(prayer, 1)} disabled={left === 0} className={`${pill.base} ${pill.teal} flex-1 disabled:opacity-40 disabled:cursor-not-allowed`}>
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                    {t('qada.addOne')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStep(prayer, -1)}
+                    disabled={record.totalCompleted <= 0}
+                    className={`${pill.base} ${pill.subtle} w-11 px-0 disabled:opacity-40 disabled:cursor-not-allowed`}
+                    title={t('qada.removeOne')}
+                    aria-label={t('qada.removeOne')}
+                  >
+                    <Undo2 className="w-4 h-4 rtl:-scale-x-100" aria-hidden="true" />
+                  </button>
+                </div>
+              </Tile>
             );
           })}
         </div>
@@ -484,7 +383,7 @@ export const QadaMatrix = () => {
             </div>
           </More>
 
-          <label className="flex items-start gap-3 p-4 rounded-[20px] bg-subtle cursor-pointer">
+          <label className="flex items-start gap-3 p-4 rounded-lg bg-subtle cursor-pointer">
             <input type="checkbox" checked={applyToAllPrayers} onChange={(e) => setApplyToAllPrayers(e.target.checked)} className="w-5 h-5 mt-0.5 shrink-0 accent-[var(--color-accent)] cursor-pointer" />
             <span className="min-w-0">
               <span className="block text-sm font-semibold text-primary">{t('qada.applyToAllPrayers')}</span>
@@ -543,7 +442,7 @@ export const QadaMatrix = () => {
           {calcMissed > 0 ? (
             <Summary tone="teal" label={t('form.missedPerPrayer')} value={num(calcMissed)} note={`${t('form.missedTotal')}: ${num(calcMissed * calcSelectedPrayers.length)} · ${t('form.addsToTotal')}`} />
           ) : (
-            <p className="p-4 rounded-[20px] bg-subtle text-sm text-secondary">{t('qada.selectDatesPrompt')}</p>
+            <p className="p-4 rounded-lg bg-subtle text-sm text-secondary">{t('qada.selectDatesPrompt')}</p>
           )}
 
           <ModalFooter disabled={calcMissed <= 0 || calcSelectedPrayers.length === 0} />

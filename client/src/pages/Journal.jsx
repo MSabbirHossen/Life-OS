@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { useNewEntry } from '../hooks/useNewEntry';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
@@ -102,6 +103,7 @@ export const Journal = ({ selectedDate }) => {
     const entry = entries.find((e) => e.date === date) || (loading || loadError ? undefined : null);
     setWriting({ date, entry, question: prompt?.question, start, inkQuestion });
   };
+  useNewEntry(() => write(), !loading);
   const edit = (entry) => setWriting({ date: entry.date, entry, question: prompt?.question, start: 'text' });
 
   const handleSaved = (saved) => {
@@ -203,12 +205,7 @@ export const Journal = ({ selectedDate }) => {
       {plan && (
         <Tile tone="teal" title={t('journal.plan')}>
           <LogText className="text-lg font-semibold leading-snug">{plan.notesForTomorrow}</LogText>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Meta>{formatLongDate(plan.date, language)}</Meta>
-            <button type="button" onClick={() => write()} className={`${pill.base} ${pill.surface}`}>
-              {t('journal.planWrite')}
-            </button>
-          </div>
+          <Meta>{formatLongDate(plan.date, language)}</Meta>
         </Tile>
       )}
 
@@ -252,14 +249,7 @@ export const Journal = ({ selectedDate }) => {
           <p className="font-heading text-xl font-bold leading-snug">
             {writtenToday ? t('journal.written', 'Entry written') : t('journal.notYet', 'Nothing written yet')}
           </p>
-          {writtenToday ? (
-            <Meta className="mt-auto">{t('journal.writtenHint', 'You can edit it below.')}</Meta>
-          ) : (
-            <button type="button" onClick={() => write()} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              {t('journal.write', 'Write')}
-            </button>
-          )}
+          {writtenToday && <Meta className="mt-auto">{t('journal.writtenHint', 'You can edit it below.')}</Meta>}
         </Tile>
 
         {/* Writing streak */}
@@ -291,7 +281,7 @@ export const Journal = ({ selectedDate }) => {
 
       {/* Entries Section */}
       <div className="space-y-4">
-        <LogHeader title={t('reflection.journalEntries')} count={entries.length} />
+        <LogHeader title={t('reflection.journalEntries')} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />

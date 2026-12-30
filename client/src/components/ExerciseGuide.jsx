@@ -93,7 +93,7 @@ export const ExerciseGuide = ({ id, name }) => {
       </button>
       <div id={panel} hidden={!open} aria-live="polite">
         {open && (guide || failed) && (
-          <div className="rounded-[18px] bg-subtle p-3.5 sm:p-4 flex flex-col gap-4 text-sm text-secondary leading-relaxed">
+          <div className="rounded-lg bg-subtle p-3.5 sm:p-4 flex flex-col gap-4 text-sm text-secondary leading-relaxed">
             {guide ? <Guide guide={guide} /> : <p>{t('exerciseGuide.failed')}</p>}
           </div>
         )}

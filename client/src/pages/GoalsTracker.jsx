@@ -215,7 +215,7 @@ export const GoalsTracker = () => {
   const reached = shownGoals.filter(isReached);
 
   const goalList = (list) => (
-    <ul className="bg-surface card-shadow rounded-[24px] sm:rounded-[28px] divide-y divide-theme overflow-hidden">
+    <ul className="bg-surface card-shadow rounded-xl sm:rounded-2xl divide-y divide-theme overflow-hidden">
       {list.map((goal) => (
         <GoalRow
           key={goal._id}
@@ -317,7 +317,7 @@ export const GoalsTracker = () => {
           </div>
 
           {availableHabits.length === 0 ? (
-            <p className="p-4 rounded-[20px] bg-subtle text-sm text-secondary">{t('goals.noHabitsToLink')}</p>
+            <p className="p-4 rounded-lg bg-subtle text-sm text-secondary">{t('goals.noHabitsToLink')}</p>
           ) : (
             <div className="flex flex-col gap-3">
               {availableHabits.length > 6 && (

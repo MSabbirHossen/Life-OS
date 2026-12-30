@@ -132,13 +132,13 @@ export const PrayerSettingsCard = () => {
               />
 
               {(settings.notify || (platform === 'android' && settings.countdown)) && !allowed && (
-                <div role="alert" className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
+                <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
                   <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
                   <Button type="button" variant="secondary" size="sm" onClick={settings.notify ? allow : allowCountdown}>{t('reminders.allow')}</Button>
                 </div>
               )}
               {settings.notify && allowed && !exact && (
-                <div role="alert" className="p-4 rounded-[22px] bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
+                <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
                   <p className="text-sm font-semibold">{t('prayer.inexact')}</p>
                   <Button type="button" variant="secondary" size="sm" onClick={allowExact}>{t('prayer.allowExact')}</Button>
                 </div>

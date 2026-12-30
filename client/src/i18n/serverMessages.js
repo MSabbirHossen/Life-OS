@@ -49,6 +49,21 @@ const MESSAGES = [
     bn: 'এই ইমেইল অন্য একটি গুগল অ্যাকাউন্টের সঙ্গে যুক্ত।',
     ar: 'هذا البريد مرتبط بحساب غوغل آخر.',
   }],
+  [/^Password must be at least 8/, {
+    en: 'The password needs at least 8 characters.',
+    bn: 'পাসওয়ার্ডে অন্তত ৮টি অক্ষর দিন।',
+    ar: 'اجعل كلمة المرور ٨ أحرف على الأقل.',
+  }],
+  [/^The current password is not right/, {
+    en: "The current password isn't right.",
+    bn: 'এখনকার পাসওয়ার্ড ঠিক হয়নি।',
+    ar: 'كلمة المرور الحالية غير صحيحة.',
+  }],
+  [/^That is not the email of this account/, {
+    en: "That isn't the email of this account.",
+    bn: 'এটি এই অ্যাকাউন্টের ইমেইল নয়।',
+    ar: 'هذا ليس بريد هذا الحساب.',
+  }],
   [/^Password must be at least 6/, {
     en: 'The password needs at least 6 characters.',
     bn: 'পাসওয়ার্ডে অন্তত ৬টি অক্ষর লাগবে।',
