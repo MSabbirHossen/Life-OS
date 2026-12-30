@@ -6,6 +6,8 @@ import {
   googleAuth,
   getUserProfile,
   updateUserProfile,
+  changePassword,
+  deleteAccount,
 } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 
@@ -24,5 +26,7 @@ router.post('/register', authLimiter, registerUser);
 router.post('/login', authLimiter, loginUser);
 router.post('/google', authLimiter, googleAuth);
 router.route('/profile').get(protect, getUserProfile).put(protect, updateUserProfile);
+router.put('/password', authLimiter, protect, changePassword);
+router.delete('/account', authLimiter, protect, deleteAccount);
 
 export default router;

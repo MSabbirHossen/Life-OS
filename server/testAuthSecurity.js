@@ -281,9 +281,12 @@ async function run() {
       callGoogle({ credential: signGoogleIdToken({ sub: 'g-owner-j', email: 'owner-j@example.com' }) });
     await register('owner-j@example.com');
     const first = (await signIn()).jsonData;
-    await authCtrl.updateUserProfile({ body: { password: 'Attacker123!' }, user: { _id: first._id } }, mockRes());
+    const changed = mockRes();
+    await authCtrl.changePassword({ body: { newPassword: 'Attacker123!' }, user: { _id: first._id } }, changed);
+    expect(changed.jsonData?.token, 'the first password was refused');
     expect((await signIn()).statusCode === 200, 'second sign-in failed');
-    expect((await callProtect(first.token)).nextCalled, 'the first session was ended');
+    expect((await callProtect(changed.jsonData.token)).nextCalled, 'the session was ended');
+    expect(!(await callProtect(first.token)).nextCalled, 'a session from before the new password still works');
     expect((await login('owner-j@example.com')).jsonData?.token, 'the new password was refused');
   });
 

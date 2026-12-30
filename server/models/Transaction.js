@@ -40,6 +40,11 @@ const transactionSchema = new mongoose.Schema(
       required: [true, 'Category is required'],
       trim: true,
     },
+    subCategory: {
+      type: String,
+      trim: true,
+      default: '',
+    },
     paymentMethod: {
       type: String,
       trim: true,

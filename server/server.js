@@ -34,6 +34,7 @@ import fastingRoutes from './routes/fastingRoutes.js';
 import calendarRoutes from './routes/calendarRoutes.js';
 import syncRoutes from './routes/syncRoutes.js';
 import { REVISION_HEADER, trackChanges } from './middleware/trackChanges.js';
+import { useLiveRates } from './utils/currency.js';
 
 // Life OS Backend Engine
 const app = express();
@@ -45,6 +46,8 @@ const app = express();
 if (process.env.VERCEL) app.set('trust proxy', 1);
 
 // Enable GZIP compression for all responses
+useLiveRates();
+
 app.use(compression());
 
 // Security Headers Middleware

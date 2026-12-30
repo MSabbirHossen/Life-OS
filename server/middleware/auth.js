@@ -37,6 +37,7 @@ export const protect = async (req, res, next) => {
       if ((decoded.v || 0) !== (req.user.sessionVersion || 0)) {
         return res.status(401).json({ message: 'Session ended, please sign in again' });
       }
+      req.googleAt = decoded.ga;
       return next();
     } catch (dbError) {
       console.error('[Auth Middleware DB Error]:', dbError.message);

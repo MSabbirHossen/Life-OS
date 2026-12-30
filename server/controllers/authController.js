@@ -1,14 +1,41 @@
 import jwt from 'jsonwebtoken';
 import { verifyGoogleIdentity, GoogleAuthError } from '../utils/googleIdentity.js';
+import mongoose from 'mongoose';
 import { User } from '../models/User.js';
 import { getJwtSecret, JWT_ALGORITHM } from '../config/jwt.js';
 
-const generateToken = (user) => {
-  return jwt.sign({ id: user._id, v: user.sessionVersion || 0 }, getJwtSecret(), {
+// `ga` is when the person last signed in with Google (see canSkipPassword).
+const generateToken = (user, googleAt) => {
+  return jwt.sign({ id: user._id, v: user.sessionVersion || 0, ...(googleAt && { ga: googleAt }) }, getJwtSecret(), {
     algorithm: JWT_ALGORITHM,
     expiresIn: '3650d',
   });
 };
+
+// Someone who forgot their password signs in with Google and sets a new one
+// within this time, without the old one.
+const GOOGLE_PROOF_MS = 15 * 60 * 1000;
+const canSkipPassword = (user, googleAt) =>
+  !user.passwordHash || Boolean(user.googleId && googleAt && Date.now() - googleAt < GOOGLE_PROOF_MS);
+
+// What every sign-in and profile answer carries.
+const session = (user, googleAt) => ({
+  _id: user._id,
+  name: user.name,
+  email: user.email,
+  avatar: user.avatar || '',
+  theme: user.theme,
+  timezone: user.timezone,
+  authProvider: user.authProvider,
+  hasPassword: Boolean(user.passwordHash),
+  asksPassword: !canSkipPassword(user, googleAt), // before setting a new one
+  dailyCalorieGoal: user.dailyCalorieGoal,
+  weightGoal: user.weightGoal,
+  screenTimeGoalMinutes: user.screenTimeGoalMinutes,
+  dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
+  currency: user.currency || 'USD',
+  token: generateToken(user, googleAt),
+});
 
 // @desc    Register a new user with email & password
 // @route   POST /api/auth/register
@@ -40,21 +67,7 @@ export const registerUser = async (req, res) => {
     });
 
     if (user) {
-      res.status(201).json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || '',
-        theme: user.theme,
-        timezone: user.timezone,
-        authProvider: user.authProvider,
-        dailyCalorieGoal: user.dailyCalorieGoal,
-        weightGoal: user.weightGoal,
-        screenTimeGoalMinutes: user.screenTimeGoalMinutes,
-        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
-        currency: user.currency || 'USD',
-        token: generateToken(user),
-      });
+      res.status(201).json(session(user));
     } else {
       res.status(400).json({ message: 'Invalid user data' });
     }
@@ -90,21 +103,7 @@ export const loginUser = async (req, res) => {
 
     const isMatch = await user.matchPassword(password);
     if (isMatch) {
-      res.json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || '',
-        theme: user.theme,
-        timezone: user.timezone,
-        authProvider: user.authProvider,
-        dailyCalorieGoal: user.dailyCalorieGoal,
-        weightGoal: user.weightGoal,
-        screenTimeGoalMinutes: user.screenTimeGoalMinutes,
-        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
-        currency: user.currency || 'USD',
-        token: generateToken(user),
-      });
+      res.json(session(user));
     } else {
       res.status(401).json({ message: 'Invalid email or password' });
     }
@@ -199,21 +198,7 @@ export const googleAuth = async (req, res) => {
       });
     }
 
-    res.json({
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar || '',
-      theme: user.theme,
-      timezone: user.timezone,
-      authProvider: user.authProvider,
-      dailyCalorieGoal: user.dailyCalorieGoal,
-      weightGoal: user.weightGoal,
-      screenTimeGoalMinutes: user.screenTimeGoalMinutes,
-      dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
-      currency: user.currency || 'USD',
-      token: generateToken(user),
-    });
+    res.json(session(user, Date.now()));
   } catch (error) {
     console.error('[Google Auth Error]:', error);
     res.status(500).json({ message: error.message || 'Google authentication failed' });
@@ -228,21 +213,7 @@ export const getUserProfile = async (req, res) => {
     const user = await User.findById(req.user._id);
 
     if (user) {
-      res.json({
-        _id: user._id,
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || '',
-        theme: user.theme,
-        timezone: user.timezone,
-        authProvider: user.authProvider,
-        dailyCalorieGoal: user.dailyCalorieGoal,
-        weightGoal: user.weightGoal,
-        screenTimeGoalMinutes: user.screenTimeGoalMinutes,
-        dailyStudyMinutesGoal: user.dailyStudyMinutesGoal,
-        currency: user.currency || 'USD',
-        token: generateToken(user),
-      });
+      res.json(session(user, req.googleAt));
     } else {
       res.status(404).json({ message: 'User not found' });
     }
@@ -274,30 +245,64 @@ export const updateUserProfile = async (req, res) => {
       if (req.body.dailyStudyMinutesGoal) user.dailyStudyMinutesGoal = req.body.dailyStudyMinutesGoal;
       if (req.body.currency) user.currency = req.body.currency.trim().toUpperCase();
 
-      if (req.body.password) {
-        user.passwordHash = req.body.password;
-      }
-
       const updatedUser = await user.save();
 
-      res.json({
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        avatar: updatedUser.avatar || '',
-        theme: updatedUser.theme,
-        timezone: updatedUser.timezone,
-        authProvider: updatedUser.authProvider,
-        dailyCalorieGoal: updatedUser.dailyCalorieGoal,
-        weightGoal: updatedUser.weightGoal,
-        screenTimeGoalMinutes: updatedUser.screenTimeGoalMinutes,
-        dailyStudyMinutesGoal: updatedUser.dailyStudyMinutesGoal,
-        currency: updatedUser.currency || 'USD',
-        token: generateToken(updatedUser),
-      });
+      res.json(session(updatedUser, req.googleAt));
     } else {
       res.status(404).json({ message: 'User not found' });
     }
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Server error' });
+  }
+};
+
+// @desc    Change the password, or set the first one of a Google account
+// @route   PUT /api/auth/password
+// @access  Private
+export const changePassword = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ message: 'Password must be at least 8 characters' });
+    }
+
+    const user = await User.findById(req.user._id);
+    const isAllowed =
+      canSkipPassword(user, req.googleAt) ||
+      (typeof currentPassword === 'string' && (await user.matchPassword(currentPassword)));
+    if (!isAllowed) return res.status(400).json({ message: 'The current password is not right' });
+
+    user.passwordHash = newPassword;
+    // Every other device has to sign in again; this one gets a new token.
+    user.sessionVersion = (user.sessionVersion || 0) + 1;
+    await user.save();
+    res.json(session(user));
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Server error' });
+  }
+};
+
+// @desc    Delete the account and everything in it
+// @route   DELETE /api/auth/account
+// @access  Private
+export const deleteAccount = async (req, res) => {
+  try {
+    const { password, email } = req.body || {};
+    const user = await User.findById(req.user._id);
+
+    if (user.passwordHash) {
+      if (typeof password !== 'string' || !(await user.matchPassword(password))) {
+        return res.status(400).json({ message: 'The current password is not right' });
+      }
+    } else if (typeof email !== 'string' || email.trim().toLowerCase() !== user.email) {
+      return res.status(400).json({ message: 'That is not the email of this account' });
+    }
+
+    const owned = Object.values(mongoose.models).filter((model) => model.schema.path('userId'));
+    await Promise.all(owned.map((model) => model.deleteMany({ userId: user._id })));
+    // Last, so that it can be tried again when something above fails.
+    await User.deleteOne({ _id: user._id });
+    res.json({ message: 'Account deleted' });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Server error' });
   }
