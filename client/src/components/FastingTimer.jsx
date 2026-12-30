@@ -1,32 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Card } from './Card';
+import { Big, Meta, Tile } from './Bento';
+import { pill } from './bentoStyles';
 import { Button } from './Button';
-import { Badge } from './Badge';
 import tokenStore from '../utils/authToken';
 import { useLanguage } from '../context/LanguageContext';
-import {
-  Clock,
-  Play,
-  Square,
-  RotateCcw,
-  Utensils,
-  Moon,
-  Settings2,
-  CheckCircle2,
-  AlertTriangle,
-  Flame,
-  Plus,
-  Minus,
-  X,
-  Trophy,
-  BarChart2,
-  Eye,
-  EyeOff,
-  Edit2,
-  Calendar,
-  Check,
-} from 'lucide-react';
+import { Check, Clock, Minus, Play, Plus, RotateCcw, Settings2, Square, X } from 'lucide-react';
 import {
   getFastingStats,
   getFastingState,
@@ -41,30 +19,34 @@ import { goalEnd, isTooLong, isValidEnd } from '../utils/fasting';
 import { notifyError } from '../utils/alerts';
 import { Modal, ModalFooter, ModalForm } from './Modal';
 import { dateFormatter, formatHourOf, formatTime } from '../utils/locale';
-import { Field, LabelAction } from './FormKit';
-import { NumberBox, PickerInput } from './LocalInputs';
+import { Choices, Field, LabelAction, NumberField, Summary } from './FormKit';
+import { PickerInput } from './LocalInputs';
+
+// Progress around a circle, with `children` in the middle.
+const Ring = ({ size, value, children }) => {
+  const width = Math.round(size / 13);
+  const radius = (size - width) / 2;
+  const around = 2 * Math.PI * radius;
+  const circle = { cx: size / 2, cy: size / 2, r: radius, strokeWidth: width, fill: 'none' };
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
+        <circle {...circle} stroke="var(--color-bg-subtle)" />
+        {value > 0 && (
+          <circle {...circle} stroke="var(--color-accent)" strokeLinecap="round" strokeDasharray={around} strokeDashoffset={around * (1 - value)} className="transition-[stroke-dashoffset] duration-500" />
+        )}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>
+    </div>
+  );
+};
 
 export const FastingTimer = ({
   compact = false,
-  allowBlur = false,
-  isBlurred: controlledBlurred,
-  onToggleBlur,
+  className = '',
+  ...blur // of the tile on Today: blurred, onToggleBlur, blurLabel
 }) => {
   const { t, language, num, percent, digits } = useLanguage();
-  const navigate = useNavigate();
-
-  const [internalBlurred, setInternalBlurred] = useState(false);
-  const isBlurred = controlledBlurred !== undefined ? controlledBlurred : internalBlurred;
-
-  const handleToggleBlur = (e) => {
-    e?.stopPropagation?.();
-    if (onToggleBlur) {
-      onToggleBlur(!isBlurred);
-    } else {
-      setInternalBlurred(!internalBlurred);
-    }
-  };
-
   const FASTING_PROTOCOLS = [
     { id: '16:8', label: digits('16:8'), fastHours: 16, eatHours: 8 },
     { id: '18:6', label: t('fasting.protocolExtended'), fastHours: 18, eatHours: 6 },
@@ -214,7 +196,7 @@ export const FastingTimer = ({
   const activeTargetHours = fastingState.isActive
     ? fastingState.targetHours || 16
     : selectedProtocolId === 'custom'
-    ? Number(customHours) || 16
+    ? Math.min(72, Math.max(1, Number(customHours) || 16))
     : FASTING_PROTOCOLS.find((p) => p.id === selectedProtocolId)?.fastHours || 16;
 
   const handleStart = async () => {
@@ -312,7 +294,7 @@ export const FastingTimer = ({
     setSelectedProtocolId(protId);
     const target =
       protId === 'custom'
-        ? Number(customHours) || 16
+        ? Math.min(72, Math.max(1, Number(customHours) || 16))
         : FASTING_PROTOCOLS.find((p) => p.id === protId)?.fastHours || 16;
 
     if (fastingState.isActive) {
@@ -324,6 +306,16 @@ export const FastingTimer = ({
       setFastingState(updatedState);
       await updateFastingState(updatedState);
     }
+  };
+
+  // While a fast is running, its goal changes with it.
+  const changeCustomHours = async (typed) => {
+    setCustomHours(typed);
+    const target = Number(typed);
+    if (!(target >= 1 && target <= 72) || !fastingState.isActive) return;
+    const updatedState = { ...fastingState, protocolId: 'custom', targetHours: target };
+    setFastingState(updatedState);
+    await updateFastingState(updatedState);
   };
 
   const totalTargetSeconds = activeTargetHours * 3600;
@@ -339,855 +331,235 @@ export const FastingTimer = ({
 
   const eatingHours = Math.max(0, 24 - activeTargetHours);
 
-  // SVG Circular Ring dimensions
-  const size = compact ? 120 : 160;
-  const strokeWidth = compact ? 8 : 12;
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
-
   const targetEndTime = fastingState.isActive && fastingState.startTime
     ? new Date(new Date(fastingState.startTime).getTime() + activeTargetHours * 3600 * 1000)
     : null;
 
   const startDateObj = fastingState.isActive && fastingState.startTime ? new Date(fastingState.startTime) : null;
-  const startDateStr = startDateObj ? showDay(startDateObj) : '';
-  const startTimeStr = startDateObj ? formatTime(startDateObj, language) : '';
-
-  const endDateStr = targetEndTime ? showDay(targetEndTime) : '';
-  const endTimeStr = targetEndTime ? formatTime(targetEndTime, language) : '';
 
   // Dynamic preview dates for manual editor
   const previewStartDateObj = manualStartTime ? new Date(manualStartTime) : null;
-  const isPreviewValid = previewStartDateObj && !isNaN(previewStartDateObj.getTime());
+  const isPreviewValid = Boolean(previewStartDateObj) && previewStartDateObj.getTime() <= Date.now();
   const previewTargetEndTime = isPreviewValid
     ? new Date(previewStartDateObj.getTime() + activeTargetHours * 3600 * 1000)
     : null;
 
-  const previewStartDateStr = isPreviewValid
-    ? showDay(previewStartDateObj)
-    : '';
-  const previewStartTimeStr = isPreviewValid
-    ? formatTime(previewStartDateObj, language)
-    : '';
-  const previewEndDateStr = previewTargetEndTime
-    ? showDay(previewTargetEndTime)
-    : '';
-  const previewEndTimeStr = previewTargetEndTime
-    ? formatTime(previewTargetEndTime, language)
-    : '';
-
-  // Aggregate stats calculations
   const totalAttempted =
     fastingStats.completedCount + fastingStats.partialCount + fastingStats.earlyEndedCount;
   const completedRate =
     totalAttempted > 0 ? Math.round((fastingStats.completedCount / totalAttempted) * 100) : 0;
 
-  if (compact) {
-    const handleCompactClick = (e) => {
-      if (e.target.closest('button')) return;
-      navigate('/calories');
-    };
+  const isOn = fastingState.isActive;
+  const at = (date) => `${showDay(date)}, ${formatTime(date, language)}`;
+  const timeLeft = t('fasting.toEatingWindow').replace('{time}', `${hours(hoursRemaining)} ${minutes(minutesRemaining)}`);
+  const planLine = t('fasting.planLine').replace('{fast}', hours(activeTargetHours)).replace('{eat}', hours(eatingHours));
+  const mainButton = (
+    <button type="button" onClick={isOn ? handleStop : handleStart} className={`${pill.base} ${pill.primary} flex-1`}>
+      {isOn ? <Square className="w-4 h-4" aria-hidden="true" /> : <Play className="w-4 h-4" aria-hidden="true" />}
+      {t(isOn ? 'fasting.endFast' : 'fasting.startFast')}
+    </button>
+  );
 
+  if (compact) {
     return (
-      <div
-        onClick={isBlurred ? (e) => handleToggleBlur(e) : handleCompactClick}
-        className="p-3.5 sm:p-4 rounded-[22px] bg-surface flex flex-col justify-between gap-3.5 card-shadow transition-all duration-200 hover:shadow-md hover:border-theme-strong cursor-pointer relative"
+      <Tile title={t('fasting.title')} link="/calories" linkLabel={t('today.open', 'Open')} className={className} {...blur}>
+        <div className="flex items-center gap-4">
+          <Ring size={104} value={isOn ? progressPercent / 100 : 0}>
+            <span className="font-heading text-lg font-extrabold">{isOn ? percent(progressPercent) : planName(selectedProtocolId)}</span>
+          </Ring>
+          <div className="min-w-0 flex flex-col gap-1">
+            <p className="m-0 font-heading text-xl font-bold leading-snug">{isOn ? timeLeft : t('fasting.protocolReady')}</p>
+            <Meta className="text-muted">{isOn ? `${t('fasting.endsAt')}: ${at(targetEndTime)}` : planLine}</Meta>
+            {fastingStats.streak > 0 && <Meta className="text-muted">{t('today.streakLine').replace('{n}', num(fastingStats.streak))}</Meta>}
+          </div>
+        </div>
+        <div className="mt-auto flex">{mainButton}</div>
+        {realEndDialog}
+      </Tile>
+    );
+  }
+
+  const outcomes = [
+    { id: 'completed', label: t('fasting.completedIF'), hint: t('fasting.target80'), count: fastingStats.completedCount, color: 'var(--color-success)' },
+    { id: 'partial', label: t('fasting.partialFast'), hint: t('fasting.target20to80'), count: fastingStats.partialCount, color: 'var(--color-warning)' },
+    { id: 'early_ended', label: t('fasting.earlyEnded'), hint: t('fasting.targetLess20'), count: fastingStats.earlyEndedCount, color: 'var(--color-danger)' },
+  ];
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+      <Tile title={t('fasting.title')}>
+        <Choices
+          as="strip"
+          value={selectedProtocolId}
+          onChange={handleProtocolChange}
+          options={FASTING_PROTOCOLS.map(({ id }) => ({ value: id, label: planName(id) }))}
+        />
+        {selectedProtocolId === 'custom' && (
+          <NumberField
+            label={t('fasting.customTargetHours')}
+            unit={t('fasting.hoursUnit')}
+            min={1}
+            max={72}
+            step={1}
+            stepBy={1}
+            value={customHours}
+            onChange={changeCustomHours}
+          />
+        )}
+
+        <div className="flex justify-center">
+          <Ring size={184} value={isOn ? progressPercent / 100 : 0}>
+            {isOn ? (
+              <>
+                <span className="font-heading text-[1.75rem] leading-none font-extrabold tabular-nums">
+                  {digits([hoursElapsed, minutesElapsed, secondsElapsed].map((n) => String(n).padStart(2, '0')).join(':'))}
+                </span>
+                <Meta className="mt-1.5 text-muted">{t('fasting.percentDone').replace('{n}', percent(progressPercent))}</Meta>
+              </>
+            ) : (
+              <>
+                <span className="font-heading text-2xl font-extrabold">{planName(selectedProtocolId)}</span>
+                <Meta className="text-muted">{t('fasting.protocolReady')}</Meta>
+              </>
+            )}
+          </Ring>
+        </div>
+
+        <p className="m-0 text-center font-heading text-lg font-bold leading-snug">{isOn ? timeLeft : planLine}</p>
+
+        {isOn && startDateObj ? (
+          <dl className="m-0 grid grid-cols-2 gap-2.5">
+            {[
+              ['fasting.started', startDateObj],
+              ['fasting.endsAt', targetEndTime],
+            ].map(([label, date]) => (
+              <div key={label} className="p-3.5 rounded-lg bg-subtle min-w-0">
+                <dt className="text-sm text-muted">{t(label)}</dt>
+                <dd className="m-0 text-base font-bold">{at(date)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+
+        <div className="mt-auto flex flex-col gap-1">
+          <div className="flex gap-2">
+            {mainButton}
+            {isOn && (
+              <button type="button" onClick={handleReset} className={`${pill.base} ${pill.subtle} w-11 px-0`} title={t('fasting.resetTimer')} aria-label={t('fasting.resetTimer')}>
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <Button variant="ghost" onClick={handleOpenTimeEditor}>{t(isOn ? 'fasting.editStartTimeTitle' : 'fasting.startedEarlier')}</Button>
+        </div>
+      </Tile>
+
+      <Tile
+        title={t('fasting.fastingAdherence')}
+        action={{ icon: showSettings ? Check : Settings2, label: t(showSettings ? 'adhkar.done' : 'common.edit'), onClick: () => setShowSettings(!showSettings) }}
       >
-        {allowBlur && (
-          <div className="absolute top-2.5 end-2.5 z-20">
-            <button
-              type="button"
-              onClick={handleToggleBlur}
-              className={`w-9 h-9 flex items-center justify-center rounded-full border transition-all duration-200 cursor-pointer ${
-                isBlurred
-                  ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 '
-                  : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
-              }`}
-              title={isBlurred ? t('today.unblur') : t('today.blur')}
-              aria-label={isBlurred ? t('today.unblur') : t('today.blur')}
-            >
-              {isBlurred ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+        {endedSummary && (
+          <div
+            role="status"
+            className={`p-3.5 rounded-lg flex items-start gap-3 ${
+              endedSummary.status === 'completed' ? 'bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)]' : 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]'
+            }`}
+          >
+            <div className="min-w-0 flex-1 text-sm">
+              <strong className="block">
+                {t({ completed: 'fasting.completedIFAchieved', partial: 'fasting.partialFastLogged' }[endedSummary.status] || 'fasting.earlyEndedLogged')}
+              </strong>
+              {t('fasting.fastedFor')
+                .replace('{time}', hours(endedSummary.actualHours))
+                .replace('{percent}', percent(endedSummary.percentCompleted))
+                .replace('{goal}', hours(activeTargetHours))}
+            </div>
+            <button type="button" onClick={() => setEndedSummary(null)} className="icon-btn !text-inherit" aria-label={t('common.close')}>
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        <div className="relative flex flex-col justify-between h-full gap-3.5 flex-1">
-          <div
-            className={`flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0 transition-all duration-200 ${
-              isBlurred ? 'filter blur-md select-none opacity-30 pointer-events-none' : ''
-            }`}
-          >
-            <div className="relative flex items-center justify-center shrink-0">
-              <svg width={size} height={size} className="transform -rotate-90">
-                <circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  stroke="currentColor"
-                  strokeWidth={strokeWidth}
-                  className="text-subtle text-opacity-20 stroke-current"
-                  fill="transparent"
-                />
-                <circle
-                  cx={size / 2}
-                  cy={size / 2}
-                  r={radius}
-                  stroke={fastingState.isActive ? 'var(--color-purple)' : 'var(--color-text-muted)'}
-                  strokeWidth={strokeWidth}
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
-                  fill="transparent"
-                  className="transition-all duration-500 ease-out"
-                />
-              </svg>
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className="text-xs font-extrabold text-primary">
-                  {fastingState.isActive ? percent(progressPercent) : t('fasting.off', 'Off')}
-                </span>
-                <span className="text-xs font-bold text-secondary">
-                  {fastingState.isActive ? `${hours(hoursElapsed)} ${minutes(minutesElapsed)}` : planName(selectedProtocolId)}
-                </span>
-              </div>
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className={`flex items-center gap-1.5 flex-wrap ${allowBlur ? 'pe-9' : ''}`}>
-                <Badge variant={fastingState.isActive ? 'purple' : 'neutral'} size="xs">
-                  {fastingState.isActive ? (
-                    <span className="flex items-center gap-1">
-                      <Moon className="w-3 h-3 text-purple-400" /> {t('fasting.fastingPhase', 'Fasting')} ({hours(activeTargetHours)})
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1">
-                      <Utensils className="w-3 h-3 text-emerald-400" /> {t('fasting.eatingPhase')} ({hours(eatingHours)})
-                    </span>
-                  )}
-                </Badge>
-                {fastingStats.streak > 0 && (
-                  <Badge variant="amber" size="xs">
-                    <span className="flex items-center gap-1 font-bold">
-                      <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
-                    </span>
-                  </Badge>
-                )}
-                <Badge variant="success" size="xs">
-                  {t('fasting.completedIF')}: {num(fastingStats.completedCount)}
-                </Badge>
-                {fastingStats.partialCount > 0 && (
-                  <Badge variant="warning" size="xs">
-                    {t('fasting.partialFast')}: {num(fastingStats.partialCount)}
-                  </Badge>
-                )}
-              </div>
-              <p className="text-sm font-bold text-primary leading-tight">
-                {fastingState.isActive
-                  ? t('fasting.toEatingWindow').replace('{time}', `${hours(hoursRemaining)} ${minutes(minutesRemaining)}`)
-                  : t('fasting.planLine').replace('{fast}', hours(activeTargetHours)).replace('{eat}', hours(eatingHours))}
-              </p>
-              <div className="text-[13px] text-secondary flex items-center gap-1.5 flex-wrap">
-                {fastingState.isActive ? (
-                  <>
-                    <span>
-                      {t('fasting.started', 'Started')}: <span className="font-semibold text-primary">{startDateStr}, {startTimeStr}</span>
-                    </span>
-                    <span className="text-secondary/60">·</span>
-                    <span className="text-purple-600 dark:text-purple-400 font-bold">
-                      {t('fasting.endsAt', 'Ends')}: {endDateStr}, {endTimeStr}
-                    </span>
-                  </>
-                ) : (
-                  <span>{t('fasting.protocolLabel', 'Plan')}: {planName(selectedProtocolId)}</span>
-                )}
-                {fastingStats.streak > 0 && (
-                  <span className="text-amber-500 dark:text-amber-400 font-extrabold ml-1 inline-flex items-center gap-1">
-                    · {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
-                  </span>
-                )}
-              </div>
-            </div>
+        {/* A timer left running makes the total wrong; ask before changing it. */}
+        {longFasts.map((fast) => (
+          <div key={fast.id} className="p-3.5 rounded-lg bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex flex-wrap items-center justify-between gap-2.5">
+            <p className="m-0 flex-1 basis-48 text-sm">
+              {t('fasting.longFast')
+                .replace('{start}', showDay(new Date(fast.startTime)))
+                .replace('{end}', showDay(new Date(fast.endTime)))
+                .replace('{time}', hours(fast.actualHours))}
+            </p>
+            <Button variant="secondary" size="sm" onClick={() => openRealEnd(fast)}>{t('fasting.setRealEnd')}</Button>
           </div>
+        ))}
 
-          <div
-            className={`transition-all duration-200 ${
-              isBlurred ? 'filter blur-md select-none opacity-30 pointer-events-none' : ''
-            }`}
-          >
-            <Button
-              variant={fastingState.isActive ? 'danger' : 'primary'}
-              size="md"
-              className="w-full justify-center shrink-0"
-              icon={fastingState.isActive ? Square : Play}
-              onClick={fastingState.isActive ? handleStop : handleStart}
-            >
-              {fastingState.isActive ? t('fasting.endFast', 'End Fast') : t('fasting.startFast', 'Start Fast')}
-            </Button>
-          </div>
-
-          {isBlurred && (
-            <div
-              onClick={(e) => {
-                e.stopPropagation();
-                handleToggleBlur(e);
-              }}
-              className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-surface/20 backdrop-blur-[2px] rounded-2xl hover:bg-surface/30 transition-all group/blur"
-              title={t('common.tapToShow')}
-            >
-              <span className="px-3 py-1.5 rounded-2xl bg-surface/90 border border-theme text-xs font-bold text-secondary shadow-md flex items-center gap-1.5 group-hover/blur:text-primary group-hover/blur:scale-105 transition-all">
-                <Eye className="w-3.5 h-3.5 text-accent" /> {t('common.tapToShow')}
-              </span>
-            </div>
-          )}
+        <Big>{totalAttempted > 0 ? percent(completedRate) : '—'}</Big>
+        <div className="w-full h-3 rounded-full overflow-hidden flex bg-subtle" aria-hidden="true">
+          {totalAttempted > 0 && outcomes.map((o) => <div key={o.id} style={{ width: `${(o.count / totalAttempted) * 100}%`, background: o.color }} />)}
         </div>
-        {realEndDialog}
-      </div>
-    );
-  }
 
-  return (
-    <Card
-      hover
-      title={t('fasting.title')}
-      subtitle={t('fasting.subtitle')}
-      icon={Clock}
-      badge={
-        <div className="flex items-center gap-2">
-          {fastingStats.streak > 0 && (
-            <Badge variant="amber" size="xs">
-              <span className="flex items-center gap-1">
-                <Flame className="w-3 h-3 text-amber-500 fill-amber-500" /> {t('today.streakLine').replace('{n}', num(fastingStats.streak))}
+        <ul className="m-0 p-0 list-none flex flex-col gap-1">
+          {outcomes.map((o) => (
+            <li key={o.id} className="min-h-12 flex items-center gap-3">
+              <span className="w-3 h-3 rounded-full shrink-0" style={{ background: o.color }} aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold">{o.label}</span>
+                <span className="block text-[13px] text-muted">{o.hint}</span>
               </span>
-            </Badge>
-          )}
-          <Badge variant={fastingState.isActive ? 'purple' : 'neutral'} size="xs">
-            {fastingState.isActive ? `${t('fasting.fastingPhase')} (${hours(activeTargetHours)})` : t('fasting.protocolReady')}
-          </Badge>
-          <button
-            type="button"
-            onClick={() => setShowSettings(!showSettings)}
-            className="p-1 rounded-xl text-secondary hover:text-primary hover:bg-subtle transition-colors cursor-pointer"
-            title={t('fasting.configProtocolCounts')}
-          >
-            <Settings2 className="w-4 h-4" />
-          </button>
-        </div>
-      }
-    >
-      {/* 2-Column Responsive Layout: Left = Timer & Controls, Right = Fasting Statistics */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 pt-2 pb-1 items-stretch">
-        
-        {/* COLUMN 1: Timer & Interactive Controls (7 cols on desktop) */}
-        <div className="lg:col-span-7 flex flex-col justify-between p-4 sm:p-5 bg-subtle/50 rounded-[22px] /60 space-y-4">
-          
-          {/* Protocol Selector Tabs */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-[13px] font-bold text-secondary">
-                {t('fasting.selectProtocol')}
-              </span>
-              <span className="text-[13px] font-semibold text-primary">
-                {FASTING_PROTOCOLS.find((p) => p.id === selectedProtocolId)?.label || t('fasting.protocolCustom')}
-              </span>
-            </div>
-            <div className="w-full flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-              {FASTING_PROTOCOLS.map((prot) => (
-                <button
-                  key={prot.id}
-                  type="button"
-                  onClick={() => handleProtocolChange(prot.id)}
-                  className={`px-3 py-1 rounded-2xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    selectedProtocolId === prot.id
-                      ? 'bg-[#4B3FD1] text-white shadow-sm shadow-[#4B3FD1]/30'
-                      : 'bg-subtle hover:bg-surface text-secondary hover:text-primary '
-                  }`}
-                >
-                  {planName(prot.id)}
+              {showSettings && (
+                <button type="button" onClick={() => adjustFastingCount(o.id, -1)} disabled={o.count <= 0} className="icon-btn bg-subtle disabled:opacity-40" aria-label={t('form.decrease').replace('{x}', o.label)}>
+                  <Minus className="w-4 h-4" aria-hidden="true" />
                 </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Custom Hours Configuration */}
-          {selectedProtocolId === 'custom' && (
-            <div className="w-full p-2.5 bg-surface rounded-2xl border border-theme flex items-center justify-between gap-3 text-xs animate-fade-in">
-              <span className="font-bold text-secondary">{t('fasting.customTargetHours')}</span>
-              <div className="flex items-center gap-2">
-                <NumberBox
-                  min="1"
-                  max="72"
-                  step="1"
-                  value={customHours}
-                  aria-label={t('fasting.customTargetHours')}
-                  onChange={(typed) => {
-                    const val = Math.max(1, Math.min(72, Number(typed) || 16));
-                    setCustomHours(val);
-                    if (fastingState.isActive) {
-                      setFastingState((prev) => ({ ...prev, targetHours: val }));
-                    }
-                  }}
-                  className="input-base w-20 py-1 text-center font-bold"
-                />
-                <span className="text-secondary font-medium">{t('fasting.hoursUnit')}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Visual Circular Progress Ring */}
-          <div className="relative flex items-center justify-center my-1">
-            <svg width={size} height={size} className="transform -rotate-90">
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={radius}
-                stroke="var(--color-border)"
-                strokeWidth={strokeWidth}
-                fill="transparent"
-              />
-              <circle
-                cx={size / 2}
-                cy={size / 2}
-                r={radius}
-                stroke="var(--color-purple)"
-                strokeWidth={strokeWidth}
-                strokeDasharray={circumference}
-                strokeDashoffset={strokeDashoffset}
-                strokeLinecap="round"
-                fill="transparent"
-                className="transition-all duration-500 ease-out"
-              />
-            </svg>
-
-            <div className="absolute flex flex-col items-center justify-center text-center">
-              {fastingState.isActive ? (
-                <>
-                  <span className="text-2xl font-extrabold text-primary tracking-tight">
-                    {digits([hoursElapsed, minutesElapsed, secondsElapsed].map((n) => String(n).padStart(2, '0')).join(':'))}
-                  </span>
-                  <span className="text-[13px] font-bold text-purple-600 dark:text-purple-400 mt-0.5">
-                    {t('fasting.percentDone').replace('{n}', percent(progressPercent))}
-                  </span>
-                  <span className="text-xs text-secondary">
-                    {t('fasting.fastTarget')}: {hours(activeTargetHours)} {targetEndTime ? `· ${t('fasting.endsAt')}: ${endTimeStr}` : ''}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Utensils className="w-6 h-6 text-muted mb-1 stroke-1" />
-                  <span className="text-sm font-extrabold text-primary">{planName(selectedProtocolId)}</span>
-                  <span className="text-xs font-semibold text-secondary">{t('fasting.protocolReady')}</span>
-                </>
               )}
-            </div>
-          </div>
-
-          {/* Phase Details & Start/End Dates/Times (Interactive & Editable) */}
-          {isEditingTime ? (
-            /* Manual Start Date & Time Editor Drawer */
-            <div className="w-full p-3 sm:p-3.5 bg-surface rounded-2xl border border-purple-500/40 shadow-sm animate-fade-in space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-1.5 border-b border-theme">
-                <span className="font-extrabold text-primary flex items-center gap-1.5 text-xs">
-                  <Calendar className="w-3.5 h-3.5 text-purple-500" />
-                  {fastingState.isActive
-                    ? t('fasting.editStartTimeTitle', 'Change when the fast started')
-                    : t('fasting.setStartTimeTitle', 'When did you start?')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsEditingTime(false)}
-                  className="text-secondary hover:text-primary cursor-pointer p-0.5"
-                >
-                  <X className="w-3.5 h-3.5" />
+              <span className="min-w-8 text-center font-heading text-xl font-extrabold tabular-nums">{num(o.count)}</span>
+              {showSettings && (
+                <button type="button" onClick={() => adjustFastingCount(o.id, 1)} className="icon-btn bg-subtle" aria-label={t('form.increase').replace('{x}', o.label)}>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </button>
-              </div>
-
-              {/* Datetime input field */}
-              <div className="space-y-1">
-                <label className="text-[13px] font-bold text-secondary block">
-                  {t('fasting.startDateTimeLabel', 'Started')}
-                </label>
-                <PickerInput
-                  type="datetime-local"
-                  value={manualStartTime}
-                  onChange={(e) => setManualStartTime(e.target.value)}
-                  className="w-full px-3 py-2 rounded-2xl bg-subtle focus:border-purple-500 text-primary text-xs sm:text-sm font-bold outline-none transition-all"
-                />
-              </div>
-
-              {/* Quick preset chips */}
-              <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                <span className="text-xs font-bold text-secondary">{t('fasting.quickOffsets', 'Started:')}</span>
-                <button
-                  type="button"
-                  onClick={() => applyTimeOffset(0)}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  {t('form.now')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyTimeOffset(-1)}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  <bdi>−{hours(1)}</bdi>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyTimeOffset(-2)}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  <bdi>−{hours(2)}</bdi>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyTimeOffset(-4)}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  <bdi>−{hours(4)}</bdi>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => applyTimeOffset(-8)}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  <bdi>−{hours(8)}</bdi>
-                </button>
-                <button
-                  type="button"
-                  onClick={setYesterdayEvening}
-                  className="px-2 py-0.5 rounded-xl text-xs font-semibold bg-subtle hover:bg-surface text-secondary hover:text-primary cursor-pointer transition-colors"
-                >
-                  {t('fasting.lastNight').replace('{time}', formatHourOf(20, language))}
-                </button>
-              </div>
-
-              {/* Dynamic Live Recalculation Preview */}
-              {isPreviewValid && (
-                <div className="p-2.5 rounded-xl bg-purple-500/10 flex items-center justify-between gap-2 text-xs">
-                  <div>
-                    <span className="text-xs text-secondary font-bold block">
-                      {t('fasting.started', 'Started')}
-                    </span>
-                    <span className="font-extrabold text-primary text-xs">
-                      {previewStartDateStr}, {previewStartTimeStr}
-                    </span>
-                  </div>
-                  <div className="h-6 w-[1px] bg-purple-500/30 shrink-0" />
-                  <div className="min-w-0 text-right">
-                    <span className="text-xs text-purple-600 dark:text-purple-400 font-bold block flex items-center justify-end gap-1">
-                      <Clock className="w-3 h-3" /> {t('fasting.endsAt', 'Ends')}
-                    </span>
-                    <span className="font-extrabold text-purple-600 dark:text-purple-400 text-xs">
-                      {previewEndDateStr}, {previewEndTimeStr}
-                    </span>
-                  </div>
-                </div>
               )}
+            </li>
+          ))}
+        </ul>
 
-              {/* Save / Cancel buttons */}
-              <div className="flex items-center gap-2 pt-1">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="flex-1 justify-center text-xs font-bold"
-                  icon={Check}
-                  onClick={handleSaveManualTime}
-                >
-                  {fastingState.isActive
-                    ? t('fasting.updateStartTime', 'Save time')
-                    : t('fasting.startWithTime', 'Start from this time')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs"
-                  onClick={() => setIsEditingTime(false)}
-                >
-                  {t('common.cancel', 'Cancel')}
-                </Button>
-              </div>
-            </div>
-          ) : fastingState.isActive ? (
-            <div className="w-full space-y-2">
-              {/* Start & End Date/Time Card with manual edit trigger */}
-              <div className="p-2.5 sm:p-3 bg-surface rounded-2xl border border-theme flex items-center justify-between gap-2 text-xs transition-all">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-secondary block">
-                      {t('fasting.started', 'Started')}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleOpenTimeEditor}
-                      className="px-1.5 py-0.5 rounded-lg bg-subtle hover:bg-surface text-xs font-semibold text-secondary hover:text-primary transition-all inline-flex items-center gap-1 cursor-pointer"
-                      title={t('fasting.editStartTimeTitle')}
-                    >
-                      <Edit2 className="w-2.5 h-2.5 text-accent" /> {t('common.edit', 'Edit')}
-                    </button>
-                  </div>
-                  <span className="text-xs font-extrabold text-primary block truncate mt-0.5">
-                    {startDateStr}, {startTimeStr}
-                  </span>
-                </div>
-                <div className="h-6 w-[1px] bg-theme shrink-0" />
-                <div className="min-w-0 text-right">
-                  <span className="text-xs font-bold text-purple-600 dark:text-purple-400 block">
-                    {t('fasting.endsAt', 'Ends')}
-                  </span>
-                  <span className="text-xs font-extrabold text-purple-600 dark:text-purple-400 block truncate mt-0.5">
-                    {endDateStr}, {endTimeStr}
-                  </span>
-                </div>
-              </div>
-
-              {/* 2 Mini Phase Stats */}
-              <div className="grid grid-cols-2 gap-2 text-center">
-                <div className="p-2 bg-surface rounded-2xl border border-theme">
-                  <span className="text-xs font-bold text-secondary block">
-                    {t('fasting.currentPhase', 'Now')}
-                  </span>
-                  <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {t('fasting.fastingPhase', 'Fasting')} ({hours(activeTargetHours)})
-                  </span>
-                </div>
-                <div className="p-2 bg-surface rounded-2xl border border-theme">
-                  <span className="text-xs font-bold text-secondary block">
-                    {t('fasting.eatingWindowIn', 'Eating Window In')}
-                  </span>
-                  <span className="text-xs font-extrabold text-purple-600 dark:text-purple-400 mt-0.5 block truncate">
-                    {hours(hoursRemaining)} {minutes(minutesRemaining)}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="w-full space-y-2">
-              <div className="grid grid-cols-2 gap-2.5 text-center">
-                <div className="p-2.5 bg-surface rounded-2xl border border-theme">
-                  <span className="text-xs font-bold text-secondary block">
-                    {t('fasting.currentPhase', 'Now')}
-                  </span>
-                  <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {t('fasting.eatingPhase')} ({hours(eatingHours)})
-                  </span>
-                </div>
-                <div className="p-2.5 bg-surface rounded-2xl border border-theme">
-                  <span className="text-xs font-bold text-secondary block">
-                    {t('fasting.fastTarget', 'Goal')}
-                  </span>
-                  <span className="text-xs font-extrabold text-primary mt-0.5 block truncate">
-                    {hours(activeTargetHours)}
-                  </span>
-                </div>
-              </div>
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={handleOpenTimeEditor}
-                  className="text-xs font-semibold text-secondary hover:text-primary inline-flex items-center gap-1.5 transition-colors cursor-pointer py-0.5"
-                >
-                  <Calendar className="w-3.5 h-3.5 text-accent" />
-                  <span>{t('fasting.startedEarlier', 'Started earlier? Set the time')}</span>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Action Button Controls */}
-          <div className="w-full flex items-center gap-2 pt-1">
-            {fastingState.isActive ? (
-              <>
-                <Button
-                  variant="danger"
-                  size="md"
-                  className="flex-1 font-bold shadow-sm"
-                  icon={Square}
-                  onClick={handleStop}
-                >
-                  {t('fasting.endFast')}
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="md"
-                  icon={RotateCcw}
-                  onClick={handleReset}
-                  title={t('fasting.resetTimer')}
-                />
-              </>
-            ) : (
-              <Button
-                variant="primary"
-                size="md"
-                className="w-full font-bold shadow-sm"
-                icon={Play}
-                onClick={handleStart}
-              >
-                {t('fasting.startFastNow')}
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* COLUMN 2: Statistics, Counts & History Breakdown (5 cols on desktop) */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-3.5">
-          
-          {/* Outcome Notification Alert when a Fast Ends */}
-          {endedSummary && (
-            <div
-              className={`w-full p-3 rounded-2xl border flex items-start justify-between gap-2.5 text-xs animate-fade-in ${
-                endedSummary.status === 'completed'
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                  : endedSummary.status === 'partial'
-                  ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                  : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-              }`}
-            >
-              <div className="flex items-start gap-2">
-                {endedSummary.status === 'completed' ? (
-                  <Trophy className="w-4 h-4 mt-0.5 text-emerald-500 shrink-0" />
-                ) : endedSummary.status === 'partial' ? (
-                  <Clock className="w-4 h-4 mt-0.5 text-amber-500 shrink-0" />
-                ) : (
-                  <AlertTriangle className="w-4 h-4 mt-0.5 text-rose-500 shrink-0" />
-                )}
-                <div>
-                  <span className="font-extrabold block text-xs">
-                    {endedSummary.status === 'completed'
-                      ? t('fasting.completedIFAchieved')
-                      : endedSummary.status === 'partial'
-                      ? t('fasting.partialFastLogged')
-                      : t('fasting.earlyEndedLogged')}
-                  </span>
-                  <p className="mt-0.5 text-[13px] opacity-90 leading-tight">
-                    {t('fasting.fastedFor').replace('{time}', hours(endedSummary.actualHours)).replace('{percent}', percent(endedSummary.percentCompleted)).replace('{goal}', hours(activeTargetHours))}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEndedSummary(null)}
-                className="text-secondary hover:text-primary cursor-pointer p-0.5"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          )}
-
-          {/* A timer left running makes the total wrong; ask before changing it. */}
-          {longFasts.map((fast) => (
-            <div key={fast.id} className="w-full p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2.5">
-              <p className="flex-1 basis-48 text-[13px] text-primary">
-                {t('fasting.longFast')
-                  .replace('{start}', showDay(new Date(fast.startTime)))
-                  .replace('{end}', showDay(new Date(fast.endTime)))
-                  .replace('{time}', hours(fast.actualHours))}
-              </p>
-              <Button variant="secondary" size="sm" onClick={() => openRealEnd(fast)}>{t('fasting.setRealEnd')}</Button>
+        <dl className="m-0 mt-auto grid grid-cols-2 gap-2.5">
+          {[
+            [t('fasting.ifStreak'), num(fastingStats.streak)],
+            [t('fasting.totalHours'), num(fastingStats.totalHoursFasted)],
+          ].map(([label, value]) => (
+            <div key={label} className="p-3.5 rounded-lg bg-subtle">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="m-0 font-heading text-xl font-extrabold">{value}</dd>
             </div>
           ))}
+        </dl>
+      </Tile>
 
-          {/* 4-Stat 2x2 Grid */}
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-            {/* 1. Completed IF (80%+ target) */}
-            <div className="p-3 rounded-2xl bg-emerald-500/10 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-emerald-900 dark:text-emerald-300">
-                  {t('fasting.completedIF')}
-                </span>
-                <Trophy className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-primary my-1">
-                {num(fastingStats.completedCount)}
-              </div>
-              <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
-                {t('fasting.target80')}
-              </span>
-            </div>
-
-            {/* 2. Partial Fast (20% – 80% target) */}
-            <div className="p-3 rounded-2xl bg-amber-500/10 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-amber-950 dark:text-amber-300">
-                  {t('fasting.partialFast')}
-                </span>
-                <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-primary my-1">
-                {num(fastingStats.partialCount)}
-              </div>
-              <span className="text-xs text-amber-900 dark:text-amber-300 font-bold">
-                {t('fasting.target20to80')}
-              </span>
-            </div>
-
-            {/* 3. Early Ended (< 20% target) */}
-            <div className="p-3 rounded-2xl bg-rose-500/10 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-rose-950 dark:text-rose-300">
-                  {t('fasting.earlyEnded')}
-                </span>
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-primary my-1">
-                {num(fastingStats.earlyEndedCount)}
-              </div>
-              <span className="text-xs text-rose-900 dark:text-rose-300 font-bold">
-                {t('fasting.targetLess20')}
-              </span>
-            </div>
-
-            {/* 4. IF Streak */}
-            <div className="p-3 rounded-2xl bg-[#4B3FD1]/10 border border-[#4B3FD1]/25 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-[#2B2380] dark:text-[#C9C2FB]">
-                  {t('fasting.ifStreak')}
-                </span>
-                <Flame className="w-3.5 h-3.5 text-[#4B3FD1] dark:text-[#C9C2FB]" />
-              </div>
-              <div className="text-2xl font-extrabold text-primary my-1">
-                {num(fastingStats.streak)} <span className="text-xs font-semibold text-secondary">{t('fasting.days')}</span>
-              </div>
-              <span className="text-xs text-[#4B3FD1] dark:text-[#C9C2FB] font-bold">
-                {t('fasting.totalHoursFasted').replace('{n}', hours(fastingStats.totalHoursFasted))}
-              </span>
-            </div>
-          </div>
-
-          {/* Adherence & Success Rate Bar */}
-          <div className="p-3 bg-subtle/70 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-secondary flex items-center gap-1.5">
-                <BarChart2 className="w-3.5 h-3.5 text-primary" /> {t('fasting.fastingAdherence')}
-              </span>
-              <span className="font-extrabold text-primary">
-                {percent(completedRate)}
-              </span>
-            </div>
-            
-            {/* Visual Multi-Segment Bar */}
-            <div className="w-full h-2.5 bg-subtle rounded-full overflow-hidden flex">
-              {totalAttempted > 0 ? (
-                <>
-                  <div
-                    style={{ width: `${(fastingStats.completedCount / totalAttempted) * 100}%` }}
-                    className="bg-emerald-500 h-full transition-all duration-300"
-                    title={`${t('fasting.completedIF')}: ${num(fastingStats.completedCount)}`}
-                  />
-                  <div
-                    style={{ width: `${(fastingStats.partialCount / totalAttempted) * 100}%` }}
-                    className="bg-amber-500 h-full transition-all duration-300"
-                    title={`${t('fasting.partialFast')}: ${num(fastingStats.partialCount)}`}
-                  />
-                  <div
-                    style={{ width: `${(fastingStats.earlyEndedCount / totalAttempted) * 100}%` }}
-                    className="bg-rose-500 h-full transition-all duration-300"
-                    title={`${t('fasting.earlyEnded')}: ${num(fastingStats.earlyEndedCount)}`}
-                  />
-                </>
-              ) : (
-                <div className="w-full bg-subtle h-full" />
-              )}
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-secondary font-medium pt-0.5">
-              <span>{t('fasting.totalSessions')}: <strong className="text-primary">{num(totalAttempted)}</strong></span>
-              <span>{t('fasting.totalHours')}: <strong className="text-primary">{hours(fastingStats.totalHoursFasted)}</strong></span>
-            </div>
-          </div>
-
-          {/* Manual Adjustments Drawer (when gear icon is clicked) */}
-          {showSettings && (
-            <div className="p-3 bg-subtle rounded-2xl animate-fade-in space-y-2.5 text-xs">
-              <div className="flex items-center justify-between pb-1 border-b border-theme">
-                <span className="font-bold text-primary flex items-center gap-1">
-                  <Settings2 className="w-3.5 h-3.5 text-secondary" /> {t('fasting.manualAdjustments')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowSettings(false)}
-                  className="text-secondary hover:text-primary cursor-pointer p-0.5"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              <div className="space-y-2">
-                {/* Adjust Completed */}
-                <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.completedIF')}:</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('completed', -1)}
-                      disabled={fastingStats.completedCount <= 0}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary disabled:opacity-30 cursor-pointer"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.completedCount)}</span>
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('completed', 1)}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Adjust Partial */}
-                <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.partialFast')}:</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('partial', -1)}
-                      disabled={fastingStats.partialCount <= 0}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary disabled:opacity-30 cursor-pointer"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.partialCount)}</span>
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('partial', 1)}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Adjust Early Ended */}
-                <div className="flex items-center justify-between">
-                  <span className="text-secondary font-medium">{t('fasting.earlyEnded')}:</span>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('early_ended', -1)}
-                      disabled={fastingStats.earlyEndedCount <= 0}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary disabled:opacity-30 cursor-pointer"
-                    >
-                      <Minus className="w-3 h-3" />
-                    </button>
-                    <span className="w-7 text-center font-bold text-primary">{num(fastingStats.earlyEndedCount)}</span>
-                    <button
-                      type="button"
-                      onClick={() => adjustFastingCount('early_ended', 1)}
-                      className="p-1 rounded bg-surface hover:bg-subtle text-secondary hover:text-primary cursor-pointer"
-                    >
-                      <Plus className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-
-      </div>
+      <Modal
+        isOpen={isEditingTime}
+        onClose={() => setIsEditingTime(false)}
+        title={t(isOn ? 'fasting.editStartTimeTitle' : 'fasting.setStartTimeTitle')}
+        icon={Clock}
+        size="sm"
+      >
+        <ModalForm onSubmit={handleSaveManualTime}>
+          <Field label={t('fasting.startDateTimeLabel')} hint={isPreviewValid ? undefined : t('fasting.startInvalid')}>
+            <PickerInput type="datetime-local" value={manualStartTime} onChange={(e) => setManualStartTime(e.target.value)} className="input-base" />
+          </Field>
+          <Choices
+            value={null}
+            onChange={(offset) => (offset === 'night' ? setYesterdayEvening() : applyTimeOffset(offset))}
+            options={[
+              { value: 0, label: t('form.now') },
+              ...[1, 2, 4, 8].map((n) => ({ value: -n, label: <bdi>−{hours(n)}</bdi> })),
+              { value: 'night', label: t('fasting.lastNight').replace('{time}', formatHourOf(20, language)) },
+            ]}
+          />
+          {isPreviewValid && <Summary label={t('fasting.endsAt')} value={at(previewTargetEndTime)} />}
+          <ModalFooter submitLabel={t(isOn ? 'fasting.updateStartTime' : 'fasting.startWithTime')} disabled={!isPreviewValid} />
+        </ModalForm>
+      </Modal>
       {realEndDialog}
-    </Card>
+    </div>
   );
 };
 

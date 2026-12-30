@@ -190,7 +190,7 @@ export const JournalEntryModal = ({ request, onClose, onSaved }) => {
   // The plan for tomorrow belongs to the question when that ends with one.
   const step = stepOf(promptQuestion);
   const questionPart = (
-    <div className={`${questionFirst ? 'p-5' : 'p-4'} rounded-[22px] bg-[var(--tone-indigo-bg)]`}>
+    <div className={`${questionFirst ? 'p-5' : 'p-4'} rounded-xl bg-[var(--tone-indigo-bg)]`}>
       <p id="journal-question" className={`font-heading ${questionFirst ? 'text-xl' : 'text-lg'} font-bold leading-snug text-[var(--tone-indigo-fg)] text-wrap-balance`}>
         {name(promptQuestion)}
       </p>
@@ -263,7 +263,7 @@ export const JournalEntryModal = ({ request, onClose, onSaved }) => {
               ) : (
                 <>
                   {ink && (
-                    <div className="mb-2 p-2 rounded-[14px] border border-theme">
+                    <div className="mb-2 p-2 rounded-md border border-theme">
                       <InkPreview ink={ink} label={t('journal.ink.label').replace('{date}', formatLongDate(date, language))} maxHeight={220} />
                     </div>
                   )}

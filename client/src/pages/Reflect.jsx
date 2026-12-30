@@ -16,7 +16,7 @@ const pick = () => randomItem(loadVerseSettings(localStorage).sources);
 
 // One verse or hadith in full: the one a notification was about (?item=), or a
 // random one.
-export const Reflect = () => {
+export const Reflect = ({ selectedDate }) => {
   const { t, language } = useLanguage();
   const { user } = useAuth();
   const userId = user?._id || user?.id || null;
@@ -127,7 +127,7 @@ export const Reflect = () => {
         )}
       </div>
 
-      <VerseLog entries={log} signedIn={Boolean(user)} onRemove={remove} />
+      <VerseLog key={selectedDate} entries={log} selectedDate={selectedDate} signedIn={Boolean(user)} onRemove={remove} />
 
       {canNotify && (
         <Link to="/settings#verses" className="inline-flex items-center gap-2 min-h-11 text-sm font-bold text-accent">

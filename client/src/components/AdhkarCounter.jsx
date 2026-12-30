@@ -146,7 +146,7 @@ export const AdhkarCounter = ({ userId, onFinish }) => {
         </div>
 
         {/* One height for every dhikr, so the counter stays under the thumb. */}
-        <div key={`${set}-${index}`} tabIndex={0} className="h-64 overflow-y-auto px-3.5 py-3 bg-subtle rounded-[22px] border border-theme/80 flex flex-col">
+        <div key={`${set}-${index}`} tabIndex={0} className="h-64 overflow-y-auto px-3.5 py-3 bg-subtle rounded-xl border border-theme/80 flex flex-col">
           <div className="my-auto text-center flex flex-col gap-2">
             {dhikr.ar.map((part) => (
               <p key={part} lang="ar" dir="rtl" className="hadith-text m-0 text-xl sm:text-2xl text-primary text-center!">

@@ -19,6 +19,10 @@ import { RefreshCw, Eye, EyeOff, Plus } from 'lucide-react';
 import { Tile, Big, Meta } from '../components/Bento';
 import { isPrayed, notePrayer } from '../utils/prayerLog';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
+import { SalahPicker } from '../components/SalahPicker';
+import { HabitsTile } from '../components/HabitsTile';
+import { TimerControl } from '../components/TimerControl';
+import { fastTypeFor } from '../utils/startingValues';
 import { PlanTile } from '../components/calendar/PlanTile';
 import { formatDuration, formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
@@ -27,25 +31,7 @@ import { formatDuration, formatHijri, formatLongDate, formatMoney } from '../uti
 // ---------------------------------------------------------------------------
 
 const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const SALAH_CYCLE = ['pending', 'onTime', 'jamaah', 'late', 'missed', 'qada'];
 const EMPTY_SALAH = { Fajr: 'pending', Dhuhr: 'pending', Asr: 'pending', Maghrib: 'pending', Isha: 'pending' };
-
-// Status → label key, English fallback, and how the prayer button looks.
-const SALAH_STATUS = {
-  pending: { key: 'today.status.pending', fallback: 'Tap when prayed', tone: 'idle' },
-  onTime: { key: 'today.status.onTime', fallback: 'On time', tone: 'done' },
-  jamaah: { key: 'today.status.jamaah', fallback: "Jama'ah", tone: 'done' },
-  late: { key: 'today.status.late', fallback: 'Late', tone: 'late' },
-  missed: { key: 'today.status.missed', fallback: 'Missed', tone: 'missed' },
-  qada: { key: 'today.status.qada', fallback: 'Qada', tone: 'late' },
-};
-
-const SALAH_TONES = {
-  idle: 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/15',
-  done: 'bg-[#0F7A6B] text-white',
-  late: 'bg-[#F0A85A] text-[#3A1E05]',
-  missed: 'bg-[#F2876F] text-[#3A0F05]',
-};
 
 // Time-category bar colours (light enough on both themes).
 const CATEGORY_COLORS = ['#4B3FD1', '#0F7A6B', '#D4562A', '#8F84F5', '#B8640F', '#0E7C9E', '#9792B0'];
@@ -189,10 +175,7 @@ export const Dashboard = ({ selectedDate }) => {
   }, [fetchDashboardData]);
   useSyncRefresh(() => fetchDashboardData(true), activeDate);
 
-  // One tap moves a prayer to its next status (optimistic).
-  const handleCycleSalah = async (prayerName) => {
-    const current = salahMap[prayerName] || 'pending';
-    const next = SALAH_CYCLE[(SALAH_CYCLE.indexOf(current) + 1) % SALAH_CYCLE.length];
+  const handleSalah = async (prayerName, next) => {
     setSalahMap((prev) => ({ ...prev, [prayerName]: next }));
     notePrayer(activeDate, prayerName, next);
 
@@ -206,7 +189,7 @@ export const Dashboard = ({ selectedDate }) => {
       await api.post('/islamic/salah', { date: activeDate, prayerName, salah: prayerName, status: next });
       notifyStreakUpdate();
       showSuccessToast(
-        next === 'pending' ? t('toast.habitNotDone') : t(SALAH_STATUS[next].key, SALAH_STATUS[next].fallback),
+        next === 'pending' ? t('toast.habitNotDone') : t(`today.status.${next}`),
         t(`dashboard.salah${prayerName}`, prayerName)
       );
     } catch (err) {
@@ -217,7 +200,8 @@ export const Dashboard = ({ selectedDate }) => {
     }
   };
 
-  const handleToggleFastToday = async (newStatus, defaultType = 'nafl') => {
+  const handleToggleFastToday = async (newStatus) => {
+    const defaultType = fastTypeFor(activeDate);
     if (!user) {
       setTodayFast(newStatus === 'none' ? null : { _id: `guest-fast-${Date.now()}`, date: activeDate, type: defaultType, status: newStatus });
       notifyStreakUpdate();
@@ -287,7 +271,7 @@ export const Dashboard = ({ selectedDate }) => {
     .sort((a, b) => b[1] - a[1]);
 
   const rings = [
-    { id: 'deen', label: t('spaces.deen', 'Deen'), value: salahDone / 5, text: `${num(salahDone)} / ${num(5)} ${t('today.prayers', 'prayers')}`, color: '#0F7A6B', track: 'var(--tone-teal-bg)', r: 84 },
+    { id: 'deen', label: t('spaces.deen', 'Deen'), value: salahDone / 5, text: `${num(salahDone)} / ${num(5)} ${t('today.prayers', 'prayers')}`, color: 'var(--color-emerald-600)', track: 'var(--tone-teal-bg)', r: 84 },
     {
       id: 'growth',
       label: t('spaces.growth', 'Growth'),
@@ -302,7 +286,7 @@ export const Dashboard = ({ selectedDate }) => {
       label: t('spaces.body', 'Body'),
       value: calorieGoal ? calorieIntake / calorieGoal : 0,
       text: `${num(calorieIntake)} / ${qty(calorieGoal, 'kcal')}`,
-      color: '#D4562A',
+      color: 'var(--tone-coral-strong)',
       track: 'var(--tone-coral-bg)',
       r: 40,
     },
@@ -383,28 +367,12 @@ export const Dashboard = ({ selectedDate }) => {
 
         {/* Salah */}
         <Tile tone="ink" title={t('today.salah', 'Salah')} link="/islamic" linkLabel={t('today.open', 'Open')} className="sm:col-span-2" {...blurProps('salah')}>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-            {PRAYERS.map((prayer) => {
-              const status = salahMap[prayer] || 'pending';
-              const cfg = SALAH_STATUS[status] || SALAH_STATUS.pending;
-              return (
-                <button
-                  key={prayer}
-                  type="button"
-                  onClick={() => handleCycleSalah(prayer)}
-                  className={`min-h-16 rounded-[18px] px-3.5 sm:px-2.5 py-3 flex flex-col items-start justify-center gap-0.5 text-start cursor-pointer transition-colors ${SALAH_TONES[cfg.tone]}`}
-                  aria-label={`${t(`dashboard.salah${prayer}`, prayer)}: ${t(cfg.key, cfg.fallback)}`}
-                >
-                  <span className="font-bold text-base">{t(`dashboard.salah${prayer}`, prayer)}</span>
-                  <span className="text-[13px] opacity-90">{t(cfg.key, cfg.fallback)}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-[13px] text-[var(--tile-ink-muted)]">{t('today.salahHint', 'Tap a prayer to change its status.')}</p>
+          <SalahPicker key={activeDate} date={activeDate} statuses={salahMap} onChoose={handleSalah} />
         </Tile>
 
         <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
+
+        <HabitsTile key={activeDate} date={activeDate} stamp={data} onChanged={() => fetchDashboardData(true)} className="sm:col-span-2" {...blurProps('habits')} />
 
         {/* Calendar */}
         <PlanTile date={activeDate} {...blurProps('plan')} />
@@ -441,6 +409,7 @@ export const Dashboard = ({ selectedDate }) => {
           ) : (
             <Meta>{t('time.noLogs', 'No time logged today')}</Meta>
           )}
+          <TimerControl page="/time-tracker" className="mt-auto" />
         </Tile>
 
         {/* Reflection */}
@@ -495,7 +464,10 @@ export const Dashboard = ({ selectedDate }) => {
 
         {/* Islamic fasting */}
         <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} className="sm:col-span-2" {...blurProps('fasting')}>
-          <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
+          <div className="flex flex-col gap-1">
+            <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
+            <Meta>{t(`islamic.fastTypes.${todayFast?.type || fastTypeFor(activeDate)}`)}</Meta>
+          </div>
           {todayFast?.suhoorTime && todayFast?.iftarTime && (
             <Meta>
               {t('today.suhoor', 'Suhoor')} {showTime(todayFast.suhoorTime, language)} · {t('today.iftar', 'Iftar')} {showTime(todayFast.iftarTime, language)}
@@ -504,16 +476,16 @@ export const Dashboard = ({ selectedDate }) => {
           <div className="flex flex-wrap gap-2">
             {!fastStatus || fastStatus === 'none' || fastStatus === 'broken' ? (
               <>
-                <button type="button" onClick={() => handleToggleFastToday('fasting', 'nafl')} className={`${pillButton} bg-[#0F7A6B] text-white hover:bg-[#0B5A4F]`}>
+                <button type="button" onClick={() => handleToggleFastToday('fasting')} className={`${pillButton} bg-emerald-600 text-white hover:bg-emerald-700`}>
                   {t('today.fastToday', 'Fasting today')}
                 </button>
-                <button type="button" onClick={() => handleToggleFastToday('completed', 'nafl')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
+                <button type="button" onClick={() => handleToggleFastToday('completed')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
                   {t('today.fastDone', 'Completed')}
                 </button>
               </>
             ) : fastStatus === 'fasting' ? (
               <>
-                <button type="button" onClick={() => handleToggleFastToday('completed')} className={`${pillButton} bg-[#0F7A6B] text-white hover:bg-[#0B5A4F]`}>
+                <button type="button" onClick={() => handleToggleFastToday('completed')} className={`${pillButton} bg-emerald-600 text-white hover:bg-emerald-700`}>
                   {t('today.completeFast', 'Complete (iftar)')}
                 </button>
                 <button type="button" onClick={() => handleToggleFastToday('none')} className={`${pillButton} bg-surface text-primary hover:bg-subtle`}>
@@ -534,10 +506,7 @@ export const Dashboard = ({ selectedDate }) => {
           </Meta>
         </Tile>
 
-        {/* Intermittent fasting timer (keeps its own card) */}
-        <div className="sm:col-span-2 min-w-0 [&>*]:h-full [&>*]:rounded-[28px]">
-          <FastingTimer compact allowBlur isBlurred={isBlurred('fastingTimer')} onToggleBlur={() => toggleTileBlur('fastingTimer')} />
-        </div>
+        <FastingTimer compact className="sm:col-span-2" {...blurProps('fastingTimer')} />
 
         {/* Hadith */}
         <Tile title={t('today.hadith', 'Hadith of the day')} className="sm:col-span-2">

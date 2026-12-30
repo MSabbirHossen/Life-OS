@@ -128,6 +128,7 @@
   --tone-indigo-fg: #3529A8;
   --tone-coral-bg: #FFE9DE;
   --tone-coral-fg: #8A3414;
+  --tone-coral-strong: #D4562A; /* bars on coral */
   --tile-ink-bg: #1D1A2E;
   --tile-ink-fg: #FFFFFF;
   --tile-ink-muted: #C7C2DD;
@@ -208,7 +209,6 @@ body {
   min-height: 100vh;
   margin: 0;
   transition: background-color 0.25s ease, color 0.25s ease;
-  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -550,6 +550,13 @@ html, body {
   max-width: 100vw;
   overflow-x: hidden;
 }
+/* `hidden` makes body a scroll container of its own, and then nothing on the page
+   can stay at the top while it scrolls. */
+@supports (overflow-x: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
 
 /* Bangla and Arabic letters reach above and below the line: cut long text off at
    the side only. */
@@ -849,8 +856,8 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   --tab-bar-height: 4.5rem;
 }
 
-/* On the root, not on body: body is a scroll container of its own (overflow-x
-   above), and there this would stop swipes from scrolling the page. */
+/* On the root, not on body: where body scrolls on its own (overflow-x above),
+   this would stop swipes from scrolling the page. */
 .native-layout {
   overscroll-behavior-y: none;
 }
@@ -1044,20 +1051,21 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   }
 }
 
-/* Settings is long: on phones its save bar stays above the tab bar. */
-@media (max-width: 1023.98px) {
-  .settings-save {
-    position: fixed;
-    inset-inline: 0.75rem;
-    bottom: calc(var(--tab-bar-height) + var(--safe-bottom) + 2rem); /* clear of the circle */
+/* Phones and tablets: the page tabs stay under the header while the page scrolls.
+   Not on very short screens (a phone on its side, or typing), where they would
+   take too much of the page. */
+@media (max-width: 1023.98px) and (min-height: 480px) {
+  html {
+    scroll-padding-top: 2.5rem;
+  }
+  .page-tabs {
+    position: sticky;
+    top: 4rem; /* the header's height */
     z-index: 20;
-    box-shadow: var(--shadow-hover);
+    background: var(--color-bg);
   }
-  .settings-form {
-    padding-bottom: 5.5rem;
-  }
-  .native-layout.keyboard-open .settings-save {
-    bottom: 0.75rem;
+  .native-layout .page-tabs {
+    top: calc(4rem + var(--safe-top));
   }
 }
 

@@ -1,18 +1,20 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { TimerControl } from '../components/TimerControl';
+import { useNewEntry } from '../hooks/useNewEntry';
+import { useTimer } from '../hooks/useTimer';
+import { timerSpan } from '../utils/timer';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatDuration } from '../utils/hijri';
-import { Card } from '../components/Card';
 import { LogHeader, LogList, LogRow } from '../components/Log';
 import { showTime } from '../utils/eventTime';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, More, NumberField, SuggestField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
-import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
@@ -24,19 +26,19 @@ import { PickerInput } from '../components/LocalInputs';
 import {
   Clock,
   GraduationCap,
+  ListTodo,
   Plus,
   Minus,
   Trash2,
   Edit2,
   ExternalLink,
-  ListTodo,
   CheckCircle2,
   Circle,
   X,
 } from 'lucide-react';
 
 export const StudyTracker = ({ selectedDate }) => {
-  const { t, language, num, percent } = useLanguage();
+  const { t, language, num, percent, name } = useLanguage();
   const { user } = useAuth();
   const activeDate = selectedDate || getFormattedDate();
 
@@ -53,6 +55,8 @@ export const StudyTracker = ({ selectedDate }) => {
   // Session Modal State
   const [isSessionModalOpen, setIsSessionModalOpen] = useState(false);
   const [editingSessionId, setEditingSessionId] = useState(null);
+  const { timer, clear: clearTimer } = useTimer();
+  const [fromTimer, setFromTimer] = useState(false); // The open form saves the timer.
   const [sessionDate, setSessionDate] = useState(activeDate);
   const [subject, setSubject] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState('');
@@ -60,7 +64,7 @@ export const StudyTracker = ({ selectedDate }) => {
   const [startTime, setStartTime] = useState('');
   const [endTime, setEndTime] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(45);
-  const [progressPercent, setProgressPercent] = useState(50);
+  const [progressPercent, setProgressPercent] = useState(0);
   const [selectedGoalId, setSelectedGoalId] = useState('');
   const [selectedHabitId, setSelectedHabitId] = useState('');
   const [notes, setNotes] = useState('');
@@ -193,6 +197,7 @@ export const StudyTracker = ({ selectedDate }) => {
   };
 
   const openCreateSessionModal = () => {
+    setFromTimer(false);
     setEditingSessionId(null);
     setSessionDate(activeDate);
     setSubject('');
@@ -201,14 +206,26 @@ export const StudyTracker = ({ selectedDate }) => {
     setStartTime('');
     setEndTime('');
     setDurationMinutes(45);
-    setProgressPercent(50);
+    setProgressPercent(0);
     setSelectedGoalId('');
     setSelectedHabitId('');
     setNotes('');
     setIsSessionModalOpen(true);
   };
 
+  useNewEntry((kind) => {
+    openCreateSessionModal();
+    if (kind !== 'timer' || !timer) return;
+    const span = timerSpan(timer);
+    setSessionDate(span.date);
+    setStartTime(span.startTime);
+    setEndTime(span.endTime);
+    setDurationMinutes(span.minutes ?? '');
+    setFromTimer(true);
+  }, !loading);
+
   const handleEditSession = (sess) => {
+    setFromTimer(false);
     setEditingSessionId(sess._id);
     setSessionDate(sess.date || activeDate);
     setSubject(sess.subject || '');
@@ -285,6 +302,7 @@ export const StudyTracker = ({ selectedDate }) => {
         setSessions((prev) => [mockSession, ...prev]);
         notifyGuestAction();
       }
+      if (fromTimer) clearTimer();
       setIsSessionModalOpen(false);
       setEditingSessionId(null);
       return;
@@ -305,6 +323,7 @@ export const StudyTracker = ({ selectedDate }) => {
         const res = await api.post('/study', payload);
         setIsSessionModalOpen(false);
         if (res.data) setSessions((prev) => [res.data, ...prev]);
+        if (fromTimer) clearTimer();
         notifyCreated('Study session');
       }
       fetchData(false);
@@ -586,10 +605,11 @@ export const StudyTracker = ({ selectedDate }) => {
                 : t('growth.studyGoalLeft').replace('{left}', formatDuration(studyGoal - totalMinutes, language)).replace('{goal}', formatDuration(studyGoal, language))
               : t('growth.studyHint', 'Time you have logged today')}
           </Meta>
+          <TimerControl page="/study" />
         </Tile>
         <Tile tone="teal" title={t('growth.topicsDone', 'Topics finished')}>
           <Big>{num(completedTopics)} / {num(topics.length)}</Big>
-          <Bar value={topics.length ? completedTopics / topics.length : 0} color="#0F7A6B" label={t('growth.topicsDone', 'Topics finished')} />
+          <Bar value={topics.length ? completedTopics / topics.length : 0} color="var(--color-emerald-600)" label={t('growth.topicsDone', 'Topics finished')} />
         </Tile>
         <Tile title={t('growth.subjects', 'Subjects')}>
           <Big>{num(subjects.length)}</Big>
@@ -597,193 +617,89 @@ export const StudyTracker = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      {/* Chapter & Topic Backlog Planning Section */}
-      <Card
-        hover
-        title={t('study.topics')}
-        subtitle={t('study.topicsHint')}
-        icon={ListTodo}
-        action={
-          <Button variant="outline" size="xs" icon={Plus} onClick={openCreateTopicModal} className="text-xs font-bold">
-            {t('common.add')}
-          </Button>
-        }
-      >
+      <section className="space-y-3">
+        <LogHeader
+          title={t('study.topics')}
+          action={<Button variant="secondary" size="sm" icon={Plus} onClick={openCreateTopicModal}>{t('common.add')}</Button>}
+        />
         {topics.length === 0 ? (
-          <div className="p-3.5 sm:p-4 text-center text-xs text-secondary bg-subtle/50 rounded-2xl border border-dashed border-theme mt-1">
-            {t('study.noTopics')}
-          </div>
+          <Tile><Meta className="text-muted">{t('study.noTopics')}</Meta></Tile>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 mt-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {topics.map((top) => {
-              const statusColors = {
-                backlog: 'warning',
-                in_progress: 'primary',
-                completed: 'success',
-              };
-
-              const totalCh = top.totalChapters || 1;
-              const compCh = top.completedChapters || 0;
-              const remainingCh = Math.max(0, totalCh - compCh);
-              const chapterPercent = Math.min(100, Math.round((compCh / totalCh) * 100));
-
+              const total = top.totalChapters || 1;
+              const done = top.completedChapters || 0;
+              const subtopics = top.subtopics || [];
               return (
-                <div
-                  key={top._id}
-                  className="p-4 rounded-[22px] bg-subtle flex flex-col justify-between space-y-3.5 transition-all duration-200 hover:border-accent/40 shadow-sm"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="purple" size="xs">
-                        {top.subject}
-                      </Badge>
-                      <Badge variant={statusColors[top.status] || 'neutral'} size="xs" dot>
-                        {t({ in_progress: 'study.inProgress', completed: 'study.completed' }[top.status] || 'study.backlog')}
-                      </Badge>
+                <Tile key={top._id}>
+                  <div className="flex items-start gap-2">
+                    <div className="min-w-0 flex-1">
+                      <h3 dir="auto" className="text-lg font-bold leading-snug text-start break-words">{top.title}</h3>
+                      <Meta className="text-muted"><bdi>{name(top.subject)}</bdi></Meta>
                     </div>
+                    <button type="button" onClick={() => handleEditTopic(top)} className="icon-btn" title={t('common.edit')} aria-label={`${t('common.edit')}: ${top.title}`}>
+                      <Edit2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" onClick={() => handleDeleteTopic(top._id)} className="icon-btn icon-btn-danger" title={t('common.delete')} aria-label={`${t('common.delete')}: ${top.title}`}>
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                  {top.notes && <p dir="auto" className="m-0 text-sm text-secondary">{top.notes}</p>}
 
-                    <h4 className="text-sm font-bold text-primary tracking-tight">{top.title}</h4>
-                    {top.notes && <p className="text-xs text-secondary font-medium">{top.notes}</p>}
-
-                    {/* Chapter Counter & Steppers */}
-                    <div className="p-2.5 rounded-2xl bg-subtle space-y-2">
-                      <div className="flex items-center justify-between text-xs font-semibold">
-                        <span className="text-secondary">{t('study.chapters')}</span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-extrabold text-primary">
-                            {num(compCh)} / {num(totalCh)}
-                          </span>
-                          <span className={`text-xs px-1.5 py-0.5 rounded font-bold ${remainingCh === 0
-                            ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-400'
-                            : 'bg-amber-500/15 text-amber-800 dark:text-amber-400'
-                            }`}>
-                            {remainingCh === 0 ? t('study.completed') : t('study.left').replace('{n}', num(remainingCh))}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Progress bar */}
-                      <div className="w-full h-1.5 bg-subtle rounded-full overflow-hidden /50">
-                        <div
-                          className="h-full bg-accent rounded-full transition-all duration-300"
-                          style={{ width: `${chapterPercent}%` }}
-                        />
-                      </div>
-
-                      {/* Quick Chapter Stepper Buttons */}
-                      <div className="pt-1">
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            disabled={compCh <= 0}
-                            onClick={() => handleDeltaChapter(top._id, -1)}
-                            className="justify-center px-2 py-1 rounded-xl bg-surface hover:bg-rose-500/10 text-secondary hover:text-rose-600 /60 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title={t('study.chapterLess')}
-                          >
-                            <Minus className="w-3 h-3" /> {t('study.oneChapter')}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={compCh >= totalCh}
-                            onClick={() => handleDeltaChapter(top._id, 1)}
-                            className="justify-center px-2 py-1 rounded-xl bg-accent/10 hover:bg-accent text-accent hover:text-white border border-accent/20 text-xs font-bold transition-colors disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-0.5"
-                            title={t('study.chapterMore')}
-                          >
-                            <Plus className="w-3 h-3" /> {t('study.oneChapter')}
-                          </button>
-                        </div>
-                      </div>
+                  <div className="flex items-center gap-2">
+                    <div className="min-w-0 flex-1 flex flex-col gap-1.5">
+                      <span className="text-sm">
+                        <strong>{num(done)} / {num(total)}</strong> <span className="text-muted">{t('study.chapters')}</span>
+                      </span>
+                      <Bar value={done / total} label={t('study.chapters')} />
                     </div>
-
-                    {/* Sub-topics Checklist */}
-                    {top.subtopics && top.subtopics.length > 0 && (
-                      <div className="space-y-1.5 pt-1">
-                        <div className="text-[13px] font-bold text-secondary">
-                          {t('study.subtopicsChecklist')} ({num(top.subtopics.filter((s) => s.completed).length)}/{num(top.subtopics.length)})
-                        </div>
-                        <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
-                          {top.subtopics.map((sub, sIdx) => (
-                            <div
-                              key={sIdx}
-                              onClick={() => handleToggleSubtopic(top._id, sIdx)}
-                              className="flex items-center gap-2 p-1.5 rounded-xl bg-surface/80 hover:bg-surface border border-theme/40 text-xs cursor-pointer transition-colors"
-                            >
-                              {sub.completed ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                              ) : (
-                                <Circle className="w-3.5 h-3.5 text-secondary shrink-0" />
-                              )}
-                              <span
-                                className={`truncate font-medium ${sub.completed ? 'line-through text-secondary' : 'text-primary'
-                                  }`}
-                              >
-                                {sub.title}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    <button type="button" disabled={done <= 0} onClick={() => handleDeltaChapter(top._id, -1)} className={`${pill.base} ${pill.subtle} w-11 px-0 disabled:opacity-40 disabled:cursor-not-allowed`} title={t('study.chapterLess')} aria-label={t('study.chapterLess')}>
+                      <Minus className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                    <button type="button" disabled={done >= total} onClick={() => handleDeltaChapter(top._id, 1)} className={`${pill.base} ${pill.primary} w-11 px-0 disabled:opacity-40 disabled:cursor-not-allowed`} title={t('study.chapterMore')} aria-label={t('study.chapterMore')}>
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                    </button>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-theme/50 gap-2 flex-wrap">
-                    <div className="flex items-center gap-1 bg-subtle p-0.5 rounded-2xl /40">
-                      <button
-                        onClick={() => handleUpdateTopicStatus(top._id, 'backlog')}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'backlog'
-                          ? 'bg-amber-600 text-white shadow-sm'
-                          : 'bg-surface text-secondary hover:text-primary'
-                          }`}
-                      >
-                        {t('study.backlog')}
-                      </button>
-                      <button
-                        onClick={() => handleUpdateTopicStatus(top._id, 'in_progress')}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'in_progress'
-                          ? 'bg-indigo-600 text-white shadow-sm'
-                          : 'bg-surface text-secondary hover:text-primary'
-                          }`}
-                      >
-                        {t('study.inProgress')}
-                      </button>
-                      <button
-                        onClick={() => handleUpdateTopicStatus(top._id, 'completed')}
-                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-all duration-150 ${top.status === 'completed'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'bg-surface text-secondary hover:text-primary'
-                          }`}
-                      >
-                        {t('study.completed')}
-                      </button>
-                    </div>
+                  {subtopics.length > 0 && (
+                    <ul className="m-0 p-0 list-none flex flex-col max-h-44 overflow-y-auto" aria-label={t('study.subtopicsChecklist')}>
+                      {subtopics.map((sub, index) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleSubtopic(top._id, index)}
+                            aria-pressed={Boolean(sub.completed)}
+                            className="w-full min-h-11 flex items-center gap-2.5 text-start text-sm font-semibold cursor-pointer"
+                          >
+                            {sub.completed ? (
+                              <CheckCircle2 className="w-5 h-5 shrink-0 text-[var(--color-success)]" aria-hidden="true" />
+                            ) : (
+                              <Circle className="w-5 h-5 shrink-0 text-muted" aria-hidden="true" />
+                            )}
+                            <bdi className={`min-w-0 break-words ${sub.completed ? 'line-through text-muted' : ''}`}>{sub.title}</bdi>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => handleEditTopic(top)}
-                        className="icon-btn"
-                        title={t('common.edit')}
-                        aria-label={t('common.edit')}
-                      >
-                        <Edit2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteTopic(top._id)}
-                        className="icon-btn icon-btn-danger"
-                        title={t('common.delete')}
-                        aria-label={t('common.delete')}
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                  <Choices
+                    as="segment"
+                    className="mt-auto"
+                    value={top.status}
+                    onChange={(status) => handleUpdateTopicStatus(top._id, status)}
+                    options={[
+                      { value: 'backlog', label: t('study.backlog') },
+                      { value: 'in_progress', label: t('study.inProgress') },
+                      { value: 'completed', label: t('study.completed') },
+                    ]}
+                  />
+                </Tile>
               );
             })}
           </div>
         )}
-      </Card>
+      </section>
 
       {/* Study Sessions List */}
       <div className="space-y-4">

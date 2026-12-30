@@ -174,7 +174,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
 
       <div className="flex flex-col gap-5">
         {photo && (
-          <img src={photo} alt={t('foodScan.photo')} className={`w-full object-cover rounded-[22px] ${foods ? 'h-36' : 'h-56'}`} />
+          <img src={photo} alt={t('foodScan.photo')} className={`w-full object-cover rounded-xl ${foods ? 'h-36' : 'h-56'}`} />
         )}
 
         <FormError>{error && t(`foodScan.${error}`)}</FormError>
@@ -224,7 +224,7 @@ export const FoodScanModal = ({ user, initialDate, initialMealType, onClose, onS
                 const portion = portionOf(food);
                 const unit = t(food.unit === 'ml' ? 'units.ml' : 'units.g');
                 return (
-                  <li key={food.id} className="p-3 rounded-[22px] bg-subtle space-y-2">
+                  <li key={food.id} className="p-3 rounded-xl bg-subtle space-y-2">
                     <div className="flex items-end gap-2">
                       <FoodThumb photo={food.photo} size="md" />
                       <ScannedName food={food} user={user} onChange={(values) => change(food.id, values)} />

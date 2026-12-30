@@ -345,7 +345,7 @@ export const Auth = () => {
     <div className="auth-screen min-h-screen flex items-center justify-center p-3 sm:p-6 bg-[var(--color-bg)] relative overflow-hidden">
       <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-4 relative z-10">
       {/* Brand tile (desktop) */}
-      <div className="hidden lg:flex flex-col justify-between rounded-[28px] bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-8 xl:p-10">
+      <div className="hidden lg:flex flex-col justify-between rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] p-8 xl:p-10">
         <div className="flex items-center gap-2.5"><Logo size="md" /><span className="font-heading text-lg font-extrabold">{t('common.appName')}</span></div>
         <div className="space-y-6">
           <h2 className="font-heading text-4xl xl:text-5xl font-extrabold leading-[1.05] tracking-tight">
@@ -355,15 +355,15 @@ export const Auth = () => {
             {t('auth.heroText', 'Salah, habits, health, money and journal in one app.')}
           </p>
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-[22px] bg-[rgba(76,196,174,0.16)] text-[#8FE0D0] p-4">
+            <div className="rounded-xl bg-[rgba(76,196,174,0.16)] text-[#8FE0D0] p-4">
               <Moon className="w-5 h-5 mb-6" aria-hidden="true" />
               <span className="font-heading font-bold">{t('spaces.deen', 'Deen')}</span>
             </div>
-            <div className="rounded-[22px] bg-[rgba(143,132,245,0.18)] text-[#C9C2FB] p-4">
+            <div className="rounded-xl bg-[rgba(143,132,245,0.18)] text-indigo-300 p-4">
               <Sprout className="w-5 h-5 mb-6" aria-hidden="true" />
               <span className="font-heading font-bold">{t('spaces.growth', 'Growth')}</span>
             </div>
-            <div className="rounded-[22px] bg-[rgba(240,140,100,0.16)] text-[#F7B898] p-4">
+            <div className="rounded-xl bg-[rgba(240,140,100,0.16)] text-[#F7B898] p-4">
               <HeartPulse className="w-5 h-5 mb-6" aria-hidden="true" />
               <span className="font-heading font-bold">{t('spaces.body', 'Body')}</span>
             </div>
@@ -371,7 +371,7 @@ export const Auth = () => {
         </div>
       </div>
 
-      <div className="w-full max-w-md lg:max-w-none mx-auto bg-surface rounded-[28px] p-5 sm:p-8 xl:p-10 card-shadow animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md lg:max-w-none mx-auto bg-surface rounded-2xl p-5 sm:p-8 xl:p-10 card-shadow animate-in fade-in zoom-in-95 duration-200">
         {/* Header Branding */}
         <div className="text-center mb-5 sm:mb-6">
           <div className="flex justify-center mb-4 lg:hidden">
@@ -542,6 +542,17 @@ export const Auth = () => {
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+
+            {isLogin && (
+              <details className="mt-1.5 text-sm">
+                <summary className="inline-flex items-center min-h-9 font-bold text-accent cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  {t('auth.forgot')}
+                </summary>
+                <p className="m-0 p-3 rounded-2xl bg-subtle text-secondary leading-relaxed">
+                  {t(showGoogleSignIn ? 'auth.forgotHelp' : 'auth.forgotHelpWeb')}
+                </p>
+              </details>
+            )}
 
             {/* Password strength checks (Create Account tab) */}
             {!isLogin && (password.length > 0 || isPasswordFocused) && (

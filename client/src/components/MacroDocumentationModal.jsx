@@ -12,7 +12,7 @@ const MACROS = [
 ];
 
 const Step = ({ n, title, text, children }) => (
-  <li className="p-4 rounded-[20px] bg-subtle flex gap-3">
+  <li className="p-4 rounded-lg bg-subtle flex gap-3">
     <span className="w-7 h-7 shrink-0 rounded-full bg-accent text-[var(--color-on-accent)] text-sm font-bold flex items-center justify-center" aria-hidden="true">{n}</span>
     <div className="min-w-0 flex-1">
       <h3 className="text-base font-bold text-primary">{title}</h3>
@@ -47,7 +47,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
             <p className="text-sm text-secondary">{doc('perGramText')}</p>
             <ul className="flex flex-col gap-2.5">
               {MACROS.map(({ id, kcal, tone }) => (
-                <li key={id} className={`p-4 rounded-[20px] ${tone}`}>
+                <li key={id} className={`p-4 rounded-lg ${tone}`}>
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-base font-bold">{t(`calories.${id}`)}</h3>
                     <span className="text-sm font-bold whitespace-nowrap">{t('macroCard.perGram').replace('{n}', num(kcal))}</span>
@@ -57,7 +57,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
                 </li>
               ))}
             </ul>
-            <p className="p-4 rounded-[20px] bg-subtle text-sm text-primary">
+            <p className="p-4 rounded-lg bg-subtle text-sm text-primary">
               <strong className="block mb-1">{doc('total')}</strong>
               {MACROS.map(({ id, kcal }) => `${t(`calories.${id}`)} × ${num(kcal)}`).join(' + ')}
             </p>
@@ -94,7 +94,7 @@ export const MacroDocumentationModal = ({ isOpen, onClose }) => {
           <ul className="flex flex-col gap-2.5">
             {DOCUMENTATION_LINKS.map((source) => (
               <li key={source.id}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 rounded-[20px] bg-subtle hover:bg-[var(--color-surface-active)] transition-colors">
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 p-4 rounded-lg bg-subtle hover:bg-[var(--color-surface-active)] transition-colors">
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-bold text-primary">{t(`macroCard.sources.${source.id}.title`)}</span>
                     <span className="block text-sm text-secondary mt-1">{t(`macroCard.sources.${source.id}.text`)}</span>

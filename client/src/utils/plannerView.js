@@ -10,8 +10,9 @@ export const dayTypeKey = (type) => type.replace(/[A-C]$/, '');
 export const camel = (words) => words.replace(/[ -](\w)/g, (_, c) => c.toUpperCase());
 
 /** The week that has `today` in it, otherwise the last one. */
-export const currentWeekOf = (weeks, today) =>
-  weeks.findLast((w) => w.startDate <= today && today <= w.endDate) ?? weeks.at(-1) ?? null;
+export const currentWeekOf = (weeks, today) => weekWith(weeks, today) ?? weeks.at(-1) ?? null;
+
+export const weekWith = (weeks, date) => weeks.findLast((w) => w.startDate <= date && date <= w.endDate) ?? null;
 
 /** The day to train next: today's, one that was missed, or the next one. */
 export const nextDayOf = (week, today) => {

@@ -7,6 +7,7 @@ import api from '../utils/api';
 import { isPrayed, notePrayer } from '../utils/prayerLog';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Big, Meta, Tile } from './Bento';
+import { SalahChoices } from './SalahChoices';
 
 const PRAYERS = [
   { name: 'Fajr', icon: Sunrise },
@@ -15,15 +16,6 @@ const PRAYERS = [
   { name: 'Maghrib', icon: Sunset },
   { name: 'Isha', icon: Moon },
 ];
-
-// Each status, with its colour once chosen.
-const STATUSES = {
-  onTime: 'bg-[#3DBFA8] text-[#06261F]',
-  jamaah: 'bg-[#3DBFA8] text-[#06261F]',
-  late: 'bg-[#F0A85A] text-[#3A1E05]',
-  missed: 'bg-[#F2876F] text-[#3A0F05]',
-  qada: 'bg-[#F0A85A] text-[#3A1E05]',
-};
 
 const prayerOf = (log) => log.prayerName || log.salah;
 
@@ -66,26 +58,12 @@ export const SalahTile = ({ date, logs, setLogs, onSaved, onFailed, className })
           const current = logs.find((l) => prayerOf(l) === name)?.status;
           const label = t(`dashboard.salah${name}`);
           return (
-            <div key={name} className="rounded-[20px] bg-white/[.07] p-3 sm:p-3.5 flex flex-col gap-3" role="group" aria-label={label}>
+            <div key={name} className="rounded-lg bg-white/[.07] p-3 sm:p-3.5 flex flex-col gap-3" role="group" aria-label={label}>
               <div className="flex items-center gap-2">
                 <Icon className="w-4 h-4 opacity-80" aria-hidden="true" />
                 <span className="font-bold text-base">{label}</span>
               </div>
-              <div className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
-                {Object.keys(STATUSES).map((status) => (
-                  <button
-                    key={status}
-                    type="button"
-                    onClick={() => choose(name, status)}
-                    aria-pressed={current === status}
-                    className={`h-10 sm:h-9 px-0 sm:px-3 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                      current === status ? STATUSES[status] : 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/20 hover:text-white'
-                    }`}
-                  >
-                    {t(`today.status.${status}`)}
-                  </button>
-                ))}
-              </div>
+              <SalahChoices current={current} onChoose={(status) => choose(name, status)} />
             </div>
           );
         })}

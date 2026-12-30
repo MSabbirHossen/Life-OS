@@ -171,7 +171,7 @@ export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, 
             />
           </Field>
 
-          <div className="rounded-[20px] bg-subtle p-4 flex flex-col gap-4 [&_.input-base]:bg-surface">
+          <div className="rounded-lg bg-subtle p-4 flex flex-col gap-4 [&_.input-base]:bg-surface">
             <label className="flex items-center justify-between gap-3 min-h-6 cursor-pointer">
               <span className="text-[15px] font-semibold text-primary">{t('calendar.allDay')}</span>
               <input type="checkbox" className="w-6 h-6 accent-[var(--color-accent)] cursor-pointer" checked={form.allDay} onChange={(e) => setAllDay(e.target.checked)} />

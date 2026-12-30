@@ -18,43 +18,46 @@ export const PageToolbar = ({ selectedDate, setSelectedDate }) => {
   const subRoutes = space.routes.length > 1 ? space.routes : null;
 
   const showDay = Boolean(setSelectedDate) && !ownDates;
+  const edges = '-mx-3 px-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 py-2 lg:py-0';
 
   // Tabs, streak and day are all 48px high. Wide screens put them on one line.
-  // Smaller ones can't fit four tabs and the day, so on every page the day gets
-  // the line below the tabs: it never moves from one page to the next. Both lines
-  // fill the width there, with the spare space shared equally between the tabs.
-  // A page with its own dates has only the streak left, which fits beside the tabs.
+  // Smaller ones can't fit four tabs and the day, so there the tabs fill the width
+  // and the day gets the line below: neither moves from one page to the next. The
+  // tabs stay at the top while the page scrolls (.page-tabs); the wrapper is
+  // `contents` there, since they can only stay inside the box that holds them.
+  // A page with its own dates has no second line, so its streak shows on wide
+  // screens only.
   return (
-    <div className={`page-toolbar flex ${showDay ? 'flex-wrap lg:flex-nowrap' : 'flex-nowrap'} items-center justify-between gap-2 sm:gap-3 mb-5 sm:mb-6`}>
+    <div className="page-toolbar contents lg:flex items-center justify-between gap-3 lg:mb-6">
       {subRoutes && (
-        <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar min-w-0 w-full lg:w-auto">
-          <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-max">
-            {subRoutes.map((route) => (
-              <li key={route.path} className="flex-auto">
-                <NavLink
-                  to={route.path}
-                  style={({ isActive }) => (isActive ? { viewTransitionName: 'sub-pill' } : undefined)}
-                  className={({ isActive }) =>
-                    `flex items-center justify-center h-10 px-1 sm:px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
-                      isActive
-                        ? 'bg-accent text-[var(--color-on-accent)] font-bold'
-                        : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
-                    }`
-                  }
-                >
-                  {t(route.labelKey, route.fallback)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className={`page-tabs min-w-0 ${edges} ${showDay ? '' : 'mb-3 sm:mb-4 lg:mb-0'}`}>
+          <nav aria-label={t(space.labelKey, space.fallback)} className="touch-scroll-x no-scrollbar rounded-2xl">
+            <ul className="flex items-center gap-1 bg-surface p-1 rounded-2xl card-shadow min-w-max">
+              {subRoutes.map((route) => (
+                <li key={route.path} className="flex-auto">
+                  <NavLink
+                    to={route.path}
+                    style={({ isActive }) => (isActive ? { viewTransitionName: 'sub-pill' } : undefined)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-center h-10 px-1 sm:px-3.5 rounded-xl text-sm whitespace-nowrap transition-colors ${
+                        isActive
+                          ? 'bg-accent text-[var(--color-on-accent)] font-bold'
+                          : 'text-secondary font-semibold hover:text-primary hover:bg-subtle'
+                      }`
+                    }
+                  >
+                    {t(route.labelKey, route.fallback)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       )}
 
-      {setSelectedDate && (
+      {(showDay || user) && (
         <div
-          className={`flex items-center justify-between gap-2 shrink-0 max-w-full ${
-            showDay ? 'w-full lg:w-auto lg:ms-auto' : 'ms-auto'
-          }`}
+          className={`${showDay ? 'flex' : 'hidden lg:flex'} items-center justify-between gap-2 shrink-0 w-full lg:w-auto max-w-full lg:ms-auto mb-5 sm:mb-6 lg:mb-0`}
         >
           {showDay && <DateControl selectedDate={selectedDate} setSelectedDate={setSelectedDate} />}
           {user && <StreakWidget compact className="shrink-0 lg:order-first" />}

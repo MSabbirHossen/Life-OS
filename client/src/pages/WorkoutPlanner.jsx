@@ -10,7 +10,7 @@ import { getSavedMacroSettings } from '../utils/calorieCalculator';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { formatDuration, formatLongDate } from '../utils/hijri';
 import { notifyStreakUpdate } from '../utils/streakEvents';
-import { between, currentWeekOf, dayTypeKey, fill, isWeekOver, nextDayOf } from '../utils/plannerView';
+import { between, currentWeekOf, dayTypeKey, fill, isWeekOver, nextDayOf, weekWith } from '../utils/plannerView';
 import { Bar, BentoHeader, Big, Meta, Tile } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { Button } from '../components/Button';
@@ -36,17 +36,18 @@ const guestBody = () => {
   return { sex: age ? gender : null, age: age || null, weightKg: Number(weightKg) || null, heightCm: Number(heightCm) || null };
 };
 
-export const WorkoutPlanner = () => {
+export const WorkoutPlanner = ({ selectedDate }) => {
   const { user } = useAuth();
   const { t, language, num, qty, name } = useLanguage();
   const units = useWeightUnit();
   const today = getFormattedDate();
+  const date = selectedDate || today;
 
   const [data, setData] = useState(EMPTY);
   const [known, setKnown] = useState(guestBody); // The body as saved before, to fill in the form.
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
-  const [shown, setShown] = useState(null); // number of the week on screen, or null for the current one
+  const [shown, setShown] = useState(null); // number of the week picked from the list, or null for the chosen day's
   const [openDay, setOpenDay] = useState(null);
   const [form, setForm] = useState(false);
   const [checkIn, setCheckIn] = useState(false);
@@ -76,12 +77,20 @@ export const WorkoutPlanner = () => {
   }, [load]);
   useSyncRefresh(load);
 
+  // Another day brings its own week and workout.
+  useEffect(() => {
+    setShown(null);
+    setOpenDay(null);
+  }, [date]);
+
   const { plan, weeks, history } = data;
   const lastWeek = weeks.at(-1);
-  const week = weeks.find((w) => w.number === shown) ?? currentWeekOf(weeks, today);
+  const week = weeks.find((w) => w.number === shown) ?? weekWith(weeks, date) ?? currentWeekOf(weeks, today);
   // Only the newest week can be changed: the ones before it have been counted.
   const canChange = Boolean(week) && week === lastWeek;
   const nextDay = week && canChange ? nextDayOf(week, today) : null;
+  const dateDay = shown === null ? week?.days.find((d) => d.date === date) : null;
+  const opened = openDay ?? dateDay?.date ?? (date === today || shown !== null ? nextDay?.date : null);
   const sessionDay = week?.days.find((d) => d.date === session) ?? null;
 
   // Sends a change and shows the plan that comes back. Returns whether it worked.
@@ -273,6 +282,9 @@ export const WorkoutPlanner = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <section className="lg:col-span-2 flex flex-col gap-3">
           <h2 className="text-lg font-bold text-primary">{t('planner.days')}</h2>
+          {date !== today && shown === null && !dateDay && (
+            <p className="text-sm text-secondary" role="status">{fill(t('planner.noneOn'), { day: formatLongDate(date, language) })}</p>
+          )}
           {week.easyWeek && <p className="text-sm text-secondary">{t('planner.progress.easy')}</p>}
           <ul className="m-0 p-0 list-none flex flex-col gap-3">
             {week.days.map((day) => (
@@ -280,8 +292,8 @@ export const WorkoutPlanner = () => {
                 key={day.date}
                 day={day}
                 today={today}
-                open={(openDay ?? nextDay?.date) === day.date}
-                onToggle={() => setOpenDay((openDay ?? nextDay?.date) === day.date ? '' : day.date)}
+                open={opened === day.date}
+                onToggle={() => setOpenDay(opened === day.date ? '' : day.date)}
                 canChange={canChange}
                 canSwap={canChange && Boolean(user)}
                 onStart={() => setSession(day.date)}
@@ -345,7 +357,7 @@ export const WorkoutPlanner = () => {
         <ul data-untracked className="m-0 p-0 pb-5 list-none flex flex-col gap-1">
           {swap?.line.swaps.map((other) => (
             <li key={other.id}>
-              <button type="button" disabled={swapping} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-[18px] text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
+              <button type="button" disabled={swapping} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-lg text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
                 <ExerciseThumb photo={other.photo} size="md" />
                 <span className="text-[15px] font-bold text-primary">{name(other.name)}</span>
               </button>

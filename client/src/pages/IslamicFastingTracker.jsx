@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { Card } from '../components/Card';
 import { LogList, LogRow } from '../components/Log';
 import { ShowMore } from '../components/ShowMore';
 import { Button } from '../components/Button';
@@ -16,6 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import { serverMessage } from '../i18n/serverMessages';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { fastTypeFor } from '../utils/startingValues';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { Tile, Big, Meta, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -35,8 +35,6 @@ import {
   Heart,
   Sunrise,
   Sunset,
-  Calendar,
-  ArrowRight,
   Star,
 } from 'lucide-react';
 
@@ -46,126 +44,63 @@ const FAST_CATEGORIES = [
     labelKey: 'islamic.fastTypes.ramadan',
     shortKey: 'islamic.fastTypesShort.ramadan',
     icon: Moon,
-    badgeVariant: 'emerald',
     defaultName: 'Ramadan (Farz)',
-    colorClasses: {
-      active: 'border-emerald-500/80 bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 ring-1 ring-emerald-500/40 ',
-      iconBox: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ',
-      badge: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/40 font-bold',
-      pill: 'bg-emerald-500/15 text-emerald-950 dark:text-emerald-300 border-emerald-500/35 font-bold',
-    },
   },
   {
     id: 'sunnah_mon_thu',
     labelKey: 'islamic.fastTypes.sunnah_mon_thu',
     shortKey: 'islamic.fastTypesShort.sunnah_mon_thu',
     icon: Star,
-    badgeVariant: 'amber',
     defaultName: 'Mon & Thu Sunnah',
-    colorClasses: {
-      active: 'border-amber-500/80 bg-amber-500/15 text-amber-950 dark:text-amber-300 ring-1 ring-amber-500/40 ',
-      iconBox: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 ',
-      badge: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/40 font-bold',
-      pill: 'bg-amber-500/15 text-amber-950 dark:text-amber-300 border-amber-500/35 font-bold',
-    },
   },
   {
     id: 'ayyam_al_beed',
     labelKey: 'islamic.fastTypes.ayyam_al_beed',
     shortKey: 'islamic.fastTypesShort.ayyam_al_beed',
     icon: Moon,
-    badgeVariant: 'primary',
     defaultName: 'Ayyam al-Beed (13-15)',
-    colorClasses: {
-      active: 'border-[#4B3FD1]/80 bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] ring-1 ring-[#4B3FD1]/40 shadow-sm shadow-[#4B3FD1]/10',
-      iconBox: 'bg-[#4B3FD1]/15 text-[#4B3FD1] dark:text-[#C9C2FB] border border-[#4B3FD1]/30',
-      badge: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/40 font-bold',
-      pill: 'bg-[#4B3FD1]/15 text-[#2B2380] dark:text-[#C9C2FB] border-[#4B3FD1]/35 font-bold',
-    },
   },
   {
     id: 'shawwal',
     labelKey: 'islamic.fastTypes.shawwal',
     shortKey: 'islamic.fastTypesShort.shawwal',
     icon: Star,
-    badgeVariant: 'emerald',
     defaultName: '6 Days of Shawwal',
-    colorClasses: {
-      active: 'border-sky-500/80 bg-sky-500/15 text-[#2B2380] dark:text-sky-300 ring-1 ring-sky-500/40 ',
-      iconBox: 'bg-sky-500/15 text-[#4B3FD1] dark:text-sky-400 ',
-      badge: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/40 font-bold',
-      pill: 'bg-sky-500/15 text-[#2B2380] dark:text-sky-300 border-sky-500/35 font-bold',
-    },
   },
   {
     id: 'ashura',
     labelKey: 'islamic.fastTypes.ashura',
     shortKey: 'islamic.fastTypesShort.ashura',
     icon: ShieldCheck,
-    badgeVariant: 'purple',
     defaultName: "Ashura & Tasu'a",
-    colorClasses: {
-      active: 'border-purple-500/80 bg-purple-500/15 text-purple-950 dark:text-purple-300 ring-1 ring-purple-500/40 ',
-      iconBox: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 ',
-      badge: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/40 font-bold',
-      pill: 'bg-purple-500/15 text-purple-950 dark:text-purple-300 border-purple-500/35 font-bold',
-    },
   },
   {
     id: 'arafah',
     labelKey: 'islamic.fastTypes.arafah',
     shortKey: 'islamic.fastTypesShort.arafah',
     icon: Compass,
-    badgeVariant: 'rose',
     defaultName: 'Day of Arafah',
-    colorClasses: {
-      active: 'border-rose-500/80 bg-rose-500/15 text-rose-950 dark:text-rose-300 ring-1 ring-rose-500/40 ',
-      iconBox: 'bg-rose-500/15 text-rose-700 dark:text-rose-400 ',
-      badge: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/40 font-bold',
-      pill: 'bg-rose-500/15 text-rose-950 dark:text-rose-300 border-rose-500/35 font-bold',
-    },
   },
   {
     id: 'qada',
     labelKey: 'islamic.fastTypes.qada',
     shortKey: 'islamic.fastTypesShort.qada',
     icon: RotateCcw,
-    badgeVariant: 'indigo',
     defaultName: 'Qada Make-up',
-    colorClasses: {
-      active: 'border-[#2B2380]/80 bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] ring-1 ring-[#2B2380]/40 shadow-sm shadow-[#2B2380]/10',
-      iconBox: 'bg-[#2B2380]/15 text-[#2B2380] dark:text-[#8FDFFF] border border-[#2B2380]/30',
-      badge: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/40 font-bold',
-      pill: 'bg-[#2B2380]/15 text-[#001E34] dark:text-[#8FDFFF] border-[#2B2380]/35 font-bold',
-    },
   },
   {
     id: 'nazr',
     labelKey: 'islamic.fastTypes.nazr',
     shortKey: 'islamic.fastTypesShort.nazr',
     icon: Heart,
-    badgeVariant: 'warning',
     defaultName: 'Nazr (Vow)',
-    colorClasses: {
-      active: 'border-orange-500/80 bg-orange-500/15 text-orange-950 dark:text-orange-300 ring-1 ring-orange-500/40 ',
-      iconBox: 'bg-orange-500/15 text-orange-700 dark:text-orange-400 ',
-      badge: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/40 font-bold',
-      pill: 'bg-orange-500/15 text-orange-950 dark:text-orange-300 border-orange-500/35 font-bold',
-    },
   },
   {
     id: 'nafl',
     labelKey: 'islamic.fastTypes.nafl',
     shortKey: 'islamic.fastTypesShort.nafl',
     icon: Star,
-    badgeVariant: 'neutral',
     defaultName: 'Nafl / Voluntary',
-    colorClasses: {
-      active: 'border-teal-500/80 bg-teal-500/15 text-teal-950 dark:text-teal-300 ring-1 ring-teal-500/40 ',
-      iconBox: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 ',
-      badge: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/40 font-bold',
-      pill: 'bg-teal-500/15 text-teal-950 dark:text-teal-300 border-teal-500/35 font-bold',
-    },
   },
 ];
 
@@ -258,7 +193,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
 
   const handleQuickTodayFast = async (status, type) => {
     const prevLogs = [...fastLogs];
-    const chosenType = type || todayFast?.type || 'nafl';
+    const chosenType = type || todayFast?.type || fastTypeFor(activeDate);
 
     if (status === 'none') {
       setFastLogs((prev) => prev.filter((f) => f.date !== activeDate));
@@ -306,7 +241,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
     }
   };
 
-  const handleOpenCreateFastModal = (defaultType = 'nafl') => {
+  const handleOpenCreateFastModal = (defaultType = fastTypeFor(activeDate)) => {
     setEditingFastId(null);
     setFastDate(activeDate);
     setFastType(defaultType);
@@ -451,7 +386,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         title={t('deen.fastTitle', 'Fasting')}
         subtitle={[formatLongDate(activeDate, language), formatHijri(activeDate, language)].filter(Boolean).join(' · ')}
         actions={
-          <button type="button" onClick={() => handleOpenCreateFastModal('nafl')} className={`${pill.base} ${pill.primary} rounded-full`}>
+          <button type="button" onClick={() => handleOpenCreateFastModal()} className={`${pill.base} ${pill.primary} rounded-full`}>
             <Plus className="w-4 h-4" aria-hidden="true" />
             {t('islamic.logFast', 'Log Fast')}
           </button>
@@ -465,8 +400,8 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         <Tile tone="teal" title={t('deen.fastToday', 'Today')} className="col-span-2 lg:row-span-2">
           <div className="flex items-center gap-3">
             <span
-              className={`w-14 h-14 rounded-[22px] flex items-center justify-center shrink-0 ${
-                todayStatus === 'completed' ? 'bg-[#0F7A6B] text-white' : todayStatus === 'fasting' ? 'bg-[#F0A85A] text-[#3A1E05]' : 'bg-surface text-[#0F7A6B]'
+              className={`w-14 h-14 rounded-xl flex items-center justify-center shrink-0 ${
+                todayStatus === 'completed' ? 'bg-emerald-600 text-white' : todayStatus === 'fasting' ? 'bg-amber-400 text-amber-950' : 'bg-surface text-emerald-600'
               }`}
               aria-hidden="true"
             >
@@ -507,7 +442,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               type="button"
               onClick={() => handleQuickTodayFast('fasting')}
               aria-pressed={todayStatus === 'fasting'}
-              className={`${pill.base} ${todayStatus === 'fasting' ? 'bg-[#F0A85A] text-[#3A1E05]' : pill.surface}`}
+              className={`${pill.base} ${todayStatus === 'fasting' ? 'bg-amber-400 text-amber-950' : pill.surface}`}
             >
               <Moon className="w-4 h-4" aria-hidden="true" />
               {t('deen.fasting', 'Fasting today')}
@@ -525,7 +460,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
               <button
                 type="button"
                 onClick={() => handleQuickTodayFast('none')}
-                className={`${pill.base} ${pill.surface} w-11 px-0 text-[#B4321A]`}
+                className={`${pill.base} ${pill.surface} w-11 px-0 !text-[var(--color-danger)]`}
                 aria-label={t('deen.clearFast', 'Clear today’s fast')}
                 title={t('deen.clearFast', 'Clear today’s fast')}
               >
@@ -554,81 +489,48 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      {/* Sunnah & Prescribed Fasting Types Grid */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-accent" />
-              <h3 className="text-xl font-bold text-primary">
-                {t('islamic.sunnahGuideTitle', 'Kinds of fasts')}
-              </h3>
-            </div>
-            <p className="text-xs text-secondary mt-0.5">
-              {t('islamic.tapToLog')}
-            </p>
-          </div>
+      {/* Kinds of fasts */}
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-lg font-bold text-primary tracking-tight">{t('islamic.sunnahGuideTitle', 'Kinds of fasts')}</h2>
+          <p className="m-0 text-sm text-muted">{t('islamic.tapToLog')}</p>
         </div>
-
-        {/* Fast types */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {FAST_CATEGORIES.map((cat) => {
             const count =
               fastSummary.breakdown?.[cat.id] ||
               fastLogs.filter((f) => f.type === cat.id && f.status === 'completed').length;
-            const IconComponent = cat.icon;
-            const theme = cat.colorClasses;
-
+            const Icon = cat.icon;
             return (
               <button
                 key={cat.id}
                 type="button"
                 onClick={() => handleOpenCreateFastModal(cat.id)}
-                className={`relative overflow-hidden max-lg:odd:last:col-span-2 p-4 rounded-[22px] bg-surface card-shadow text-start flex flex-col justify-between space-y-2.5 group cursor-pointer transition-all duration-200 hover:bg-[var(--color-surface-hover)]`}
+                className="p-4 rounded-xl bg-surface card-shadow text-start flex items-center gap-3 cursor-pointer transition-colors hover:bg-[var(--color-surface-hover)]"
               >
-
-                <div className="relative z-10 flex items-start justify-between gap-2 w-full">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-200 ${theme.iconBox}`}
-                  >
-                    <IconComponent className="w-4 h-4" />
-                  </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-extrabold border transition-all ${theme.badge}`}
-                  >
+                <span className="w-11 h-11 rounded-2xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-center shrink-0" aria-hidden="true">
+                  <Icon className="w-5 h-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-bold text-primary leading-snug">{t(cat.shortKey, cat.defaultName)}</span>
+                  <span className="block text-sm text-muted">{t(`islamic.fastTypesAbout.${cat.id}`)}</span>
+                </span>
+                {count > 0 && (
+                  <span className="shrink-0 text-sm font-semibold text-secondary">
                     {num(count)} {t('goals.done')}
                   </span>
-                </div>
-
-                <div className="relative z-10 space-y-0.5">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-xs font-bold text-primary block group-hover:text-accent transition-colors">
-                      {t(cat.shortKey, cat.defaultName)}
-                    </span>
-                    <ArrowRight className="w-3 h-3 text-muted opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
-                  </div>
-                  <span className="text-[13px] text-secondary line-clamp-2">
-                    {t(`islamic.fastTypesAbout.${cat.id}`)}
-                  </span>
-                </div>
+                )}
               </button>
             );
           })}
         </div>
-      </div>
+      </section>
 
-
-      {/* Fasting History & Logs Section */}
-      <Card
-        hover
-        title={t('islamic.fastHistory', 'Fasting History & Logs')}
-        subtitle={t('islamic.fastHistorySubtitle', 'Newest first')}
-        icon={Calendar}
-      >
+      <Tile title={t('islamic.fastHistory', 'Fasting History & Logs')}>
         {fastLogs.length === 0 ? (
           <div className="py-6 text-center">
             <p className="text-sm text-muted mb-4">{t('islamic.noFastsDesc')}</p>
-            <Button variant="primary" size="sm" icon={Plus} onClick={() => handleOpenCreateFastModal('nafl')}>
+            <Button variant="primary" size="sm" icon={Plus} onClick={() => handleOpenCreateFastModal()}>
               {t('islamic.logFirstFast', 'Log a fast')}
             </Button>
           </div>
@@ -681,11 +583,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
             <ShowMore total={filteredFasts.length} visible={visibleCount} onMore={() => setVisibleCount((n) => n + 10)} />
           </>
         )}
-      </Card>
-
-      {/* ========================================================================= */}
-      {/* MODALS SECTION                                                           */}
-      {/* ========================================================================= */}
+      </Tile>
 
       {/* Log / Edit Islamic Fast Modal */}
       <Modal

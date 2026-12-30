@@ -17,6 +17,11 @@ import { useAuth } from '../context/AuthContext';
 import { DateInput } from '../components/DateInput';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { showTime } from '../utils/eventTime';
+import { useNewEntry } from '../hooks/useNewEntry';
+import { useTimer } from '../hooks/useTimer';
+import { timeSpanFor } from '../utils/startingValues';
+import { timerSpan } from '../utils/timer';
+import { TimerControl } from '../components/TimerControl';
 import { PickerInput } from '../components/LocalInputs';
 import {
   Clock,
@@ -54,6 +59,8 @@ export const TimeTracker = ({ selectedDate }) => {
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingLog, setEditingLog] = useState(null);
+  const { timer, clear: clearTimer } = useTimer();
+  const [fromTimer, setFromTimer] = useState(false); // The open form saves the timer.
 
   // Form State
   const [formDate, setFormDate] = useState(currentDate);
@@ -172,31 +179,22 @@ export const TimeTracker = ({ selectedDate }) => {
 
   const openCreateModal = () => {
     setEditingLog(null);
+    setFromTimer(false);
     setFormDate(currentDate);
     setTitle('');
     setCategory('Work');
     setNotes('');
 
-    let initialStart = getCurrentTimeString();
-    if (logs.length > 0) {
-      const sorted = [...logs].sort((a, b) => (a.endTime > b.endTime ? 1 : -1));
-      const lastEndTime = sorted[sorted.length - 1]?.endTime;
-      if (lastEndTime) {
-        initialStart = lastEndTime;
-      }
-    }
-
-    setStartTime(initialStart);
-
-    const [h, m] = initialStart.split(':').map(Number);
-    const endH = (h + 1) % 24;
-    setEndTime(`${String(endH).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
+    const span = timeSpanFor(currentDate, logs);
+    setStartTime(span.startTime);
+    setEndTime(span.endTime);
 
     setIsModalOpen(true);
   };
 
   const openCreateModalWithRange = (customStart, customEnd) => {
     setEditingLog(null);
+    setFromTimer(false);
     setFormDate(currentDate);
     setTitle('');
     setCategory('Work');
@@ -206,8 +204,19 @@ export const TimeTracker = ({ selectedDate }) => {
     setIsModalOpen(true);
   };
 
+  useNewEntry((kind) => {
+    openCreateModal();
+    if (kind !== 'timer' || !timer) return;
+    const span = timerSpan(timer);
+    setFormDate(span.date);
+    setStartTime(span.startTime);
+    setEndTime(span.endTime);
+    setFromTimer(true);
+  }, !loading);
+
   const openEditModal = (log) => {
     setEditingLog(log);
+    setFromTimer(false);
     setFormDate(log.date);
     setTitle(log.title || log.activity || '');
     setCategory(log.category);
@@ -255,6 +264,7 @@ export const TimeTracker = ({ selectedDate }) => {
         setLogs((prev) => [...prev, mockLog]);
         notifyGuestAction();
       }
+      if (fromTimer) clearTimer();
       setIsModalOpen(false);
       return;
     }
@@ -271,6 +281,7 @@ export const TimeTracker = ({ selectedDate }) => {
         if (res.data) {
           setLogs((prev) => [...prev, res.data]);
         }
+        if (fromTimer) clearTimer();
         notifyCreated('Time log');
       }
       setIsModalOpen(false);
@@ -356,6 +367,7 @@ export const TimeTracker = ({ selectedDate }) => {
           ) : (
             <Meta className="text-[var(--tile-ink-muted)]">{t('time.noLogs', 'No time logged today')}</Meta>
           )}
+          <TimerControl page="/time-tracker" className="mt-auto" />
         </Tile>
         <Tile tone="indigo" title={t('growth.productive', 'Work & study')}>
           <Big>{formatDuration(productiveMins, language)}</Big>
@@ -423,7 +435,7 @@ export const TimeTracker = ({ selectedDate }) => {
                     )}
                   </LogRow>
                   {hasGap && (
-                    <li className="mx-2 my-1 ps-3 pe-1 rounded-[14px] border border-dashed border-theme-strong flex items-center justify-between gap-2 text-[13px] text-muted">
+                    <li className="mx-2 my-1 ps-3 pe-1 rounded-md border border-dashed border-theme-strong flex items-center justify-between gap-2 text-[13px] text-muted">
                       {t('logs.untracked').replace('{d}', formatDuration(gapMinutes, language))}
                       <button
                         type="button"

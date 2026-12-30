@@ -211,7 +211,7 @@ export const Reports = ({ selectedDate }) => {
             <Big>{num(totalPrayers)} / {num(35)}</Big>
             <Meta className="pb-1">{t('insights.prayersWeek', 'prayers this week')}</Meta>
           </div>
-          <WeekBars values={week.map((d) => d.prayers / 5)} labels={dayLabels} color="#3DBFA8" title={t('insights.prayersWeek', 'prayers this week')} />
+          <WeekBars values={week.map((d) => d.prayers / 5)} labels={dayLabels} color="var(--color-emerald-400)" title={t('insights.prayersWeek', 'prayers this week')} />
         </Tile>
 
         <Tile tone="indigo" title={t('insights.habits', 'Habits')} className="col-span-2">
@@ -229,7 +229,7 @@ export const Reports = ({ selectedDate }) => {
               {t('insights.studyPart', '{s} of it study').replace('{s}', formatDuration(totalStudy, language))}
             </Meta>
           </div>
-          <WeekBars values={week.map((d) => (maxFocus ? d.focusMinutes / maxFocus : 0))} labels={dayLabels} color="#7B6FF0" title={t('today.focus', 'Focus & study')} />
+          <WeekBars values={week.map((d) => (maxFocus ? d.focusMinutes / maxFocus : 0))} labels={dayLabels} color="var(--color-indigo-500)" title={t('today.focus', 'Focus & study')} />
         </Tile>
 
         <Tile tone="coral" title={t('insights.spent', 'Spent')}>
@@ -244,22 +244,6 @@ export const Reports = ({ selectedDate }) => {
           <Meta className="mt-auto">
             {t('insights.kcalDay', 'kcal a day on logged days · {b} burned this week').replace('{b}', num(totalBurned))}
           </Meta>
-        </Tile>
-      </div>
-
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-primary">{t('insights.reviews', 'Reviews')}</h2>
-      </div>
-
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <Tile title={t('insights.allReviews', 'All reviews')}>
-          <Big>{num(reviews.length)}</Big>
-        </Tile>
-        <Tile title={t('insights.weekly', 'Weekly')}>
-          <Big>{num(reviews.filter((r) => r.type === 'weekly').length)}</Big>
-        </Tile>
-        <Tile title={t('insights.monthly', 'Monthly')}>
-          <Big>{num(reviews.filter((r) => r.type === 'monthly').length)}</Big>
         </Tile>
       </div>
 

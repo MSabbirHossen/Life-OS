@@ -1,5 +1,5 @@
 import { Transaction } from '../models/Transaction.js';
-import { convertCurrency } from '../utils/currency.js';
+import { convertCurrency, currentRates } from '../utils/currency.js';
 
 export const SUPPORTED_CURRENCIES = [
   'USD',
@@ -68,7 +68,7 @@ export const getTransactions = async (req, res) => {
 
 export const createTransaction = async (req, res) => {
   try {
-    const { date, type, title, amount, currency, category, paymentMethod, notes } = req.body;
+    const { date, type, title, amount, currency, category, subCategory, paymentMethod, notes } = req.body;
 
     if (!date || !amount || !category) {
       return res.status(400).json({ message: 'Date, amount, and category are required' });
@@ -89,6 +89,7 @@ export const createTransaction = async (req, res) => {
       amount: numAmount,
       currency: (currency || defaultUserCurr).toUpperCase(),
       category: category.trim(),
+      subCategory: subCategory?.trim() || '',
       paymentMethod: paymentMethod || 'Debit Card',
       notes: notes?.trim() || '',
     });
@@ -147,11 +148,16 @@ export const createFundTransfer = async (req, res) => {
   }
 };
 
+// What 1 USD is in each currency, { rates, date }.
+export const getRates = async (req, res) => {
+  res.json(await currentRates());
+};
+
 export const getFinanceSummary = async (req, res) => {
   try {
     const userCurrency = (req.user?.currency || 'USD').toUpperCase();
     const targetCurrency = (req.query.currency || userCurrency).toUpperCase();
-    const allTx = await Transaction.find({ userId: req.user._id });
+    const [allTx] = await Promise.all([Transaction.find({ userId: req.user._id }), currentRates()]);
 
     let totalIncome = 0;
     let totalExpenses = 0;
@@ -249,6 +255,7 @@ export const updateTransaction = async (req, res) => {
       amount,
       currency,
       category,
+      subCategory,
       paymentMethod,
       toPaymentMethod,
       toCurrency,
@@ -274,6 +281,7 @@ export const updateTransaction = async (req, res) => {
     }
     if (currency !== undefined) tx.currency = currency ? currency.toUpperCase() : tx.currency;
     if (category !== undefined) tx.category = category.trim();
+    if (subCategory !== undefined) tx.subCategory = subCategory?.trim() || '';
     if (paymentMethod !== undefined) tx.paymentMethod = paymentMethod;
     if (toPaymentMethod !== undefined) tx.toPaymentMethod = toPaymentMethod;
     if (toCurrency !== undefined) tx.toCurrency = toCurrency ? toCurrency.toUpperCase() : tx.toCurrency;

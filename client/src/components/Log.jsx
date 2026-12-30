@@ -43,7 +43,7 @@ export const LogHeader = ({ title, count, action }) => {
 
 // `inCard`: the list already sits inside a card, so it draws none of its own.
 export const LogList = ({ inCard = false, className = '', children }) => (
-  <ul className={`m-0 list-none flex flex-col ${inCard ? 'p-0 -mx-2' : 'bg-surface card-shadow rounded-[24px] p-1.5 sm:p-2'} ${className}`}>
+  <ul className={`m-0 list-none flex flex-col ${inCard ? 'p-0 -mx-2' : 'bg-surface card-shadow rounded-xl p-1.5 sm:p-2'} ${className}`}>
     {children}
   </ul>
 );
@@ -113,7 +113,7 @@ export const LogTick = ({ done, label, onClick }) => (
     aria-label={label}
     onClick={onClick}
     className={`relative z-10 w-10 h-10 rounded-full shrink-0 flex items-center justify-center border-2 cursor-pointer transition-colors ${
-      done ? 'bg-[#0F7A6B] border-[#0F7A6B] text-white' : 'border-theme-strong text-transparent hover:border-[#0F7A6B] hover:text-[#0F7A6B]'
+      done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-theme-strong text-transparent hover:border-emerald-600 hover:text-emerald-600'
     }`}
   >
     <Check className="w-5 h-5" strokeWidth={3} aria-hidden="true" />
@@ -147,10 +147,10 @@ export const LogRow = ({
   const { t } = useLanguage();
   const facts = meta.filter(Boolean);
   const named = (key) => t(key).replace('{name}', () => title);
-  const opens = "text-start text-inherit min-h-0 cursor-pointer no-underline after:content-[''] after:absolute after:inset-0 after:rounded-[18px]";
+  const opens = "text-start text-inherit min-h-0 cursor-pointer no-underline after:content-[''] after:absolute after:inset-0 after:rounded-lg";
 
   return (
-    <li className={`relative flex flex-wrap items-start gap-x-3 px-2 sm:px-2.5 py-2.5 rounded-[18px] min-w-0 transition-colors ${(onEdit && !reading) || to ? 'hover:bg-subtle' : ''}`}>
+    <li className={`relative flex flex-wrap items-start gap-x-3 px-2 sm:px-2.5 py-2.5 rounded-lg min-w-0 transition-colors ${(onEdit && !reading) || to ? 'hover:bg-subtle' : ''}`}>
       {lead ||
         (Icon && (
           <span className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center ${TONES[tone]}`} aria-hidden="true">

@@ -79,7 +79,7 @@ export const GoalRow = ({ goal, habits, today, open, onToggle, onMark, onEdit, o
                   <li key={h.id} className={`flex items-start gap-2.5 text-[15px] ${h.due || h.done ? 'text-secondary' : 'text-muted'}`}>
                     <span
                       className={`mt-0.5 w-5 h-5 shrink-0 rounded-full flex items-center justify-center ${
-                        h.done ? 'bg-[#0F7A6B] text-white' : h.due ? 'border-2 border-theme-strong' : 'border-2 border-dashed border-theme'
+                        h.done ? 'bg-emerald-600 text-white' : h.due ? 'border-2 border-theme-strong' : 'border-2 border-dashed border-theme'
                       }`}
                       aria-hidden="true"
                     >

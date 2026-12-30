@@ -83,9 +83,9 @@ const PageFallback = () => (
     <span className="sr-only">{getTranslation(document.documentElement.lang || 'en', 'common.loading')}</span>
     <div className="h-10 w-64 max-w-full rounded-2xl bg-subtle animate-pulse" />
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse sm:col-span-2" />
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
-      <div className="h-44 rounded-[28px] bg-surface card-shadow animate-pulse" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse sm:col-span-2" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse" />
+      <div className="h-44 rounded-2xl bg-surface card-shadow animate-pulse" />
     </div>
   </div>
 );
@@ -198,13 +198,13 @@ export function App() {
                   <Route path="/time-tracker" element={<TimeTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/study" element={<StudyTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/fitness" element={<FitnessTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
-                  <Route path="/planner" element={<WorkoutPlanner />} />
+                  <Route path="/planner" element={<WorkoutPlanner selectedDate={selectedDate} />} />
                   <Route path="/calories" element={<CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/finance" element={<FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
-                  <Route path="/reflect" element={<Reflect />} />
+                  <Route path="/reflect" element={<Reflect selectedDate={selectedDate} />} />
                   <Route path="/islamic-fasting" element={<IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
-                  <Route path="/qada-matrix" element={<QadaMatrix />} />
+                  <Route path="/qada-matrix" element={<QadaMatrix selectedDate={selectedDate} />} />
                   <Route path="/habits" element={<HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/goals" element={<GoalsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/reports" element={<Reports selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

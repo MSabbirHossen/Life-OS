@@ -4,5 +4,5 @@ export const pill = {
   primary: 'bg-accent text-[var(--color-on-accent)] hover:opacity-90',
   surface: 'bg-surface text-primary hover:bg-subtle card-shadow',
   subtle: 'bg-subtle text-primary hover:bg-[var(--color-surface-active)]',
-  teal: 'bg-[#0F7A6B] text-white hover:bg-[#0B5A4F]',
+  teal: 'bg-emerald-600 text-white hover:bg-emerald-700',
 };

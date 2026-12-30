@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { useNewEntry } from '../hooks/useNewEntry';
+import { recentOf } from '../utils/startingValues';
+import { RepeatStrip } from '../components/RepeatStrip';
+import { RATES_SOURCE, convertAmount, getConversionRate, loadRates, ratesDate } from '../utils/currencyRates';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
@@ -7,7 +11,6 @@ import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatMoney } from '../utils/hijri';
 import { Card } from '../components/Card';
 import { LogDays, LogRow } from '../components/Log';
-import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, More, NumberField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
@@ -19,7 +22,7 @@ import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete
 import { useAuth } from '../context/AuthContext';
 import { currencyLabel, currencyName, currencyUnit } from '../utils/locale';
 import { DateInput } from '../components/DateInput';
-import { getFormattedDate } from '../utils/dateHelpers';
+import { formatDisplayDate, getFormattedDate } from '../utils/dateHelpers';
 import {
   Wallet,
   Plus,
@@ -27,8 +30,6 @@ import {
   ArrowUpRight,
   ArrowRightLeft,
   CreditCard,
-  Layers,
-  Coins,
   Banknote,
   Landmark,
   Smartphone,
@@ -107,45 +108,6 @@ export const CURRENCY_SYMBOLS = {
   KWD: 'د.ك',
   OMR: 'ر.ع',
   PKR: '₨',
-};
-
-// Rates relative to 1 USD
-export const RATES_TO_USD = {
-  USD: 1.0,
-  SAR: 3.75,
-  BDT: 120.0,
-  EUR: 0.92,
-  GBP: 0.79,
-  AED: 3.67,
-  INR: 83.5,
-  CAD: 1.37,
-  AUD: 1.52,
-  QAR: 3.64,
-  MYR: 4.70,
-  TRY: 33.0,
-  JPY: 155.0,
-  KWD: 0.31,
-  OMR: 0.38,
-  PKR: 278.0,
-};
-
-export const getConversionRate = (from, to) => {
-  const f = (from || 'USD').toUpperCase();
-  const t = (to || 'USD').toUpperCase();
-  if (f === t) return 1;
-  const fRate = RATES_TO_USD[f];
-  const tRate = RATES_TO_USD[t];
-  if (fRate && tRate) {
-    return tRate / fRate;
-  }
-  return 1;
-};
-
-export const convertAmount = (amt, from, to) => {
-  if (!amt || isNaN(Number(amt))) return '';
-  const rate = getConversionRate(from, to);
-  const result = Number(amt) * rate;
-  return result >= 100 ? result.toFixed(2) : result.toFixed(4);
 };
 
 // A currency from the list, or any other code typed by hand.
@@ -278,6 +240,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       const [txRes, summaryRes] = await Promise.all([
         api.get('/finance/transactions'),
         api.get(`/finance/summary?currency=${defaultCurrency}`),
+        loadRates(),
       ]);
       const txData = txRes.data.transactions || txRes.data || [];
       const sumData = summaryRes.data || {
@@ -316,6 +279,27 @@ export const FinanceTracker = ({ selectedDate }) => {
     }
   }, [user?.currency]);
 
+  // The category and account used last for an expense or an income.
+  const startWith = (type) => {
+    const list = type === 'income' ? NESTED_INCOME_CATEGORIES : NESTED_EXPENSE_CATEGORIES;
+    const [last] = recentOf(transactions.filter((tx) => tx.type === type), (tx) => tx._id, 1);
+    const known = last && list[last.category] ? last : null;
+    const cat = known?.category || (type === 'income' ? 'Salary & Wages' : 'Food & Dining');
+    setCategory(cat);
+    setSubCategory(known?.subCategory || list[cat]?.[0] || '');
+    setPaymentMethod(last?.paymentMethod || 'Debit Card');
+  };
+
+  // Puts an earlier entry in the form, to log it again.
+  const fillFrom = (tx) => {
+    setTitle(name(tx.title) || '');
+    setAmount(String(tx.amount ?? ''));
+    setCurrency(tx.currency || defaultCurrency);
+    setCategory(tx.category);
+    setSubCategory(tx.subCategory || '');
+    setPaymentMethod(tx.paymentMethod || 'Debit Card');
+  };
+
   // Open Log Income / Log Expense modal with default currency
   const openTransactionModal = (type = 'expense') => {
     setEditingTransactionId(null);
@@ -324,14 +308,11 @@ export const FinanceTracker = ({ selectedDate }) => {
     setTitle('');
     setAmount('');
     setCurrency(defaultCurrency);
-    const defaultCat = type === 'income' ? 'Salary & Wages' : 'Food & Dining';
-    const subList = type === 'income' ? NESTED_INCOME_CATEGORIES[defaultCat] : NESTED_EXPENSE_CATEGORIES[defaultCat];
-    setCategory(defaultCat);
-    setSubCategory(subList && subList.length > 0 ? subList[0] : '');
-    setPaymentMethod('Debit Card');
+    startWith(type);
     setNotes('');
     setIsTransactionModalOpen(true);
   };
+  useNewEntry(() => openTransactionModal('expense'), !loading);
 
   const chooseCategory = (type, name) => {
     const list = type === 'income' ? NESTED_INCOME_CATEGORIES : NESTED_EXPENSE_CATEGORIES;
@@ -343,7 +324,7 @@ export const FinanceTracker = ({ selectedDate }) => {
   const chooseType = (type) => {
     if (type === formType) return;
     setFormType(type);
-    chooseCategory(type, type === 'income' ? 'Salary & Wages' : 'Food & Dining');
+    startWith(type);
   };
 
   const handleEditTransaction = (tx) => {
@@ -384,16 +365,14 @@ export const FinanceTracker = ({ selectedDate }) => {
   };
 
   // Open Transfer / Exchange Modal
-  const openTransferModal = (initFromCurr = null, initToCurr = null) => {
+  const openTransferModal = () => {
     setEditingTransactionId(null);
     setTransferDate(selectedDate || getFormattedDate());
     setTransferTitle('');
     setFromMethod('Bank Transfer');
     setToMethod('Cash');
-    const sourceCurr = initFromCurr || defaultCurrency;
-    const destCurr = initToCurr || (initFromCurr && initFromCurr !== defaultCurrency ? defaultCurrency : defaultCurrency);
-    setFromCurrency(sourceCurr);
-    setToCurrency(destCurr);
+    setFromCurrency(defaultCurrency);
+    setToCurrency(defaultCurrency);
     setFromAmount('');
     setToAmount('');
     setIsCustomRate(false);
@@ -500,7 +479,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       amount: Number(amount),
       currency,
       category,
-      subCategory: subCategory || undefined,
+      subCategory,
       paymentMethod,
       notes: notes.trim(),
     };
@@ -692,7 +671,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               {isPageBlurred ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" aria-hidden="true" />}
               <span className="hidden sm:inline">{isPageBlurred ? t('today.unblur', 'Show numbers') : t('today.blur', 'Hide numbers')}</span>
             </button>
-            <button type="button" onClick={() => openTransferModal()} className={`${pill.base} ${pill.surface} max-sm:px-3.5 rounded-full`}>
+            <button type="button" onClick={openTransferModal} className={`${pill.base} ${pill.surface} max-sm:px-3.5 rounded-full`}>
               <ArrowRightLeft className="hidden sm:block w-4 h-4" aria-hidden="true" />
               {t('money.transfer', 'Transfer')}
             </button>
@@ -716,7 +695,7 @@ export const FinanceTracker = ({ selectedDate }) => {
           <Big className="text-[3rem] break-all">{money(summary.netSavings)}</Big>
           {totalIncome > 0 ? (
             <>
-              <Bar value={totalExpenses / totalIncome} color={totalExpenses > totalIncome ? '#F2876F' : '#3DBFA8'} height={12} label={t('money.spentShare', 'Share of income spent')} />
+              <Bar value={totalExpenses / totalIncome} color={totalExpenses > totalIncome ? 'var(--color-rose-400)' : 'var(--color-emerald-400)'} height={12} label={t('money.spentShare', 'Share of income spent')} />
               <Meta className="text-[var(--tile-ink-muted)]">
                 {t('money.spentOfIncome', 'You have spent {p}% of what came in.').replace('{p}', percent((totalExpenses / totalIncome) * 100))}
               </Meta>
@@ -725,11 +704,11 @@ export const FinanceTracker = ({ selectedDate }) => {
             <Meta className="text-[var(--tile-ink-muted)]">{t('money.noIncome', 'Add income to see how much you keep.')}</Meta>
           )}
           <dl className="grid grid-cols-2 gap-3 mt-auto">
-            <div className="rounded-[18px] bg-white/[.07] p-3.5">
+            <div className="rounded-lg bg-white/[.07] p-3.5">
               <dt className="text-[13px] text-[var(--tile-ink-muted)]">{t('money.accounts', 'Accounts')}</dt>
               <dd className="font-heading text-2xl font-extrabold">{num(accountCount)}</dd>
             </div>
-            <div className="rounded-[18px] bg-white/[.07] p-3.5">
+            <div className="rounded-lg bg-white/[.07] p-3.5">
               <dt className="text-[13px] text-[var(--tile-ink-muted)]">{t('money.currencies', 'Currencies')}</dt>
               <dd className="font-heading text-2xl font-extrabold">{num(activeCurrencies.length)}</dd>
             </div>
@@ -768,7 +747,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             value={filterCurrency}
             onChange={(e) => setFilterCurrency(e.target.value)}
             aria-label={t('logs.currency')}
-            className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
+            className="select-base flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
           >
             <option value="all">{t('logs.allCurrencies')}</option>
             {availableCurrencies.map((c) => (
@@ -782,7 +761,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
             aria-label={t('logs.type')}
-            className="select-base text-xs py-1.5 px-2.5 rounded-xl flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
+            className="select-base flex-1 min-w-0 sm:flex-none sm:w-44 font-medium"
           >
             <option value="all">{t('logs.allTypes')}</option>
             <option value="income">{t('money.income')}</option>
@@ -841,146 +820,51 @@ export const FinanceTracker = ({ selectedDate }) => {
         )}
       </Card>
 
-      {/* 2-Column Side-by-Side: Multi-Currency Holdings & Payment Methods */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-7 items-stretch">
-        {/* Left Col: Multi-Currency Asset Holdings & Vaults */}
-        <div className="flex flex-col">
-          <Card
-            hover
-            className="h-full flex flex-col justify-between"
-            title={t('money.byCurrency')}
-            subtitle={t('money.subtitle').replace('{c}', currencyIs(displayCurrency))}
-            icon={Coins}
-            allowBlur={true}
-            isBlurred={isCardBlurred('multiCurrency')}
-            onToggleBlur={() => toggleCardBlur('multiCurrency')}
-            action={
-              <Button
-                variant="secondary"
-                size="xs"
-                icon={ArrowRightLeft}
-                onClick={() => openTransferModal()}
-              >
-                {t('logs.exchange')}
-              </Button>
-            }
-          >
-            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {activeCurrencies.map((c) => {
-                  const holding = summary.currencyTotals?.[c] || { balance: 0, balanceInTarget: 0 };
-                  const bal = holding.balance || 0;
-                  const balInTarget = holding.balanceInTarget !== undefined ? holding.balanceInTarget : bal;
-                  const sym = /\p{L}/u.test(CURRENCY_SYMBOLS[c] || c) ? null : CURRENCY_SYMBOLS[c];
+      {/* With one currency its balance is the net balance above. */}
+      <div className={`grid grid-cols-1 gap-3 sm:gap-4 ${activeCurrencies.length > 1 ? 'lg:grid-cols-2' : ''}`}>
+        {activeCurrencies.length > 1 && (
+          <Tile title={t('money.byCurrency')} {...blurProps('multiCurrency')}>
+            <dl className="m-0 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              {activeCurrencies.map((c) => {
+                const { balance = 0, balanceInTarget = balance } = summary.currencyTotals?.[c] || {};
+                return (
+                  <div key={c} className="p-4 rounded-lg bg-subtle min-w-0">
+                    <dt className="text-sm font-semibold text-secondary">
+                      {currencyIs(c)}
+                      {c === defaultCurrency && <span className="text-muted font-normal"> · {t('money.mainCurrency')}</span>}
+                    </dt>
+                    <dd className={`m-0 mt-1 font-heading text-xl font-extrabold truncate ${balance < 0 ? 'text-[var(--color-danger)]' : ''}`}>
+                      <span dir={amountDir}>{formatMoney(balance, c, language)}</span>
+                    </dd>
+                    {c !== displayCurrency && (
+                      <dd className="m-0 text-sm text-muted">≈ <span dir={amountDir}>{money(balanceInTarget)}</span></dd>
+                    )}
+                  </div>
+                );
+              })}
+            </dl>
+          </Tile>
+        )}
 
-                  return (
-                    <div
-                      key={c}
-                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between relative overflow-hidden group hover:border-accent/40 hover:bg-surface transition-all "
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="w-7 h-7 rounded-2xl bg-accent/10 text-accent font-extrabold text-xs flex items-center justify-center">
-                            {sym || <Coins className="w-3.5 h-3.5" aria-hidden="true" />}
-                          </span>
-                          <div>
-                            <span className="text-xs font-bold text-primary block leading-tight">
-                              {currencyIs(c)}
-                            </span>
-                            {c === defaultCurrency ? (
-                              <span className="text-xs font-bold text-accent block">
-                                {t('money.mainCurrency')}
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-
-                        <button
-                          onClick={() => openTransferModal(c)}
-                          className="text-[13px] font-bold text-accent hover:underline flex items-center gap-1 opacity-80 hover:opacity-100 cursor-pointer"
-                          title={t('money.exchangeFrom').replace('{c}', currencyIs(c))}
-                        >
-                          {t('logs.exchange')}
-                        </button>
-                      </div>
-
-                      <div className="mt-2.5">
-                        <div
-                          className={`text-base font-extrabold tracking-tight truncate ${
-                            bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
-                          }`}
-                        >
-                          <span dir={amountDir}>{formatMoney(bal, c, language)}</span>
-                        </div>
-                        {c !== displayCurrency && (
-                          <div className="text-[13px] text-secondary mt-0.5 font-medium">
-                            ≈ <span dir={amountDir}>{money(balInTarget || 0)}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Summary Valuation Pill */}
-              <div className="p-2.5 rounded-2xl bg-accent/5 border border-accent/15 text-[13px] text-secondary flex items-center justify-between">
-                <span className="font-medium">{t('common.total')}</span>
-                <span className="font-extrabold text-primary">
-                  <span dir={amountDir}>{money(summary.netSavings || 0)}</span>
-                </span>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Right Col: Payment Method & Account Balances */}
-        <div className="flex flex-col">
-          <Card
-            hover
-            className="h-full flex flex-col justify-between"
-            title={t('money.accounts')}
-            subtitle={t('money.subtitle').replace('{c}', currencyIs(displayCurrency))}
-            icon={Layers}
-            allowBlur={true}
-            isBlurred={isCardBlurred('paymentMethods')}
-            onToggleBlur={() => toggleCardBlur('paymentMethods')}
-          >
-            <div className="flex flex-col justify-between h-full space-y-3 mt-1">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                {PAYMENT_METHODS.map((method) => {
-                  const bal = summary.methodBalances?.[method] || 0;
-                  const IconComp = METHOD_ICONS[method] || Wallet;
-                  const displayName = name(method).replace(' (bKash/Nagad)', '');
-
-                  return (
-                    <div
-                      key={method}
-                      className="p-3 rounded-[22px] bg-subtle/80 flex flex-col justify-between group hover:border-theme-strong hover:bg-surface transition-all "
-                    >
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <div className="w-5 h-5 rounded-xl bg-subtle flex items-center justify-center text-secondary group-hover:text-primary transition-colors shrink-0">
-                          <IconComp className="w-3 h-3" />
-                        </div>
-                        <span className="text-xs font-bold text-secondary truncate block">
-                          {displayName}
-                        </span>
-                      </div>
-                      <div
-                        className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
-                          bal >= 0 ? 'text-primary' : 'text-[var(--color-danger)]'
-                        }`}
-                      >
-                        <span dir={amountDir}>{money(bal)}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-            </div>
-          </Card>
-        </div>
+        <Tile title={t('money.accounts')} {...blurProps('paymentMethods')}>
+          <dl className={`m-0 grid grid-cols-2 sm:grid-cols-3 gap-2.5 ${activeCurrencies.length > 1 ? '' : 'lg:grid-cols-4'}`}>
+            {PAYMENT_METHODS.map((method) => {
+              const balance = summary.methodBalances?.[method] || 0;
+              const Icon = METHOD_ICONS[method] || Wallet;
+              return (
+                <div key={method} className="p-4 rounded-lg bg-subtle min-w-0">
+                  <dt className="flex items-center gap-2 text-sm font-semibold text-secondary">
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{name(method).replace(' (bKash/Nagad)', '')}</span>
+                  </dt>
+                  <dd className={`m-0 mt-1 text-base sm:text-lg font-extrabold truncate ${balance < 0 ? 'text-[var(--color-danger)]' : ''}`}>
+                    <span dir={amountDir}>{money(balance)}</span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </Tile>
       </div>
 
       {/* Income / Expense Modal */}
@@ -1002,6 +886,17 @@ export const FinanceTracker = ({ selectedDate }) => {
                 { value: 'expense', label: t('form.expense') },
                 { value: 'income', label: t('form.income') },
               ]}
+            />
+          )}
+
+          {!editingTransactionId && (
+            <RepeatStrip
+              onPick={fillFrom}
+              entries={recentOf(transactions.filter((tx) => tx.type === formType), (tx) => `${tx.title}|${tx.category}`).map((tx) => ({
+                id: tx._id,
+                label: `${name(tx.title) || name(tx.category)} · ${formatMoney(tx.amount, tx.currency || defaultCurrency, language)}`,
+                entry: tx,
+              }))}
             />
           )}
 
@@ -1056,7 +951,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       >
         <ModalForm onSubmit={handleCreateTransfer}>
           <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 sm:gap-3 items-center">
-            <fieldset className="min-w-0 p-4 rounded-[20px] bg-subtle flex flex-col gap-4">
+            <fieldset className="min-w-0 p-4 rounded-lg bg-subtle flex flex-col gap-4">
               <legend className="sr-only">{t('finance.fromSend')}</legend>
               <span className="text-base font-bold text-primary" aria-hidden="true">{t('finance.fromSend')}</span>
               <NumberField label={t('finance.amountToSend')} unit={currencyUnit(fromCurrency, language)} min={0.01} placeholder="0.00" value={fromAmount} onChange={handleFromAmountChange} inputClassName="!text-xl !font-extrabold" required data-autofocus />
@@ -1078,7 +973,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               <ArrowRightLeft className="w-5 h-5 max-sm:rotate-90" aria-hidden="true" />
             </button>
 
-            <fieldset className="min-w-0 p-4 rounded-[20px] bg-subtle flex flex-col gap-4">
+            <fieldset className="min-w-0 p-4 rounded-lg bg-subtle flex flex-col gap-4">
               <legend className="sr-only">{t('finance.toReceive')}</legend>
               <span className="text-base font-bold text-primary" aria-hidden="true">{t('finance.toReceive')}</span>
               <NumberField label={t('finance.amountReceived')} unit={currencyUnit(toCurrency, language)} min={0.01} placeholder="0.00" value={toAmount} onChange={handleToAmountChange} inputClassName="!text-xl !font-extrabold" required />
@@ -1098,6 +993,15 @@ export const FinanceTracker = ({ selectedDate }) => {
                 <strong className="text-primary" dir={amountDir}>{num(1)} {currencyUnit(fromCurrency, language)} = {num(appliedRate, { maximumFractionDigits: appliedRate >= 100 ? 2 : 4 })} {currencyUnit(toCurrency, language)}</strong>
               </span>
               {isCustomRate && <LabelAction onClick={resetToMarketRate}>{t('finance.resetMarketRate')}</LabelAction>}
+              <span className="basis-full text-[13px] text-muted">
+                {ratesDate() ? (
+                  <a href={RATES_SOURCE.url} target="_blank" rel="noopener noreferrer" className="text-inherit underline">
+                    {t('finance.ratesOf').replace('{date}', formatDisplayDate(ratesDate())).replace('{source}', RATES_SOURCE.name)}
+                  </a>
+                ) : (
+                  t('finance.ratesFixed')
+                )}
+              </span>
             </div>
           )}
 

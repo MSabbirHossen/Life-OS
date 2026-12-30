@@ -55,7 +55,7 @@ export const More = () => {
             <li key={space.id}>
               <Link
                 to={spacePath(space)}
-                className={`h-full min-h-[124px] rounded-[22px] p-4 flex flex-col gap-3 no-underline ${TILE_TONES[space.id]}`}
+                className={`h-full min-h-[124px] rounded-xl p-4 flex flex-col gap-3 no-underline ${TILE_TONES[space.id]}`}
               >
                 <Icon className="w-6 h-6" aria-hidden="true" />
                 <span className="flex flex-col gap-0.5">
@@ -68,7 +68,7 @@ export const More = () => {
         })}
       </ul>
 
-      <div className="bg-surface rounded-[22px] card-shadow overflow-hidden divide-y divide-[var(--color-border-subtle)]">
+      <div className="bg-surface rounded-xl card-shadow overflow-hidden divide-y divide-[var(--color-border-subtle)]">
         <Link to="/settings" className={rowClass}>
           <span className="flex items-center gap-3"><Settings className="w-5 h-5 text-muted" />{t('nav.settings', 'Settings')}</span>
           <Chevron className="w-4 h-4 text-muted" />

@@ -4,24 +4,13 @@ const PHONE = '8801773511874';
 export const EMAIL = 'mshossen724@gmail.com';
 export const SOURCE_URL = 'https://github.com/MSabbirHossen/Life-OS';
 
-export const TOOLS = ['React 19', 'Next.js 14', 'Node.js', 'Express', 'MongoDB / Prisma', 'Tailwind CSS'];
-
-export const TOPICS = ['idea', 'bug', 'work', 'other'];
-
-export const whatsAppUrl = (text = '') => `https://wa.me/${PHONE}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
-
-export const emailUrl = (subject = '', body = '') => {
-  const query = [subject && `subject=${encodeURIComponent(subject)}`, body && `body=${encodeURIComponent(body)}`].filter(Boolean).join('&');
-  return `mailto:${EMAIL}${query ? `?${query}` : ''}`;
-};
-
 // `path` is the brand's own mark on a 24 × 24 grid.
 export const CHATS = [
   {
     id: 'whatsapp',
     name: 'WhatsApp',
     handle: `+${PHONE}`,
-    link: whatsAppUrl(),
+    link: `https://wa.me/${PHONE}`,
     color: '#25D366',
     path: 'M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.24 8.24-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.19 8.19 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24M8.53 7.33c-.16 0-.42.06-.64.3-.22.24-.85.83-.85 2.02s.87 2.34 1 2.5c.12.16 1.7 2.6 4.12 3.65.58.25 1.03.4 1.38.51.58.18 1.11.16 1.53.1.47-.07 1.44-.59 1.64-1.16.2-.57.2-1.06.14-1.16-.06-.1-.22-.16-.47-.29s-1.44-.71-1.66-.82c-.22-.11-.38-.16-.54.16s-.63.82-.77.98c-.14.16-.28.18-.53.06s-1.05-.39-2-1.23c-.74-.66-1.24-1.47-1.38-1.72s-.01-.38.11-.5c.11-.11.25-.29.37-.43.12-.14.16-.24.25-.4.08-.16.04-.31-.02-.43s-.54-1.3-.74-1.78c-.2-.47-.4-.41-.55-.42z',
   },
@@ -37,7 +26,7 @@ export const CHATS = [
     id: 'email',
     name: 'Email',
     handle: EMAIL,
-    link: emailUrl(),
+    link: `mailto:${EMAIL}`,
     color: '#EA4335',
     path: 'M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z',
   },
@@ -93,8 +82,8 @@ export const PROFILES = [
   },
 ];
 
-// Not open yet, so they have no link.
-export const VENTURES = [
-  { id: 'academy', name: 'Exploratory Training Academy' },
-  { id: 'freelance', name: 'Part-time Coder' },
-];
+// The logo is the academy's own (public/eta.svg).
+export const ACADEMY = {
+  name: 'Exploratory Training Academy',
+  site: 'https://eta-web-omega.vercel.app',
+};

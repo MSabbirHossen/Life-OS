@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
+// A tile with an icon, a subtitle and actions in its header. It looks like
+// `Tile` (Bento.jsx); use that one when a title is enough.
 export const Card = ({
   children,
   className = '',
@@ -51,9 +53,9 @@ export const Card = ({
   return (
     <div
       onClick={handleClick}
-      className={`relative group bg-surface rounded-[28px] card-shadow flex flex-col transition-all duration-200 ${
+      className={`relative group bg-surface rounded-xl sm:rounded-2xl card-shadow flex flex-col transition-all duration-200 ${
         hover || onClick ? 'hover:shadow-md' : ''
-      } ${onClick ? 'cursor-pointer' : ''} ${noPadding ? '' : 'p-5 sm:p-6'} ${className}`}
+      } ${onClick ? 'cursor-pointer' : ''} ${noPadding ? '' : 'p-4 sm:p-6'} ${className}`}
     >
       <div className="flex-1 min-w-0 flex flex-col">
         {(title || action || Icon || badge || allowBlur) && (
@@ -83,11 +85,7 @@ export const Card = ({
                   <button
                     type="button"
                     onClick={handleToggleBlur}
-                    className={`w-8 h-8 rounded-full border transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
-                      isBlurred
-                        ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/25 shadow-xs'
-                        : 'text-secondary hover:text-primary hover:bg-subtle border-transparent hover:border-theme'
-                    }`}
+                    className={`w-8 h-8 rounded-full cursor-pointer flex items-center justify-center shrink-0 transition opacity-60 hover:opacity-100 hover:bg-subtle`}
                     title={isBlurred ? t('today.unblur') : t('today.blur')}
                     aria-label={isBlurred ? t('today.unblur') : t('today.blur')}
                   >

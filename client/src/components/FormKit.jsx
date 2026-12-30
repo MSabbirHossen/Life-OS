@@ -168,7 +168,7 @@ const SUMMARY_TONES = {
   coral: 'bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]',
 };
 export const Summary = ({ tone = 'indigo', label, value, unit, note, children }) => (
-  <div className={`p-4 rounded-[20px] ${SUMMARY_TONES[tone]}`} aria-live="polite">
+  <div className={`p-4 rounded-lg ${SUMMARY_TONES[tone]}`} aria-live="polite">
     <div className="flex items-baseline justify-between gap-3 flex-wrap">
       <span className="text-sm font-semibold">{label}</span>
       <span className="font-heading text-2xl font-extrabold leading-none">

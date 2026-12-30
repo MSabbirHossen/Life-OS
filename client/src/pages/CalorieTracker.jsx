@@ -3,9 +3,8 @@ import { useLanguage } from '../context/LanguageContext';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate } from '../utils/hijri';
-import { ChartLegend } from '../components/ChartLegend';
-import { Card } from '../components/Card';
 import { LogHeader, LogList, LogRow } from '../components/Log';
+import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
@@ -24,18 +23,20 @@ import {
   Utensils,
   Plus,
   Minus,
-  PieChart as PieChartIcon,
   Calculator,
   BookOpen,
   ScanLine,
+  X,
 } from 'lucide-react';
 import { FastingTimer } from '../components/FastingTimer';
-import { getFastingStats, subscribeFastingUpdates } from '../utils/fastingService';
 import {
   calculateMacroTargets,
   getSavedMacroSettings,
 } from '../utils/calorieCalculator';
 import { CalorieCalculatorModal } from '../components/CalorieCalculatorModal';
+import { useNewEntry } from '../hooks/useNewEntry';
+import { mealTypeFor, recentOf } from '../utils/startingValues';
+import { RepeatStrip } from '../components/RepeatStrip';
 import { searchFoods } from '../utils/search';
 import { englishName } from '../i18n/names';
 import { QUICK_FOODS } from '../config/quickFoods';
@@ -43,13 +44,11 @@ import { FoodSource, FoodThumb } from '../components/FoodInfo';
 import { FoodScanModal } from '../components/FoodScanModal';
 import { MacroDocumentationModal } from '../components/MacroDocumentationModal';
 import { MacroBreakdownCard } from '../components/MacroBreakdownCard';
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, Legend } from 'recharts';
 
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 const UNITS = ['piece', 'gram', 'ml', 'cup', 'bowl', 'tablespoon', 'teaspoon'];
 // Grams and ml are counted per 100, everything else per one.
 const isPer100 = (unit) => ['gram', 'g', 'ml'].includes(unit);
-const MACRO_COLORS = ['#6366F1', '#10B981', '#F59E0B']; // Protein (Indigo), Carbs (Emerald), Fat (Amber)
 
 export const CalorieTracker = ({ selectedDate }) => {
   const { t, language, num, qty, name } = useLanguage();
@@ -71,7 +70,6 @@ export const CalorieTracker = ({ selectedDate }) => {
   // The server adds up a user's meals; a guest's are added up here.
   const meals = useMemo(() => (user ? savedMeals : guestMealsOn(savedMeals, activeDate)), [user, savedMeals, activeDate]);
   const summary = useMemo(() => (user ? savedSummary : withDayTotals(savedSummary, meals)), [user, savedSummary, meals]);
-  const [fastingStats, setFastingStats] = useState(() => getFastingStats());
   const [macroSettings, setMacroSettings] = useState(() => getSavedMacroSettings());
   const [showCalculatorModal, setShowCalculatorModal] = useState(false);
   const [showDocsModal, setShowDocsModal] = useState(false);
@@ -144,15 +142,6 @@ export const CalorieTracker = ({ selectedDate }) => {
     fetchFrequentFoods();
   }, [fetchData, fetchFrequentFoods]);
   useSyncRefresh(() => fetchData(false), activeDate);
-
-  // Subscribe to live Intermittent Fasting (IF) count and streak updates
-  useEffect(() => {
-    const unsub = subscribeFastingUpdates((payload) => {
-      if (payload?.stats) setFastingStats(payload.stats);
-      else if (payload) setFastingStats(payload);
-    });
-    return unsub;
-  }, []);
 
   // Subscribe to live macro settings updates
   useEffect(() => {
@@ -263,7 +252,21 @@ export const CalorieTracker = ({ selectedDate }) => {
     setFatPerUnit(value('fat'));
   };
 
-  const openCreateModal = (mealType = 'Breakfast') => {
+  // Meals of the last two weeks, to log one again.
+  const [recentMeals, setRecentMeals] = useState([]);
+  const loadRecentMeals = async () => {
+    if (!user) return;
+    const from = getFormattedDate(new Date(Date.now() - 14 * 86400000));
+    try {
+      const { data } = await api.get(`/meals?from=${from}&to=${getFormattedDate()}`);
+      setRecentMeals(recentOf(Array.isArray(data) ? data : [], (m) => m.items?.map((item) => item.name).sort().join('|')));
+    } catch (err) {
+      console.error('Failed to load recent meals', err); // The form works without them.
+    }
+  };
+
+  const openCreateModal = (mealType = mealTypeFor(activeDate, meals)) => {
+    loadRecentMeals();
     setEditingMealId(null);
     setFormMealType(mealType);
     setFormDate(activeDate);
@@ -284,6 +287,13 @@ export const CalorieTracker = ({ selectedDate }) => {
     setEditingMealId(meal._id);
     setFormMealType(meal.mealType || 'Breakfast');
     setFormDate(meal.date || activeDate);
+    fillFoods(meal);
+    setIsModalOpen(true);
+  };
+  useNewEntry(() => openCreateModal(), !loading);
+
+  // Puts the foods of a saved meal in the form.
+  const fillFoods = (meal) => {
     if (meal.items && meal.items.length > 0) {
       const first = meal.items[0];
       setItemName(name(first.name || ''));
@@ -308,7 +318,6 @@ export const CalorieTracker = ({ selectedDate }) => {
     // Don't search until the name changes.
     setSelectedFoodItem({ name: meal.items?.[0]?.name || '' });
     setShowSuggestions(false);
-    setIsModalOpen(true);
   };
 
   // Check if current unit is scaled per 100 units (grams or ml)
@@ -483,14 +492,6 @@ export const CalorieTracker = ({ selectedDate }) => {
   const consumed = summary.caloriesConsumed || 0;
   const goal = summary.dailyCalorieGoal || 2000;
   const isOver = consumed > goal;
-  const proteinTarget = currentMacroTargets?.targetGrams?.protein || 0;
-
-  const macroData = [
-    { name: t('calories.protein'), value: summary.totalProtein || 0 },
-    { name: t('calories.carbs'), value: summary.totalCarbs || 0 },
-    { name: t('calories.fat'), value: summary.totalFat || 0 },
-  ].filter((m) => m.value > 0);
-
   return (
     <div className="space-y-6 sm:space-y-8 animate-fade-in">
       <BentoHeader
@@ -498,11 +499,11 @@ export const CalorieTracker = ({ selectedDate }) => {
         subtitle={formatLongDate(activeDate, language)}
         actions={
           <>
-            <button type="button" onClick={() => setScanFor({ date: activeDate, mealType: 'Breakfast' })} className={`${pill.base} ${pill.surface} rounded-full`}>
+            <button type="button" onClick={() => setScanFor({ date: activeDate, mealType: mealTypeFor(activeDate, meals) })} className={`${pill.base} ${pill.surface} rounded-full`}>
               <ScanLine className="w-4 h-4" aria-hidden="true" />
               {t('foodScan.button')}
             </button>
-            <button type="button" onClick={() => openCreateModal('Breakfast')} className={`${pill.base} ${pill.primary} rounded-full`}>
+            <button type="button" onClick={() => openCreateModal()} className={`${pill.base} ${pill.primary} rounded-full`}>
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t('calories.logMeal', 'Log Meal')}
             </button>
@@ -519,7 +520,7 @@ export const CalorieTracker = ({ selectedDate }) => {
             <Big className="text-[3rem]">{num(consumed)}</Big>
             <Meta className="pb-1">/ {qty(goal, 'kcal')}</Meta>
           </div>
-          <Bar value={consumed / goal} color={isOver ? '#D4562A' : 'var(--color-accent)'} height={14} label={t('body.calories', 'Calories')} />
+          <Bar value={consumed / goal} color={isOver ? 'var(--tone-coral-strong)' : 'var(--color-accent)'} height={14} label={t('body.calories', 'Calories')} />
           <p className="font-heading text-xl font-bold leading-snug">
             {isOver
               ? t('body.over', '{n} kcal over your goal').replace('{n}', num(consumed - goal))
@@ -537,20 +538,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           </div>
         </Tile>
 
-        {/* Protein */}
-        <Tile tone="coral" title={t('body.protein', 'Protein')}>
-          <Big>{qty(summary.totalProtein, 'g')}</Big>
-          <Bar value={proteinTarget ? (summary.totalProtein || 0) / proteinTarget : 0} color="#D4562A" label={t('body.protein', 'Protein')} />
-          <Meta>{t('body.ofTarget', 'of {n}g target').replace('{n}', num(proteinTarget))}</Meta>
-        </Tile>
-
-        {/* Intermittent fasting record */}
-        <Tile title={t('body.ifFasts', 'IF fasts')}>
-          <Big>{num(fastingStats.completedCount)}</Big>
-          <Meta className="mt-auto text-muted">
-            {t('body.ifHint', '{s}-day streak · {p} partial').replace('{s}', num(fastingStats.streak)).replace('{p}', num(fastingStats.partialCount))}
-          </Meta>
-        </Tile>
+        <MacroBreakdownCard summary={summary} macroTargets={currentMacroTargets} className="col-span-2" />
 
         {/* Water */}
         <Tile tone="teal" title={t('body.water', 'Water')} className="col-span-2">
@@ -580,17 +568,15 @@ export const CalorieTracker = ({ selectedDate }) => {
             {Array.from({ length: Math.max(8, summary.waterGlasses || 0) }).map((_, idx) => (
               <span
                 key={idx}
-                className={`w-4 h-7 rounded-lg transition-colors ${idx < (summary.waterGlasses || 0) ? 'bg-[#0F7A6B]' : 'bg-[color-mix(in_srgb,currentColor_16%,transparent)]'}`}
+                className={`w-4 h-7 rounded-lg transition-colors ${idx < (summary.waterGlasses || 0) ? 'bg-emerald-600' : 'bg-[color-mix(in_srgb,currentColor_16%,transparent)]'}`}
               />
             ))}
           </div>
         </Tile>
       </div>
 
-      {/* What was eaten, then what it adds up to */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-7">
         {/* Meals List */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="space-y-4">
           <LogHeader title={t('logs.meals')} count={meals.length} />
 
           {loading ? (
@@ -601,7 +587,7 @@ export const CalorieTracker = ({ selectedDate }) => {
               title={t('logs.noMeals')}
               description={t('logs.noMealsHint')}
               actionText={t('calories.logMeal')}
-              onAction={() => openCreateModal('Breakfast')}
+              onAction={() => openCreateModal()}
             />
           ) : (
             <LogList>
@@ -638,57 +624,6 @@ export const CalorieTracker = ({ selectedDate }) => {
           )}
         </div>
 
-        {/* Macro donut. Phones skip it: the macro cards above say the same. */}
-        <div className="hidden lg:block">
-        <Card hover title={t('macroCard.title')} subtitle={t('calculatorModal.presets')} icon={PieChartIcon}>
-          {macroData.length === 0 ? (
-            <div className="h-48 flex flex-col items-center justify-center text-xs text-secondary italic bg-subtle/50 rounded-2xl border border-dashed border-theme mt-2">
-              <PieChartIcon className="w-7 h-7 text-muted mb-1 stroke-1" />
-              {t('macroCard.empty')}
-            </div>
-          ) : (
-            <div className="h-52 w-full mt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={macroData}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={50}
-                    outerRadius={75}
-                    paddingAngle={4}
-                    dataKey="value"
-                  >
-                    {macroData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={MACRO_COLORS[index % MACRO_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    formatter={(val, label) => [qty(val, 'g'), label]}
-                    contentStyle={{
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: 'var(--color-border)',
-                      borderRadius: '12px',
-                      fontSize: '12px',
-                    }}
-                  />
-                  <Legend content={<ChartLegend />} />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </Card>
-        </div>
-      </div>
-
-      {/* Macronutrient Budget & Intake Breakdown (Taken vs Yet to Take) */}
-      <MacroBreakdownCard
-        summary={summary}
-        macroTargets={currentMacroTargets}
-        onOpenCalculator={() => setShowCalculatorModal(true)}
-        onOpenDocs={() => setShowDocsModal(true)}
-      />
-
       {/* Dynamic Intermittent Fasting Timer */}
       <FastingTimer />
 
@@ -711,22 +646,31 @@ export const CalorieTracker = ({ selectedDate }) => {
             options={MEAL_TYPES.map((type) => ({ value: type, label: t(`calories.${type.toLowerCase()}`, type) }))}
           />
 
+          {!editingMealId && (
+            <RepeatStrip
+              onPick={fillFoods}
+              entries={recentMeals.map((m) => ({ id: m._id, label: m.items.map((item) => name(item.name)).join(' + '), entry: m }))}
+            />
+          )}
+
+          {!editingMealId && (
+            <Button
+              type="button"
+              variant="secondary"
+              icon={ScanLine}
+              className="w-full !bg-[var(--tone-coral-bg)] !text-[var(--tone-coral-fg)]"
+              onClick={() => {
+                setIsModalOpen(false);
+                setScanFor({ date: formDate, mealType: formMealType });
+              }}
+            >
+              {t('foodScan.fromPhoto')}
+            </Button>
+          )}
+
           <div className="flex flex-col gap-2.5">
             <SuggestField
               label={t('calories.foodSearch')}
-              action={
-                !editingMealId && (
-                  <LabelAction
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setScanFor({ date: formDate, mealType: formMealType });
-                    }}
-                  >
-                    <ScanLine className="w-4 h-4" aria-hidden="true" />
-                    {t('foodScan.button')}
-                  </LabelAction>
-                )
-              }
               search
               required
               data-autofocus
@@ -783,7 +727,7 @@ export const CalorieTracker = ({ selectedDate }) => {
             <Choices as="strip" value={Number(quantity)} onChange={(q) => setQuantity(String(q))} options={quickPortions.map((q) => ({ value: q, label: num(q) }))} />
           </div>
 
-          <div className="p-4 rounded-[20px] bg-subtle flex flex-col gap-3">
+          <div className="p-4 rounded-lg bg-subtle flex flex-col gap-3">
             <p className="text-sm font-semibold text-secondary">
               {t('calories.nutritionalBaseline')} <span className="font-normal text-muted">({perUnit(unit)})</span>
             </p>
@@ -807,6 +751,23 @@ export const CalorieTracker = ({ selectedDate }) => {
             unit={t('units.kcal')}
             note={`${t('calories.protein')} ${qty(liveItemProtein, 'g')} · ${t('calories.carbs')} ${qty(liveItemCarbs, 'g')} · ${t('calories.fat')} ${qty(liveItemFat, 'g')}`}
           />
+
+          {otherItems.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <p className="text-sm font-semibold text-secondary">{t('form.alsoInMeal')}</p>
+              <ul className="flex flex-col">
+                {otherItems.map((item, i) => (
+                  <li key={`${item.name}-${i}`} className="flex items-center gap-3 min-h-11 text-[15px]">
+                    <bdi className="flex-1 min-w-0 break-words font-semibold text-primary">{name(item.name)}</bdi>
+                    <span className="text-[13px] text-muted">{qty(item.calories || 0, 'kcal')}</span>
+                    <button type="button" onClick={() => setOtherItems(otherItems.filter((_, n) => n !== i))} className="icon-btn icon-btn-danger" title={t('form.remove')} aria-label={`${t('form.remove')}: ${name(item.name)}`}>
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <DateInput label={t('calories.mealDate')} value={formDate} onChange={setFormDate} required />
 

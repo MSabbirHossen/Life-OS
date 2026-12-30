@@ -23,7 +23,7 @@ const Exercise = ({ line, value, onChange }) => {
   const strength = line.kind === 'strength';
 
   return (
-    <section className={`rounded-[20px] border border-theme p-3 sm:p-4 flex flex-col gap-4 ${value.done ? '' : 'opacity-70'}`}>
+    <section className={`rounded-lg border border-theme p-3 sm:p-4 flex flex-col gap-4 ${value.done ? '' : 'opacity-70'}`}>
       <div className="flex items-center gap-3">
         <ExerciseThumb photo={line.photo} size="md" />
         <div className="min-w-0 flex-1">
@@ -36,7 +36,7 @@ const Exercise = ({ line, value, onChange }) => {
           aria-label={fill(t('planner.log.didIt'), { x: label })}
           onClick={() => onChange({ ...value, done: !value.done })}
           className={`w-11 h-11 rounded-full shrink-0 flex items-center justify-center border-2 cursor-pointer transition-colors ${
-            value.done ? 'bg-[#0F7A6B] border-[#0F7A6B] text-white' : 'border-theme-strong text-transparent hover:border-[#0F7A6B]'
+            value.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-theme-strong text-transparent hover:border-emerald-600'
           }`}
         >
           <Check className="w-5 h-5" strokeWidth={3} aria-hidden="true" />

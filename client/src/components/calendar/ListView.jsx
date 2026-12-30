@@ -27,12 +27,12 @@ export const ListView = ({ from, to, today, occurrences, onOpen, onAdd, onDone }
         </button>
       )}
       {!days.length && (
-        <section className="bg-surface rounded-[24px] card-shadow p-4 sm:p-5">
+        <section className="bg-surface rounded-xl card-shadow p-4 sm:p-5">
           <p className="text-[15px] text-muted text-center py-6">{t('calendar.nothingPlanned')}</p>
         </section>
       )}
       {days.map((day) => (
-        <section key={day} className="bg-surface rounded-[24px] card-shadow p-3 sm:p-4 grid grid-cols-[3.25rem_minmax(0,1fr)] sm:grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
+        <section key={day} className="bg-surface rounded-xl card-shadow p-3 sm:p-4 grid grid-cols-[3.25rem_minmax(0,1fr)] sm:grid-cols-[5.5rem_minmax(0,1fr)] gap-3">
           <h2 className="flex flex-col items-center gap-0.5 pt-1">
             <span className={`text-[13px] font-semibold ${day === today ? 'text-accent' : 'text-muted'}`}>
               {day === today ? t('common.today') : formatDay(day, language, { weekday: 'short' })}

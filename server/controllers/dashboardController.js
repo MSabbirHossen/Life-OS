@@ -15,7 +15,7 @@ import { WaterLog } from '../models/WaterLog.js';
 import { QuranLog } from '../models/QuranLog.js';
 import { AdhkarLog } from '../models/AdhkarLog.js';
 import { HadithLog } from '../models/HadithLog.js';
-import { convertCurrency } from '../utils/currency.js';
+import { convertCurrency, currentRates } from '../utils/currency.js';
 
 // Helper: calculate absolute integer calendar day difference using UTC to avoid DST/timezone jitter
 const parseYMD = (str) => {
@@ -44,6 +44,7 @@ export const getDashboardSummary = async (req, res) => {
     const streakDateFilter = { $gte: streakLookbackDate, $lte: date };
 
     const habitWeek = weekRange(date);
+    const ratesLoaded = currentRates();
 
     const [
       journal,
@@ -134,6 +135,7 @@ export const getDashboardSummary = async (req, res) => {
     const salahCompletedCount = salahLogs.filter((s) => s.status && s.status !== 'missed' && s.status !== 'pending').length;
 
     // Finance calculation, in the user's own currency
+    await ratesLoaded;
     const userCurrency = (req.user.currency || 'USD').toUpperCase();
     const toUserCurrency = (t) => convertCurrency(t.amount, t.currency || userCurrency, userCurrency);
     const expensesToday = transactionsToday
