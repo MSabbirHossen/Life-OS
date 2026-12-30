@@ -78,4 +78,5 @@ No study gives these exact numbers. They are careful guesses and may be changed.
 
 - "I ate this" writes a normal `Meal` (`planWeekId`, `planSlot`). Whether a meal is ticked is read from the meal log, so a meal deleted on the Food page is no longer ticked.
 - The account's `dailyCalorieGoal` follows the plan. When the plan ends, the old goal comes back, unless it was changed meanwhile.
+- The protein, carbs and fat goals on the Food page are those of the planned day (`utils/dietGoals.js`). They go back to a share of the calorie goal when the plan ends or the user picks another calorie goal.
 - Weight, height, age and target weight are the shared ones (`utils/bodyProfile.js`).

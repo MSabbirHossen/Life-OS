@@ -292,6 +292,21 @@ const api = {
     assert.deepEqual([metric.weightKg, metric.waistCm], [85, 80]);
     assert.ok(body.plan.weeksLeft > 10);
   },
+  'the protein, carbs and fat goals of the Food page follow the plan': async () => {
+    const goals = async (date, who = user) => (await callAt(`/summary?date=${date}`, 'GET', null, who)).body.macroGoals;
+    const { days, energy } = (await call('GET', '/', null, user)).body.weeks[0];
+    for (const { date, protein, carbs, fat } of [days[0], days[3]]) {
+      assert.deepEqual(await goals(date), { protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) });
+    }
+    const mean = Math.round(days.reduce((sum, d) => sum + d.protein, 0) / days.length);
+    assert.equal((await goals(addDays(today, 9))).protein, mean); // the next week is not planned yet
+    assert.equal(await goals(addDays(today, -1)), null);
+    assert.equal(await goals(today, other), null);
+    // Another calorie goal, chosen by the user, comes with its own split.
+    await User.updateOne({ _id: user._id }, { dailyCalorieGoal: energy.kcal + 100 });
+    assert.equal(await goals(today), null);
+    await User.updateOne({ _id: user._id }, { dailyCalorieGoal: energy.kcal });
+  },
   'a meal that was eaten is in the food log once, and can be taken back': async () => {
     const { weeks: [week] } = (await call('GET', '/', null, user)).body;
     const url = `/weeks/${week._id}/days/${today}/meals/breakfast`;
@@ -361,6 +376,7 @@ const api = {
     assert.equal((await call('DELETE', '/', null, user)).body.plan, null);
     assert.ok(before > 20 && before === (await Meal.countDocuments({ userId: user._id })));
     assert.equal(await goalOf(), 2345);
+    assert.equal((await callAt(`/summary?date=${today}`, 'GET', null, user)).body.macroGoals, null);
   },
   'a new illness ends the plan at once': async () => {
     await call('POST', '/', { profile: person, today }, user);
