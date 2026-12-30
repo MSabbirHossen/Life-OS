@@ -18,6 +18,18 @@ const CATEGORY_ALIASES = {
 };
 export const categoryOf = (habit) => CATEGORY_ALIASES[habit.category] || habit.category || 'Other';
 
+// What can tick a habit by itself. The server's list is in server/utils/autoHabits.js.
+export const AUTO_TRACKERS = ['salah', 'quran', 'hadith', 'workout', 'fasting', 'study', 'sleep'];
+export const AUTO_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+// These can ask for a least number of minutes.
+export const AUTO_TIMED = ['workout', 'study', 'sleep'];
+
+// 'salah:Fajr' → { tracker: 'salah', prayer: 'Fajr' }; plain 'salah' is all five.
+export const readAutoFrom = (autoFrom) => {
+  const [tracker, prayer = ''] = (autoFrom || '').split(':');
+  return AUTO_TRACKERS.includes(tracker) ? { tracker, prayer } : { tracker: '', prayer: '' };
+};
+
 const toDate = (str) => {
   const [y, m, d] = str.split('-').map(Number);
   return new Date(y, m - 1, d);

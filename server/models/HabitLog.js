@@ -27,6 +27,10 @@ const habitLogSchema = new mongoose.Schema(
       type: Number,
       default: 1, // numeric value logged if applicable
     },
+    // Ticked by a tracker entry, not by hand.
+    auto: {
+      type: Boolean,
+    },
   },
   {
     timestamps: true,

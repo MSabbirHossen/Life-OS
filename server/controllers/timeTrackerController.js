@@ -1,3 +1,4 @@
+import { syncTime } from '../utils/autoHabits.js';
 import { TimeLog } from '../models/TimeLog.js';
 
 // Helper to compute duration in minutes from HH:mm time strings
@@ -123,6 +124,8 @@ export const createTimeLog = async (req, res) => {
       notes: notes || '',
     });
 
+    await syncTime(req.user._id, [date]);
+
     const responseData = newLog.toObject();
     responseData.hasOverlap = hasOverlap;
 
@@ -159,6 +162,7 @@ export const updateTimeLog = async (req, res) => {
     }
 
     const updatedLog = await log.save();
+    await syncTime(req.user._id, [log.date]);
     res.json(updatedLog);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update time log' });
@@ -173,6 +177,7 @@ export const deleteTimeLog = async (req, res) => {
       return res.status(404).json({ message: 'Time log not found' });
     }
 
+    await syncTime(req.user._id, [log.date]);
     res.json({ message: 'Time log deleted successfully', id: req.params.id });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to delete time log' });

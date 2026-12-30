@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { categoryOf, groupHabits, habitStatus, isPlanned, weekOf, weekProgress } from '../src/utils/habits.js';
+import { categoryOf, groupHabits, habitStatus, isPlanned, readAutoFrom, weekOf, weekProgress } from '../src/utils/habits.js';
 
 const SUN = '2026-12-27';
 const WED = '2026-12-30';
@@ -66,4 +66,11 @@ test('the week counts what was due and what was done', () => {
 test('old category names count as today’s', () => {
   assert.equal(categoryOf({ category: 'Work' }), 'Project / Work');
   assert.equal(categoryOf({}), 'Other');
+});
+
+test('reads which tracker ticks a habit', () => {
+  assert.deepEqual(readAutoFrom('salah:Fajr'), { tracker: 'salah', prayer: 'Fajr' });
+  assert.deepEqual(readAutoFrom('salah'), { tracker: 'salah', prayer: '' });
+  assert.deepEqual(readAutoFrom('sleep'), { tracker: 'sleep', prayer: '' });
+  for (const none of ['', undefined, 'other']) assert.deepEqual(readAutoFrom(none), { tracker: '', prayer: '' });
 });

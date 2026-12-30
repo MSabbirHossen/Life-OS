@@ -1,3 +1,4 @@
+import { syncAutoHabits } from '../utils/autoHabits.js';
 import { Meal } from '../models/Meal.js';
 import { Workout } from '../models/Workout.js';
 import { WorkoutType } from '../models/WorkoutType.js';
@@ -359,6 +360,7 @@ export const createWorkout = async (req, res) => {
       notes: notes?.trim() || '',
     });
 
+    await syncAutoHabits(req.user._id, ['workout'], [date]);
     res.status(201).json(workout);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to log workout' });
@@ -384,6 +386,7 @@ export const updateWorkout = async (req, res) => {
       notes,
     } = req.body;
 
+    const oldDate = workout.date;
     if (date) workout.date = date;
     const exerciseName = (name || title || workout.name || '').trim();
     if (exerciseName) workout.name = exerciseName;
@@ -399,6 +402,7 @@ export const updateWorkout = async (req, res) => {
     if (notes !== undefined) workout.notes = notes.trim();
 
     await workout.save();
+    await syncAutoHabits(req.user._id, ['workout'], [oldDate, workout.date]);
     res.json(workout);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update workout' });
@@ -409,6 +413,7 @@ export const deleteWorkout = async (req, res) => {
   try {
     const workout = await Workout.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!workout) return res.status(404).json({ message: 'Workout not found' });
+    await syncAutoHabits(req.user._id, ['workout'], [workout.date]);
     res.json({ message: 'Workout deleted successfully', id: req.params.id });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to delete workout' });

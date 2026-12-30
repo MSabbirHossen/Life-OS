@@ -1,8 +1,8 @@
 import React from 'react';
-import { Check, Flame, Pencil } from 'lucide-react';
+import { Check, Flame, Link2, Pencil } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatLongDate, formatNumber } from '../../utils/hijri';
-import { categoryOf, DAY_CODES, doneDays, habitStatus, isDone, weekOf } from '../../utils/habits';
+import { categoryOf, DAY_CODES, doneDays, habitStatus, isDone, readAutoFrom, weekOf } from '../../utils/habits';
 
 const statusText = ({ kind, days, done, of }, t, num) => {
   switch (kind) {
@@ -28,6 +28,7 @@ export const HabitCard = ({ habit, date, onToggle, onEdit }) => {
   const done = isDone(habit);
   const status = habitStatus(habit, date);
   const category = categoryOf(habit);
+  const { tracker, prayer } = readAutoFrom(habit.autoFrom);
   const kept = doneDays(habit, date);
   const picked = habit.targetFrequency === 'custom' && habit.customDays?.length ? habit.customDays : DAY_CODES;
 
@@ -58,6 +59,15 @@ export const HabitCard = ({ habit, date, onToggle, onEdit }) => {
             </span>
             <span aria-hidden="true">·</span>
             <span>{t(`habits.categories.${category}`, category)}</span>
+            {tracker && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  {t('habits.autoFromLine').replace('{x}', prayer ? t(`dashboard.salah${prayer}`, prayer) : t(`habits.autoFrom.${tracker}`))}
+                </span>
+              </>
+            )}
           </p>
           {habit.description && <p className="text-[13px] text-muted truncate">{habit.description}</p>}
         </div>
