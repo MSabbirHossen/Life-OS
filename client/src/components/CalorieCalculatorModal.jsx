@@ -12,6 +12,7 @@ import {
   saveMacroSettings,
 } from '../utils/calorieCalculator';
 import api from '../utils/api';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyUpdated, notifyError, notifyGuestAction } from '../utils/alerts';
 import { Choices, LabelAction, NumberField, Summary } from './FormKit';
 import { Modal, ModalFooter, ModalForm } from './Modal';
@@ -24,14 +25,14 @@ const Macro = ({ label, grams, percent }) => (
   </div>
 );
 
-export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs, currentWeight }) => {
+export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs }) => {
   const { t, num, percent, qty } = useLanguage();
   const { user } = useAuth();
   const [saved, setSaved] = useState(() => getSavedMacroSettings());
   const body = saved?.bodyProfile || {};
 
   const [gender, setGender] = useState(body.gender || 'male');
-  const [weightKg, setWeightKg] = useState(body.weightKg || currentWeight || '');
+  const [weightKg, setWeightKg] = useState(body.weightKg || '');
   const [heightCm, setHeightCm] = useState(body.heightCm ?? '');
   const [age, setAge] = useState(body.age ?? '');
   const [activityLevel, setActivityLevel] = useState(body.activityLevel || 'moderate');
@@ -40,23 +41,37 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
 
   // Opens with the latest targets: they may have been set on another device.
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) return undefined;
     const latest = getSavedMacroSettings();
     const profile = latest?.bodyProfile || {};
     setSaved(latest);
     setGender(profile.gender || 'male');
-    setWeightKg((w) => profile.weightKg || w);
+    setWeightKg(profile.weightKg || '');
     setHeightCm(profile.heightCm ?? '');
     setAge(profile.age ?? '');
     setActivityLevel(profile.activityLevel || 'moderate');
     setGoal(profile.goal || 'maintain');
     setMacroPreset(latest?.presetId || 'balanced');
-  }, [isOpen]);
+    if (!user) return undefined;
 
-  // The weight arrives after the page has loaded it.
-  useEffect(() => {
-    if (currentWeight > 0) setWeightKg((w) => w || currentWeight);
-  }, [currentWeight]);
+    // The account knows better: the weight may have been measured since, or the
+    // rest given in the workout planner. What was typed meanwhile stays.
+    let current = true;
+    const fill = (set, before, now) => now && set((shown) => (String(shown) === String(before) ? now : shown));
+    api
+      .get('/body')
+      .then(({ data }) => {
+        if (!current) return;
+        fill(setGender, profile.gender || 'male', data.sex);
+        fill(setWeightKg, profile.weightKg || '', data.weightKg);
+        fill(setHeightCm, profile.heightCm ?? '', data.heightCm);
+        fill(setAge, profile.age ?? '', data.age);
+      })
+      .catch((err) => console.error('Failed to load the body details', err));
+    return () => {
+      current = false;
+    };
+  }, [isOpen, user]);
 
   const ready = Number(age) > 0 && Number(heightCm) > 0 && Number(weightKg) > 0;
   const { bmr, tdee, budgetKcal } = calculateCalorieBudget({ gender, weightKg, heightCm, age, activityLevel, goal });
@@ -64,7 +79,10 @@ export const CalorieCalculatorModal = ({ isOpen, onClose, onApplied, onOpenDocs,
 
   const handleApply = async () => {
     try {
-      if (user) await api.put('/auth/profile', { dailyCalorieGoal: budgetKcal });
+      if (user) {
+        await api.put('/body', { sex: gender, age: Number(age), heightCm: Number(heightCm), weightKg: Number(weightKg), date: getFormattedDate() });
+        await api.put('/auth/profile', { dailyCalorieGoal: budgetKcal });
+      }
     } catch (err) {
       console.error('Failed to update calorie goal on backend', err);
       notifyError(err, t('toast.saveFailed'));

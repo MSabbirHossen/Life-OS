@@ -7,6 +7,7 @@ import { PAIN_AREAS } from '../config/workoutPlanData.js';
 import { calculateWorkoutCalories } from '../config/workoutDataset.js';
 import { exerciseById, exerciseByName } from '../utils/exerciseLibrary.js';
 import { readProfile } from '../utils/workoutProfile.js';
+import { readBody, saveBody, withBody } from '../utils/bodyProfile.js';
 import {
   WEIGHT_RANGE, addDays, adjustState, alternatives, buildWeek, cardioCredit, daysBetween, firstState, minutesOf,
   proteinFor, reviewWeek, swapLine, weeksToTarget,
@@ -61,10 +62,11 @@ const planFor = (profile, extra = {}) => ({
 const answer = async (plan) => {
   if (!plan) return { plan: null, weeks: [], history: [] };
   const all = await WorkoutPlanWeek.find({ planId: plan._id, userId: plan.userId }).select('number startDate endDate easyWeek review').sort({ number: 1 }).lean();
+  const profile = withBody(plan.profile, await readBody(plan.userId));
   const recent = await WorkoutPlanWeek.find({ planId: plan._id, userId: plan.userId }).sort({ number: -1 }).limit(4);
   return {
-    plan: planFor(plan.profile, { _id: plan._id, startDate: plan.startDate }),
-    weeks: recent.reverse().map((week, i, list) => weekFor(week, plan.profile, i === list.length - 1)),
+    plan: planFor(profile, { _id: plan._id, startDate: plan.startDate }),
+    weeks: recent.reverse().map((week, i, list) => weekFor(week, profile, i === list.length - 1)),
     history: all,
   };
 };
@@ -97,6 +99,8 @@ const openWeek = async (req, res) => {
 const saveWeight = (userId, date, weightKg) =>
   // Only the weight: other measurements of that day stay.
   BodyMetric.updateOne({ userId, date }, { $set: { weightKg } }, { upsert: true });
+
+const bodyOf = ({ sex, age, heightCm, weightKg, targetWeightKg }) => ({ sex, age, heightCm, weightKg, ...(targetWeightKg ? { targetWeightKg } : {}) });
 
 const liftHistory = async (userId, today) => {
   const workouts = await Workout.find({ userId, trackingType: 'sets_reps', date: { $gte: addDays(today, -90), $lte: today } })
@@ -153,6 +157,7 @@ export const createPlan = async (req, res) => {
     // The old plan ends only when the new one is complete.
     await WorkoutPlan.updateMany({ userId, active: true, _id: { $ne: plan._id } }, { active: false });
     await saveWeight(userId, today, profile.weightKg);
+    await saveBody(userId, bodyOf(profile), today);
     return res.status(201).json(await answer(plan));
   } catch (error) {
     return fail(res, error, 'Failed to make the workout plan');
@@ -177,7 +182,9 @@ export const updateSettings = async (req, res) => {
     } else {
       week.set('state', state);
     }
-    if (profile.weightKg !== plan.profile.weightKg) await saveWeight(plan.userId, today, profile.weightKg);
+    // An emptied target is only an answer when the goal asks for one.
+    const cleared = !profile.targetWeightKg && ['lose_fat', 'build_muscle'].includes(profile.goal);
+    await saveBody(plan.userId, { ...bodyOf(profile), ...(cleared ? { targetWeightKg: null } : {}) }, today);
     plan.set('profile', profile);
     await week.save();
     await plan.save();
@@ -299,9 +306,10 @@ export const planNextWeek = async (req, res) => {
       pain: PAIN_AREAS.filter((area) => Array.isArray(given.pain) && given.pain.includes(area)),
     };
     const [weights, extraCardio] = await Promise.all([weighIns(userId, today), cardioOutsidePlan(userId, week.startDate, week.endDate)]);
-    const { review, state, startDate } = reviewWeek({ profile: plan.profile, week, weights, extraCardio, checkIn, today });
+    const now = withBody(plan.profile, await readBody(userId));
+    const { review, state, startDate } = reviewWeek({ profile: now, week, weights, extraCardio, checkIn, today });
 
-    const profile = { ...plan.profile, weightKg: review.weightKg ?? plan.profile.weightKg };
+    const profile = { ...now, weightKg: review.weightKg ?? now.weightKg };
     const next = buildWeek({ profile, state, number: week.number + 1, startDate });
     try {
       await WorkoutPlanWeek.create({ ...next, review, userId, planId: plan._id });

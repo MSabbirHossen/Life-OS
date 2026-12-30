@@ -6,6 +6,7 @@ import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { useWeightUnit } from '../hooks/useWeightUnit';
 import api from '../utils/api';
 import { notifyError, notifyGuestAction, showConfirmDialog, showSuccessToast } from '../utils/alerts';
+import { getSavedMacroSettings } from '../utils/calorieCalculator';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { formatDuration, formatLongDate } from '../utils/hijri';
 import { notifyStreakUpdate } from '../utils/streakEvents';
@@ -29,6 +30,12 @@ import { WeekReview } from '../components/planner/WeekReview';
 const EMPTY = { plan: null, weeks: [], history: [] };
 const SHORT = { day: 'numeric', month: 'short' };
 
+// A guest's answers to the calorie calculator are on this device.
+const guestBody = () => {
+  const { gender, age, weightKg, heightCm } = getSavedMacroSettings()?.bodyProfile || {};
+  return { sex: age ? gender : null, age: age || null, weightKg: Number(weightKg) || null, heightCm: Number(heightCm) || null };
+};
+
 export const WorkoutPlanner = () => {
   const { user } = useAuth();
   const { t, language, num, qty, name } = useLanguage();
@@ -36,7 +43,7 @@ export const WorkoutPlanner = () => {
   const today = getFormattedDate();
 
   const [data, setData] = useState(EMPTY);
-  const [latest, setLatest] = useState({});
+  const [known, setKnown] = useState(guestBody); // The body as saved before, to fill in the form.
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(null); // number of the week on screen, or null for the current one
@@ -53,10 +60,9 @@ export const WorkoutPlanner = () => {
       return;
     }
     try {
-      const [plan, metrics] = await Promise.all([api.get('/workout-plan'), api.get('/body-metrics')]);
+      const [plan, body] = await Promise.all([api.get('/workout-plan'), api.get('/body')]);
       setData(plan.data);
-      const last = (key) => metrics.data.findLast((m) => m[key] > 0)?.[key];
-      setLatest({ weightKg: last('weightKg'), heightCm: last('heightCm') });
+      setKnown(body.data);
       setFailed(false);
     } catch (err) {
       console.error('Failed to load the workout plan', err);
@@ -153,7 +159,7 @@ export const WorkoutPlanner = () => {
 
   if (loading) return <LoadingScreen fullScreen={false} size="md" />;
 
-  const planForm = <PlanForm isOpen={form} onClose={() => setForm(false)} profile={plan?.profile} latest={latest} onSave={savePlan} />;
+  const planForm = <PlanForm isOpen={form} onClose={() => setForm(false)} profile={plan?.profile} known={known} onSave={savePlan} />;
 
   if (!plan) {
     return (

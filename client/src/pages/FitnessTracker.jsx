@@ -159,15 +159,19 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [mNeck, setMNeck] = useState('');
   const [mNotes, setMNotes] = useState('');
 
+  const [targetWeight, setTargetWeight] = useState(null); // kg, from Settings or the planner
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-      const [workoutsRes, metricsRes] = await Promise.all([
+      const [workoutsRes, metricsRes, bodyRes] = await Promise.all([
         api.get(`/workouts?date=${currentDate}`),
         api.get('/body-metrics'),
+        // Older servers do not have this one.
+        api.get('/body').catch(() => ({ data: null })),
       ]);
       setWorkouts(workoutsRes.data || []);
       setBodyMetrics(metricsRes.data || []);
+      setTargetWeight(bodyRes.data?.targetWeightKg || null);
     } catch (err) {
       console.error('Failed to fetch fitness data', err);
     } finally {
@@ -685,6 +689,7 @@ export const FitnessTracker = ({ selectedDate }) => {
                   .replace('{u}', weightUnit)
                   .replace('{date}', formatLongDate(firstWeightEntry.date, language, { day: 'numeric', month: 'short' }))}
           </Meta>
+          {targetWeight && <Meta>{t('body.weightGoal').replace('{n}', showWeight(targetWeight)).replace('{u}', weightUnit)}</Meta>}
         </Tile>
       </div>
 

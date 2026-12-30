@@ -11,6 +11,8 @@ import {
   createWorkout,
   updateWorkout,
   deleteWorkout,
+  getBody,
+  updateBody,
   getBodyMetrics,
   createBodyMetric,
   updateBodyMetric,
@@ -42,6 +44,7 @@ router.route('/workouts').get(getWorkouts).post(createWorkout);
 router.route('/workouts/:id').put(updateWorkout).delete(deleteWorkout);
 
 // Body Metrics
+router.route('/body').get(getBody).put(updateBody);
 router.route('/body-metrics').get(getBodyMetrics).post(createBodyMetric);
 router.route('/body-metrics/:id').put(updateBodyMetric).delete(deleteBodyMetric);
 

@@ -265,7 +265,11 @@ export const updateUserProfile = async (req, res) => {
       user.timezone = req.body.timezone || user.timezone;
       if (req.body.avatar) user.avatar = req.body.avatar;
       if (req.body.dailyCalorieGoal) user.dailyCalorieGoal = req.body.dailyCalorieGoal;
-      if (req.body.weightGoal) user.weightGoal = req.body.weightGoal;
+      // Apps that are not updated yet send it with every save.
+      if (req.body.weightGoal && Number(req.body.weightGoal) !== user.weightGoal) {
+        user.weightGoal = req.body.weightGoal;
+        user.set('body.targetWeightKg', req.body.weightGoal);
+      }
       if (req.body.screenTimeGoalMinutes) user.screenTimeGoalMinutes = req.body.screenTimeGoalMinutes;
       if (req.body.dailyStudyMinutesGoal) user.dailyStudyMinutesGoal = req.body.dailyStudyMinutesGoal;
       if (req.body.currency) user.currency = req.body.currency.trim().toUpperCase();

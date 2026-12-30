@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
@@ -11,6 +11,7 @@ import { Badge } from '../components/Badge';
 import { PrayerSettingsCard } from '../components/PrayerSettingsCard';
 import { RemindersCard } from '../components/RemindersCard';
 import { VerseSettingsCard } from '../components/VerseSettingsCard';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { canNotify } from '../utils/notifications';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -102,7 +103,7 @@ export const Settings = () => {
 
   // Goals Preferences
   const [calorieGoal, setCalorieGoal] = useState(user?.dailyCalorieGoal || 2000);
-  const [weightGoal, setWeightGoal] = useState(user?.weightGoal || 70);
+  const [weightGoal, setWeightGoal] = useState('');
   const [studyMinutesGoal, setStudyMinutesGoal] = useState(user?.dailyStudyMinutesGoal || 120);
 
   // Status message
@@ -129,7 +130,6 @@ export const Settings = () => {
       name: user.name || '',
       email: user.email || '',
       calorieGoal: user.dailyCalorieGoal || 2000,
-      weightGoal: user.weightGoal || 70,
       studyMinutesGoal: user.dailyStudyMinutesGoal || 120,
       currency: (user.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase(),
     };
@@ -141,7 +141,6 @@ export const Settings = () => {
     update('name', name, setName);
     update('email', email, setEmail);
     update('calorieGoal', calorieGoal, setCalorieGoal);
-    update('weightGoal', weightGoal, setWeightGoal);
     update('studyMinutesGoal', studyMinutesGoal, setStudyMinutesGoal);
     update('currency', effectiveCurrency, (code) => {
       const isListed = CURRENCY_OPTIONS.some((c) => c.code === code);
@@ -151,6 +150,25 @@ export const Settings = () => {
     });
     // Only when the account changes, not while typing.
   }, [user]);
+
+  // The goal weight is the same one the workout planner uses.
+  const givenWeightGoal = useRef('');
+  const loadWeightGoal = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data } = await api.get('/body');
+      const next = data.targetWeightKg ?? '';
+      const before = givenWeightGoal.current;
+      givenWeightGoal.current = next;
+      setWeightGoal((shown) => (String(shown) === String(before) ? next : shown));
+    } catch (err) {
+      console.error('Failed to load the goal weight', err);
+    }
+  }, [user]);
+  useEffect(() => {
+    loadWeightGoal();
+  }, [loadWeightGoal]);
+  useSyncRefresh(loadWeightGoal);
 
   const handleSaveSettings = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
@@ -173,10 +191,13 @@ export const Settings = () => {
         name,
         currency: resolvedCurrency,
         dailyCalorieGoal: Number(calorieGoal),
-        weightGoal: Number(weightGoal),
         dailyStudyMinutesGoal: Number(studyMinutesGoal),
       };
 
+      if (String(weightGoal) !== String(givenWeightGoal.current)) {
+        const { data } = await api.put('/body', { targetWeightKg: weightGoal === '' ? null : Number(weightGoal) });
+        givenWeightGoal.current = data.targetWeightKg ?? '';
+      }
       if (updateUser) {
         await updateUser(payload);
       } else {
@@ -436,8 +457,8 @@ export const Settings = () => {
                     <div className="relative w-32">
                       <NumberBox
                                                 step="0.1"
-                        min="0"
-                        max="500"
+                        min="20"
+                        max="400"
                         value={weightGoal}
                         onChange={setWeightGoal}
                         className="input-base !bg-surface text-sm font-extrabold pe-10 text-end"
@@ -445,22 +466,6 @@ export const Settings = () => {
                       <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
                         {t('units.kgShort')}
                       </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[65, 70, 75].map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setWeightGoal(preset)}
-                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-                            Number(weightGoal) === preset
-                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
-                              : 'bg-surface/70 hover:bg-surface'
-                          }`}
-                        >
-                          {num(preset)}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 </div>

@@ -94,6 +94,11 @@ const MESSAGES = [
     bn: '১৮ বছরের কম হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ফিট ও সুস্থ থাকা” বেছে নিতে পারেন।',
     ar: 'قبل سن ١٨ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «اللياقة والصحة».',
   }],
+  [/^Check the body details/, {
+    en: 'Check the age, height and weight.',
+    bn: 'বয়স, উচ্চতা ও ওজন ঠিক আছে কি না দেখুন।',
+    ar: 'تحقق من العمر والطول والوزن.',
+  }],
   [/^That weight is too low/, {
     en: 'That weight is too low to be healthy at your height. Choose another goal or a higher target.',
     bn: 'আপনার উচ্চতায় এই ওজন সুস্থ থাকার জন্য খুব কম। অন্য লক্ষ্য বা বেশি ওজন বেছে নিন।',

@@ -71,6 +71,12 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // What utils/bodyProfile.js keeps here; weight and height are measurements.
+    body: {
+      sex: { type: String, enum: ['male', 'female'] },
+      age: { type: Number },
+      targetWeightKg: { type: Number }, // null: no target
+    },
     // Settings that follow the account (utils/preferences.js).
     preferences: {
       type: mongoose.Schema.Types.Mixed,
