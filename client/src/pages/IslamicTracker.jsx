@@ -2,25 +2,25 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
-import { LogList, LogRow, LogText, LogTick } from '../components/Log';
+import { LogList, LogRow, LogText } from '../components/Log';
 import { ShowMore } from '../components/ShowMore';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Field, NumberField } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { isPrayed } from '../utils/prayerLog';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
-import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
+import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { hadithLabel, surahLabel } from '../utils/verses';
-import { DateInput } from '../components/DateInput';
-import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { PrayerLogPrompt } from '../components/PrayerLogPrompt';
 import { PrayerTimesTile } from '../components/PrayerTimesTile';
 import { AdhkarCounter } from '../components/AdhkarCounter';
+import { SalahTile } from '../components/SalahTile';
+import { VowsCard } from '../components/VowsCard';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatHijri, formatLongDate, formatNumber } from '../utils/hijri';
@@ -30,25 +30,11 @@ import {
   Plus,
   Sun,
   Moon,
-  ShieldCheck,
   Quote,
 } from 'lucide-react';
 
 // The start of a long text, to name it in a question.
 const excerpt = (text = '') => (text.length > 90 ? `${text.slice(0, 90).trim()}…` : text);
-
-const DAILY_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-
-// How each salah status shows on the Deen tiles.
-const SALAH_LOOK = {
-  pending: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
-  unlogged: { key: 'today.status.pending', fallback: 'Tap when prayed', color: 'rgba(255,255,255,.18)' },
-  onTime: { key: 'today.status.onTime', fallback: 'On time', color: '#3DBFA8' },
-  jamaah: { key: 'today.status.jamaah', fallback: "Jama'ah", color: '#3DBFA8' },
-  late: { key: 'today.status.late', fallback: 'Late', color: '#F0A85A' },
-  qada: { key: 'today.status.qada', fallback: 'Qada', color: '#F0A85A' },
-  missed: { key: 'today.status.missed', fallback: 'Missed', color: '#F2876F' },
-};
 
 export const IslamicTracker = ({ selectedDate }) => {
   const { t, language } = useLanguage();
@@ -60,7 +46,6 @@ export const IslamicTracker = ({ selectedDate }) => {
 
   const [salahLogs, setSalahLogs] = useState(() => getLocalCache(`/islamic/salah?date=${activeDate}`)?.data || []);
   const [qadaLogs, setQadaLogs] = useState(() => getLocalCache('/islamic/qada')?.data || []);
-  const [vows, setVows] = useState(() => getLocalCache('/islamic/vows')?.data || []);
   const [hadithCount, setHadithCount] = useState(3);
   const [hadiths, setHadiths] = useState(() => getLocalCache('/islamic/hadith')?.data || []);
   const [quranLogs, setQuranLogs] = useState(() => getLocalCache(`/islamic/quran?date=${activeDate}`)?.data || []);
@@ -85,11 +70,6 @@ export const IslamicTracker = ({ selectedDate }) => {
   }, [hash, key, loading]);
 
   // Modals State
-  const [isVowModalOpen, setIsVowModalOpen] = useState(false);
-  const [editingVowId, setEditingVowId] = useState(null);
-  const [vowDescription, setVowDescription] = useState('');
-  const [vowTargetDate, setVowTargetDate] = useState('');
-
   const [isHadithModalOpen, setIsHadithModalOpen] = useState(false);
   const [editingHadithId, setEditingHadithId] = useState(null);
   const [hadithText, setHadithText] = useState('');
@@ -111,7 +91,6 @@ export const IslamicTracker = ({ selectedDate }) => {
       const [
         salahRes,
         qadaRes,
-        vowsRes,
         hadithRes,
         quranRes,
         adhkarRes,
@@ -120,7 +99,6 @@ export const IslamicTracker = ({ selectedDate }) => {
       ] = await Promise.all([
         api.get(`/islamic/salah?date=${activeDate}`),
         api.get('/islamic/qada'),
-        api.get('/islamic/vows'),
         api.get('/islamic/hadith'),
         api.get(`/islamic/quran?date=${activeDate}`),
         api.get(`/islamic/adhkar?date=${activeDate}`),
@@ -130,7 +108,6 @@ export const IslamicTracker = ({ selectedDate }) => {
 
       setLocalCache(`/islamic/salah?date=${activeDate}`, salahRes.data || []);
       setLocalCache('/islamic/qada', qadaRes.data || []);
-      setLocalCache('/islamic/vows', vowsRes.data || []);
       setLocalCache('/islamic/hadith', hadithRes.data || []);
       setLocalCache(`/islamic/quran?date=${activeDate}`, quranRes.data || []);
       setLocalCache(`/islamic/adhkar?date=${activeDate}`, adhkarRes.data || { morningCompleted: false, eveningCompleted: false });
@@ -139,7 +116,6 @@ export const IslamicTracker = ({ selectedDate }) => {
 
       setSalahLogs(salahRes.data || []);
       setQadaLogs(qadaRes.data || []);
-      setVows(vowsRes.data || []);
       setHadiths(hadithRes.data || []);
       setQuranLogs(quranRes.data || []);
       setAdhkarLog(adhkarRes.data || { morningCompleted: false, eveningCompleted: false });
@@ -314,135 +290,6 @@ export const IslamicTracker = ({ selectedDate }) => {
     }
   };
 
-  // --- Vows Handlers ---
-  const openCreateVowModal = () => {
-    setEditingVowId(null);
-    setVowDescription('');
-    setVowTargetDate('');
-    setIsVowModalOpen(true);
-  };
-
-  const handleEditVow = (v) => {
-    setEditingVowId(v._id);
-    setVowDescription(v.title || v.description || '');
-    setVowTargetDate(v.targetDate ? v.targetDate.split('T')[0] : '');
-    setIsVowModalOpen(true);
-  };
-
-  const handleToggleVow = async (id, currentStatus) => {
-    const newCompleted = !currentStatus;
-    setVows((prev) =>
-      prev.map((v) =>
-        v._id === id
-          ? {
-              ...v,
-              status: newCompleted ? 'Completed' : 'Pending',
-              isCompleted: newCompleted,
-            }
-          : v
-      )
-    );
-
-    if (!user) {
-      notifyGuestAction();
-      return;
-    }
-
-    try {
-      await api.put(`/islamic/vows/${id}`, {
-        status: newCompleted ? 'Completed' : 'Pending',
-        isCompleted: newCompleted,
-      });
-      showSuccessToast(t(newCompleted ? 'toast.vowFulfilled' : 'toast.vowActive'));
-      fetchData(false);
-    } catch (err) {
-      console.error('Failed to toggle vow', err);
-      notifyError(err, t('toast.saveFailed'));
-      fetchData(false);
-    }
-  };
-
-  const handleCreateVow = async () => {
-    if (!vowDescription.trim()) return;
-
-    const payload = {
-      title: vowDescription.trim(),
-      description: vowDescription.trim(),
-      targetDate: vowTargetDate,
-    };
-
-    if (!user) {
-      const mockVow = {
-        _id: editingVowId || `guest-vow-${Date.now()}`,
-        ...payload,
-        status: 'Pending',
-        isCompleted: false,
-        createdAt: new Date().toISOString(),
-      };
-      if (editingVowId) {
-        setVows((prev) => prev.map((v) => (v._id === editingVowId ? mockVow : v)));
-        notifyGuestAction();
-      } else {
-        setVows((prev) => [mockVow, ...prev]);
-        notifyGuestAction();
-      }
-      setIsVowModalOpen(false);
-      setEditingVowId(null);
-      setVowDescription('');
-      setVowTargetDate('');
-      return;
-    }
-
-    try {
-      if (editingVowId) {
-        const res = await api.put(`/islamic/vows/${editingVowId}`, payload);
-        setIsVowModalOpen(false);
-        setEditingVowId(null);
-        if (res.data) {
-          setVows((prev) =>
-            prev.map((v) => (v._id === editingVowId ? res.data : v))
-          );
-        }
-        notifyUpdated('Vow');
-      } else {
-        const res = await api.post('/islamic/vows', payload);
-        setIsVowModalOpen(false);
-        if (res.data) setVows((prev) => [res.data, ...prev]);
-        notifyCreated('Vow');
-      }
-      setVowDescription('');
-      setVowTargetDate('');
-      notifyStreakUpdate();
-      fetchData(false);
-    } catch (err) {
-      console.error('Failed to create vow', err);
-      notifyError(err, t('toast.saveFailed'));
-    }
-  };
-
-  const handleDeleteVow = async (vowId) => {
-    const vow = vows.find((v) => v._id === vowId);
-    const confirmed = await confirmDelete('vow', excerpt(vow?.title || vow?.description));
-    if (!confirmed) return;
-
-    setVows((prev) => prev.filter((v) => v._id !== vowId));
-
-    if (!user) {
-      notifyGuestAction();
-      return;
-    }
-
-    try {
-      await api.delete(`/islamic/vows/${vowId}`);
-      notifyDeleted('Vow');
-      fetchData(false);
-    } catch (err) {
-      console.error('Failed to delete vow', err);
-      notifyError(err, t('toast.deleteFailed'));
-      fetchData(false);
-    }
-  };
-
   // --- Quran Handlers ---
   const openCreateQuranModal = () => {
     setEditingQuranId(null);
@@ -546,8 +393,6 @@ export const IslamicTracker = ({ selectedDate }) => {
   const totalQadaMadeUp = qadaLogs.reduce((sum, q) => sum + (q.totalCompleted || 0), 0);
   const totalQadaRemaining = Math.max(0, totalQadaOwed - totalQadaMadeUp);
 
-  const completedSalahToday = salahLogs.filter((l) => isPrayed(l.status)).length;
-
   const totalQuranPagesToday = quranLogs.reduce((sum, q) => sum + (Number(q.pagesRead) || 0), 0);
   const totalQuranAyatsToday = quranLogs.reduce((sum, q) => sum + (Number(q.ayatsRead) || 0), 0);
 
@@ -575,27 +420,8 @@ export const IslamicTracker = ({ selectedDate }) => {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Salah */}
         {question}
-        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('deen.logSalah', 'Log salah')} className="sm:col-span-2">
-          <div className="flex items-end gap-3">
-            <Big className="text-[3rem]">{num(completedSalahToday)} / {num(5)}</Big>
-            <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
-          </div>
-          <ul className="grid grid-cols-5 gap-2">
-            {DAILY_PRAYERS.map((p) => {
-              const status = salahLogs.find((l) => (l.prayerName || l.salah) === p)?.status || 'pending';
-              const cfg = SALAH_LOOK[status] || SALAH_LOOK.pending;
-              return (
-                <li key={p} className="flex flex-col gap-1.5 min-w-0">
-                  <span className="h-2.5 rounded-full" style={{ background: cfg.color }} aria-hidden="true" />
-                  <span className="text-[13px] font-bold truncate">{t(`dashboard.salah${p}`, p)}</span>
-                  <span className="text-xs text-[var(--tile-ink-muted)] truncate sr-only sm:not-sr-only">{t(cfg.key, cfg.fallback)}</span>
-                </li>
-              );
-            })}
-          </ul>
-        </Tile>
+        <SalahTile date={activeDate} logs={salahLogs} setLogs={setSalahLogs} onFailed={() => fetchData(false)} className="sm:col-span-2 lg:col-span-4" />
 
         <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
 
@@ -609,10 +435,6 @@ export const IslamicTracker = ({ selectedDate }) => {
                 : t(quranLogs.length === 1 ? 'deen.sessionToday' : 'deen.sessions', '{s} sessions today').replace('{s}', num(quranLogs.length))}
             </Meta>
           </div>
-          <button type="button" onClick={openCreateQuranModal} className={`${pill.base} ${pill.surface} self-start mt-auto`}>
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            {t('deen.addReading', 'Add reading')}
-          </button>
         </Tile>
 
         {/* Fasting */}
@@ -628,7 +450,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         </Tile>
 
         {/* Adhkar */}
-        <Tile id="adhkar" title={t('deen.adhkar', 'Adhkar')}>
+        <Tile id="adhkar" title={t('deen.adhkar', 'Adhkar')} className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-2.5">
             {[
               { id: 'morning', icon: Sun, done: adhkarLog.morningCompleted, label: t('deen.morning', 'Morning') },
@@ -652,7 +474,7 @@ export const IslamicTracker = ({ selectedDate }) => {
         </Tile>
 
         {/* Qada */}
-        <Tile tone="coral" title={t('subnav.qada', 'Qada')} link="/qada-matrix" linkLabel={t('today.open', 'Open')}>
+        <Tile tone="coral" title={t('subnav.qada', 'Qada')} link="/qada-matrix" linkLabel={t('today.open', 'Open')} className="lg:col-span-2">
           {totalQadaOwed > 0 ? (
             <>
               <div className="flex flex-col gap-1">
@@ -692,11 +514,6 @@ export const IslamicTracker = ({ selectedDate }) => {
               {t(totalQuranPagesToday === 1 ? 'logs.page' : 'logs.pages').replace('{n}', num(totalQuranPagesToday))}
             </Badge>
           }
-          action={
-            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateQuranModal}>
-              + {t('common.add', 'Add')}
-            </Button>
-          }
         >
           {quranLogs.length === 0 ? (
             <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
@@ -706,14 +523,6 @@ export const IslamicTracker = ({ selectedDate }) => {
               <p className="text-xs text-secondary font-medium">
                 {t('logs.noReading')}
               </p>
-              <Button
-                variant="ghost"
-                size="xs"
-                className="mt-2.5 text-accent"
-                onClick={openCreateQuranModal}
-              >
-                + {t('islamic.logQuran')}
-              </Button>
             </div>
           ) : (
             <LogList inCard>
@@ -797,62 +606,7 @@ export const IslamicTracker = ({ selectedDate }) => {
           )}
         </Card>
 
-        {/* 3. Spiritual Vows & Commitments Card (Nazr) */}
-        <Card
-          className="md:col-span-2"
-          hover
-          title={t('islamic.spiritualVows', 'Spiritual Vows & Commitments')}
-          subtitle={t('islamic.spiritualVowsSubtitle', 'Promises you have made')}
-          icon={ShieldCheck}
-          badge={
-            <Badge variant="amber" size="xs">
-              {t('logs.vowsOpen').replace('{n}', num(vows.filter((v) => v.status !== 'Completed' && !v.isCompleted).length))}
-            </Badge>
-          }
-          action={
-            <Button variant="secondary" size="xs" className="bg-subtle" onClick={openCreateVowModal}>
-              + {t('common.add', 'Add')}
-            </Button>
-          }
-        >
-          {vows.length === 0 ? (
-            <div className="py-4 md:py-8 text-center flex flex-col items-center justify-center">
-              <div className="w-12 h-12 rounded-[22px] bg-amber-500/10 text-amber-400 flex items-center justify-center mb-2.5">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <p className="text-xs text-secondary font-medium">
-                {t('islamic.noVowsRecorded', 'No vows yet')}
-              </p>
-              <Button
-                variant="ghost"
-                size="xs"
-                className="mt-2.5 text-accent"
-                onClick={openCreateVowModal}
-              >
-                + {t('islamic.createVow', 'Add vow')}
-              </Button>
-            </div>
-          ) : (
-            <LogList inCard>
-              {vows.map((vow) => {
-                const done = vow.status === 'Completed' || vow.isCompleted;
-                const title = vow.title || vow.description;
-                return (
-                  <LogRow
-                    key={vow._id}
-                    lead={<LogTick done={done} label={title} onClick={() => handleToggleVow(vow._id, done)} />}
-                    done={done}
-                    title={title}
-                    meta={[vow.targetDate && t('logs.finishBy').replace('{date}', formatDisplayDate(vow.targetDate))]}
-                    note={vow.notes}
-                    onEdit={() => handleEditVow(vow)}
-                    onDelete={() => handleDeleteVow(vow._id)}
-                  />
-                );
-              })}
-            </LogList>
-          )}
-        </Card>
+        <VowsCard className="md:col-span-2" />
       </div>
 
       {/* ========================================================================= */}
@@ -885,25 +639,6 @@ export const IslamicTracker = ({ selectedDate }) => {
             <textarea rows={3} placeholder={t('form.reflectionPlaceholder')} value={hadithReflection} onChange={(e) => setHadithReflection(e.target.value)} className="textarea-base" />
           </Field>
           <ModalFooter submitLabel={editingHadithId ? t('settings.saveChanges') : undefined} />
-        </ModalForm>
-      </Modal>
-
-      {/* Vow Modal */}
-      <Modal
-        isOpen={isVowModalOpen}
-        onClose={() => setIsVowModalOpen(false)}
-        title={editingVowId ? t('qada.editSpiritualVow') : t('islamic.recordVow')}
-        subtitle={t('islamic.vowSubtitle')}
-        icon={ShieldCheck}
-        tone="teal"
-        size="sm"
-      >
-        <ModalForm onSubmit={handleCreateVow}>
-          <Field label={t('islamic.vowDesc')}>
-            <input type="text" required placeholder={t('form.vowPlaceholder')} value={vowDescription} onChange={(e) => setVowDescription(e.target.value)} className="input-base" data-autofocus />
-          </Field>
-          <DateInput label={t('islamic.vowTargetDate')} optional value={vowTargetDate} onChange={setVowTargetDate} quickToday={false} />
-          <ModalFooter submitLabel={editingVowId ? t('settings.saveChanges') : undefined} />
         </ModalForm>
       </Modal>
 

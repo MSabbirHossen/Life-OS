@@ -5,7 +5,7 @@ import { isLoadFailure } from '../utils/loadError';
 import { readSavedToday, saveToday } from '../utils/savedToday';
 import { useLanguage } from '../context/LanguageContext';
 import { FastingTimer } from '../components/FastingTimer';
-import { GuidedReflectionModal } from '../components/GuidedReflectionModal';
+import { JournalEntryModal } from '../components/JournalEntryModal';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { Logo } from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
@@ -108,7 +108,7 @@ export const Dashboard = ({ selectedDate }) => {
   const running = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
-  const [isReflectionModalOpen, setIsReflectionModalOpen] = useState(false);
+  const [writing, setWriting] = useState(null); // What the journal form opens with.
 
   // Privacy blur: one switch for the page, plus per-tile overrides.
   const [isPageBlurred, setIsPageBlurred] = useState(() => localStorage.getItem('lifeos_blur_dashboard') === 'true');
@@ -266,7 +266,6 @@ export const Dashboard = ({ selectedDate }) => {
   const calorieBurned = summary.fitness?.caloriesBurned ?? summary.calories?.burned ?? 0;
   const calorieGoal = summary.calories?.goal ?? data?.userGoals?.dailyCalorieGoal ?? 2000;
   const netCalories = summary.calories?.net ?? calorieIntake - calorieBurned;
-  const streak = summary.streak?.currentStreak || 0;
   const currency = (summary.finance?.currency || user?.currency || localStorage.getItem('lifeos_currency') || 'USD').toUpperCase();
 
   // "You're X% there": prayers, plus habits when there are any.
@@ -328,7 +327,7 @@ export const Dashboard = ({ selectedDate }) => {
             {headline}
           </h1>
           <p className="text-base text-muted">
-            {[longDate, hijri, streak > 0 ? t('today.streakLine', '{n}-day streak').replace('{n}', num(streak)) : null].filter(Boolean).join(' · ')}
+            {[longDate, hijri].filter(Boolean).join(' · ')}
           </p>
           {showingSaved && (
             <p className="text-sm text-muted" role="status">
@@ -383,7 +382,7 @@ export const Dashboard = ({ selectedDate }) => {
         </Tile>
 
         {/* Salah */}
-        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/qada-matrix" linkLabel={t('subnav.qada', 'Qada')} className="sm:col-span-2" {...blurProps('salah')}>
+        <Tile tone="ink" title={t('today.salah', 'Salah')} link="/islamic" linkLabel={t('today.open', 'Open')} className="sm:col-span-2" {...blurProps('salah')}>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
             {PRAYERS.map((prayer) => {
               const status = salahMap[prayer] || 'pending';
@@ -454,21 +453,13 @@ export const Dashboard = ({ selectedDate }) => {
           ) : (
             <button
               type="button"
-              onClick={() => setIsReflectionModalOpen(true)}
+              onClick={() => setWriting({ date: activeDate, question: summary.prompt?.question, start: 'question' })}
               className={`${pillButton} self-start inline-flex items-center gap-2 bg-accent text-[var(--color-on-accent)] hover:opacity-90`}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               {t('today.writeReflection', 'Write an answer')}
             </button>
           )}
-        </Tile>
-
-        {/* Streak */}
-        <Tile tone="coral" title={t('today.streak', 'Streak')} {...blurProps('streak')}>
-          <Big className="text-[3rem]">{t(streak === 1 ? 'today.day' : 'today.days', '{n} days').replace('{n}', num(streak))}</Big>
-          <Meta>
-            {summary.streak?.isSecuredToday ? t('today.streakSecured', 'Today counts. Keep going.') : t('today.streakOpen', 'Log anything today to keep it.')}
-          </Meta>
         </Tile>
 
         {/* Money */}
@@ -503,7 +494,7 @@ export const Dashboard = ({ selectedDate }) => {
         </Tile>
 
         {/* Islamic fasting */}
-        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} className="sm:col-span-2 lg:col-span-1" {...blurProps('fasting')}>
+        <Tile tone="teal" title={t('today.fasting', 'Fasting')} link="/islamic-fasting" linkLabel={t('today.open', 'Open')} className="sm:col-span-2" {...blurProps('fasting')}>
           <p className="font-heading text-xl font-bold leading-snug">{fastLabel}</p>
           {todayFast?.suhoorTime && todayFast?.iftarTime && (
             <Meta>
@@ -557,12 +548,7 @@ export const Dashboard = ({ selectedDate }) => {
         </Tile>
       </div>
 
-      <GuidedReflectionModal
-        isOpen={isReflectionModalOpen}
-        onClose={() => setIsReflectionModalOpen(false)}
-        selectedDate={activeDate}
-        onSaveSuccess={() => fetchDashboardData(true)}
-      />
+      <JournalEntryModal request={writing} onClose={() => setWriting(null)} onSaved={() => user && fetchDashboardData(true)} />
     </div>
   );
 };

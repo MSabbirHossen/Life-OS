@@ -204,7 +204,7 @@ export function App() {
                   <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/reflect" element={<Reflect />} />
                   <Route path="/islamic-fasting" element={<IslamicFastingTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
-                  <Route path="/qada-matrix" element={<QadaMatrix selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
+                  <Route path="/qada-matrix" element={<QadaMatrix />} />
                   <Route path="/habits" element={<HabitsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/goals" element={<GoalsTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/reports" element={<Reports selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

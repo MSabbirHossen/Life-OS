@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Card } from '../components/Card';
-import { LogList, LogRow, LogTick } from '../components/Log';
-import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
-import { Choices, Field, LabelAction, More, NumberField, Summary } from '../components/FormKit';
+import { Choices, LabelAction, More, NumberField, Summary } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
 import {
   Compass,
@@ -13,7 +11,6 @@ import {
   Minus,
   Edit2,
   Clock,
-  ShieldCheck,
   Calculator,
   Sunrise,
   Sun,
@@ -23,42 +20,21 @@ import {
 } from 'lucide-react';
 import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
-import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
+import { notifyUpdated, notifyError, showSuccessToast, notifyGuestAction } from '../utils/alerts';
 import { useAuth } from '../context/AuthContext';
 import { toggle } from '../config/moods';
 import { DateInput } from '../components/DateInput';
-import { formatDisplayDate, getFormattedDate } from '../utils/dateHelpers';
-import { notifyStreakUpdate } from '../utils/streakEvents';
+import { getFormattedDate } from '../utils/dateHelpers';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
-import { isPrayed, notePrayer } from '../utils/prayerLog';
 import { prayerName } from '../utils/prayerTimes';
-import { formatHijri, formatLongDate } from '../utils/hijri';
 
 const ALL_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
-const DAILY_5_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 
 // 'Asr' in the reader's language. Witr has no time of its own.
 const nameOf = (prayer, t) => (prayer === 'Witr' ? t('form.witr') : prayerName(prayer.toLowerCase(), t));
 
 const PERIODS = { m3: 3, m6: 6, y1: 12, y2: 24, y3: 36, y5: 60, y10: 120 };
-
-const SALAH_STATUSES = [
-  { label: 'On Time', value: 'onTime', variant: 'success' },
-  { label: "Jama'ah", value: 'jamaah', variant: 'primary' },
-  { label: 'Late', value: 'late', variant: 'warning' },
-  { label: 'Missed', value: 'missed', variant: 'danger' },
-  { label: 'Qada', value: 'qada', variant: 'purple' },
-];
-
-// Colour of the chosen status chip on the dark salah tile.
-const STATUS_SELECTED = {
-  onTime: 'bg-[#3DBFA8] text-[#06261F]',
-  jamaah: 'bg-[#3DBFA8] text-[#06261F]',
-  late: 'bg-[#F0A85A] text-[#3A1E05]',
-  qada: 'bg-[#F0A85A] text-[#3A1E05]',
-  missed: 'bg-[#F2876F] text-[#3A0F05]',
-};
 
 const PRAYER_META = {
   Fajr: { icon: Sunrise },
@@ -69,14 +45,11 @@ const PRAYER_META = {
   Witr: { icon: Star },
 };
 
-export const QadaMatrix = ({ selectedDate }) => {
-  const { t, language, num, percent } = useLanguage();
+export const QadaMatrix = () => {
+  const { t, num, percent } = useLanguage();
   const { user } = useAuth();
-  const activeDate = selectedDate || getFormattedDate();
 
-  const [salahLogs, setSalahLogs] = useState([]);
   const [qadaData, setQadaData] = useState([]);
-  const [vows, setVows] = useState([]);
   const [loading, setLoading] = useState(true);
 
   // Batch edit modal
@@ -94,67 +67,21 @@ export const QadaMatrix = ({ selectedDate }) => {
   const [calcExcusedDays, setCalcExcusedDays] = useState('');
   const [calcSelectedPrayers, setCalcSelectedPrayers] = useState(ALL_PRAYERS);
 
-  // New/Edit Vow modal
-  const [isVowModalOpen, setIsVowModalOpen] = useState(false);
-  const [editingVowId, setEditingVowId] = useState(null);
-  const [vowDescription, setVowDescription] = useState('');
-  const [vowTargetDate, setVowTargetDate] = useState('');
-  const [vowRelatedSalah, setVowRelatedSalah] = useState('All');
-  const [vowNotes, setVowNotes] = useState('');
-
   const fetchQadaData = useCallback(async () => {
     try {
-      const [salahRes, qadaRes, vowsRes] = await Promise.all([
-        api.get(`/islamic/salah?date=${activeDate}`),
-        api.get('/islamic/qada'),
-        api.get('/islamic/vows'),
-      ]);
-      setSalahLogs(salahRes.data || []);
-      setQadaData(qadaRes.data || []);
-      setVows(vowsRes.data || []);
+      const { data } = await api.get('/islamic/qada');
+      setQadaData(data || []);
     } catch (err) {
-      console.error('Failed to fetch Qada and Salah data', err);
+      console.error('Failed to fetch Qada data', err);
     } finally {
       setLoading(false);
     }
-  }, [activeDate]);
+  }, []);
 
   useEffect(() => {
     fetchQadaData();
   }, [fetchQadaData]);
-  useSyncRefresh(fetchQadaData, activeDate);
-
-  const handleUpdateSalah = async (prayerName, status) => {
-    notePrayer(activeDate, prayerName, status);
-    setSalahLogs((prev) => {
-      const exists = prev.some((l) => (l.prayerName || l.salah) === prayerName);
-      if (exists) {
-        return prev.map((l) =>
-          (l.prayerName || l.salah) === prayerName ? { ...l, status } : l
-        );
-      }
-      return [...prev, { prayerName, salah: prayerName, status, date: activeDate }];
-    });
-
-    if (!user) {
-      notifyStreakUpdate();
-      notifyGuestAction();
-      return;
-    }
-
-    try {
-      await api.post('/islamic/salah', {
-        date: activeDate,
-        prayerName,
-        salah: prayerName,
-        status,
-      });
-      notifyStreakUpdate();
-    } catch (err) {
-      console.error('Failed to update salah log', err);
-      fetchQadaData();
-    }
-  };
+  useSyncRefresh(fetchQadaData);
 
   const handleStep = async (prayerName, increment) => {
     // Optimistic UI update
@@ -308,135 +235,11 @@ export const QadaMatrix = ({ selectedDate }) => {
     }
   };
 
-  const openCreateVow = () => {
-    setEditingVowId(null);
-    setVowDescription('');
-    setVowTargetDate('');
-    setVowRelatedSalah('All');
-    setVowNotes('');
-    setIsVowModalOpen(true);
-  };
-
-  const handleEditVow = (vow) => {
-    setEditingVowId(vow._id);
-    setVowDescription(vow.title || vow.description || '');
-    setVowTargetDate(vow.targetDate || '');
-    setVowRelatedSalah(vow.relatedSalah || 'All');
-    setVowNotes(vow.notes || '');
-    setIsVowModalOpen(true);
-  };
-
-  const handleSaveVow = async () => {
-    if (!vowDescription.trim()) return;
-
-    const payload = {
-      title: vowDescription.trim(),
-      description: vowDescription.trim(),
-      targetDate: vowTargetDate,
-      relatedSalah: vowRelatedSalah,
-      notes: vowNotes,
-    };
-
-    if (!user) {
-      const mockVow = {
-        _id: editingVowId || `guest-vow-${Date.now()}`,
-        ...payload,
-        status: 'Active',
-        createdAt: new Date().toISOString(),
-      };
-      if (editingVowId) {
-        setVows((prev) => prev.map((v) => (v._id === editingVowId ? mockVow : v)));
-        notifyGuestAction();
-      } else {
-        setVows((prev) => [mockVow, ...prev]);
-        notifyGuestAction();
-      }
-      setVowDescription('');
-      setVowTargetDate('');
-      setVowNotes('');
-      setEditingVowId(null);
-      setIsVowModalOpen(false);
-      return;
-    }
-
-    try {
-      if (editingVowId) {
-        const res = await api.put(`/islamic/vows/${editingVowId}`, payload);
-        if (res.data) {
-          setVows((prev) => prev.map((v) => (v._id === editingVowId ? res.data : v)));
-        }
-        notifyUpdated('Vow');
-      } else {
-        const res = await api.post('/islamic/vows', payload);
-        if (res.data) {
-          setVows((prev) => [res.data, ...prev]);
-        }
-        notifyCreated('Vow');
-      }
-      setVowDescription('');
-      setVowTargetDate('');
-      setVowNotes('');
-      setEditingVowId(null);
-      setIsVowModalOpen(false);
-      fetchQadaData();
-    } catch (err) {
-      console.error('Failed to save spiritual vow', err);
-      notifyError(err, t('toast.saveFailed'));
-    }
-  };
-
-  const handleToggleVow = async (vowId, currentStatus) => {
-    const isCompleted = currentStatus === 'Active';
-    // Optimistic update
-    setVows((prev) =>
-      prev.map((v) => (v._id === vowId ? { ...v, status: isCompleted ? 'Completed' : 'Active' } : v))
-    );
-
-    if (!user) {
-      notifyGuestAction();
-      return;
-    }
-
-    try {
-      await api.put(`/islamic/vows/${vowId}`, { isCompleted });
-      showSuccessToast(t(isCompleted ? 'toast.vowFulfilled' : 'toast.vowActive'));
-    } catch (err) {
-      console.error('Failed to toggle vow', err);
-      notifyError(err, t('toast.saveFailed'));
-      fetchQadaData();
-    }
-  };
-
-  const handleDeleteVow = async (vowId) => {
-    const vow = vows.find((v) => v._id === vowId);
-    const confirmed = await confirmDelete('vow', vow?.title || vow?.description);
-    if (!confirmed) return;
-
-    setVows((prev) => prev.filter((v) => v._id !== vowId));
-
-    if (!user) {
-      notifyGuestAction();
-      return;
-    }
-
-    try {
-      await api.delete(`/islamic/vows/${vowId}`);
-      notifyDeleted('Vow');
-    } catch (err) {
-      console.error('Failed to delete vow', err);
-      notifyError(err, t('toast.deleteFailed'));
-      fetchQadaData();
-    }
-  };
-
-
   // Aggregated stats
   const totalOwedAll = qadaData.reduce((sum, item) => sum + (item.totalOwed || 0), 0);
   const totalCompletedAll = qadaData.reduce((sum, item) => sum + (item.totalCompleted || 0), 0);
   const totalRemainingAll = Math.max(0, totalOwedAll - totalCompletedAll);
   const overallProgressPercent = totalOwedAll > 0 ? Math.round((totalCompletedAll / totalOwedAll) * 100) : 100;
-
-  const prayedToday = salahLogs.filter((l) => isPrayed(l.status)).length;
 
   const calcDays = calculateDays(calcStartDate, calcEndDate);
   const calcMissed = Math.max(0, calcDays - Number(calcExcusedDays || 0));
@@ -448,77 +251,26 @@ export const QadaMatrix = ({ selectedDate }) => {
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in">
       <BentoHeader
-        title={t('deen.qadaTitle', 'Salah & Qada')}
-        subtitle={[formatLongDate(activeDate, language), formatHijri(activeDate, language)].filter(Boolean).join(' · ')}
+        title={t('subnav.qada', 'Qada')}
         actions={
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                setCalcStartDate('');
-                setCalcEndDate('');
-                setCalcExcusedDays(0);
-                setCalcSelectedPrayers(ALL_PRAYERS);
-                setIsCalculatorOpen(true);
-              }}
-              className={`${pill.base} ${pill.surface} rounded-full`}
-            >
-              <Calculator className="w-4 h-4" aria-hidden="true" />
-              {t('deen.calculator', 'Qada calculator')}
-            </button>
-            <button
-              type="button"
-              onClick={openCreateVow}
-              className={`${pill.base} ${pill.primary} rounded-full`}
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              {t('deen.newVow', 'New vow')}
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => {
+              setCalcStartDate('');
+              setCalcEndDate('');
+              setCalcExcusedDays(0);
+              setCalcSelectedPrayers(ALL_PRAYERS);
+              setIsCalculatorOpen(true);
+            }}
+            className={`${pill.base} ${pill.primary} rounded-full`}
+          >
+            <Calculator className="w-4 h-4" aria-hidden="true" />
+            {t('deen.calculator', 'Qada calculator')}
+          </button>
         }
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Today's five prayers: pick a status for each */}
-        <Tile tone="ink" title={t('deen.todaySalah', 'Today’s salah')} className="col-span-2 lg:col-span-4">
-          <div className="flex items-end gap-3">
-            <Big className="text-[3rem]">{num(prayedToday)} / {num(5)}</Big>
-            <Meta className="pb-1">{t('deen.prayedToday', 'prayed today')}</Meta>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {DAILY_5_PRAYERS.map((prayerName) => {
-              const currentStatus = salahLogs.find((l) => (l.prayerName || l.salah) === prayerName)?.status || 'unlogged';
-              const Icon = PRAYER_META[prayerName].icon;
-              return (
-                <div key={prayerName} className="rounded-[20px] bg-white/[.07] p-3 sm:p-3.5 flex flex-col gap-3" role="group" aria-label={t(`dashboard.salah${prayerName}`, prayerName)}>
-                  <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 opacity-80" aria-hidden="true" />
-                    <span className="font-bold text-base">{t(`dashboard.salah${prayerName}`, prayerName)}</span>
-                  </div>
-                  <div className="grid grid-cols-5 gap-1 sm:flex sm:flex-wrap sm:gap-1.5">
-                    {SALAH_STATUSES.map((st) => {
-                      const isSelected = currentStatus === st.value;
-                      return (
-                        <button
-                          key={st.value}
-                          type="button"
-                          onClick={() => handleUpdateSalah(prayerName, st.value)}
-                          aria-pressed={isSelected}
-                          className={`h-10 sm:h-9 px-0 sm:px-3 rounded-full text-xs sm:text-[13px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
-                            isSelected ? STATUS_SELECTED[st.value] : 'bg-white/10 text-[var(--tile-ink-muted)] hover:bg-white/20 hover:text-white'
-                          }`}
-                        >
-                          {t(`today.status.${st.value}`, st.label)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Tile>
-
         {/* Lifetime qada */}
         <Tile tone="coral" title={t('deen.qadaLeftTitle', 'Left to make up')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
@@ -701,42 +453,6 @@ export const QadaMatrix = ({ selectedDate }) => {
         </div>
       </div>
 
-      {/* Spiritual Vows & Niyyah Tracker */}
-      <Card
-        hover
-        title={t('islamic.spiritualVows')}
-        subtitle={t('islamic.spiritualVowsSubtitle')}
-        icon={ShieldCheck}
-        action={
-          <Button variant="ghost" size="xs" onClick={openCreateVow}>
-            + {t('islamic.createVow')}
-          </Button>
-        }
-      >
-        {vows.length === 0 ? (
-          <p className="text-sm text-muted py-2">{t('islamic.noVowsRecorded')}</p>
-        ) : (
-          <LogList inCard>
-            {vows.map((vow) => {
-              const done = vow.status === 'Completed';
-              const title = vow.title || vow.description;
-              return (
-                <LogRow
-                  key={vow._id}
-                  lead={<LogTick done={done} label={title} onClick={() => handleToggleVow(vow._id, vow.status)} />}
-                  done={done}
-                  title={title}
-                  meta={[vow.targetDate && t('logs.finishBy').replace('{date}', formatDisplayDate(vow.targetDate))]}
-                  note={vow.notes}
-                  onEdit={() => handleEditVow(vow)}
-                  onDelete={() => handleDeleteVow(vow._id)}
-                />
-              );
-            })}
-          </LogList>
-        )}
-      </Card>
-
       {/* The missed count of one prayer */}
       <Modal
         isOpen={Boolean(editPrayer)}
@@ -824,36 +540,6 @@ export const QadaMatrix = ({ selectedDate }) => {
           )}
 
           <ModalFooter disabled={calcMissed <= 0 || calcSelectedPrayers.length === 0} />
-        </ModalForm>
-      </Modal>
-
-      {/* New / Edit Vow Modal */}
-      <Modal
-        isOpen={isVowModalOpen}
-        onClose={() => setIsVowModalOpen(false)}
-        title={editingVowId ? t('qada.editSpiritualVow') : t('qada.recordNewVow')}
-        subtitle={t('islamic.vowSubtitle')}
-        icon={ShieldCheck}
-        tone="teal"
-        size="md"
-      >
-        <ModalForm onSubmit={handleSaveVow}>
-          <Field label={t('qada.vowDescriptionReq')}>
-            <input type="text" value={vowDescription} onChange={(e) => setVowDescription(e.target.value)} placeholder={t('form.vowPlaceholder')} className="input-base" required data-autofocus />
-          </Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
-            <DateInput label={t('islamic.vowTargetDate')} optional value={vowTargetDate} onChange={setVowTargetDate} quickToday={false} />
-            <Field label={t('qada.relatedSalah')}>
-              <select value={vowRelatedSalah} onChange={(e) => setVowRelatedSalah(e.target.value)} className="select-base">
-                <option value="All">{t('qada.allPrayers')}</option>
-                {ALL_PRAYERS.map((p) => <option key={p} value={p}>{nameOf(p, t)}</option>)}
-              </select>
-            </Field>
-          </div>
-          <Field label={t('qada.vowNotes')} optional>
-            <textarea rows={3} value={vowNotes} onChange={(e) => setVowNotes(e.target.value)} placeholder={t('qada.vowNotesPlaceholder')} className="textarea-base" />
-          </Field>
-          <ModalFooter submitLabel={editingVowId ? t('settings.saveChanges') : undefined} />
         </ModalForm>
       </Modal>
     </div>
