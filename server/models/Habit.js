@@ -56,6 +56,17 @@ const habitSchema = new mongoose.Schema(
       trim: true,
       default: '', // e.g. 'mins', 'pages', 'glasses'
     },
+    // The tracker that ticks it, e.g. 'quran' or 'salah:Fajr'; '' for none.
+    // The list is in utils/autoHabits.js.
+    autoFrom: {
+      type: String,
+      default: '',
+    },
+    // Workout, study and sleep only: the least minutes that count.
+    autoMinutes: {
+      type: Number,
+      default: 0,
+    },
     archived: {
       type: Boolean,
       default: false,

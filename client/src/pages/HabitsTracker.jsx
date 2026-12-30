@@ -8,7 +8,7 @@ import { pill } from '../components/bentoStyles';
 import { formatLongDate, formatNumber } from '../utils/hijri';
 import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
-import { Choices, Field, FormError } from '../components/FormKit';
+import { Choices, Field, FormError, NumberField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { HabitWeek } from '../components/habits/HabitWeek';
@@ -22,7 +22,7 @@ import { getFormattedDate } from '../utils/dateHelpers';
 import { notifyStreakUpdate } from '../utils/streakEvents';
 import { serverMessage } from '../i18n/serverMessages';
 import { localeOf } from '../utils/locale';
-import { categoryOf, DAY_CODES, groupHabits, HABIT_CATEGORIES, isDone, weekProgress } from '../utils/habits';
+import { AUTO_PRAYERS, AUTO_TIMED, AUTO_TRACKERS, categoryOf, DAY_CODES, groupHabits, HABIT_CATEGORIES, isDone, readAutoFrom, weekProgress } from '../utils/habits';
 
 // 4 January 2026 was a Sunday.
 const DAYS_OF_WEEK = DAY_CODES.map((id, i) => ({ id, date: new Date(2026, 0, 4 + i) }));
@@ -56,6 +56,8 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
   const [targetFrequency, setTargetFrequency] = useState('daily');
   const [customDays, setCustomDays] = useState(['Sun', 'Mon', 'Tue', 'Wed', 'Thu']);
   const [description, setDescription] = useState('');
+  const [autoFrom, setAutoFrom] = useState('');
+  const [autoMinutes, setAutoMinutes] = useState('');
   const [createError, setCreateError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
 
@@ -64,6 +66,15 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
     setCustomDays((prev) =>
       prev.includes(dayId) ? prev.filter((d) => d !== dayId) : [...prev, dayId]
     );
+  };
+
+  const { tracker: autoTracker, prayer: autoPrayer } = readAutoFrom(autoFrom);
+  const handleAutoTracker = (tracker) => {
+    if (tracker === autoTracker) return;
+    // The habit's own name often says which prayer it is.
+    const named = AUTO_PRAYERS.find((p) => name.toLowerCase().includes(p.toLowerCase()));
+    setAutoFrom(tracker === 'salah' && named ? `salah:${named}` : tracker);
+    setAutoMinutes(tracker === 'sleep' ? 420 : '');
   };
 
   const [loadError, setLoadError] = useState(false);
@@ -197,6 +208,8 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
     setCategory('Project / Work');
     setTargetFrequency('daily');
     setCustomDays(['Sun', 'Mon', 'Tue', 'Wed', 'Thu']);
+    setAutoFrom('');
+    setAutoMinutes('');
     setCreateError('');
     setIsModalOpen(true);
   };
@@ -212,6 +225,8 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
         ? habit.customDays
         : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu']
     );
+    setAutoFrom(habit.autoFrom || '');
+    setAutoMinutes(habit.autoMinutes || '');
     setCreateError('');
     setIsModalOpen(true);
   };
@@ -224,6 +239,8 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
       return;
     }
 
+    const auto = { autoFrom, autoMinutes: AUTO_TIMED.includes(autoFrom) ? Number(autoMinutes) || 0 : 0 };
+
     if (!user) {
       const mockHabit = {
         _id: editingHabitId || `guest-habit-${Date.now()}`,
@@ -232,6 +249,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
         targetFrequency,
         customDays: targetFrequency === 'custom' ? customDays : [],
         description: description.trim(),
+        ...auto,
       };
       if (editingHabitId) {
         setHabits((prev) => prev.map((h) => (h._id === editingHabitId ? { ...h, ...mockHabit } : h)));
@@ -255,6 +273,7 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
         targetFrequency,
         customDays: targetFrequency === 'custom' ? customDays : [],
         description: description.trim(),
+        ...auto,
       };
 
       if (editingHabitId) {
@@ -463,6 +482,25 @@ export const HabitsTracker = ({ selectedDate, setSelectedDate }) => {
                 options={DAY_PRESETS.map((p) => ({ value: p.value, label: t(`habits.${p.value}`) }))}
               />
             </div>
+          )}
+
+          <Choices
+            label={t('habits.auto')}
+            value={autoTracker}
+            onChange={handleAutoTracker}
+            options={[{ value: '', label: t('habits.autoOff') }, ...AUTO_TRACKERS.map((id) => ({ value: id, label: t(`habits.autoFrom.${id}`) }))]}
+            hint={t(`habits.autoHint.${autoTracker || 'off'}`)}
+          />
+          {autoTracker === 'salah' && (
+            <Choices
+              label={t('habits.autoPrayer')}
+              value={autoPrayer}
+              onChange={(prayer) => setAutoFrom(prayer ? `salah:${prayer}` : 'salah')}
+              options={[...AUTO_PRAYERS.map((p) => ({ value: p, label: t(`dashboard.salah${p}`, p) })), { value: '', label: t('habits.autoAllFive') }]}
+            />
+          )}
+          {AUTO_TIMED.includes(autoTracker) && (
+            <NumberField label={t('habits.autoMinutes')} optional stepBy={15} max={1440} step="1" inputMode="numeric" value={autoMinutes} onChange={setAutoMinutes} />
           )}
 
           <Field label={t('common.notes')} optional>

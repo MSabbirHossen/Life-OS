@@ -1,3 +1,4 @@
+import { syncAutoHabits } from '../utils/autoHabits.js';
 import { IntermittentFast } from '../models/IntermittentFast.js';
 import { fastResult, fastStreak } from '../utils/fasting.js';
 
@@ -115,6 +116,7 @@ export const recordEndedFast = async (req, res) => {
     doc.activeState.startTime = null;
 
     await doc.save();
+    await syncAutoHabits(req.user._id, ['fasting'], [endDate]);
 
     return res.json({
       status,
@@ -165,6 +167,7 @@ export const correctFast = async (req, res) => {
     if (old.status === 'completed' && old.date === stats.lastCompletedDate) Object.assign(stats, fastStreak(doc.history));
 
     await doc.save();
+    await syncAutoHabits(req.user._id, ['fasting'], [old.date, entry.date]);
     return res.json({ activeState: doc.activeState, stats: doc.stats, history: doc.history });
   } catch (error) {
     console.error('Error correcting fast:', error);

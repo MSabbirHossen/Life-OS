@@ -1,3 +1,4 @@
+import { syncAutoHabits } from '../utils/autoHabits.js';
 import mongoose from 'mongoose';
 import { WorkoutPlan, WorkoutPlanWeek } from '../models/WorkoutPlan.js';
 import { Workout } from '../models/Workout.js';
@@ -246,6 +247,7 @@ export const saveDay = async (req, res) => {
       const done = exercises.filter((line) => line.result.done);
       await Workout.insertMany(done.map((line) => ({ ...workoutFrom(line, plan.profile.weightKg), ...mark, date: doneOn })));
     }
+    await syncAutoHabits(req.user._id, ['workout'], [before, doneOn]);
     return res.json(await answer(plan));
   } catch (error) {
     return fail(res, error, 'Failed to save the workout day');

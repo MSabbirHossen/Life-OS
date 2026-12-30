@@ -1,3 +1,4 @@
+import { readAuto, syncNewAuto } from '../utils/autoHabits.js';
 import { Habit } from '../models/Habit.js';
 import { HabitLog } from '../models/HabitLog.js';
 import { weekRange } from '../utils/habitPlan.js';
@@ -188,7 +189,9 @@ export const createHabit = async (req, res) => {
       customDays: Array.isArray(customDays) ? customDays : [],
       targetValue: targetValue || 1,
       unit: unit || '',
+      ...readAuto(req.body),
     });
+    await syncNewAuto(habit);
 
     res.status(201).json({
       ...habit.toObject(),
@@ -224,7 +227,12 @@ export const updateHabit = async (req, res) => {
     if (unit !== undefined) habit.unit = unit;
     if (archived !== undefined) habit.archived = archived;
 
+    // Older apps do not send these; then they stay as they are.
+    if (req.body.autoFrom !== undefined) Object.assign(habit, readAuto(req.body));
+    const autoChanged = habit.isModified('autoFrom') || habit.isModified('autoMinutes') || habit.isModified('archived');
+
     const updated = await habit.save();
+    if (autoChanged) await syncNewAuto(updated);
     res.json(updated);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update habit' });

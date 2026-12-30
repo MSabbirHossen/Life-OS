@@ -1,3 +1,4 @@
+import { syncAutoHabits, syncSalah } from '../utils/autoHabits.js';
 import { SalahLog } from '../models/SalahLog.js';
 import { SalahVow } from '../models/SalahVow.js';
 import { QuranLog } from '../models/QuranLog.js';
@@ -34,6 +35,7 @@ export const logSalah = async (req, res) => {
     // Taking the mark back leaves nothing recorded.
     if (status === 'pending' || status === 'unlogged') {
       await SalahLog.deleteOne({ userId: req.user._id, date, salah: name });
+      await syncSalah(req.user._id, name, date);
       return res.json({ date, salah: name, status: 'pending' });
     }
 
@@ -42,6 +44,7 @@ export const logSalah = async (req, res) => {
       { status },
       { new: true, upsert: true }
     );
+    await syncSalah(req.user._id, name, date);
 
     res.json(log);
   } catch (error) {
@@ -199,6 +202,7 @@ export const createHadithLog = async (req, res) => {
       reference: (reference !== undefined ? reference : bookRef)?.trim() || '',
       reflection: reflection?.trim() || '',
     });
+    await syncAutoHabits(req.user._id, ['hadith'], [day]);
 
     res.status(201).json(hadith);
   } catch (error) {
@@ -212,6 +216,7 @@ export const updateHadithLog = async (req, res) => {
     if (!hadith) return res.status(404).json({ message: 'Hadith log not found' });
 
     const { date, text, narrator, reference, bookRef, reflection } = req.body;
+    const oldDate = hadith.date;
     if (date) hadith.date = date;
     if (text) hadith.text = text.trim();
     if (narrator !== undefined) hadith.narrator = narrator.trim();
@@ -222,6 +227,7 @@ export const updateHadithLog = async (req, res) => {
     Object.assign(hadith, readMark(req.body));
 
     await hadith.save();
+    await syncAutoHabits(req.user._id, ['hadith'], [oldDate, hadith.date]);
     res.json(hadith);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update hadith' });
@@ -232,6 +238,7 @@ export const deleteHadithLog = async (req, res) => {
   try {
     const hadith = await HadithLog.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!hadith) return res.status(404).json({ message: 'Hadith log not found' });
+    await syncAutoHabits(req.user._id, ['hadith'], [hadith.date]);
     res.json({ message: 'Hadith deleted successfully', id: req.params.id });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to delete hadith' });
@@ -343,6 +350,7 @@ export const logQuran = async (req, res) => {
       ayatsRead: ayatsRead !== undefined ? ayatsRead : 0,
       notes: notes?.trim() || '',
     });
+    await syncAutoHabits(req.user._id, ['quran'], [date]);
 
     res.status(201).json(log);
   } catch (error) {
@@ -356,6 +364,7 @@ export const updateQuranLog = async (req, res) => {
     if (!log) return res.status(404).json({ message: 'Quran log not found' });
 
     const { date, surahName, surah, pagesRead, ayatsRead, notes } = req.body;
+    const oldDate = log.date;
     if (date) log.date = date;
     const name = (surahName !== undefined ? surahName : surah);
     if (name !== undefined) {
@@ -368,6 +377,7 @@ export const updateQuranLog = async (req, res) => {
     if (notes !== undefined) log.notes = notes.trim();
 
     await log.save();
+    await syncAutoHabits(req.user._id, ['quran'], [oldDate, log.date]);
     res.json(log);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update Quran log' });
@@ -378,6 +388,7 @@ export const deleteQuranLog = async (req, res) => {
   try {
     const log = await QuranLog.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
     if (!log) return res.status(404).json({ message: 'Quran log not found' });
+    await syncAutoHabits(req.user._id, ['quran'], [log.date]);
     res.json({ message: 'Quran log deleted successfully', id: req.params.id });
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to delete Quran log' });
