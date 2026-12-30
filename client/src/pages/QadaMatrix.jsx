@@ -5,6 +5,8 @@ import { Badge } from '../components/Badge';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, LabelAction, More, NumberField, Summary } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import {
   Compass,
   Plus,
@@ -51,6 +53,7 @@ export const QadaMatrix = () => {
 
   const [qadaData, setQadaData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Batch edit modal
   const [editPrayer, setEditPrayer] = useState(null);
@@ -71,8 +74,10 @@ export const QadaMatrix = () => {
     try {
       const { data } = await api.get('/islamic/qada');
       setQadaData(data || []);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch Qada data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -211,7 +216,7 @@ export const QadaMatrix = () => {
       setQadaData((prev) =>
         prev.map((item) => {
           if (calcSelectedPrayers.includes(item.prayerName)) {
-            return { ...item, totalOwed: netDays };
+            return { ...item, totalOwed: (item.totalOwed || 0) + netDays };
           }
           return item;
         })
@@ -224,7 +229,7 @@ export const QadaMatrix = () => {
     try {
       await api.post('/islamic/qada', {
         prayers: calcSelectedPrayers,
-        totalOwed: netDays,
+        addOwed: netDays,
       });
       setIsCalculatorOpen(false);
       notifyUpdated('Qada total');
@@ -269,6 +274,8 @@ export const QadaMatrix = () => {
           </button>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={fetchQadaData} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Lifetime qada */}
@@ -534,7 +541,7 @@ export const QadaMatrix = () => {
           />
 
           {calcMissed > 0 ? (
-            <Summary tone="teal" label={t('form.missedPerPrayer')} value={num(calcMissed)} note={`${t('form.missedTotal')}: ${num(calcMissed * calcSelectedPrayers.length)} · ${t('form.replacesTotal')}`} />
+            <Summary tone="teal" label={t('form.missedPerPrayer')} value={num(calcMissed)} note={`${t('form.missedTotal')}: ${num(calcMissed * calcSelectedPrayers.length)} · ${t('form.addsToTotal')}`} />
           ) : (
             <p className="p-4 rounded-[20px] bg-subtle text-sm text-secondary">{t('qada.selectDatesPrompt')}</p>
           )}

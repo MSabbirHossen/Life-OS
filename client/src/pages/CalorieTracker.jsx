@@ -10,6 +10,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { DateInput } from '../components/DateInput';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
@@ -112,6 +114,7 @@ export const CalorieTracker = ({ selectedDate }) => {
     }
   }, []);
 
+  const [loadError, setLoadError] = useState(false);
   const fetchData = useCallback(async (showLoading = true) => {
     const hasCache = getLocalCache(`/meals?date=${activeDate}`);
     if (showLoading && !hasCache) setLoading(true);
@@ -125,10 +128,12 @@ export const CalorieTracker = ({ selectedDate }) => {
       setLocalCache(`/summary?date=${activeDate}`, summaryRes.data || {});
 
       setMeals(mealsRes.data || []);
+      setLoadError(false);
       setSummary(summaryRes.data || {});
       fetchFrequentFoods();
     } catch (err) {
       console.error('Failed to fetch calorie tracker data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -504,6 +509,8 @@ export const CalorieTracker = ({ selectedDate }) => {
           </>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Calories against goal */}

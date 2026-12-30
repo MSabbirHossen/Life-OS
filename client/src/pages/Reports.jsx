@@ -4,6 +4,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyDeleted, notifyError, showSuccessToast, confirmDelete } from '../utils/alerts';
@@ -33,11 +35,11 @@ const periodOf = (type, day) => {
 const periodId = (type, start) => (type === 'monthly' ? start.slice(0, 7) : start);
 
 export const Reports = ({ selectedDate }) => {
-  const { t, language } = useLanguage();
+  const { t, language, percent } = useLanguage();
   const { user } = useAuth();
   const num = (n) => formatNumber(n, language);
   const weekEnd = selectedDate || getFormattedDate();
-  const { days: week, loading: weekLoading } = useWeekSummary(weekEnd);
+  const { days: week, loading: weekLoading, failed: weekFailed, reload: reloadWeek } = useWeekSummary(weekEnd);
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [exportLoading, setExportLoading] = useState(false);
@@ -54,13 +56,16 @@ export const Reports = ({ selectedDate }) => {
   const [howToImprove, setHowToImprove] = useState('');
   const [actionItems, setActionItems] = useState('');
 
+  const [loadError, setLoadError] = useState(false);
   const fetchReviews = async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
       const res = await api.get('/reports/reviews');
       setReviews(res.data || []);
+      setLoadError(false);
     } catch (err) {
       console.error('Failed to fetch reviews', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -193,6 +198,8 @@ export const Reports = ({ selectedDate }) => {
         }
       />
 
+      {(loadError || weekFailed) && <LoadErrorNotice onRetry={() => Promise.all([fetchReviews(false), reloadWeek()])} />}
+
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-bold text-primary">{t('insights.week', 'Your week')}</h2>
         {weekLoading && <span className="text-sm text-muted">{t('common.loading', 'Loading...')}</span>}
@@ -209,8 +216,8 @@ export const Reports = ({ selectedDate }) => {
 
         <Tile tone="indigo" title={t('insights.habits', 'Habits')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-            <Big>{habitDays ? `${num(habitRate)}%` : '—'}</Big>
-            <Meta className="pb-1">{habitDays ? t('insights.habitsRate', 'of habits done on average') : t('today.noHabits', 'No habits yet')}</Meta>
+            <Big>{habitDays.length ? percent(habitRate) : '—'}</Big>
+            <Meta className="pb-1">{habitDays.length ? t('insights.habitsRate', 'of habits done on average') : t('today.noHabits', 'No habits yet')}</Meta>
           </div>
           <WeekBars values={week.map((d) => (d.habitsActive ? d.habitsDone / d.habitsActive : 0))} labels={dayLabels} title={t('insights.habits', 'Habits')} />
         </Tile>

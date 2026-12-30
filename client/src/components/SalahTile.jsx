@@ -28,8 +28,8 @@ const STATUSES = {
 const prayerOf = (log) => log.prayerName || log.salah;
 
 // The five prayers of a day, with a status to pick for each. `logs` belong to
-// the page; `onFailed` runs when one could not be saved.
-export const SalahTile = ({ date, logs, setLogs, onFailed, className }) => {
+// the page; `onSaved` runs after one was saved, `onFailed` when it could not be.
+export const SalahTile = ({ date, logs, setLogs, onSaved, onFailed, className }) => {
   const { t, num } = useLanguage();
   const { user } = useAuth();
 
@@ -48,6 +48,7 @@ export const SalahTile = ({ date, logs, setLogs, onFailed, className }) => {
     try {
       await api.post('/islamic/salah', { date, prayerName: prayer, salah: prayer, status });
       notifyStreakUpdate();
+      onSaved?.();
     } catch (err) {
       console.error('Failed to update salah log', err);
       onFailed();

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Mail, Lock, User, ArrowRight, Eye, EyeOff, Check, ShieldCheck, Moon, Sprout, HeartPulse, Download } from 'lucide-react';
 import { Button } from '../components/Button';
 import { Logo } from '../components/Logo';
@@ -93,7 +93,8 @@ const evaluatePasswordStrength = (pwd) => {
 };
 
 export const Auth = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const { pathname } = useLocation();
+  const [isLogin, setIsLogin] = useState(pathname !== '/register');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

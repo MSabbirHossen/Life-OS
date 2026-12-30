@@ -259,6 +259,8 @@ export const updateTransaction = async (req, res) => {
     const tx = await Transaction.findOne({ _id: req.params.id, userId: req.user._id });
     if (!tx) return res.status(404).json({ message: 'Transaction not found' });
 
+    const before = { amount: tx.amount, currency: tx.currency, toCurrency: tx.toCurrency, toAmount: tx.toAmount };
+
     if (date !== undefined) tx.date = date;
     if (type !== undefined) tx.type = type;
     const txTitle = title !== undefined ? title : req.body.description;
@@ -276,6 +278,15 @@ export const updateTransaction = async (req, res) => {
     if (toPaymentMethod !== undefined) tx.toPaymentMethod = toPaymentMethod;
     if (toCurrency !== undefined) tx.toCurrency = toCurrency ? toCurrency.toUpperCase() : tx.toCurrency;
     if (toAmount !== undefined) tx.toAmount = Number(toAmount);
+
+    // Older apps change only the sending side of a transfer. The receiving side
+    // follows at the same rate, or the difference would vanish from the totals.
+    if (tx.type === 'transfer') {
+      if (toCurrency === undefined && before.toCurrency === before.currency) tx.toCurrency = tx.currency;
+      if (toAmount === undefined && before.toAmount != null && before.amount > 0 && tx.amount !== before.amount) {
+        tx.toAmount = Math.round(((before.toAmount * tx.amount) / before.amount) * 10000) / 10000;
+      }
+    }
     if (notes !== undefined) tx.notes = notes.trim();
 
     await tx.save();

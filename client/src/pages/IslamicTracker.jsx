@@ -9,6 +9,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Field, NumberField } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -83,6 +85,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   const [quranPages, setQuranPages] = useState('');
   const [quranAyats, setQuranAyats] = useState('');
 
+  const [loadError, setLoadError] = useState(false);
   const fetchData = useCallback(async (showLoading = true) => {
     const hasCache = getLocalCache(`/islamic/salah?date=${activeDate}`);
     if (showLoading && !hasCache) setLoading(true);
@@ -115,6 +118,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       if (fastSummaryRes.data) setLocalCache('/islamic/fasts/summary', fastSummaryRes.data);
 
       setSalahLogs(salahRes.data || []);
+      setLoadError(false);
       setQadaLogs(qadaRes.data || []);
       setHadiths(hadithRes.data || []);
       setQuranLogs(quranRes.data || []);
@@ -132,6 +136,7 @@ export const IslamicTracker = ({ selectedDate }) => {
       );
     } catch (err) {
       console.error('Failed to fetch Islamic dashboard data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -141,6 +146,17 @@ export const IslamicTracker = ({ selectedDate }) => {
     fetchData(true);
   }, [fetchData]);
   useSyncRefresh(() => fetchData(false), activeDate);
+
+  // A prayer marked missed, or no longer missed, changes what is owed.
+  const refreshQada = async () => {
+    try {
+      const { data } = await api.get('/islamic/qada');
+      setLocalCache('/islamic/qada', data || []);
+      setQadaLogs(data || []);
+    } catch (err) {
+      console.error('Failed to refresh qada', err);
+    }
+  };
 
   // Answered on the question a notification opened.
   const handlePrayerRecorded = (date, prayer, status) => {
@@ -419,9 +435,11 @@ export const IslamicTracker = ({ selectedDate }) => {
         }
       />
 
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {question}
-        <SalahTile date={activeDate} logs={salahLogs} setLogs={setSalahLogs} onFailed={() => fetchData(false)} className="sm:col-span-2 lg:col-span-4" />
+        <SalahTile date={activeDate} logs={salahLogs} setLogs={setSalahLogs} onSaved={refreshQada} onFailed={() => fetchData(false)} className="sm:col-span-2 lg:col-span-4" />
 
         <PrayerTimesTile date={activeDate} className="sm:col-span-2" />
 

@@ -24,6 +24,11 @@ const salahLogSchema = new mongoose.Schema(
       required: true,
       default: 'onTime',
     },
+    // A missed prayer that counts towards qada by itself (utils/qada.js).
+    inQada: {
+      type: Boolean,
+      default: false,
+    },
   },
   {
     timestamps: true,

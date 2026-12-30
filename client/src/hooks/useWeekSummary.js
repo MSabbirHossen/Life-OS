@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { getFormattedDate } from '../utils/dateHelpers';
+import { isLoadFailure } from '../utils/loadError';
 import { isPrayed } from '../utils/prayerLog';
 import { useSyncRefresh } from './useSyncRefresh';
 
@@ -46,10 +47,12 @@ export const useWeekSummary = (endDate) => {
     weekDates(endDate).map((d) => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data))
   );
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const latest = useRef(endDate);
 
   const load = useCallback(async () => {
     latest.current = endDate;
+    let anyFailed = false;
     const result = await Promise.all(
       weekDates(endDate).map((d) =>
         api
@@ -58,12 +61,16 @@ export const useWeekSummary = (endDate) => {
             setLocalCache(`/dashboard/summary?date=${d}`, res.data);
             return toDay(d, res.data);
           })
-          .catch(() => toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data))
+          .catch((err) => {
+            if (isLoadFailure(err)) anyFailed = true;
+            return toDay(d, getLocalCache(`/dashboard/summary?date=${d}`)?.data);
+          })
       )
     );
     // Ignore an answer for a week the user has already left.
     if (latest.current !== endDate) return;
     setDays(result);
+    setFailed(anyFailed);
     setLoading(false);
   }, [endDate]);
 
@@ -74,5 +81,5 @@ export const useWeekSummary = (endDate) => {
   }, [endDate, load]);
   useSyncRefresh(load);
 
-  return { days, loading };
+  return { days, loading, failed, reload: load };
 };

@@ -99,7 +99,7 @@ export const ar = {
     workedOut: 'استخدم {n} سعرة محسوبة من البروتين والكربوهيدرات والدهون',
     missedPerPrayer: 'الفائت من كل صلاة',
     missedTotal: 'المجموع',
-    replacesTotal: 'سيحل هذا محل عدد الفوائت لهذه الصلوات.',
+    addsToTotal: 'يُضاف هذا إلى ما لديك من قبل.',
     hadithPlaceholder: 'مثال: إنما الأعمال بالنيات…',
     narratorPlaceholder: 'مثال: عمر بن الخطاب',
     referencePlaceholder: 'مثال: البخاري ١',
@@ -467,7 +467,7 @@ export const ar = {
     subjectsHint: 'التي تدرسها',
   },
   body: {
-    weightEstimate: 'هذا تقدير. أضف قياسًا.',
+    weightNone: 'أضف قياسًا ليظهر هنا.',
     fitnessTitle: 'التمارين',
     burned: 'المحروق اليوم',
     exerciseOne: 'تمرين واحد',
@@ -1128,6 +1128,7 @@ export const ar = {
   },
   finance: {
     editTransaction: 'تعديل المعاملة',
+    editTransfer: 'تعديل التحويل',
     logIncome: 'إضافة دخل',
     logExpense: 'إضافة مصروف',
     titlePlaceholder: 'مثال: راتب، بقالة',
@@ -1552,6 +1553,8 @@ export const ar = {
     noneToday: 'لا عادات اليوم',
     notToday: 'ليس اليوم',
     noLinkedHabits: 'لا عادات مرتبطة بعد. عدّل الهدف لاختيارها.',
+    markDone: 'تم إنجازه',
+    notDoneYet: 'لم يكتمل بعد',
   },
   reports: {
     noReviewsYet: 'لا مراجعات بعد',

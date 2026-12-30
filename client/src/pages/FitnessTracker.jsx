@@ -12,6 +12,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, More, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import { DateInput } from '../components/DateInput';
 import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
@@ -160,6 +162,7 @@ export const FitnessTracker = ({ selectedDate }) => {
   const [mNotes, setMNotes] = useState('');
 
   const [targetWeight, setTargetWeight] = useState(null); // kg, from Settings or the planner
+  const [loadError, setLoadError] = useState(false);
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
@@ -170,10 +173,12 @@ export const FitnessTracker = ({ selectedDate }) => {
         api.get('/body').catch(() => ({ data: null })),
       ]);
       setWorkouts(workoutsRes.data || []);
+      setLoadError(false);
       setBodyMetrics(metricsRes.data || []);
       setTargetWeight(bodyRes.data?.targetWeightKg || null);
     } catch (err) {
       console.error('Failed to fetch fitness data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -662,6 +667,8 @@ export const FitnessTracker = ({ selectedDate }) => {
         }
       />
 
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Tile tone="coral" title={t('body.burned', 'Burned today')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
@@ -676,12 +683,12 @@ export const FitnessTracker = ({ selectedDate }) => {
         </Tile>
         <Tile tone="teal" title={t('body.weight', 'Weight')}>
           <Big>
-            {latestWeight ? showWeight(latestWeight) : showWeight(latestUserWeight)}
-            <span className="text-lg font-bold ms-1.5">{weightUnit}</span>
+            {latestWeight ? showWeight(latestWeight) : '—'}
+            {latestWeight && <span className="text-lg font-bold ms-1.5">{weightUnit}</span>}
           </Big>
           <Meta className="mt-auto">
             {!latestWeight
-              ? t('body.weightEstimate', 'Estimate. Add a measurement.')
+              ? t('body.weightNone')
               : weightChange === null
               ? t('body.weightFirst', 'Your first measurement')
               : t('body.weightChange', '{d} {u} since {date}')
