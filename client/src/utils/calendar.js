@@ -40,7 +40,7 @@ export const toTime = (minutes) =>
   `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 
 const startsOn = (event, date) => {
-  if (date < event.startDate) return false;
+  if (date < event.startDate || event.doneDates?.includes(date)) return false;
   if (event.repeat === 'none' || !event.repeat) return date === event.startDate;
   if (event.repeatUntil && date > event.repeatUntil) return false;
   if (event.skipDates?.includes(date)) return false;
@@ -85,6 +85,13 @@ export const partOnDay = (occurrence, date) => {
   // An event that ends at midnight doesn't belong to the next day.
   if (to === 0 && start !== end) return null;
   return { from, to };
+};
+
+// Whether an event's time has passed. An all-day event counts from its last day.
+export const isOver = ({ event, end }, now = new Date()) => {
+  const today = toDate(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  if (end !== today) return end < today;
+  return event.allDay || toMinutes(event.endTime) <= now.getHours() * 60 + now.getMinutes();
 };
 
 export const onDay = (occurrences, date) =>
@@ -182,7 +189,11 @@ export const planEdit = (event, scope, date, fields) => {
   const move = daysBetween(date, fields.startDate);
   if (scope === 'following' && date > event.startDate) {
     return {
-      create: { ...fields, skipDates: (event.skipDates || []).filter((d) => d > date).map((d) => addDays(d, move)) },
+      create: {
+        ...fields,
+        skipDates: (event.skipDates || []).filter((d) => d > date).map((d) => addDays(d, move)),
+        ...(event.doneDates?.some((d) => d > date) ? { doneDates: event.doneDates.filter((d) => d > date).map((d) => addDays(d, move)) } : {}),
+      },
       update: { repeatUntil: addDays(date, -1) },
     };
   }
@@ -194,6 +205,7 @@ export const planEdit = (event, scope, date, fields) => {
       startDate,
       endDate: addDays(startDate, daysBetween(fields.startDate, fields.endDate)),
       skipDates: (event.skipDates || []).map((d) => addDays(d, move)),
+      ...(event.doneDates?.length && move ? { doneDates: event.doneDates.map((d) => addDays(d, move)) } : {}),
     },
   };
 };
@@ -203,3 +215,7 @@ export const planDelete = (event, scope, date) => {
   if (scope === 'this') return { update: { skipDates: [...(event.skipDates || []), date] } };
   return date > event.startDate ? { update: { repeatUntil: addDays(date, -1) } } : { remove: true };
 };
+
+// What marking one day as done does; the server follows the same rule.
+export const planDone = (event, date) =>
+  isRepeating(event) ? { update: { doneDates: [...(event.doneDates || []), date] } } : { remove: true };

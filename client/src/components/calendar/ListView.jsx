@@ -8,7 +8,7 @@ import { DayList } from './DayList';
 
 // The days that hold something, one after another. In the current month it
 // starts today; the days before are one tap away.
-export const ListView = ({ from, to, today, occurrences, onOpen, onAdd }) => {
+export const ListView = ({ from, to, today, occurrences, onOpen, onAdd, onDone }) => {
   const { t, language } = useLanguage();
   const [showEarlier, setShowEarlier] = useState(false);
   const startsToday = from < today && today <= to;
@@ -43,7 +43,7 @@ export const ListView = ({ from, to, today, occurrences, onOpen, onAdd }) => {
             <span className="text-xs text-muted">{formatDay(day, language, { month: 'short' })}</span>
             <span className="sr-only">{formatHijri(day, language)}</span>
           </h2>
-          <DayList occurrences={occurrences} date={day} onOpen={onOpen} onAdd={onAdd} />
+          <DayList occurrences={occurrences} date={day} onOpen={onOpen} onAdd={onAdd} onDone={onDone} />
         </section>
       ))}
       {days.length === 1 && days[0] === today && <p className="text-sm text-muted text-center py-2">{t('calendar.listEmpty')}</p>}

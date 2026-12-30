@@ -27,7 +27,9 @@ export const getEvents = async (req, res) => {
     })
       .sort({ startDate: 1, startTime: 1 })
       .lean();
-    res.json(events);
+    // A one-time event from Google that is done stays saved, so the next import
+    // doesn't bring it back, but it is no longer sent.
+    res.json(events.filter((e) => e.repeat !== 'none' || !e.doneDates?.includes(e.startDate)));
   } catch (error) {
     fail(res, error, 'Could not load your calendar');
   }
@@ -64,6 +66,22 @@ export const deleteEvent = async (req, res) => {
     res.json({ message: 'Event deleted', id: req.params.id });
   } catch (error) {
     fail(res, error, 'Could not delete the event');
+  }
+};
+
+// Marks one day of an event as done, which takes it off the calendar. A one-time
+// event is deleted, unless it came from Google and would return with the next import.
+export const completeEvent = async (req, res) => {
+  try {
+    const { date } = req.body || {};
+    if (!isDate(date)) return res.status(400).json({ message: 'Choose a valid date' });
+    const doc = await findOwn(req);
+    if (!doc) return res.status(404).json({ message: 'Event not found' });
+    if (doc.repeat === 'none' && !doc.google?.id) await doc.deleteOne();
+    else await CalendarEvent.updateOne({ _id: doc._id, userId: req.user._id }, { $addToSet: { doneDates: date } });
+    res.json({ message: 'Event marked as done', id: req.params.id });
+  } catch (error) {
+    fail(res, error, 'Could not save the event');
   }
 };
 

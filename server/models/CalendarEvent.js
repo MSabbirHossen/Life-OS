@@ -19,6 +19,8 @@ const calendarEventSchema = new mongoose.Schema(
     repeatUntil: { type: String, default: '' },
     // Start dates taken out of a repeating event (deleted or changed on their own).
     skipDates: { type: [String], default: [] },
+    // Start dates the user marked as done; those days are no longer shown.
+    doneDates: { type: [String], default: undefined },
     // Minutes before the start; null means no reminder.
     reminderMinutes: { type: Number, default: null },
     color: { type: String, enum: EVENT_COLORS, default: 'indigo' },

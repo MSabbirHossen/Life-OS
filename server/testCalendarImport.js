@@ -89,6 +89,29 @@ try {
     await Promise.all(['8', '9'].map((run) => a('POST', '/import', { run, events: [event('same')] })));
     assert.equal(await CalendarEvent.countDocuments({ title: 'same' }), 1);
   });
+  await check('marks events as done', async () => {
+    const list = async () => (await a('GET', '/events?from=2026-12-01&to=2027-01-31')).data;
+    const idOf = async (title) => (await CalendarEvent.findOne({ title }))._id;
+    const done = async (id, date, as = a) => (await as('POST', `/events/${id}/done`, { date })).status;
+
+    // One made here is deleted; one from Google stays hidden after an import.
+    const own = await idOf('own');
+    assert.equal(await done(own, '2026-12-26', b), 404);
+    assert.equal(await done(own, 'today'), 400);
+    assert.equal(await done(own, '2026-12-26'), 200);
+    assert.equal(await CalendarEvent.findById(own), null);
+    const same = await idOf('same');
+    assert.equal(await done(same, '2026-12-26'), 200);
+    assert.equal((await a('POST', '/import', { run: '10', events: [event('same')] })).data.kept, 0);
+    assert.ok(!(await list()).some((e) => e.title === 'same'));
+    // Moved to another day in Google: it is shown again.
+    await a('POST', '/import', { run: '11', events: [event('same', { startDate: '2026-12-30', endDate: '2026-12-30' })] });
+    assert.ok((await list()).some((e) => e.title === 'same'));
+
+    const { data: daily } = await a('POST', '/events', event('x', { title: 'daily', repeat: 'daily' }));
+    await Promise.all(['2026-12-26', '2026-12-27', '2026-12-27'].map((d) => done(daily._id, d)));
+    assert.deepEqual((await list()).find((e) => e.title === 'daily').doneDates.sort(), ['2026-12-26', '2026-12-27']);
+  });
   console.log('All calendar import checks passed');
 } catch (err) {
   console.error('✗', err);

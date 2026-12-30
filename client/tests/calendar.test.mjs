@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addMonths, isDate, layoutDay, monthGrid, occurrencesBetween, onDay, planDelete, planEdit, layoutWeek, weekOf } from '../src/utils/calendar.js';
+import { addMonths, isDate, layoutDay, monthGrid, occurrencesBetween, onDay, isOver, planDelete, planDone, planEdit, layoutWeek, weekOf } from '../src/utils/calendar.js';
 import { buildEventNotifications, syncEventReminders } from '../src/utils/eventReminders.js';
 import { translations } from '../src/i18n/index.js';
 import { readEvent } from '../../server/utils/calendarEvents.js';
@@ -157,4 +157,23 @@ test('an event that ends at midnight stays on its own day', () => {
   const event = { _id: 'x', title: 'x', startDate: '2026-12-23', endDate: '2026-12-24', startTime: '22:00', endTime: '00:00' };
   const [item] = layoutWeek(occurrencesBetween([event], week[0], week[6]), week).items;
   assert.deepEqual([item.from, item.to, item.bar], [3, 3, false]);
+});
+
+test('a day marked as done leaves the calendar', () => {
+  const once = { _id: 'a', title: 'a', startDate: '2026-12-24', endDate: '2026-12-24', startTime: '09:00', endTime: '10:00', repeat: 'none' };
+  const daily = { ...once, _id: 'b', repeat: 'daily' };
+  assert.deepEqual(planDone(once, '2026-12-24'), { remove: true });
+  const after = { ...daily, ...planDone(daily, '2026-12-25').update };
+  assert.deepEqual(occurrencesBetween([after], '2026-12-24', '2026-12-26').map((o) => o.start), ['2026-12-24', '2026-12-26']);
+  assert.deepEqual(occurrencesBetween([{ ...once, doneDates: ['2026-12-24'] }], '2026-12-24', '2026-12-26'), []);
+  // Moving the whole series moves its done days too.
+  const moved = planEdit(after, 'all', '2026-12-26', { ...daily, startDate: '2026-12-27', endDate: '2026-12-27' });
+  assert.deepEqual(moved.update.doneDates, ['2026-12-26']);
+});
+
+test('an event is over once its end has passed', () => {
+  const now = new Date(2026, 11, 24, 10, 0);
+  const at = (end, endTime, allDay = false) => isOver({ event: { allDay, endTime }, start: end, end }, now);
+  assert.deepEqual([at('2026-12-24', '10:00'), at('2026-12-24', '10:01'), at('2026-12-23', '23:00'), at('2026-12-25', '01:00')], [true, false, true, false]);
+  assert.deepEqual([at('2026-12-24', '', true), at('2026-12-25', '', true)], [true, false]);
 });

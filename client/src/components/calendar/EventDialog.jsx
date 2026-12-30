@@ -8,7 +8,7 @@ import { comma } from '../../utils/locale';
 import { useLanguage } from '../../context/LanguageContext';
 import { canNotify } from '../../utils/notifications';
 import { isNativeApp } from '../../utils/platform';
-import { addDays, daysBetween, toMinutes, toTime, weekdayOf, weekOf } from '../../utils/calendar';
+import { addDays, daysBetween, isOver, toMinutes, toTime, weekdayOf, weekOf } from '../../utils/calendar';
 import { formatDay } from '../../utils/eventTime';
 import { EVENT_COLORS } from './eventStyles';
 import { EventDetails } from './EventDetails';
@@ -52,7 +52,7 @@ const fromOccurrence = ({ event, start, end }) => ({
 
 // Shows one event, and adds, changes or deletes it. `occurrence` is the one that
 // was opened, or null for a new event, which then starts from `draft`. `note` says what to check.
-export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, onDelete }) => {
+export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, onDelete, onDone }) => {
   const { t, language } = useLanguage();
   const [form, setForm] = useState(() => (occurrence ? fromOccurrence(occurrence) : draft));
   const [error, setError] = useState('');
@@ -140,11 +140,16 @@ export const EventDialog = ({ occurrence, draft, note, saving, onClose, onSave, 
       {!asking && !editing && (
         <div className="flex flex-col gap-6">
           <EventDetails occurrence={occurrence} />
+          {isOver(occurrence) && (
+            <Button size="lg" icon={Check} loading={saving} onClick={() => onDone(occurrence)}>
+              {t('calendar.markDone')}
+            </Button>
+          )}
           <div className="flex items-center gap-2.5">
             <Button variant="ghost" size="lg" icon={Trash2} className="!text-[var(--color-danger)] !px-3" onClick={() => setAsking('delete')}>
               {t('common.delete')}
             </Button>
-            <Button size="lg" icon={Pencil} className="flex-1" onClick={() => setEditing(true)}>
+            <Button size="lg" variant={isOver(occurrence) ? 'secondary' : 'primary'} icon={Pencil} className="flex-1" onClick={() => setEditing(true)}>
               {t('common.edit')}
             </Button>
           </div>
