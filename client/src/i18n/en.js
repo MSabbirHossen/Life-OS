@@ -1075,6 +1075,7 @@ export const en = {
       Productivity: 'Getting things done',
       'Project / Work': 'Work',
       Deen: 'Deen',
+      'Family & Home': 'Family & home',
       Mindset: 'Mind',
       Other: 'Other',
     },

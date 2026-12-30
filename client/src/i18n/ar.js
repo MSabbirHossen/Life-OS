@@ -1075,6 +1075,7 @@ export const ar = {
       Productivity: 'إنجاز المهام',
       'Project / Work': 'العمل',
       Deen: 'الدين',
+      'Family & Home': 'العائلة والبيت',
       Mindset: 'النفس',
       Other: 'أخرى',
     },

@@ -1075,6 +1075,7 @@ export const bn = {
       Productivity: 'কাজ গোছানো',
       'Project / Work': 'কাজ',
       Deen: 'দ্বীন',
+      'Family & Home': 'পরিবার ও ঘর',
       Mindset: 'মন',
       Other: 'অন্যান্য',
     },

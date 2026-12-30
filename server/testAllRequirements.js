@@ -71,6 +71,15 @@ async function runTests() {
   }
   const habitId = habitRes.jsonData._id;
 
+  // Every category the habit form offers can be saved.
+  for (const category of ['Health', 'Learning', 'Productivity', 'Project / Work', 'Deen', 'Family & Home', 'Mindset', 'Other']) {
+    const res = mockRes();
+    await habitsCtrl.createHabit(mockReq({ name: `Category ${category}`, category }), res);
+    if (res.statusCode !== 201 || res.jsonData?.category !== category) throw new Error(`Category not saved: ${category}`);
+    await habitsCtrl.deleteHabit(mockReq({}, { id: res.jsonData._id }), mockRes());
+  }
+  console.log('✓ All habit categories can be saved');
+
   // Complete the habit for today
   await habitsCtrl.toggleHabitLog(
     mockReq({ date: new Date().toISOString().split('T')[0] }, { id: habitId }),

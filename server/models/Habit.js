@@ -25,6 +25,7 @@ const habitSchema = new mongoose.Schema(
         'Projects',
         'Work & Projects',
         'Deen',
+        'Family & Home',
         'Mindset',
         'Mindfulness',
         'Other',
