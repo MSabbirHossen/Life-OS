@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Shuffle, Signature, X } from 'lucide-react';
-import { JOURNAL_QUESTIONS } from '../config/journalQuestions';
 import { moodOptions, toggle } from '../config/moods';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -8,6 +7,7 @@ import { useBackSwipeGuard } from '../hooks/useBackSwipeGuard';
 import { notifyCreated, notifyError, notifyGuestAction, notifyUpdated } from '../utils/alerts';
 import api from '../utils/api';
 import { formatLongDate } from '../utils/hijri';
+import { otherQuestion, stepOf } from '../utils/journalQuestions';
 import { pill } from './bentoStyles';
 import { DateInput } from './DateInput';
 import { Choices, Field, LabelAction, More } from './FormKit';
@@ -15,12 +15,6 @@ import { InkPad } from './InkPad';
 import { InkLoadFailed, InkPreview, loadInk } from './InkPreview';
 import { Logo } from './Logo';
 import { Modal, ModalFooter, ModalForm } from './Modal';
-
-// Any question but the one that is showing.
-const otherQuestion = (current) => {
-  const others = JOURNAL_QUESTIONS.filter((q) => q !== current);
-  return others[Math.floor(Math.random() * others.length)];
-};
 
 const formOf = (entry, date, question) => ({
   date: entry?.date || date,
@@ -193,6 +187,8 @@ export const JournalEntryModal = ({ request, onClose, onSaved }) => {
 
   const day = ready ? date : request?.date;
   const questionFirst = start === 'question';
+  // The plan for tomorrow belongs to the question when that ends with one.
+  const step = stepOf(promptQuestion);
   const questionPart = (
     <div className={`${questionFirst ? 'p-5' : 'p-4'} rounded-[22px] bg-[var(--tone-indigo-bg)]`}>
       <p id="journal-question" className={`font-heading ${questionFirst ? 'text-xl' : 'text-lg'} font-bold leading-snug text-[var(--tone-indigo-fg)] text-wrap-balance`}>
@@ -207,6 +203,11 @@ export const JournalEntryModal = ({ request, onClose, onSaved }) => {
         onChange={(e) => set({ promptAnswer: e.target.value })}
         className="textarea-base !bg-surface mt-3 mb-2"
       />
+      {step && (
+        <Field label={name(step)} optional className="mb-3">
+          <textarea rows={2} placeholder={t('journal.stepPlaceholder')} value={form.notesForTomorrow} onChange={(e) => set({ notesForTomorrow: e.target.value })} className="textarea-base !bg-surface" />
+        </Field>
+      )}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <LabelAction onClick={() => set({ promptQuestion: otherQuestion(promptQuestion) })}>
           <span className="inline-flex items-center gap-1.5">
@@ -311,16 +312,18 @@ export const JournalEntryModal = ({ request, onClose, onSaved }) => {
               </div>
             </div>
 
-            <More open={Boolean(entry?.highlights || entry?.problemsFaced || entry?.notesForTomorrow)}>
+            <More open={Boolean(entry?.highlights || entry?.problemsFaced || (!step && entry?.notesForTomorrow))}>
               <Field label={t('reflection.wins')} optional>
                 <textarea rows={2} placeholder={t('reflection.winsPlaceholder')} value={form.highlights} onChange={(e) => set({ highlights: e.target.value })} className="textarea-base" />
               </Field>
               <Field label={t('reflection.obstacles')} optional>
                 <textarea rows={2} placeholder={t('reflection.obstaclesPlaceholder')} value={form.problemsFaced} onChange={(e) => set({ problemsFaced: e.target.value })} className="textarea-base" />
               </Field>
-              <Field label={t('reflection.tomorrowPlan')} optional>
-                <input type="text" placeholder={t('reflection.tomorrowPlaceholder')} value={form.notesForTomorrow} onChange={(e) => set({ notesForTomorrow: e.target.value })} className="input-base" />
-              </Field>
+              {!step && (
+                <Field label={t('reflection.tomorrowPlan')} optional>
+                  <input type="text" placeholder={t('reflection.tomorrowPlaceholder')} value={form.notesForTomorrow} onChange={(e) => set({ notesForTomorrow: e.target.value })} className="input-base" />
+                </Field>
+              )}
             </More>
 
             <ModalFooter disabled={isEmpty} submitLabel={entry ? t('settings.saveChanges') : undefined} />

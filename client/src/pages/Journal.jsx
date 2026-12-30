@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { isLoadFailure } from '../utils/loadError';
 import { useLanguage } from '../context/LanguageContext';
@@ -17,6 +17,8 @@ import { useAuth } from '../context/AuthContext';
 import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { JournalEntryModal } from '../components/JournalEntryModal';
 import { EntryInk } from '../components/InkPreview';
+import { Choices } from '../components/FormKit';
+import { AREAS, answersByArea, areaOf, lastPlan, otherQuestion } from '../utils/journalQuestions';
 import {
   BookOpen,
   Plus,
@@ -46,19 +48,28 @@ export const Journal = ({ selectedDate }) => {
 
   const [writing, setWriting] = useState(null); // What the form opens with.
 
-  // Fetch Guided Prompt
-  const fetchPrompt = async () => {
+  const [area, setArea] = useState(null); // The area the questions come from, null for any.
+  const promptRequest = useRef(0);
+
+  // The question of the day, or another one, from `from` when an area is chosen.
+  const fetchPrompt = async ({ another = false, from = null } = {}) => {
+    const request = (promptRequest.current += 1);
+    setArea(from);
     setLoadingPrompt(true);
+    let next;
     try {
-      const res = await api.get('/journal/prompt');
-      if (res.data) {
-        setPrompt(res.data);
-      }
+      const { data } = another
+        ? await api.get('/journal-questions/random', { params: { ...(from ? { area: from } : { every: 'day' }), not: prompt?.id } })
+        : await api.get('/journal-questions/today', { params: { date: selectedDate || getFormattedDate() } });
+      next = { id: data.id, question: data.en };
     } catch (err) {
-      console.error('Failed to fetch journal prompt', err);
-    } finally {
-      setLoadingPrompt(false);
+      // Offline, or a server without these questions: the page has them too.
+      console.error('Failed to fetch journal question', err);
+      next = { question: otherQuestion(prompt?.question, from) };
     }
+    if (request !== promptRequest.current) return;
+    setPrompt(next);
+    setLoadingPrompt(false);
   };
 
   // Fetch Journal Entries
@@ -81,7 +92,7 @@ export const Journal = ({ selectedDate }) => {
   useEffect(() => {
     fetchEntries();
     fetchPrompt();
-  }, [selectedDate]);
+  }, [selectedDate]); // eslint-disable-line react-hooks/exhaustive-deps
   useSyncRefresh(() => fetchEntries(false));
 
   // A day has one entry: writing again continues it. Until the entries are here
@@ -155,6 +166,13 @@ export const Journal = ({ selectedDate }) => {
     return MOODS.find((o) => o.value === best[0]) || { value: best[0], emoji: '📝' };
   })();
 
+  const answers = answersByArea(entries, activeDate);
+  const plan = lastPlan(entries, activeDate);
+  const areaName = (id) => {
+    const text = name(id) || '';
+    return text.charAt(0).toUpperCase() + text.slice(1);
+  };
+
   const inkLabel = (date) => t('journal.ink.label').replace('{date}', formatLongDate(date, language));
 
   return (
@@ -182,10 +200,22 @@ export const Journal = ({ selectedDate }) => {
 
       {loadError && <LoadErrorNotice onRetry={() => fetchEntries()} />}
 
+      {plan && (
+        <Tile tone="teal" title={t('journal.plan')}>
+          <LogText className="text-lg font-semibold leading-snug">{plan.notesForTomorrow}</LogText>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Meta>{formatLongDate(plan.date, language)}</Meta>
+            <button type="button" onClick={() => write()} className={`${pill.base} ${pill.surface}`}>
+              {t('journal.planWrite')}
+            </button>
+          </div>
+        </Tile>
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Prompt of the day */}
         <Tile tone="indigo" title={t('journal.prompt', 'Today’s prompt')} className="col-span-2 lg:row-span-2">
-          {prompt?.category && <Meta className="font-semibold">{name(prompt.category)}</Meta>}
+          {prompt && <Meta className="font-semibold">{areaName(areaOf(prompt.question))}</Meta>}
           <p className="font-heading text-2xl sm:text-[1.75rem] font-bold leading-snug tracking-tight text-wrap-balance">
             “{name(prompt?.question) || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
           </p>
@@ -200,11 +230,21 @@ export const Journal = ({ selectedDate }) => {
                 {t('journal.ink.answer')}
               </button>
             )}
-            <button type="button" onClick={fetchPrompt} disabled={loadingPrompt} className={`${pill.base} ${pill.surface} disabled:opacity-60`}>
+            <button type="button" onClick={() => fetchPrompt({ another: true, from: area })} disabled={loadingPrompt} className={`${pill.base} ${pill.surface} disabled:opacity-60`}>
               <RefreshCw className={`w-4 h-4 ${loadingPrompt ? 'animate-spin' : ''}`} aria-hidden="true" />
               {t('journal.another', 'Another prompt')}
             </button>
           </div>
+        </Tile>
+
+        {/* Areas of life */}
+        <Tile title={t('journal.areas')} className="col-span-2 lg:col-span-4 lg:order-last">
+          <Choices
+            value={area}
+            onChange={(id) => fetchPrompt(id === area ? {} : { another: true, from: id })}
+            options={AREAS.map((id) => ({ value: id, label: `${areaName(id)} (${num(answers[id])})` }))}
+            hint={t('journal.areasHint')}
+          />
         </Tile>
 
         {/* Written today? */}
@@ -286,6 +326,12 @@ export const Journal = ({ selectedDate }) => {
                     <p dir="auto" className="text-[13px] font-semibold text-muted">{name(entry.promptQuestion)}</p>
                     <LogText className="text-sm text-secondary leading-relaxed">{entry.promptAnswer}</LogText>
                   </div>
+                )}
+                {entry.notesForTomorrow && (
+                  <p dir="auto" className="mt-1 text-sm text-secondary">
+                    <span className="font-semibold text-muted">{t('journal.next')}: </span>
+                    {entry.notesForTomorrow}
+                  </p>
                 )}
                 {entry.gratitude?.length > 0 && (
                   <p className="mt-1 text-sm text-secondary">

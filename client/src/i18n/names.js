@@ -4,6 +4,7 @@
 import { formatMoney } from '../utils/hijri.js';
 import { EXERCISE_NAMES, EXERCISE_WORDS } from './exerciseNames.js';
 import { FOOD_NAMES } from './foodNames.js';
+import { JOURNAL_NAMES } from './journalNames.js';
 
 // Short names of everyday foods. The food database brings the rest (foodNames.js).
 const FOODS = {
@@ -175,51 +176,16 @@ const NAMES = {
   Sleep: ['ঘুম', 'النوم'],
   'Time Waste': ['নষ্ট সময়', 'وقت ضائع'],
 
-  // Journal: kinds of question and the tags added by themselves
-  gratitude: ['কৃতজ্ঞতা', 'الامتنان'],
-  growth: ['নিজেকে গড়া', 'تطوير الذات'],
-  deen: ['দ্বীন', 'الدين'],
+  // Journal: the tags added by themselves, and a kind of question older apps show
   productivity: ['কাজ', 'الإنجاز'],
-  relationships: ['সম্পর্ক', 'العلاقات'],
-  mindset: ['মনের অবস্থা', 'الحالة النفسية'],
-  discipline: ['নিয়মানুবর্তিতা', 'الانضباط'],
   '#study': ['#পড়াশোনা', '#دراسة'],
   '#fitness': ['#ব্যায়াম', '#رياضة'],
   '#islamic': ['#ইবাদত', '#عبادة'],
   '#finance': ['#টাকা', '#مال'],
   '#productivity': ['#কাজ', '#إنجاز'],
 
-  // Journal questions
-  'What went well today?': ['আজ কী ভালো হয়েছে?', 'ما الذي سار جيدًا اليوم؟'],
-  'What was the hardest decision you made today?': ['আজ সবচেয়ে কঠিন সিদ্ধান্ত কোনটি ছিল?', 'ما أصعب قرار اتخذته اليوم؟'],
-  'Name three things you are thankful for.': ['তিনটি জিনিসের নাম লিখুন, যার জন্য আপনি কৃতজ্ঞ।', 'اذكر ثلاثة أشياء تشكر الله عليها.'],
-  'How was your salah today?': ['আজ আপনার সালাত কেমন হয়েছে?', 'كيف كانت صلاتك اليوم؟'],
-  'What did you finish today?': ['আজ কী শেষ করেছেন?', 'ماذا أنهيت اليوم؟'],
-  'Who did you spend time with today?': ['আজ কার সঙ্গে সময় কাটিয়েছেন?', 'مع من قضيت وقتك اليوم؟'],
-  'What would make tomorrow easier?': ['কী করলে আগামীকাল সহজ হবে?', 'ما الذي يجعل الغد أسهل؟'],
-  'What is your main intention for tomorrow?': ['আগামীকালের জন্য আপনার প্রধান নিয়ত কী?', 'ما نيتك الأولى للغد؟'],
-  'What would you do differently today?': ['আজকের দিন আবার পেলে কী অন্যভাবে করতেন?', 'ما الذي كنت ستفعله اليوم بطريقة مختلفة؟'],
-  'What tired you out today?': ['আজ কীসে ক্লান্ত হয়েছেন?', 'ما الذي أتعبك اليوم؟'],
-  'What did you learn about yourself today?': ['আজ নিজের সম্পর্কে কী জানলেন?', 'ماذا عرفت عن نفسك اليوم؟'],
-  'What did not go to plan today?': ['আজ কোনটি পরিকল্পনামতো হয়নি?', 'ما الذي لم يسر كما خططت اليوم؟'],
-  'What do you often forget to be thankful for?': ['কোন জিনিসের শুকরিয়া আদায় করতে প্রায়ই ভুলে যান?', 'ما النعمة التي تنسى شكرها كثيرًا؟'],
-  'What are you worried about?': ['কী নিয়ে চিন্তায় আছেন?', 'ما الذي يقلقك؟'],
-  'How did you feel today, and why?': ['আজ কেমন লেগেছে, আর কেন?', 'كيف كان شعورك اليوم، ولماذا؟'],
-  'What did you learn today?': ['আজ কী শিখলেন?', 'ماذا تعلمت اليوم؟'],
-  'What did you do for your health today?': ['আজ নিজের স্বাস্থ্যের জন্য কী করেছেন?', 'ماذا فعلت لصحتك اليوم؟'],
-  'When were you patient today?': ['আজ কখন ধৈর্য ধরেছেন?', 'متى صبرت اليوم؟'],
-  'Which ayah or hadith did you think about today?': ['আজ কোন আয়াত বা হাদিস নিয়ে ভেবেছেন?', 'أي آية أو حديث تأملت فيه اليوم؟'],
-  'What do you need to do first tomorrow?': ['আগামীকাল সবার আগে কী করতে হবে?', 'ما أول ما عليك فعله غدًا؟'],
-  'What did you try for the first time?': ['প্রথমবারের মতো কী করে দেখলেন?', 'ما الذي جربته لأول مرة؟'],
-  'How much time did you spend on your phone?': ['ফোনে কতটা সময় গেছে?', 'كم من الوقت قضيت على هاتفك؟'],
-  'What made you laugh today?': ['আজ কীসে হেসেছেন?', 'ما الذي أضحكك اليوم؟'],
-  'What have you been putting off?': ['কোন কাজটা ফেলে রেখেছেন?', 'ما الأمر الذي تؤجله؟'],
-  'What did you spend money on today? Was it worth it?': ['আজ কীসে টাকা খরচ করেছেন? খরচটা কি ঠিক ছিল?', 'على ماذا أنفقت اليوم؟ وهل كان يستحق؟'],
-  'What did you enjoy today?': ['আজ কী উপভোগ করেছেন?', 'ما الذي استمتعت به اليوم؟'],
-  'What conversation do you remember from today?': ['আজকের কোন কথাবার্তা মনে আছে?', 'أي حديث دار اليوم ما زلت تذكره؟'],
-  'Did you get enough rest?': ['যথেষ্ট বিশ্রাম পেয়েছেন?', 'هل أخذت قسطًا كافيًا من الراحة؟'],
-  'What did you do today even though you did not feel like it?': ['ইচ্ছা না থাকলেও আজ কোন কাজটা করেছেন?', 'ما الذي فعلته اليوم رغم أنك لم ترغب فيه؟'],
-  'What do you want to remember about today?': ['আজকের কোন কথাটা মনে রাখতে চান?', 'ما الذي تريد أن تتذكره من هذا اليوم؟'],
+  // Journal questions, their areas and the plan each ends with
+  ...JOURNAL_NAMES,
 };
 
 const COLUMN = { bn: 0, ar: 1 };

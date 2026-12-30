@@ -1,5 +1,5 @@
 import { Journal } from '../models/Journal.js';
-import { DEFAULT_JOURNAL_PROMPTS } from '../config/journalPrompts.js';
+import { asPrompt, questionOfDay } from '../utils/journalLibrary.js';
 import { TimeLog } from '../models/TimeLog.js';
 import { StudySession } from '../models/StudySession.js';
 import { Meal } from '../models/Meal.js';
@@ -206,10 +206,6 @@ export const getDashboardSummary = async (req, res) => {
       }
     }
 
-    // One question per calendar day
-    const dayNumber = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) || 0;
-    const prompt = DEFAULT_JOURNAL_PROMPTS[dayNumber % DEFAULT_JOURNAL_PROMPTS.length];
-
     res.json({
       date,
       userGoals: {
@@ -220,7 +216,7 @@ export const getDashboardSummary = async (req, res) => {
       },
       summary: {
         journal: journal || null,
-        prompt,
+        prompt: asPrompt(questionOfDay(date)),
         streak: {
           currentStreak: globalStreak,
           isSecuredToday,
