@@ -4,6 +4,7 @@ import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { formatLongDate } from '../utils/hijri';
 import { LogHeader, LogList, LogRow } from '../components/Log';
+import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, NumberField, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
@@ -652,22 +653,24 @@ export const CalorieTracker = ({ selectedDate }) => {
             />
           )}
 
+          {!editingMealId && (
+            <Button
+              type="button"
+              variant="secondary"
+              icon={ScanLine}
+              className="w-full !bg-[var(--tone-coral-bg)] !text-[var(--tone-coral-fg)]"
+              onClick={() => {
+                setIsModalOpen(false);
+                setScanFor({ date: formDate, mealType: formMealType });
+              }}
+            >
+              {t('foodScan.fromPhoto')}
+            </Button>
+          )}
+
           <div className="flex flex-col gap-2.5">
             <SuggestField
               label={t('calories.foodSearch')}
-              action={
-                !editingMealId && (
-                  <LabelAction
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setScanFor({ date: formDate, mealType: formMealType });
-                    }}
-                  >
-                    <ScanLine className="w-4 h-4" aria-hidden="true" />
-                    {t('foodScan.button')}
-                  </LabelAction>
-                )
-              }
               search
               required
               data-autofocus

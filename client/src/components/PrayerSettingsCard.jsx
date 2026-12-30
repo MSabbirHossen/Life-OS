@@ -1,6 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { MoonStar } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { CITIES } from '../config/cities';
 import { usePrayerSettings } from '../hooks/usePrayerSettings';
@@ -35,19 +33,10 @@ const SwitchRow = ({ label, hint, on, onToggle }) => (
 // City and calculation for the prayer times and their notifications.
 export const PrayerSettingsCard = () => {
   const { t, language } = useLanguage();
-  const { hash } = useLocation();
   const [settings, change] = usePrayerSettings();
   const [allowed, setAllowed] = useState(true);
   const [exact, setExact] = useState(true);
-  const card = useRef(null);
   const city = cityFor(settings.city);
-
-  // Links from the prayer times open here.
-  useEffect(() => {
-    if (hash !== '#prayer') return undefined;
-    const id = window.setTimeout(() => card.current?.scrollIntoView({ block: 'start' }), 100);
-    return () => window.clearTimeout(id);
-  }, [hash]);
 
   // Check again on return, in case it was changed in the phone's settings.
   const check = useCallback(async () => {
@@ -85,101 +74,99 @@ export const PrayerSettingsCard = () => {
     change({ muted: settings.muted.includes(id) ? settings.muted.filter((p) => p !== id) : [...settings.muted, id] });
 
   return (
-    <div ref={card} id="prayer" className="scroll-mt-24">
-      <Card title={t('prayer.title')} subtitle={t('prayer.settingsSubtitle')} icon={MoonStar}>
-        <div className="flex flex-col gap-4">
-          <Field label={t('prayer.city')} hint={t('prayer.cityHint')}>
-            <select className="input-base" value={settings.city} onChange={(e) => change({ city: e.target.value })}>
-              {!city && <option value="">{t('prayer.cityPlaceholder')}</option>}
-              {CITIES.map((c) => <option key={c.id} value={c.id}>{cityName(c, language)}</option>)}
+    <Card>
+      <div className="flex flex-col gap-4">
+        <Field label={t('prayer.city')} hint={t('prayer.cityHint')}>
+          <select className="input-base" value={settings.city} onChange={(e) => change({ city: e.target.value })}>
+            {!city && <option value="">{t('prayer.cityPlaceholder')}</option>}
+            {CITIES.map((c) => <option key={c.id} value={c.id}>{cityName(c, language)}</option>)}
+          </select>
+        </Field>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label={t('prayer.method')}>
+            <select className="input-base" value={settings.method} onChange={(e) => change({ method: e.target.value })}>
+              <option value="">{t('prayer.methodDefault').replace('{method}', t(`prayer.methods.${defaultMethod(city)}`))}</option>
+              {METHODS.map((m) => <option key={m} value={m}>{t(`prayer.methods.${m}`)}</option>)}
             </select>
           </Field>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label={t('prayer.method')}>
-              <select className="input-base" value={settings.method} onChange={(e) => change({ method: e.target.value })}>
-                <option value="">{t('prayer.methodDefault').replace('{method}', t(`prayer.methods.${defaultMethod(city)}`))}</option>
-                {METHODS.map((m) => <option key={m} value={m}>{t(`prayer.methods.${m}`)}</option>)}
-              </select>
-            </Field>
-            <Field label={t('prayer.asr')}>
-              <select className="input-base" value={settings.asr || defaultAsr(city)} onChange={(e) => change({ asr: e.target.value })}>
-                {['standard', 'hanafi'].map((a) => <option key={a} value={a}>{t(`prayer.asrOptions.${a}`)}</option>)}
-              </select>
-            </Field>
-          </div>
-          <Field label={t('prayer.clock')} hint={t('prayer.clockHint')}>
-            <select className="input-base" value={settings.clock} onChange={(e) => change({ clock: e.target.value })}>
-              {CLOCKS.map((id) => <option key={id} value={id}>{t(`prayer.clockOptions.${id}`)}</option>)}
+          <Field label={t('prayer.asr')}>
+            <select className="input-base" value={settings.asr || defaultAsr(city)} onChange={(e) => change({ asr: e.target.value })}>
+              {['standard', 'hanafi'].map((a) => <option key={a} value={a}>{t(`prayer.asrOptions.${a}`)}</option>)}
             </select>
           </Field>
-
-          {canNotify && city && (
-            <div className="flex flex-col gap-3">
-              {platform === 'android' && (
-                <SwitchRow
-                  label={t('prayer.countdown')}
-                  hint={t('prayer.countdownHint')}
-                  on={settings.countdown}
-                  onToggle={() => (settings.countdown ? change({ countdown: false }) : allowCountdown())}
-                />
-              )}
-              {platform === 'ios' && <p className="px-1 text-[13px] text-muted">{t('prayer.countdownIphone')}</p>}
-              <SwitchRow
-                label={t('prayer.notify')}
-                hint={t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}
-                on={settings.notify}
-                onToggle={() => (settings.notify ? change({ notify: false }) : allow())}
-              />
-
-              {(settings.notify || (platform === 'android' && settings.countdown)) && !allowed && (
-                <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
-                  <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
-                  <Button type="button" variant="secondary" size="sm" onClick={settings.notify ? allow : allowCountdown}>{t('reminders.allow')}</Button>
-                </div>
-              )}
-              {settings.notify && allowed && !exact && (
-                <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
-                  <p className="text-sm font-semibold">{t('prayer.inexact')}</p>
-                  <Button type="button" variant="secondary" size="sm" onClick={allowExact}>{t('prayer.allowExact')}</Button>
-                </div>
-              )}
-
-              {settings.notify && (
-                <>
-                  <Field label={t('prayer.when')}>
-                    <select className="input-base" value={settings.before} onChange={(e) => change({ before: Number(e.target.value) })}>
-                      {BEFORE.map((m) => <option key={m} value={m}>{t(`prayer.before.m${m}`)}</option>)}
-                    </select>
-                  </Field>
-                  <div role="group" aria-label={t('prayer.which')} className="flex flex-wrap gap-2">
-                    {PRAYERS.map((id) => {
-                      const on = !settings.muted.includes(id);
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => toggleMuted(id)}
-                          className={`h-11 px-4 rounded-2xl text-sm font-bold cursor-pointer transition-colors ${on ? 'bg-accent text-[var(--color-on-accent)]' : 'bg-subtle text-secondary'}`}
-                        >
-                          {prayerName(id, t)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <SwitchRow
-                    label={t('prayer.ask')}
-                    hint={t('prayer.askHint')}
-                    on={settings.ask}
-                    onToggle={() => change({ ask: !settings.ask })}
-                  />
-                </>
-              )}
-            </div>
-          )}
         </div>
-      </Card>
-    </div>
+        <Field label={t('prayer.clock')} hint={t('prayer.clockHint')}>
+          <select className="input-base" value={settings.clock} onChange={(e) => change({ clock: e.target.value })}>
+            {CLOCKS.map((id) => <option key={id} value={id}>{t(`prayer.clockOptions.${id}`)}</option>)}
+          </select>
+        </Field>
+
+        {canNotify && city && (
+          <div className="flex flex-col gap-3">
+            {platform === 'android' && (
+              <SwitchRow
+                label={t('prayer.countdown')}
+                hint={t('prayer.countdownHint')}
+                on={settings.countdown}
+                onToggle={() => (settings.countdown ? change({ countdown: false }) : allowCountdown())}
+              />
+            )}
+            {platform === 'ios' && <p className="px-1 text-[13px] text-muted">{t('prayer.countdownIphone')}</p>}
+            <SwitchRow
+              label={t('prayer.notify')}
+              hint={t(isNativeApp ? 'prayer.notifyHint' : 'prayer.notifyHintWeb')}
+              on={settings.notify}
+              onToggle={() => (settings.notify ? change({ notify: false }) : allow())}
+            />
+
+            {(settings.notify || (platform === 'android' && settings.countdown)) && !allowed && (
+              <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
+                <p className="text-sm font-semibold">{t(isNativeApp ? 'reminders.blocked' : 'reminders.blockedWeb')}</p>
+                <Button type="button" variant="secondary" size="sm" onClick={settings.notify ? allow : allowCountdown}>{t('reminders.allow')}</Button>
+              </div>
+            )}
+            {settings.notify && allowed && !exact && (
+              <div role="alert" className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] space-y-3">
+                <p className="text-sm font-semibold">{t('prayer.inexact')}</p>
+                <Button type="button" variant="secondary" size="sm" onClick={allowExact}>{t('prayer.allowExact')}</Button>
+              </div>
+            )}
+
+            {settings.notify && (
+              <>
+                <Field label={t('prayer.when')}>
+                  <select className="input-base" value={settings.before} onChange={(e) => change({ before: Number(e.target.value) })}>
+                    {BEFORE.map((m) => <option key={m} value={m}>{t(`prayer.before.m${m}`)}</option>)}
+                  </select>
+                </Field>
+                <div role="group" aria-label={t('prayer.which')} className="flex flex-wrap gap-2">
+                  {PRAYERS.map((id) => {
+                    const on = !settings.muted.includes(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => toggleMuted(id)}
+                        className={`h-11 px-4 rounded-2xl text-sm font-bold cursor-pointer transition-colors ${on ? 'bg-accent text-[var(--color-on-accent)]' : 'bg-subtle text-secondary'}`}
+                      >
+                        {prayerName(id, t)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <SwitchRow
+                  label={t('prayer.ask')}
+                  hint={t('prayer.askHint')}
+                  on={settings.ask}
+                  onToggle={() => change({ ask: !settings.ask })}
+                />
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </Card>
   );
 };
 

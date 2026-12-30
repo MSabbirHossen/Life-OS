@@ -1,90 +1,85 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { BentoHeader } from '../components/Bento';
-import { Card } from '../components/Card';
+import { Link, useLocation } from 'react-router-dom';
+import { Bell, ChevronLeft, ChevronRight, Code2, Download, MoonStar, SlidersHorizontal, Target, User } from 'lucide-react';
 import { AccountCard } from '../components/AccountCard';
+import { Meta, Tile } from '../components/Bento';
+import { pill } from '../components/bentoStyles';
 import { Button } from '../components/Button';
-import { NumberBox } from '../components/LocalInputs';
-import { currencyLabel, currencyName } from '../utils/locale';
-import { formatDuration, formatMoney } from '../utils/hijri';
-import { Badge } from '../components/Badge';
+import { Choices, Field, NumberField } from '../components/FormKit';
 import { PrayerSettingsCard } from '../components/PrayerSettingsCard';
 import { RemindersCard } from '../components/RemindersCard';
 import { VerseSettingsCard } from '../components/VerseSettingsCard';
-import { useSyncRefresh } from '../hooks/useSyncRefresh';
-import { canNotify } from '../utils/notifications';
+import { DOWNLOAD_PATH } from '../config/appDownload';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
+import { usePrayerSettings } from '../hooks/usePrayerSettings';
+import { useSyncRefresh } from '../hooks/useSyncRefresh';
+import { notifyError, notifyGuestAction, showLoginRequired, showSuccessToast } from '../utils/alerts';
 import api from '../utils/api';
-import { notifyError, showSuccessToast, notifyGuestAction, showLoginRequired } from '../utils/alerts';
-import { Link, useLocation } from 'react-router-dom';
-import {
-  Sun,
-  Moon,
-  Monitor,
-  Target,
-  Download,
-  Code2,
-  ExternalLink,
-  Coins,
-  Globe,
-  Check,
-  Flame,
-  Scale,
-  BookOpen,
-  Wallet,
-  Palette,
-} from 'lucide-react';
+import { formatDuration, formatMoney } from '../utils/hijri';
+import { currencyLabel, currencyName } from '../utils/locale';
+import { canNotify } from '../utils/notifications';
+import { between } from '../utils/plannerView';
+import { isNativeApp } from '../utils/platform';
+import { cityFor, cityName } from '../utils/prayerTimes';
 
 const CURRENCY_OPTIONS = [
-  { code: 'USD', symbol: '$', flag: '🇺🇸' },
-  { code: 'BDT', symbol: '৳', flag: '🇧🇩' },
-  { code: 'SAR', symbol: '﷼', flag: '🇸🇦' },
-  { code: 'EUR', symbol: '€', flag: '🇪🇺' },
-  { code: 'GBP', symbol: '£', flag: '🇬🇧' },
-  { code: 'AED', symbol: 'د.إ', flag: '🇦🇪' },
-  { code: 'INR', symbol: '₹', flag: '🇮🇳' },
-  { code: 'CAD', symbol: '$', flag: '🇨🇦' },
-  { code: 'AUD', symbol: '$', flag: '🇦🇺' },
-  { code: 'QAR', symbol: '﷼', flag: '🇶🇦' },
-  { code: 'MYR', symbol: 'RM', flag: '🇲🇾' },
-  { code: 'TRY', symbol: '₺', flag: '🇹🇷' },
-  { code: 'JPY', symbol: '¥', flag: '🇯🇵' },
-  { code: 'KWD', symbol: 'د.ك', flag: '🇰🇼' },
-  { code: 'OMR', symbol: '﷼', flag: '🇴🇲' },
-  { code: 'PKR', symbol: '₨', flag: '🇵🇰' },
-];
-
-const LANGUAGE_OPTIONS = [
-  {
-    code: 'en',
-    nativeLabel: 'English',
-    badgeCode: 'EN',
-    badgeBg: 'bg-blue-500/10 dark:bg-blue-500/15',
-    badgeText: 'text-blue-600 dark:text-blue-400',
-  },
-  {
-    code: 'bn',
-    nativeLabel: 'বাংলা',
-    badgeCode: 'বাং',
-    badgeBg: 'bg-emerald-500/10 dark:bg-emerald-500/15',
-    badgeText: 'text-emerald-600 dark:text-emerald-400',
-  },
-  {
-    code: 'ar',
-    nativeLabel: 'العربية',
-    badgeCode: 'ع',
-    badgeBg: 'bg-amber-500/10 dark:bg-amber-500/15',
-    badgeText: 'text-amber-600 dark:text-amber-400',
-  },
+  { code: 'USD', flag: '🇺🇸' },
+  { code: 'BDT', flag: '🇧🇩' },
+  { code: 'SAR', flag: '🇸🇦' },
+  { code: 'EUR', flag: '🇪🇺' },
+  { code: 'GBP', flag: '🇬🇧' },
+  { code: 'AED', flag: '🇦🇪' },
+  { code: 'INR', flag: '🇮🇳' },
+  { code: 'CAD', flag: '🇨🇦' },
+  { code: 'AUD', flag: '🇦🇺' },
+  { code: 'QAR', flag: '🇶🇦' },
+  { code: 'MYR', flag: '🇲🇾' },
+  { code: 'TRY', flag: '🇹🇷' },
+  { code: 'JPY', flag: '🇯🇵' },
+  { code: 'KWD', flag: '🇰🇼' },
+  { code: 'OMR', flag: '🇴🇲' },
+  { code: 'PKR', flag: '🇵🇰' },
 ];
 
 // What the goals can be; anything else isn't saved.
 const GOALS = { calories: [500, 10000], study: [1, 1440], weight: [20, 400] };
 const inRange = (value, [low, high]) => value !== '' && Number(value) >= low && Number(value) <= high;
 
+// The parts of the settings, in the order of the list.
+const SECTIONS = [
+  { id: 'general', icon: SlidersHorizontal },
+  { id: 'goals', icon: Target },
+  { id: 'prayer', icon: MoonStar },
+  ...(canNotify ? [{ id: 'notifications', icon: Bell }] : []),
+  { id: 'account', icon: User },
+];
+
+const ROW = 'flex items-center gap-3 min-h-16 px-4 py-2.5 no-underline text-primary transition-colors';
+const GROUP = 'm-0 p-0 list-none bg-surface rounded-xl card-shadow overflow-hidden divide-y divide-[var(--color-border-subtle)]';
+
+const Row = ({ to, icon: Icon, title, hint, current }) => {
+  const { isRTL } = useLanguage();
+  const Chevron = isRTL ? ChevronLeft : ChevronRight;
+  return (
+    <li>
+      <Link to={to} aria-current={current ? 'true' : undefined} className={`${ROW} ${current ? 'lg:bg-[var(--color-accent-light)]' : ''} hover:bg-subtle`}>
+        <span className="w-10 h-10 rounded-2xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex items-center justify-center shrink-0" aria-hidden="true">
+          <Icon className="w-[18px] h-[18px]" />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block text-[15px] font-bold">{title}</span>
+          {hint && <span className="block text-[13px] text-muted truncate">{hint}</span>}
+        </span>
+        <Chevron className="w-4 h-4 text-muted shrink-0" aria-hidden="true" />
+      </Link>
+    </li>
+  );
+};
+
 export const Settings = () => {
-  const { t, language, setLanguage, num } = useLanguage();
+  const { t, language, setLanguage, supportedLanguages, currentLangObj, qty, isRTL } = useLanguage();
   const { user, updateUser } = useAuth();
   const { theme, setTheme } = useTheme();
 
@@ -107,12 +102,13 @@ export const Settings = () => {
     setCustomCurrency(isListed ? '' : code);
   };
 
-  // The verse page links to its reminders here.
+  // The address says which part is open: /settings#prayer. Without one, a phone
+  // shows the list of parts and a wide screen the first part beside it.
   const { hash } = useLocation();
+  const [{ city }] = usePrayerSettings();
+  const chosen = hash === '#verses' ? 'notifications' : hash.slice(1);
   useEffect(() => {
-    if (hash !== '#verses') return undefined;
-    const id = window.setTimeout(() => document.getElementById('verses')?.scrollIntoView({ block: 'start' }), 100);
-    return () => window.clearTimeout(id);
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [hash]);
 
   // What is saved now. Changes from another device are shown, but a field that
@@ -264,471 +260,134 @@ export const Settings = () => {
     }
   };
 
+  const section = SECTIONS.find(({ id }) => id === chosen)?.id ?? null;
+  const shown = section ?? SECTIONS[0].id;
+  const prayerCity = cityFor(city);
+  const themeName = { light: 'settings.lightTheme', dark: 'settings.darkTheme', system: 'settings.systemDefault' }[theme];
+  const list = (...parts) => parts.filter(Boolean).join(between(language));
+
+  // What each part is set to now.
+  const hints = {
+    general: list(t(themeName), currentLangObj.nativeName, currencyName(effectiveCurrency, language)),
+    goals: list(qty(Number(calorieGoal) || 0, 'kcal'), formatDuration(studyMinutesGoal, language)),
+    prayer: prayerCity ? cityName(prayerCity, language) : t('prayer.cityPlaceholder'),
+    notifications: t('settings.sections.notificationsHint'),
+    account: user ? user.email : t('more.guestHint'),
+  };
+  const Back = isRTL ? ChevronRight : ChevronLeft;
+
   return (
-    <div className="space-y-5 animate-fade-in max-w-6xl mx-auto pb-8">
-      <BentoHeader
-        title={t('settings.title', 'Settings')}
-        subtitle={t('settings.autosave')}
-        actions={saveFailed && <Button variant="secondary" onClick={save}>{t('settings.notSaved')}</Button>}
-      />
+    <div className="animate-fade-in max-w-5xl mx-auto flex flex-col gap-5">
+      <h1 className={`font-heading text-[2rem] sm:text-[2.5rem] leading-[1.05] font-extrabold tracking-tight text-primary ${section ? 'hidden lg:block' : ''}`}>
+        {t('settings.title')}
+      </h1>
 
-      <div onBlur={settle}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* LEFT COLUMN: Appearance, Language, Profile & Data (col-span-6) */}
-          <div className="lg:col-span-6 space-y-5">
-            {/* 1. Theme Appearance (Compact Segmented) */}
-            <Card
-              title={t('settings.themeAppearance')}
-              subtitle={t('settings.themeAppearanceSubtitle')}
-              icon={Palette}
-              headerClassName="pb-2.5"
-            >
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTheme('light')}
-                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
-                    theme === 'light'
-                      ? 'bg-accent text-[var(--color-on-accent)]'
-                      : 'bg-subtle text-secondary hover:text-primary'
-                  }`}
-                >
-                  <Sun className="w-4 h-4" />
-                  <span>{t('settings.lightTheme')}</span>
-                </button>
+      {saveFailed && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)]">
+          <span className="text-sm font-semibold">{t('settings.notSaved')}</span>
+          <Button variant="secondary" size="sm" onClick={save}>{t('settings.tryAgain')}</Button>
+        </div>
+      )}
 
-                <button
-                  type="button"
-                  onClick={() => setTheme('dark')}
-                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
-                    theme === 'dark'
-                      ? 'bg-accent text-[var(--color-on-accent)]'
-                      : 'bg-subtle text-secondary hover:text-primary'
-                  }`}
-                >
-                  <Moon className="w-4 h-4" />
-                  <span>{t('settings.darkTheme')}</span>
-                </button>
+      <div className="grid grid-cols-1 lg:grid-cols-[19rem_minmax(0,1fr)] gap-5 lg:gap-6 items-start">
+        <nav aria-label={t('settings.title')} className={`flex-col gap-4 ${section ? 'hidden lg:flex' : 'flex'}`}>
+          <ul className={GROUP}>
+            {SECTIONS.map(({ id, icon }) => (
+              <Row key={id} to={`#${id}`} icon={icon} title={t(`settings.sections.${id}`)} hint={hints[id]} current={shown === id} />
+            ))}
+          </ul>
+          <ul className={GROUP}>
+            {!isNativeApp && <Row to={DOWNLOAD_PATH} icon={Download} title={t('nav.download')} />}
+            <Row to="/developer" icon={Code2} title={t('settings.aboutTheCreator')} hint={t('settings.aboutTheCreatorSubtitle')} />
+          </ul>
+        </nav>
 
-                <button
-                  type="button"
-                  onClick={() => setTheme('system')}
-                  className={`min-h-12 py-2.5 px-2 rounded-2xl transition-colors cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2 font-semibold text-[13px] sm:text-sm text-center leading-tight ${
-                    theme === 'system'
-                      ? 'bg-accent text-[var(--color-on-accent)]'
-                      : 'bg-subtle text-secondary hover:text-primary'
-                  }`}
-                >
-                  <Monitor className="w-4 h-4" />
-                  <span>{t('settings.systemDefault')}</span>
-                </button>
-              </div>
-            </Card>
-
-            {/* 2. Language & Localization (Compact Grid) */}
-            <Card
-              title={t('settings.language')}
-              subtitle={t('settings.switchLanguageSubtitle')}
-              icon={Globe}
-              headerClassName="pb-2.5"
-            >
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {LANGUAGE_OPTIONS.map((lang) => {
-                  const isSelected = language === lang.code;
-                  return (
-                    <button
-                      key={lang.code}
-                      type="button"
-                      onClick={() => setLanguage(lang.code)}
-                      className={`p-3 rounded-2xl transition-colors duration-150 cursor-pointer flex items-center justify-between gap-2 text-start ${
-                        isSelected
-                          ? 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]'
-                          : 'bg-subtle text-secondary hover:text-primary'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs shrink-0 ${
-                            isSelected
-                              ? 'bg-accent text-[var(--color-on-accent)]'
-                              : 'bg-surface text-primary'
-                          }`}
-                        >
-                          {lang.badgeCode}
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-sm font-bold block truncate text-primary">
-                            {lang.nativeLabel}
-                          </span>
-                          <span className="text-xs text-secondary block truncate">
-                            {t(`common.languages.${lang.code}`)}
-                          </span>
-                        </div>
-                      </div>
-                      {isSelected && (
-                        <div className="w-5 h-5 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center shrink-0">
-                          <Check className="w-3 h-3 stroke-[3]" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </Card>
-
-            <PrayerSettingsCard />
-
-            {canNotify && <div id="verses" className="scroll-mt-24"><VerseSettingsCard /></div>}
-
-            {canNotify && <RemindersCard />}
-
+        <div onBlur={settle} className={`flex-col gap-4 min-w-0 ${section ? 'flex' : 'hidden lg:flex'}`}>
+          <Link to="/settings" className="lg:hidden inline-flex items-center gap-1 min-h-11 -ms-1 self-start text-[15px] font-bold text-accent no-underline">
+            <Back className="w-5 h-5" aria-hidden="true" />
+            {t('settings.title')}
+          </Link>
+          <div className="px-1">
+            <h2 className="text-2xl font-extrabold tracking-tight text-primary">{t(`settings.sections.${shown}`)}</h2>
+            <p className="text-sm text-muted mt-1">{t('settings.autosave')}</p>
           </div>
 
-          {/* RIGHT COLUMN: targets, currency, profile, backup and about */}
-          <div className="lg:col-span-6 space-y-5">
-            {/* Daily Target Goals Card */}
-            <Card
-              title={t('settings.dailyTargetsBaselines')}
-              subtitle={t('settings.dailyTargetsSubtitle')}
-              icon={Target}
-              headerClassName="pb-2.5"
-            >
-              <div className="space-y-3">
-                {/* 1.1 Calorie Target */}
-                <div className="p-4 rounded-xl bg-[var(--tone-coral-bg)] text-[var(--tone-coral-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
-                      <Flame className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold">
-                        {t('settings.calorieBudget')}
-                      </h4>
-                      <span className="text-[13px] opacity-80">{t('settings.perDay')}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-32">
-                      <NumberBox
-                        min="500"
-                        max="10000"
-                        step="1"
-                        value={calorieGoal}
-                        onChange={setCalorieGoal}
-                        className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
-                      />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        {t('units.kcalShort')}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[1800, 2000, 2400].map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setCalorieGoal(preset)}
-                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-                            Number(calorieGoal) === preset
-                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
-                              : 'bg-surface/70 hover:bg-surface'
-                          }`}
-                        >
-                          {num(preset)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* 1.2 Target Weight */}
-                <div className="p-4 rounded-xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
-                      <Scale className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold">
-                        {t('settings.targetWeight')}
-                      </h4>
-                      <span className="text-[13px] opacity-80">{t('settings.targetWeightHint')}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-32">
-                      <NumberBox
-                        step="0.1"
-                        min="20"
-                        max="400"
-                        value={weightGoal}
-                        onChange={setWeightGoal}
-                        className="input-base !bg-surface text-sm font-extrabold pe-10 text-end"
-                      />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        {t('units.kgShort')}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 1.3 Daily Study Target */}
-                <div className="p-4 rounded-xl bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
-                      <BookOpen className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h4 className="text-sm font-bold">
-                        {t('settings.dailyStudyTarget')}
-                      </h4>
-                      <span className="text-[13px] opacity-80">
-                        {t('settings.studyPerDay').replace('{time}', formatDuration(studyMinutesGoal, language))}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="relative w-32">
-                      <NumberBox
-                        min="1"
-                        max="1440"
-                        step="1"
-                        value={studyMinutesGoal}
-                        onChange={setStudyMinutesGoal}
-                        className="input-base !bg-surface text-sm font-extrabold pe-12 text-end"
-                      />
-                      <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-bold text-secondary pointer-events-none">
-                        {t('common.minutes')}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {[60, 120, 180].map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => setStudyMinutesGoal(preset)}
-                          className={`h-9 min-w-[2.75rem] px-2.5 text-xs font-bold rounded-full transition-colors cursor-pointer ${
-                            Number(studyMinutesGoal) === preset
-                              ? 'bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)]'
-                              : 'bg-surface/70 hover:bg-surface'
-                          }`}
-                        >
-                          {formatDuration(preset, language)}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            {/* Default Currency & Financial Preferences Card */}
-            <Card
-              title={t('settings.defaultCurrency')}
-              subtitle={t('settings.defaultCurrencySubtitle')}
-              icon={Coins}
-              headerClassName="pb-2.5"
-            >
-              <div className="space-y-3.5">
-                {/* Live Financial Formatting Preview Banner */}
-                <div className="p-4 rounded-xl bg-[var(--tone-teal-bg)] text-[var(--tone-teal-fg)] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-surface/70 flex items-center justify-center shrink-0">
-                      <Wallet className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <span className="text-[13px] font-semibold opacity-80 block">
-                        {t('settings.financialFormattingPreview')}
-                      </span>
-                      <div className="flex flex-wrap items-baseline gap-2 mt-0.5">
-                        <span className="font-heading text-xl font-extrabold">
-                          {formatMoney(2500, effectiveCurrency, language)}
-                        </span>
-                        <span className="text-xs font-bold text-[var(--tone-coral-fg)] bg-[var(--tone-coral-bg)] px-2 py-0.5 rounded-full">
-                          {t('settings.expenseSample')} {formatMoney(150, effectiveCurrency, language)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[13px] font-bold bg-surface/70 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                    {currencyName(effectiveCurrency, language)}
-                  </span>
-                </div>
-
-                {/* Quick Currency Selection 4x2 Grid */}
-                <div>
-                  <label className="block text-[13px] font-semibold text-secondary mb-1.5">
-                    {t('settings.commonCurrencies')}
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {CURRENCY_OPTIONS.slice(0, 8).map((curr) => {
-                      const isSelected = !isCustom && currency === curr.code;
-                      return (
-                        <button
-                          key={curr.code}
-                          type="button"
-                          onClick={() => {
-                            setCurrency(curr.code);
-                            setIsCustom(false);
-                          }}
-                          className={`relative p-3 rounded-2xl text-start transition-colors duration-150 cursor-pointer flex flex-col justify-between select-none ${
-                            isSelected
-                              ? 'bg-[var(--tone-indigo-bg)] text-[var(--tone-indigo-fg)]'
-                              : 'bg-subtle hover:bg-[var(--color-surface-active)]'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-1 mb-1">
-                            <div className="flex items-center gap-1">
-                              <span className="text-sm leading-none" role="img" aria-hidden="true">
-                                {curr.flag}
-                              </span>
-                              <span className={`text-sm font-extrabold ${isSelected ? '' : 'text-primary'}`}>
-                                {language === 'en' ? curr.code : curr.symbol}
-                              </span>
-                            </div>
-                            {language === 'en' && (
-                              <span className="text-xs font-bold text-secondary">
-                                {curr.symbol}
-                              </span>
-                            )}
-                          </div>
-
-                          <span className="text-xs text-secondary font-medium block truncate">
-                            {currencyName(curr.code, language)}
-                          </span>
-
-                          {isSelected && (
-                            <div className="absolute -top-1 -end-1 w-5 h-5 rounded-full bg-accent text-[var(--color-on-accent)] flex items-center justify-center">
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Dropdown / Custom Currency */}
-                <div className="p-3 rounded-2xl bg-subtle space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[13px] font-semibold text-secondary mb-1 flex items-center gap-1">
-                        <Globe className="w-3 h-3 text-accent" />
-                        {t('settings.allGlobalCurrencies')}
-                      </label>
-                      <select
-                        value={isCustom ? 'CUSTOM' : currency}
-                        onChange={(e) => {
-                          if (e.target.value === 'CUSTOM') {
-                            setIsCustom(true);
-                          } else {
-                            setIsCustom(false);
-                            setCurrency(e.target.value);
-                          }
-                        }}
-                        className="select-base !bg-surface font-semibold"
-                      >
-                        {CURRENCY_OPTIONS.map((c) => (
-                          <option key={c.code} value={c.code}>
-                            {c.flag} {currencyLabel(c.code, language)}
-                          </option>
-                        ))}
-                        <option value="CUSTOM">{t('settings.customCurrencyOption')}</option>
-                      </select>
-                    </div>
-
-                    {isCustom ? (
-                      <div className="animate-fade-in">
-                        <label className="block text-[13px] font-semibold text-secondary mb-1">
-                          {t('settings.customCurrencyCode')}
-                        </label>
-                        <input
-                          type="text"
-                          maxLength={6}
-                          placeholder={t('settings.customCurrencyPlaceholder')}
-                          value={customCurrency}
-                          onChange={(e) => setCustomCurrency(e.target.value.toUpperCase())}
-                          className="input-base !bg-surface font-mono uppercase font-bold"
-                        />
-                      </div>
-                    ) : (
-                      <div className="flex flex-col justify-center">
-                        <span className="text-[13px] font-bold text-secondary">
-                          {t('settings.shownAs')}
-                        </span>
-                        <span className="text-[13px] text-muted mt-0.5">
-                          <strong className="text-primary">{currencyName(effectiveCurrency, language)}</strong>
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </Card>
-
-            <AccountCard name={name} onName={setName} />
-
-            {/* Data Ownership & Backup Card */}
-            <Card
-              title={t('settings.dataOwnershipBackup')}
-              subtitle={t('settings.dataOwnershipSubtitle')}
-              icon={Download}
-              headerClassName="pb-2.5"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-subtle">
-                <div>
-                  <span className="text-sm font-bold text-primary block">{t('settings.fullDatabaseBackup')}</span>
-                  <p className="text-[13px] text-secondary mt-0.5 max-w-sm">
-                    {t('settings.fullDatabaseBackupDesc')}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  icon={Download}
-                  loading={exportLoading}
-                  onClick={handleExportData}
-                  className="w-full sm:w-auto shrink-0 font-bold"
+          {shown === 'general' && (
+            <Tile>
+              <Choices
+                label={t('settings.themeAppearance')}
+                as="segment"
+                value={theme}
+                onChange={setTheme}
+                options={[
+                  { value: 'light', label: t('settings.lightTheme') },
+                  { value: 'dark', label: t('settings.darkTheme') },
+                  { value: 'system', label: t('settings.systemDefault') },
+                ]}
+              />
+              <Choices
+                label={t('settings.language')}
+                as="segment"
+                value={language}
+                onChange={setLanguage}
+                options={supportedLanguages.map((lang) => ({ value: lang.code, label: lang.nativeName }))}
+              />
+              <Field label={t('settings.defaultCurrency')} hint={t('settings.amountsLook').replace('{amount}', formatMoney(2500, effectiveCurrency, language))}>
+                <select
+                  value={isCustom ? 'CUSTOM' : currency}
+                  onChange={(e) => {
+                    setIsCustom(e.target.value === 'CUSTOM');
+                    if (e.target.value !== 'CUSTOM') setCurrency(e.target.value);
+                  }}
+                  className="select-base"
                 >
+                  {CURRENCY_OPTIONS.map((c) => <option key={c.code} value={c.code}>{c.flag} {currencyLabel(c.code, language)}</option>)}
+                  <option value="CUSTOM">{t('settings.customCurrencyOption')}</option>
+                </select>
+              </Field>
+              {isCustom && (
+                <Field label={t('settings.customCurrencyCode')}>
+                  <input type="text" maxLength={6} placeholder={t('settings.customCurrencyPlaceholder')} value={customCurrency} onChange={(e) => setCustomCurrency(e.target.value.toUpperCase())} className="input-base uppercase" />
+                </Field>
+              )}
+            </Tile>
+          )}
+
+          {shown === 'goals' && (
+            <Tile>
+              <NumberField label={t('settings.calorieBudget')} hint={t('settings.perDay')} unit={t('units.kcalShort')} min={GOALS.calories[0]} max={GOALS.calories[1]} stepBy={50} step="1" value={calorieGoal} onChange={setCalorieGoal} />
+              <NumberField label={t('settings.dailyStudyTarget')} hint={t('settings.studyPerDay').replace('{time}', formatDuration(studyMinutesGoal, language))} unit={t('common.minutes')} min={GOALS.study[0]} max={GOALS.study[1]} stepBy={15} step="1" value={studyMinutesGoal} onChange={setStudyMinutesGoal} />
+              <NumberField label={t('settings.targetWeight')} hint={t('settings.targetWeightHint')} optional unit={t('units.kgShort')} min={GOALS.weight[0]} max={GOALS.weight[1]} stepBy={weightGoal === '' ? undefined : 0.5} step="0.1" value={weightGoal} onChange={setWeightGoal} />
+            </Tile>
+          )}
+
+          {shown === 'prayer' && <PrayerSettingsCard />}
+
+          {shown === 'notifications' && (
+            <>
+              <VerseSettingsCard />
+              <RemindersCard />
+            </>
+          )}
+
+          {shown === 'account' && (
+            <>
+              {user ? (
+                <AccountCard name={name} onName={setName} />
+              ) : (
+                <Tile>
+                  <Meta>{t('more.guestHint')}</Meta>
+                  <Link to="/login" className={`${pill.base} ${pill.primary} no-underline self-start`}>{t('common.signIn')}</Link>
+                </Tile>
+              )}
+              <Tile title={t('settings.dataOwnershipBackup')}>
+                <Meta className="-mt-3">{t('settings.dataOwnershipSubtitle')}</Meta>
+                <Button variant="secondary" className="self-start !bg-subtle" icon={Download} loading={exportLoading} onClick={handleExportData}>
                   {t('settings.exportAllDataBtn')}
                 </Button>
-              </div>
-            </Card>
-
-            {/* Creator & Developer Info Card */}
-            <Card
-              title={t('settings.aboutTheCreator')}
-              subtitle={t('settings.aboutTheCreatorSubtitle')}
-              icon={Code2}
-              headerClassName="pb-2.5"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-subtle">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-[var(--tile-ink-bg)] text-[var(--tile-ink-fg)] font-heading flex items-center justify-center font-extrabold text-sm shrink-0">
-                    {t('developer.initials')}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-primary">{t('developer.name')}</span>
-                      <Badge variant="purple" size="xs">{t('settings.partTimeCoder')}</Badge>
-                    </div>
-                    <p className="text-[13px] text-secondary mt-0.5">
-                      {t('settings.creatorBio')}
-                    </p>
-                  </div>
-                </div>
-                <Link to="/developer">
-                  <Button type="button" variant="secondary" size="sm" icon={ExternalLink} className="w-full sm:w-auto shrink-0 text-xs font-bold">
-                    {t('settings.developerHubLinks')}
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          </div>
+              </Tile>
+            </>
+          )}
         </div>
       </div>
     </div>

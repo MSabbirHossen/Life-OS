@@ -209,7 +209,6 @@ body {
   min-height: 100vh;
   margin: 0;
   transition: background-color 0.25s ease, color 0.25s ease;
-  overflow-x: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -551,6 +550,13 @@ html, body {
   max-width: 100vw;
   overflow-x: hidden;
 }
+/* `hidden` makes body a scroll container of its own, and then nothing on the page
+   can stay at the top while it scrolls. */
+@supports (overflow-x: clip) {
+  body {
+    overflow-x: clip;
+  }
+}
 
 /* Bangla and Arabic letters reach above and below the line: cut long text off at
    the side only. */
@@ -850,8 +856,8 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   --tab-bar-height: 4.5rem;
 }
 
-/* On the root, not on body: body is a scroll container of its own (overflow-x
-   above), and there this would stop swipes from scrolling the page. */
+/* On the root, not on body: where body scrolls on its own (overflow-x above),
+   this would stop swipes from scrolling the page. */
 .native-layout {
   overscroll-behavior-y: none;
 }
@@ -1042,6 +1048,24 @@ body.swal2-toast-shown .swal2-container.swal2-center {
   .tab-item,
   .tab-icon {
     transition: none;
+  }
+}
+
+/* Phones and tablets: the page tabs stay under the header while the page scrolls.
+   Not on very short screens (a phone on its side, or typing), where they would
+   take too much of the page. */
+@media (max-width: 1023.98px) and (min-height: 480px) {
+  html {
+    scroll-padding-top: 2.5rem;
+  }
+  .page-tabs {
+    position: sticky;
+    top: 4rem; /* the header's height */
+    z-index: 20;
+    background: var(--color-bg);
+  }
+  .native-layout .page-tabs {
+    top: calc(4rem + var(--safe-top));
   }
 }
 

@@ -38,9 +38,8 @@ export const SPACES = [
     icon: Moon,
     routes: [
       { path: '/islamic', labelKey: 'subnav.islamic', fallback: 'Salah & Quran' },
-      // This and qada are not about a day, so no day picker.
-      { path: '/reflect', labelKey: 'subnav.reflect', fallback: 'Verse & hadith', ownDates: true },
-      { path: '/qada-matrix', labelKey: 'subnav.qada', fallback: 'Qada', ownDates: true },
+      { path: '/reflect', labelKey: 'subnav.reflect', fallback: 'Verse & hadith' },
+      { path: '/qada-matrix', labelKey: 'subnav.qada', fallback: 'Qada' },
       { path: '/islamic-fasting', labelKey: 'subnav.fasting', fallback: 'Fasting' },
     ],
   },
@@ -63,8 +62,7 @@ export const SPACES = [
     icon: HeartPulse,
     routes: [
       { path: '/fitness', labelKey: 'subnav.fitness', fallback: 'Fitness' },
-      // Shows whole weeks, so no day picker.
-      { path: '/planner', labelKey: 'subnav.planner', fallback: 'Plan', ownDates: true },
+      { path: '/planner', labelKey: 'subnav.planner', fallback: 'Plan' },
       { path: '/calories', labelKey: 'subnav.nutrition', fallback: 'Nutrition' },
     ],
   },

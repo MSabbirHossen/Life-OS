@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { KeyRound, Trash2, User } from 'lucide-react';
+import { KeyRound, Trash2 } from 'lucide-react';
 import { Card } from './Card';
 import { Button } from './Button';
 import { Modal, ModalFooter, ModalForm } from './Modal';
@@ -63,7 +63,7 @@ export const AccountCard = ({ name, onName }) => {
   };
 
   return (
-    <Card title={t('settings.userProfile')} subtitle={t('settings.userProfileSubtitle')} icon={User}>
+    <Card>
       <div className="flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field label={t('settings.fullName')}>

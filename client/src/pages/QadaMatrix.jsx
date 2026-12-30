@@ -27,7 +27,11 @@ import { DateInput } from '../components/DateInput';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { Tile, Big, Meta, Bar, BentoHeader } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
+import { SalahPicker } from '../components/SalahPicker';
+import { formatLongDate } from '../utils/hijri';
+import { notePrayer } from '../utils/prayerLog';
 import { prayerName } from '../utils/prayerTimes';
+import { notifyStreakUpdate } from '../utils/streakEvents';
 
 const ALL_PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
 
@@ -38,8 +42,55 @@ const PERIODS = { m3: 3, m6: 6, y1: 12, y2: 24, y3: 36, y5: 60, y10: 120 };
 
 const PRAYER_ICONS = { Fajr: Sunrise, Dhuhr: Sun, Asr: Clock, Maghrib: Sunset, Isha: Moon, Witr: Star };
 
-export const QadaMatrix = () => {
+// The prayers of the chosen day. One marked missed counts as owed by itself.
+const DayTile = ({ date, onSaved }) => {
+  const { t, language } = useLanguage();
+  const { user } = useAuth();
+  const [statuses, setStatuses] = useState({});
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      const { data } = await api.get(`/islamic/salah?date=${date}`);
+      setStatuses(Object.fromEntries(data.map((log) => [log.salah, log.status])));
+    } catch (err) {
+      console.error("Failed to load the day's prayers", err);
+    }
+  }, [date, user]);
+  useEffect(() => {
+    load();
+  }, [load]);
+  useSyncRefresh(load);
+
+  const choose = async (prayer, status) => {
+    notePrayer(date, prayer, status);
+    setStatuses((now) => ({ ...now, [prayer]: status }));
+    if (!user) {
+      notifyGuestAction();
+      return;
+    }
+    try {
+      await api.post('/islamic/salah', { date, prayerName: prayer, salah: prayer, status });
+      notifyStreakUpdate();
+      onSaved();
+    } catch (err) {
+      console.error('Failed to save the prayer', err);
+      notifyError(err, t('toast.saveFailed'));
+      load();
+    }
+  };
+
+  return (
+    <Tile tone="ink" title={t('qada.dayTitle').replace('{date}', formatLongDate(date, language))}>
+      <Meta className="-mt-3">{t('qada.dayHint')}</Meta>
+      <SalahPicker date={date} statuses={statuses} onChoose={choose} />
+    </Tile>
+  );
+};
+
+export const QadaMatrix = ({ selectedDate }) => {
   const { t, num, percent } = useLanguage();
+  const day = selectedDate || getFormattedDate();
   const { user } = useAuth();
 
   const [qadaData, setQadaData] = useState([]);
@@ -267,6 +318,8 @@ export const QadaMatrix = () => {
       />
 
       {loadError && <LoadErrorNotice onRetry={fetchQadaData} />}
+
+      <DayTile key={day} date={day} onSaved={fetchQadaData} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Lifetime qada */}
