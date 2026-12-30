@@ -265,7 +265,7 @@ export const DietPlanner = ({ selectedDate }) => {
             </button>
           </Tile>
         )}
-        <Tile tone="teal" title={focus.date === today ? t('diet.today.title') : formatLongDate(focus.date, language)} className="sm:col-span-2">
+        <Tile tone="indigo" title={focus.date === today ? t('diet.today.title') : formatLongDate(focus.date, language)} className="sm:col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big>{num(eatenKcal)}</Big>
             <Meta className="pb-1">/ {qty(focus.kcal, 'kcal')}</Meta>
@@ -273,12 +273,12 @@ export const DietPlanner = ({ selectedDate }) => {
           <Bar value={eatenKcal / focus.kcal} color="currentColor" height={14} label={t('body.calories')} />
           <Meta className="mt-auto">{fill(t('diet.today.protein'), { a: qty(focus.eaten?.protein ?? 0, 'g'), b: qty(focus.protein, 'g') })}</Meta>
         </Tile>
-        <Tile tone="indigo" title={t('diet.need.title')}>
+        <Tile title={t('diet.need.title')}>
           <Big className="!text-[1.75rem]">{qty(week.energy.kcal, 'kcal')}</Big>
           <Meta>{fill(t('diet.need.uses'), { n: qty(week.energy.need, 'kcal') })}</Meta>
           {week.energy.training > 0 && <Meta className="mt-auto">{fill(t('diet.need.training'), { n: qty(week.energy.training, 'kcal') })}</Meta>}
         </Tile>
-        <Tile title={t('planner.goalTile.title')}>
+        <Tile tone="teal" title={t('planner.goalTile.title')}>
           <p className="font-heading text-xl font-extrabold leading-tight">{t(`diet.goals.${profile.goal}`)}</p>
           {profile.targetWeightKg && <Meta>{fill(t('planner.goalTile.toGo'), { a: units.weight(profile.weightKg), b: units.weight(profile.targetWeightKg) })}</Meta>}
           {plan.weeksLeft > 0 && <Meta>{fill(t('planner.goalTile.weeksLeft'), { n: num(plan.weeksLeft) })}</Meta>}

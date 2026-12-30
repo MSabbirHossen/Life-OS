@@ -61,18 +61,15 @@ export const DietDay = ({ day, today, open, onToggle, canChange, canSwap, busy, 
                 {meal.lines.map((line) => {
                   const recipe = recipeUrl(line, name(line.name), t('diet.day.recipeSearch'));
                   return (
-                    <li key={line.slot} className={`flex items-center gap-3 py-1 ${meal.eaten ? 'opacity-60' : ''}`}>
-                      <FoodThumb photo={line.photo} />
-                      <span className="flex-1 min-w-0">
-                        <span className="block text-sm font-semibold text-primary leading-snug">{name(line.name)}</span>
-                        <span className="block text-[13px] text-muted">
-                          {amount(line.amount, line.unit)}
-                          {between(language)}
-                          {qty(line.kcal, 'kcal')}
-                        </span>
-                      </span>
+                    <li key={line.slot} className={`flex items-center gap-3 py-2 ${meal.eaten ? 'opacity-60' : ''}`}>
+                      <FoodThumb photo={line.photo} size="md" />
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-[15px] font-bold text-primary leading-snug">{name(line.name)}</h4>
+                        <p className="text-sm font-semibold text-secondary">{amount(line.amount, line.unit)}</p>
+                        <p className="text-[13px] text-muted">{qty(line.kcal, 'kcal')}</p>
+                      </div>
                       {recipe && (
-                        <a href={recipe} target="_blank" rel="noopener noreferrer" aria-label={fill(t('diet.day.recipeLabel'), { x: name(line.name) })} className="shrink-0 min-h-11 px-1 inline-flex items-center gap-1 text-[13px] text-secondary underline">
+                        <a href={recipe} target="_blank" rel="noopener noreferrer" aria-label={fill(t('diet.day.recipeLabel'), { x: name(line.name) })} className="shrink-0 min-h-11 px-1 inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline">
                           {t('diet.day.recipe')}
                           <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                         </a>
