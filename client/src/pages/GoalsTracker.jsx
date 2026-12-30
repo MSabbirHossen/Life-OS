@@ -18,7 +18,7 @@ import { categoryOf } from '../utils/habits';
 import { DateInput } from '../components/DateInput';
 import { Target, Plus } from 'lucide-react';
 
-const CATEGORIES = ['Health', 'Career', 'Learning', 'Spiritual', 'Financial', 'Personal'];
+const CATEGORIES = ['Health', 'Career', 'Learning', 'Spiritual', 'Family & home', 'Financial', 'Personal'];
 
 export const GoalsTracker = () => {
   const { t, num, name } = useLanguage();
