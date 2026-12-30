@@ -21,7 +21,7 @@
 - Training days and the length of a workout go to the meals: those days get more food.
 - One check-in plans both next weeks. With meals it comes on the last day of the week, also when all workouts are done earlier, so both weeks start on the same day.
 - Only the meals answer to the body weight. Without meals, the workouts change the cardio and give advice about food; doing both would correct the same thing twice.
-- Protein and the weeks to the target come from the meal plan on both pages.
+- Protein and the weeks to the target come from the meal plan.
 - Adding meals in the middle of a week starts a new week for both on that day.
 - A medical issue ends the meals and makes the workouts gentler.
 

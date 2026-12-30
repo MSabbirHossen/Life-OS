@@ -6,7 +6,7 @@ import { pill } from '../bentoStyles';
 import { CheckInModal } from './CheckInModal';
 import { PlanForm } from './PlanForm';
 
-/** The form and the check-in, the same on the workout page and the diet page. `plan` comes from usePlan. */
+/** The form and the check-in. `plan` comes from usePlan. */
 export const PlanDialogs = ({ plan }) => (
   <>
     <PlanForm

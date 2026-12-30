@@ -30,8 +30,7 @@ const PAGE_LOADERS = {
   TimeTracker: () => import('./pages/TimeTracker'),
   StudyTracker: () => import('./pages/StudyTracker'),
   FitnessTracker: () => import('./pages/FitnessTracker'),
-  WorkoutPlanner: () => import('./pages/WorkoutPlanner'),
-  DietPlanner: () => import('./pages/DietPlanner'),
+  Planner: () => import('./pages/Planner'),
   CalorieTracker: () => import('./pages/CalorieTracker'),
   FinanceTracker: () => import('./pages/FinanceTracker'),
   IslamicTracker: () => import('./pages/IslamicTracker'),
@@ -57,8 +56,7 @@ const Journal = lazyPage('Journal');
 const TimeTracker = lazyPage('TimeTracker');
 const StudyTracker = lazyPage('StudyTracker');
 const FitnessTracker = lazyPage('FitnessTracker');
-const WorkoutPlanner = lazyPage('WorkoutPlanner');
-const DietPlanner = lazyPage('DietPlanner');
+const Planner = lazyPage('Planner');
 const CalorieTracker = lazyPage('CalorieTracker');
 const FinanceTracker = lazyPage('FinanceTracker');
 const IslamicTracker = lazyPage('IslamicTracker');
@@ -200,8 +198,8 @@ export function App() {
                   <Route path="/time-tracker" element={<TimeTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/study" element={<StudyTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/fitness" element={<FitnessTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
-                  <Route path="/planner" element={<WorkoutPlanner selectedDate={selectedDate} />} />
-                  <Route path="/diet" element={<DietPlanner selectedDate={selectedDate} />} />
+                  <Route path="/planner" element={<Planner selectedDate={selectedDate} />} />
+                  <Route path="/diet" element={<Navigate to="/planner" replace />} />
                   <Route path="/calories" element={<CalorieTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/finance" element={<FinanceTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />
                   <Route path="/islamic" element={<IslamicTracker selectedDate={selectedDate} setSelectedDate={setSelectedDate} />} />

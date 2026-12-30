@@ -11,7 +11,7 @@ import { isPlanDue } from '../utils/plannerView';
 const NONE = { plan: null, weeks: [], history: [] };
 const EMPTY = { workout: NONE, diet: NONE, answers: null };
 
-// A guest's plan is not saved. It is kept while the app is open, so the other page needs no new answers.
+// A guest's plan is not saved. It is kept while the app is open, so coming back needs no new answers.
 let guestPlan = EMPTY;
 
 // A guest's answers to the calorie calculator are on this device.
@@ -21,10 +21,10 @@ const guestBody = () => {
 };
 
 /**
- * The workouts and the meals, made from one set of answers. `part` is the page's own half: 'workout' or 'diet'.
- * `onNewWeeks` is called when the weeks were made again.
+ * The workouts and the meals, made from one set of answers.
+ * `onNewWeeks` is called when the weeks were made again, with the number of the week to show or null.
  */
-export const usePlan = (part, onNewWeeks) => {
+export const usePlan = (onNewWeeks) => {
   const { user, refreshUser } = useAuth();
   const userId = user?._id;
   const { t } = useLanguage();
@@ -66,12 +66,12 @@ export const usePlan = (part, onNewWeeks) => {
       return next;
     });
 
-  // Sends a change and shows what comes back: the whole plan, or this page's half. Returns it, or null when it failed.
-  const send = async (request, half = false) => {
+  // Sends a change and shows what comes back: the whole plan, or one `part` ('workout' or 'diet'). Returns it, or null when it failed.
+  const send = async (request, part = null) => {
     setBusy(true);
     try {
       const { data } = await request();
-      show((now) => (half ? { ...now, [part]: data } : data));
+      show((now) => (part ? { ...now, [part]: data } : data));
       return data;
     } catch (err) {
       console.error('Failed to change the plan', err);
@@ -108,7 +108,7 @@ export const usePlan = (part, onNewWeeks) => {
     const saved = await send(() => api.post('/plan/next', { weeks, checkIn: given, today }));
     if (!saved) return;
     setCheckIn(false);
-    onNewWeeks(saved[part].weeks.at(-1)?.number ?? null);
+    onNewWeeks(saved.workout.weeks.at(-1)?.number ?? null);
     refresh();
     if (!saved.stopped) showSuccessToast(t('planner.checkIn.ready'));
   };
@@ -123,8 +123,8 @@ export const usePlan = (part, onNewWeeks) => {
 
   return {
     ...all, known, loading, failed, busy, load, send, save, planNext, end,
-    /** Changes this page's half without saving it: what a guest ticks. */
-    change: (edit) => show((now) => ({ ...now, [part]: edit(now[part]) })),
+    /** Changes one part without saving it: what a guest ticks. */
+    change: (part, edit) => show((now) => ({ ...now, [part]: edit(now[part]) })),
     due: Boolean(user) && isPlanDue(all, today),
     form, openForm: (meals) => setForm({ meals }), closeForm: () => setForm(null),
     checkIn, setCheckIn,

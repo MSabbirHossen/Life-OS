@@ -1,6 +1,6 @@
 # Diet planner
 
-`/diet` in the app, made and checked in together with the workouts through `/api/plan`; `/api/diet-plan` only ticks and swaps meals. The user answers questions about health, goal and food and gets seven days of meals. When the week is over, the next one is worked out from the meals, workouts and weigh-ins.
+Part of the Plan page (`/planner`) in the app, made and checked in together with the workouts through `/api/plan`; `/api/diet-plan` only ticks and swaps meals. The user answers questions about health, goal and food and gets seven days of meals. When the week is over, the next one is worked out from the meals, workouts and weigh-ins.
 
 No AI is used when a plan is made: `server/testDietPlanner.js` fails if the planner starts calling one.
 

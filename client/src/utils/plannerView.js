@@ -77,3 +77,15 @@ export const whyNoMeals = ({ medical, age, goal }) => {
   if (Number(age) >= 16 && Number(age) < 18) return 'young';
   return Number(age) >= 65 && goal === 'lose_fat' ? 'old' : null;
 };
+
+/** The days of a week with their workout and their meals: [{ date, workout, food, mealWeek }]. */
+export const daysOfWeek = (week, mealWeeks) => {
+  const days = new Map(week.days.map((d) => [d.date, { date: d.date, workout: d }]));
+  for (const mealWeek of mealWeeks) {
+    for (const food of mealWeek.days) {
+      if (food.date < week.startDate || food.date > week.endDate) continue;
+      days.set(food.date, { ...days.get(food.date), date: food.date, food, mealWeek });
+    }
+  }
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+};

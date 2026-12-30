@@ -64,7 +64,6 @@ export const SPACES = [
       { path: '/fitness', labelKey: 'subnav.fitness', fallback: 'Fitness' },
       { path: '/planner', labelKey: 'subnav.planner', fallback: 'Plan' },
       { path: '/calories', labelKey: 'subnav.nutrition', fallback: 'Nutrition' },
-      { path: '/diet', labelKey: 'subnav.diet', fallback: 'Diet' },
     ],
   },
   {

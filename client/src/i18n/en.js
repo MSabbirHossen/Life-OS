@@ -249,7 +249,6 @@ export const en = {
     fitness: 'Workouts',
     planner: 'Plan',
     nutrition: 'Food',
-    diet: 'Diet',
     money: 'Money',
     journal: 'Journal',
     insights: 'Reports',
@@ -684,16 +683,17 @@ export const en = {
     addMeasurement: 'Add a measurement',
   },
   planner: {
-    title: 'Workout planner',
+    title: 'My plan',
     week: 'Week {n}',
     weekDates: 'Week {n}: {a} to {b}',
-    noPlanSubtitle: 'A new plan every week, made from what you did',
+    noPlanSubtitle: 'Workouts and meals for the same goal, planned again every week',
+    meals: 'Meals',
     settings: 'Settings',
     make: 'Make my plan',
     intro: {
       title: 'Tell us your goal, get your week',
       one: 'Answer a few questions about your goal, body, time and food. Once is enough for workouts and meals.',
-      two: 'Get one week of workouts. Write down what you did each day.',
+      two: 'Get one week of workouts and meals. Tick what you did and what you ate each day.',
       three: 'After the week, one check-in plans your next workouts and meals from your results.',
     },
     form: {
@@ -818,6 +818,7 @@ export const en = {
       reached: 'You are there',
     },
     day: {
+      restDay: 'Rest day',
       done: 'Done',
       skipped: 'Skipped',
       missed: 'Not done',
@@ -926,7 +927,7 @@ export const en = {
       title: 'Weeks so far',
     },
     about: {
-      title: 'How the plan works',
+      title: 'How the workouts are planned',
       sets: 'Every muscle gets a number of sets a week. About ten is a good amount to build muscle, and beginners start with less.',
       weights: 'First you do more reps. When you reach the top number in every set, the weight goes up.',
       easy: 'After five to seven weeks, or when you are worn out, there is an easy week.',
@@ -944,9 +945,7 @@ export const en = {
     noneOn: 'No workout planned for {day}.',
   },
   diet: {
-    title: 'Diet planner',
     add: 'Add meals to my plan',
-    noPlanSubtitle: 'A new week of meals, made from what you ate and trained',
     noneOn: 'No meals planned for {day}.',
     caution: {
       title: 'This plan is not medical advice',
@@ -957,12 +956,6 @@ export const en = {
       title: 'This plan is not for you right now',
       text: 'With a medical issue, food can change your illness and how your medicine works. Please see a doctor or a dietitian. They can make a plan that is safe for you.',
       ends: 'Your diet plan will end now. Please see a doctor or a dietitian. They can make a plan that is safe for you.',
-    },
-    intro: {
-      title: 'Tell us your goal, get a week of meals',
-      one: 'Answer a few questions about your goal, body, time and food. Once is enough for workouts and meals.',
-      two: 'Get seven days of meals. Tick what you eat, and log anything else on the Food page.',
-      three: 'After the week, one check-in plans your next workouts and meals from your results.',
     },
     form: {
       medical: 'Do you have any medical issue?',
@@ -1018,7 +1011,6 @@ export const en = {
     day: {
       protein: '{n} of protein',
       eaten: 'Eaten: {a}',
-      trains: 'Workout',
       fasting: 'Fasting',
       eat: 'I ate this',
       recipe: 'Recipe',
@@ -1050,7 +1042,7 @@ export const en = {
     review: {
       food: 'Food',
       foodText: '{a} a day, plan: {b}. Days logged: {n}',
-      noFood: 'No meals logged',
+      noFood: 'No full day logged',
       protein: 'Protein a day',
       of: '{a}, goal: {b}',
       workouts: 'Workouts',

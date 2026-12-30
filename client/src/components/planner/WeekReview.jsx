@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { Sparkles } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useWeightUnit } from '../../hooks/useWeightUnit';
 import { camel, fill } from '../../utils/plannerView';
 import { comma } from '../../utils/locale';
-import { Card } from '../Card';
 import { useLineText } from './useLineText';
 
 const FEW = 4;
 
-/** What last week changed about this one. */
+/** What last week changed about the workouts of this one. */
 export const WeekReview = ({ review }) => {
   const { t, num, name, language } = useLanguage();
   const units = useWeightUnit();
@@ -28,27 +26,25 @@ export const WeekReview = ({ review }) => {
   };
 
   return (
-    <Card title={t('planner.review.title')} icon={Sparkles}>
-      <div className="flex flex-col gap-3 text-sm text-secondary">
-        <p className="text-[15px] font-semibold text-primary">{t(`planner.decisions.${review.decision}`)}</p>
-        <p>{fill(t('planner.review.did'), { a: num(review.done), b: num(review.planned) })}</p>
-        {review.notes.map((n) => (
-          <p key={n.code}>
-            {fill(t(`planner.notes.${n.code}`), { x: (n.areas || []).map((a) => t(`planner.areas.${camel(a)}`)).join(comma(language)) })}
-          </p>
-        ))}
-        {changed.length > 0 && (
-          <ul className="m-0 ps-5 list-disc flex flex-col gap-1.5">
-            {(all ? changed : changed.slice(0, FEW)).map((c) => <li key={c.name}>{write(c)}</li>)}
-          </ul>
-        )}
-        {changed.length > FEW && !all && (
-          <button type="button" onClick={() => setAll(true)} className="self-start min-h-9 text-[13px] font-semibold text-accent cursor-pointer">
-            {t('planner.review.more')}
-          </button>
-        )}
-        {same > 0 && <p className="text-[13px] text-muted">{fill(t('planner.review.same'), { n: num(same) })}</p>}
-      </div>
-    </Card>
+    <div className="flex flex-col gap-3 text-sm text-secondary">
+      <p className="text-[15px] font-semibold text-primary">{t(`planner.decisions.${review.decision}`)}</p>
+      <p>{fill(t('planner.review.did'), { a: num(review.done), b: num(review.planned) })}</p>
+      {review.notes.map((n) => (
+        <p key={n.code}>
+          {fill(t(`planner.notes.${n.code}`), { x: (n.areas || []).map((a) => t(`planner.areas.${camel(a)}`)).join(comma(language)) })}
+        </p>
+      ))}
+      {changed.length > 0 && (
+        <ul className="m-0 ps-5 list-disc flex flex-col gap-1.5">
+          {(all ? changed : changed.slice(0, FEW)).map((c) => <li key={c.name}>{write(c)}</li>)}
+        </ul>
+      )}
+      {changed.length > FEW && !all && (
+        <button type="button" onClick={() => setAll(true)} className="self-start min-h-9 text-[13px] font-semibold text-accent cursor-pointer">
+          {t('planner.review.more')}
+        </button>
+      )}
+      {same > 0 && <p className="text-[13px] text-muted">{fill(t('planner.review.same'), { n: num(same) })}</p>}
+    </div>
   );
 };
