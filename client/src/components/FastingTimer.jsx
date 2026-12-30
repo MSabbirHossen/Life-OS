@@ -33,10 +33,15 @@ import {
   fetchFastingData,
   updateFastingState,
   recordEndedFast,
+  correctFast,
   adjustFastingCount,
   subscribeFastingUpdates,
 } from '../utils/fastingService';
+import { goalEnd, isTooLong, isValidEnd } from '../utils/fasting';
+import { notifyError } from '../utils/alerts';
+import { Modal, ModalFooter, ModalForm } from './Modal';
 import { dateFormatter, formatHourOf, formatTime } from '../utils/locale';
+import { Field, LabelAction } from './FormKit';
 import { NumberBox, PickerInput } from './LocalInputs';
 
 export const FastingTimer = ({
@@ -224,25 +229,72 @@ export const FastingTimer = ({
     await updateFastingState(newState);
   };
 
-  const handleStop = async () => {
+  // The fast whose real end is being asked: the running one (no id) or a saved one.
+  const [askEnd, setAskEnd] = useState(null);
+  const [realEnd, setRealEnd] = useState('');
+
+  const openRealEnd = (fast) => {
+    setRealEnd(toLocalDatetimeValue(goalEnd(fast)));
+    setAskEnd(fast);
+  };
+
+  const finishFast = async (endTime, endChecked = false) => {
     if (fastingState.isActive && fastingState.startTime) {
       const result = await recordEndedFast({
         protocolId: fastingState.protocolId || selectedProtocolId,
         targetHours: activeTargetHours,
         startTime: fastingState.startTime,
-        endTime: new Date(),
+        endTime,
+        endChecked,
       });
       setEndedSummary(result);
     }
 
-    const inactiveState = {
-      ...fastingState,
-      isActive: false,
-      startTime: null,
-    };
-    setFastingState(inactiveState);
+    setFastingState({ ...fastingState, isActive: false, startTime: null });
     setElapsedSeconds(0);
   };
+
+  const handleStop = async () => {
+    const fast = { startTime: fastingState.startTime, endTime: new Date(), targetHours: activeTargetHours };
+    if (fast.startTime && isTooLong(fast)) openRealEnd(fast);
+    else await finishFast(fast.endTime);
+  };
+
+  const handleSaveRealEnd = async () => {
+    if (!isValidEnd(askEnd.startTime, realEnd)) return;
+    try {
+      if (askEnd.id) setFastingStats(await correctFast(askEnd.id, realEnd));
+      else await finishFast(new Date(realEnd), true);
+      setAskEnd(null);
+    } catch (err) {
+      notifyError(err, t('toast.saveFailed'));
+    }
+  };
+
+  // Saved fasts that look like a timer left running.
+  const longFasts = tokenStore.hasToken() ? (fastingStats.history || []).filter((f) => f.id && !f.endChecked && isTooLong(f)) : [];
+
+  const realEndDialog = (
+    <Modal isOpen={Boolean(askEnd)} onClose={() => setAskEnd(null)} title={t('fasting.realEndTitle')} icon={Clock} size="sm">
+      {askEnd && (
+        <ModalForm onSubmit={handleSaveRealEnd}>
+          <p className="text-[15px] text-secondary">
+            {t('fasting.realEndHint')
+              .replace('{start}', `${showDay(new Date(askEnd.startTime))}, ${formatTime(new Date(askEnd.startTime), language)}`)
+              .replace('{time}', hours(Math.round((new Date(askEnd.endTime) - new Date(askEnd.startTime)) / 3600000)))}
+          </p>
+          <Field
+            label={t('fasting.realEndLabel')}
+            hint={isValidEnd(askEnd.startTime, realEnd) ? undefined : t('fasting.realEndInvalid')}
+            action={<LabelAction onClick={() => setRealEnd(toLocalDatetimeValue(askEnd.endTime))}>{t('fasting.realEndAsSaved')}</LabelAction>}
+          >
+            <PickerInput type="datetime-local" value={realEnd} onChange={(e) => setRealEnd(e.target.value)} />
+          </Field>
+          <ModalFooter disabled={!isValidEnd(askEnd.startTime, realEnd)} />
+        </ModalForm>
+      )}
+    </Modal>
+  );
 
   const handleReset = async () => {
     if (fastingState.isActive) {
@@ -488,6 +540,7 @@ export const FastingTimer = ({
             </div>
           )}
         </div>
+        {realEndDialog}
       </div>
     );
   }
@@ -920,6 +973,19 @@ export const FastingTimer = ({
             </div>
           )}
 
+          {/* A timer left running makes the total wrong; ask before changing it. */}
+          {longFasts.map((fast) => (
+            <div key={fast.id} className="w-full p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2.5">
+              <p className="flex-1 basis-48 text-[13px] text-primary">
+                {t('fasting.longFast')
+                  .replace('{start}', showDay(new Date(fast.startTime)))
+                  .replace('{end}', showDay(new Date(fast.endTime)))
+                  .replace('{time}', hours(fast.actualHours))}
+              </p>
+              <Button variant="secondary" size="sm" onClick={() => openRealEnd(fast)}>{t('fasting.setRealEnd')}</Button>
+            </div>
+          ))}
+
           {/* 4-Stat 2x2 Grid */}
           <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             {/* 1. Completed IF (80%+ target) */}
@@ -1120,6 +1186,7 @@ export const FastingTimer = ({
         </div>
 
       </div>
+      {realEndDialog}
     </Card>
   );
 };

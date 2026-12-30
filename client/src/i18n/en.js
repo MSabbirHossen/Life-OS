@@ -1069,6 +1069,7 @@ export const en = {
     },
   },
   study: {
+    fromTime: 'From your Time page',
     logSession: 'Log study',
     sessionDate: 'Date',
     subjectPlaceholder: 'e.g. Arabic grammar',
@@ -1271,6 +1272,13 @@ export const en = {
     },
   },
   fasting: {
+    longFast: 'This fast was saved as {time}, {start} to {end}. Was the timer left running?',
+    setRealEnd: 'Set the real end',
+    realEndTitle: 'When did the fast end?',
+    realEndHint: 'It started on {start}, and the timer shows {time}. Set when you really stopped, so your total stays right.',
+    realEndLabel: 'Ended',
+    realEndInvalid: 'Choose a time after the start and not in the future.',
+    realEndAsSaved: 'The timer is right',
     title: 'Intermittent fasting',
     subtitle: 'Time your fasts and see how many you finish.',
     startFast: 'Start fasting',

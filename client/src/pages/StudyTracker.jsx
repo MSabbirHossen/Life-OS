@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { PickerInput } from '../components/LocalInputs';
 import {
+  Clock,
   GraduationCap,
   Plus,
   Minus,
@@ -41,6 +42,8 @@ export const StudyTracker = ({ selectedDate }) => {
 
 
   const [sessions, setSessions] = useState([]);
+  // Study written on the Time page, without what a session already covers.
+  const [timeStudy, setTimeStudy] = useState([]);
   const [topics, setTopics] = useState([]);
   const [subjects, setSubjects] = useState([]);
   const [goals, setGoals] = useState([]);
@@ -83,14 +86,17 @@ export const StudyTracker = ({ selectedDate }) => {
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
-      const [sessionsRes, topicsRes, subjectsRes, goalsRes, habitsRes] = await Promise.all([
+      const [sessionsRes, timeRes, topicsRes, subjectsRes, goalsRes, habitsRes] = await Promise.all([
         api.get(`/study?date=${activeDate}`),
+        // Older servers do not have this one.
+        api.get(`/study/from-time?date=${activeDate}`).catch(() => ({ data: [] })),
         api.get('/study/topics'),
         api.get('/study/subjects'),
         api.get('/goals'),
         api.get('/habits'),
       ]);
       setSessions(sessionsRes.data || []);
+      setTimeStudy(timeRes.data || []);
       setTopics(topicsRes.data || []);
       setSubjects(subjectsRes.data || []);
       setGoals(goalsRes.data || []);
@@ -506,7 +512,8 @@ export const StudyTracker = ({ selectedDate }) => {
   };
 
 
-  const totalMinutes = sessions.reduce((sum, s) => sum + (s.durationMinutes || 0), 0);
+  const totalMinutes = sessions.reduce((sum, s) => sum + (s.durationMinutes || 0), 0) + timeStudy.reduce((sum, l) => sum + l.studyMinutes, 0);
+  const sessionCount = sessions.length + timeStudy.length;
   const completedTopics = topics.filter((t) => t.status === 'completed').length;
 
   const subjectField = (id, value, onChange) => {
@@ -568,7 +575,7 @@ export const StudyTracker = ({ selectedDate }) => {
         <Tile tone="indigo" title={t('growth.studiedToday', 'Studied today')} className="col-span-2">
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
             <Big className="text-[3rem]">{formatDuration(totalMinutes, language)}</Big>
-            <Meta className="pb-1">{t(sessions.length === 1 ? 'growth.sessionOne' : 'growth.sessions', '{n} sessions').replace('{n}', num(sessions.length))}</Meta>
+            <Meta className="pb-1">{t(sessionCount === 1 ? 'growth.sessionOne' : 'growth.sessions', '{n} sessions').replace('{n}', num(sessionCount))}</Meta>
           </div>
           <Meta>{t('growth.studyHint', 'Time you have logged today')}</Meta>
         </Tile>
@@ -772,11 +779,11 @@ export const StudyTracker = ({ selectedDate }) => {
 
       {/* Study Sessions List */}
       <div className="space-y-4">
-        <LogHeader title={t('logs.sessions')} count={sessions.length} />
+        <LogHeader title={t('logs.sessions')} count={sessionCount} />
 
         {loading ? (
           <LoadingScreen fullScreen={false} size="md" />
-        ) : sessions.length === 0 ? (
+        ) : sessionCount === 0 ? (
           <EmptyState
             icon={GraduationCap}
             title={t('logs.noSessions')}
@@ -814,6 +821,21 @@ export const StudyTracker = ({ selectedDate }) => {
                   </a>
                 )}
               </LogRow>
+            ))}
+            {timeStudy.map((log) => (
+              <LogRow
+                key={log._id}
+                icon={Clock}
+                tone="indigo"
+                title={log.title || log.activity}
+                meta={[
+                  log.startTime && log.endTime && `${showTime(log.startTime, language)} – ${showTime(log.endTime, language)}`,
+                  t('study.fromTime'),
+                ]}
+                value={formatDuration(log.studyMinutes, language)}
+                note={log.notes}
+                to="/time-tracker"
+              />
             ))}
           </LogList>
         )}

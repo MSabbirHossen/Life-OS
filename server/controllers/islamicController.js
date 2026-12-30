@@ -31,6 +31,12 @@ export const logSalah = async (req, res) => {
       return res.status(400).json({ message: 'Date, prayer name, and status are required' });
     }
 
+    // Taking the mark back leaves nothing recorded.
+    if (status === 'pending' || status === 'unlogged') {
+      await SalahLog.deleteOne({ userId: req.user._id, date, salah: name });
+      return res.json({ date, salah: name, status: 'pending' });
+    }
+
     const log = await SalahLog.findOneAndUpdate(
       { userId: req.user._id, date, salah: name },
       { status },

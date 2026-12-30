@@ -3,6 +3,7 @@ import {
   getFastingData,
   updateActiveState,
   recordEndedFast,
+  correctFast,
   adjustFastingCount,
   resetFastingData,
   syncFastingData,
@@ -22,6 +23,9 @@ router.route('/state')
 
 router.route('/record')
   .post(recordEndedFast);
+
+router.route('/history/:id')
+  .put(correctFast);
 
 router.route('/adjust')
   .post(adjustFastingCount);

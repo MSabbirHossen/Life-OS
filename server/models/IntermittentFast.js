@@ -65,6 +65,8 @@ const intermittentFastSchema = new mongoose.Schema(
         percentCompleted: { type: Number },
         status: { type: String },
         statusLabel: { type: String },
+        // The user was asked when a very long fast really ended.
+        endChecked: { type: Boolean },
       },
     ],
   },

@@ -1,4 +1,9 @@
 import { IntermittentFast } from '../models/IntermittentFast.js';
+import { fastResult, fastStreak } from '../utils/fasting.js';
+
+const COUNT_OF = { completed: 'completedCount', partial: 'partialCount', early_ended: 'earlyEndedCount' };
+const oneDecimal = (n) => Math.round(n * 10) / 10;
+const isDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 const getOrCreateFastingRecord = async (userId) => {
   let doc = await IntermittentFast.findOne({ userId });
@@ -72,60 +77,26 @@ export const updateActiveState = async (req, res) => {
 // @access  Private
 export const recordEndedFast = async (req, res) => {
   try {
-    const { protocolId = '16:8', targetHours = 16, startTime, endTime = new Date().toISOString() } = req.body;
+    const { protocolId = '16:8', targetHours = 16, startTime, endTime = new Date().toISOString(), date, endChecked } = req.body;
     const doc = await getOrCreateFastingRecord(req.user._id);
+    const { actualHours, percentCompleted, status, statusLabel } = fastResult({ startTime, endTime, targetHours });
 
-    const startMs = new Date(startTime).getTime();
-    const endMs = new Date(endTime).getTime();
-    const elapsedSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000));
-    const targetSeconds = Math.max(1, (Number(targetHours) || 16) * 3600);
-
-    const percentCompleted = Math.round((elapsedSeconds / targetSeconds) * 100);
-    const actualHours = Math.round((elapsedSeconds / 3600) * 10) / 10;
-
-    let status = 'early_ended';
-    let statusLabel = 'Early Ended (<20%)';
-
-    if (percentCompleted >= 80) {
-      status = 'completed';
-      statusLabel = 'Completed IF (80%+)';
-    } else if (percentCompleted >= 20) {
-      status = 'partial';
-      statusLabel = 'Partial Fast (20%–80%)';
-    }
-
-    const todayStr = new Date().toISOString().split('T')[0];
-    let newStreak = doc.stats.streak || 0;
+    // The day it ended where the user is; older apps do not send it.
+    const endDate = isDate(date) ? date : new Date(endTime).toISOString().split('T')[0];
 
     if (status === 'completed') {
-      doc.stats.completedCount = (doc.stats.completedCount || 0) + 1;
-
-      if (doc.stats.lastCompletedDate) {
-        const lastDate = new Date(doc.stats.lastCompletedDate);
-        const today = new Date(todayStr);
-        const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
-
-        if (diffDays === 1) {
-          newStreak += 1;
-        } else if (diffDays > 1) {
-          newStreak = 1;
-        }
-      } else {
-        newStreak = 1;
-      }
-      doc.stats.lastCompletedDate = todayStr;
-      doc.stats.streak = newStreak;
-    } else if (status === 'partial') {
-      doc.stats.partialCount = (doc.stats.partialCount || 0) + 1;
-    } else {
-      doc.stats.earlyEndedCount = (doc.stats.earlyEndedCount || 0) + 1;
+      const last = doc.stats.lastCompletedDate;
+      const diffDays = last ? Math.round((Date.parse(endDate) - Date.parse(last)) / 86400000) : null;
+      if (diffDays === 1) doc.stats.streak = (doc.stats.streak || 0) + 1;
+      else if (diffDays === null || diffDays > 1) doc.stats.streak = 1;
+      if (diffDays === null || diffDays > 0) doc.stats.lastCompletedDate = endDate;
     }
-
-    doc.stats.totalHoursFasted = Math.round(((doc.stats.totalHoursFasted || 0) + actualHours) * 10) / 10;
+    doc.stats[COUNT_OF[status]] = (doc.stats[COUNT_OF[status]] || 0) + 1;
+    doc.stats.totalHoursFasted = oneDecimal((doc.stats.totalHoursFasted || 0) + actualHours);
 
     const logEntry = {
       id: `fast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-      date: todayStr,
+      date: endDate,
       startTime: new Date(startTime).toISOString(),
       endTime: new Date(endTime).toISOString(),
       protocolId,
@@ -134,6 +105,7 @@ export const recordEndedFast = async (req, res) => {
       percentCompleted,
       status,
       statusLabel,
+      ...(endChecked === true && { endChecked: true }),
     };
 
     doc.history = [logEntry, ...(doc.history || [])].slice(0, 50);
@@ -157,6 +129,46 @@ export const recordEndedFast = async (req, res) => {
   } catch (error) {
     console.error('Error recording ended fast:', error);
     return res.status(500).json({ message: error.message || 'Failed to record ended fast' });
+  }
+};
+
+// @desc    Set the real end of a fast whose timer was left running
+// @route   PUT /api/fasting/history/:id
+// @access  Private
+export const correctFast = async (req, res) => {
+  try {
+    const { endTime, date } = req.body;
+    const doc = await getOrCreateFastingRecord(req.user._id);
+    const entry = doc.history.find((f) => f.id === req.params.id);
+    if (!entry) return res.status(404).json({ message: 'Fast not found' });
+
+    const end = new Date(endTime).getTime();
+    if (!(end > new Date(entry.startTime).getTime()) || end > Date.now()) {
+      return res.status(400).json({ message: 'The end must be after the start and not in the future' });
+    }
+
+    const old = { hours: entry.actualHours || 0, status: entry.status, date: entry.date };
+    const endIso = new Date(end).toISOString();
+    Object.assign(entry, fastResult({ startTime: entry.startTime, endTime: endIso, targetHours: entry.targetHours }), {
+      endTime: endIso,
+      endChecked: true,
+      date: isDate(date) ? date : endIso.split('T')[0],
+    });
+
+    const { stats } = doc;
+    stats.totalHoursFasted = Math.max(0, oneDecimal((stats.totalHoursFasted || 0) - old.hours + entry.actualHours));
+    if (old.status !== entry.status) {
+      if (COUNT_OF[old.status]) stats[COUNT_OF[old.status]] = Math.max(0, (stats[COUNT_OF[old.status]] || 0) - 1);
+      stats[COUNT_OF[entry.status]] = (stats[COUNT_OF[entry.status]] || 0) + 1;
+    }
+    // Days in a row change only if the streak ended with this fast.
+    if (old.status === 'completed' && old.date === stats.lastCompletedDate) Object.assign(stats, fastStreak(doc.history));
+
+    await doc.save();
+    return res.json({ activeState: doc.activeState, stats: doc.stats, history: doc.history });
+  } catch (error) {
+    console.error('Error correcting fast:', error);
+    return res.status(500).json({ message: error.message || 'Failed to correct the fast' });
   }
 };
 

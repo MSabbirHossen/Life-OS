@@ -9,6 +9,7 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Field, NumberField } from '../components/FormKit';
 import { Badge } from '../components/Badge';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { isPrayed } from '../utils/prayerLog';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -545,9 +546,7 @@ export const IslamicTracker = ({ selectedDate }) => {
   const totalQadaMadeUp = qadaLogs.reduce((sum, q) => sum + (q.totalCompleted || 0), 0);
   const totalQadaRemaining = Math.max(0, totalQadaOwed - totalQadaMadeUp);
 
-  const completedSalahToday = salahLogs.filter(
-    (l) => l.status && l.status !== 'missed' && l.status !== 'unlogged'
-  ).length;
+  const completedSalahToday = salahLogs.filter((l) => isPrayed(l.status)).length;
 
   const totalQuranPagesToday = quranLogs.reduce((sum, q) => sum + (Number(q.pagesRead) || 0), 0);
   const totalQuranAyatsToday = quranLogs.reduce((sum, q) => sum + (Number(q.ayatsRead) || 0), 0);

@@ -2,6 +2,8 @@
 // Synchronizes active timer state and cumulative statistics with the backend database
 import api from './api';
 import tokenStore from './authToken';
+import { fastResult } from './fasting';
+import { getFormattedDate } from './dateHelpers';
 
 const STATS_STORAGE_KEY = 'lifeos_fasting_stats';
 const STATE_STORAGE_KEY = 'lifeos_fasting_state';
@@ -156,7 +158,7 @@ export const updateFastingState = async (newState) => {
 /**
  * Classify and record an ended fast session.
  */
-export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, startTime, endTime = new Date() }) => {
+export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, startTime, endTime = new Date(), endChecked = false }) => {
   // Set local state to inactive immediately for instant responsive UI
   const inactiveState = {
     isActive: false,
@@ -173,6 +175,8 @@ export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, s
         targetHours,
         startTime: new Date(startTime).toISOString(),
         endTime: new Date(endTime).toISOString(),
+        date: getFormattedDate(endTime),
+        endChecked,
       });
 
       if (res.data) {
@@ -191,41 +195,16 @@ export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, s
 
   // Local fallback calculation for guest or offline mode
   const currentStats = getFastingStats();
-  const startMs = new Date(startTime).getTime();
-  const endMs = new Date(endTime).getTime();
-  const elapsedSeconds = Math.max(0, Math.floor((endMs - startMs) / 1000));
-  const targetSeconds = Math.max(1, (Number(targetHours) || 16) * 3600);
-
-  const percentCompleted = Math.round((elapsedSeconds / targetSeconds) * 100);
-  const actualHours = Math.round((elapsedSeconds / 3600) * 10) / 10;
-
-  let status = 'early_ended';
-  let statusLabel = 'Early Ended (<20%)';
-
-  if (percentCompleted >= 80) {
-    status = 'completed';
-    statusLabel = 'Completed IF (80%+)';
-  } else if (percentCompleted >= 20) {
-    status = 'partial';
-    statusLabel = 'Partial Fast (20%–80%)';
-  }
-
-  const todayStr = new Date().toISOString().split('T')[0];
-  let newStreak = currentStats.streak;
+  const { actualHours, percentCompleted, status, statusLabel } = fastResult({ startTime, endTime, targetHours });
+  const endDate = getFormattedDate(endTime);
 
   if (status === 'completed') {
     currentStats.completedCount += 1;
-    if (currentStats.lastCompletedDate) {
-      const lastDate = new Date(currentStats.lastCompletedDate);
-      const today = new Date(todayStr);
-      const diffDays = Math.round((today - lastDate) / (1000 * 60 * 60 * 24));
-      if (diffDays === 1) newStreak += 1;
-      else if (diffDays > 1) newStreak = 1;
-    } else {
-      newStreak = 1;
-    }
-    currentStats.lastCompletedDate = todayStr;
-    currentStats.streak = newStreak;
+    const last = currentStats.lastCompletedDate;
+    const diffDays = last ? Math.round((Date.parse(endDate) - Date.parse(last)) / 86400000) : null;
+    if (diffDays === 1) currentStats.streak += 1;
+    else if (diffDays === null || diffDays > 1) currentStats.streak = 1;
+    if (diffDays === null || diffDays > 0) currentStats.lastCompletedDate = endDate;
   } else if (status === 'partial') {
     currentStats.partialCount += 1;
   } else {
@@ -236,7 +215,7 @@ export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, s
 
   const logEntry = {
     id: `fast_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    date: todayStr,
+    date: endDate,
     startTime: new Date(startTime).toISOString(),
     endTime: new Date(endTime).toISOString(),
     protocolId,
@@ -245,6 +224,7 @@ export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, s
     percentCompleted,
     status,
     statusLabel,
+    endChecked,
   };
 
   currentStats.history = [logEntry, ...(currentStats.history || [])].slice(0, 50);
@@ -258,6 +238,20 @@ export const recordEndedFast = async ({ protocolId = '16:8', targetHours = 16, s
     stats: currentStats,
     entry: logEntry,
   };
+};
+
+/**
+ * Set the real end of a saved fast whose timer was left running. Throws when
+ * the server says no, so nothing looks corrected that is not.
+ */
+export const correctFast = async (id, endTime) => {
+  const res = await api.put(`/fasting/history/${id}`, {
+    endTime: new Date(endTime).toISOString(),
+    date: getFormattedDate(endTime),
+  });
+  const stats = { ...res.data.stats, history: res.data.history || [] };
+  saveFastingStats(stats);
+  return stats;
 };
 
 /**

@@ -1069,6 +1069,7 @@ export const bn = {
     },
   },
   study: {
+    fromTime: 'সময় পেজ থেকে',
     logSession: 'পড়া লিখুন',
     sessionDate: 'তারিখ',
     subjectPlaceholder: 'যেমন: আরবি ব্যাকরণ',
@@ -1271,6 +1272,13 @@ export const bn = {
     },
   },
   fasting: {
+    longFast: 'এই ফাস্ট {time} হিসেবে জমা আছে, {start} থেকে {end}। টাইমার কি বন্ধ করা হয়নি?',
+    setRealEnd: 'আসল শেষ সময় দিন',
+    realEndTitle: 'ফাস্ট কখন শেষ হয়েছিল?',
+    realEndHint: 'শুরু হয়েছিল {start}, টাইমারে {time} দেখাচ্ছে। আসলে কখন শেষ করেছিলেন তা দিন, তাহলে মোট হিসাব ঠিক থাকবে।',
+    realEndLabel: 'শেষ হয়েছে',
+    realEndInvalid: 'শুরুর পরের একটি সময় দিন, ভবিষ্যতের নয়।',
+    realEndAsSaved: 'টাইমারই ঠিক',
     title: 'ইন্টারমিটেন্ট ফাস্টিং',
     subtitle: 'ফাস্টের সময় গুনুন, কয়টি শেষ হলো দেখুন।',
     startFast: 'ফাস্ট শুরু করুন',
