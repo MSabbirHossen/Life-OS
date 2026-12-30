@@ -20,6 +20,7 @@ const { Meal } = await import('./models/Meal.js');
 const { Workout } = await import('./models/Workout.js');
 const { BodyMetric } = await import('./models/BodyMetric.js');
 const { DietPlan, DietPlanWeek } = await import('./models/DietPlan.js');
+const { WorkoutPlan, WorkoutPlanWeek } = await import('./models/WorkoutPlan.js');
 
 const START = '2026-07-06'; // a Monday, far from Ramadan
 const person = {
@@ -235,7 +236,9 @@ const planner = {
 
 const mongod = await MongoMemoryServer.create();
 await mongoose.connect(mongod.getUri());
-await DietPlanWeek.createIndexes(); // one of the checks needs the unique index
+// One of the checks needs the unique indexes.
+await DietPlanWeek.createIndexes();
+await WorkoutPlanWeek.createIndexes();
 const server = app.listen(0, '127.0.0.1');
 await new Promise((r) => server.once('listening', r));
 const callAt = async (path, method, body, user) => {
@@ -246,7 +249,15 @@ const callAt = async (path, method, body, user) => {
   });
   return { status: res.status, body: await res.json() };
 };
-const call = (method, url, body, user) => callAt(`/diet-plan${url}`, method, body, user);
+// The plan itself is made with the workouts (/plan), its meals are ticked and changed on /diet-plan.
+const training = { experience: 'some', place: 'home', minutes: 45, cardio: 'walking', meals: true };
+const call = async (method, url, { profile, week, ...body } = {}, user = undefined) => {
+  if (url.startsWith('/weeks/')) return callAt(`/diet-plan${url}`, method, body, user);
+  const answers = profile && { ...training, ...profile, days: profile.trainDays, avoid: [], leaveOut: profile.avoid };
+  const sent = method === 'GET' ? undefined : { ...body, ...(answers ? { answers } : {}), ...(week ? { weeks: { workout: week, diet: week } } : {}) };
+  const res = await callAt(`/plan${url.replace('/settings', '')}`, method, sent, user);
+  return { status: res.status, body: { ...res.body, ...res.body.diet } };
+};
 const today = new Date().toISOString().slice(0, 10);
 const [user, other] = await User.create([
   { name: 'Diet', email: 'diet@example.com', passwordHash: 'diet-test-only', dailyCalorieGoal: 2345 },
@@ -256,8 +267,8 @@ const goalOf = async () => (await User.findById(user._id)).dailyCalorieGoal;
 // Moves the plan, its weeks and what was logged back in time.
 const goBack = async (days) => {
   const back = (date) => addDays(date, -days);
-  for (const plan of await DietPlan.find({ userId: user._id, active: true })) await plan.set('startDate', back(plan.startDate)).save();
-  for (const w of await DietPlanWeek.find({ userId: user._id }).sort({ number: -1 })) {
+  for (const Model of [DietPlan, WorkoutPlan]) for (const plan of await Model.find({ userId: user._id, active: true })) await plan.set('startDate', back(plan.startDate)).save();
+  for (const w of [...await DietPlanWeek.find({ userId: user._id }), ...await WorkoutPlanWeek.find({ userId: user._id })]) {
     await w.set({ startDate: back(w.startDate), endDate: back(w.endDate), days: w.days.map((d) => ({ ...d, date: back(d.date) })) }).save();
   }
   for (const Model of [Meal, Workout, BodyMetric]) {
@@ -273,18 +284,19 @@ const api = {
     assert.ok(body.weeks[0].days[0].meals[0].lines[0].photo.url);
     assert.equal(body.weeks[0].state, undefined);
     assert.equal(await DietPlan.countDocuments(), 0);
-    assert.equal((await call('POST', '/preview', { profile: { ...person, medical: true } })).status, 400);
+    assert.equal((await call('POST', '/preview', { profile: { ...person, medical: true } })).body.plan, null);
     assert.equal((await call('GET', '/')).status, 401);
     assert.equal((await call('POST', '/', { profile: person })).status, 401);
   },
   'whoever has a medical issue gets no plan': async () => {
-    const { status, body } = await call('POST', '/', { profile: { ...person, medical: true }, today }, user);
-    assert.equal(status, 400);
-    assert.match(body.message, /needs a doctor/);
+    const { body } = await call('POST', '/', { profile: { ...person, medical: true }, today }, user);
+    assert.equal(body.plan, null);
+    assert.equal(body.workout.plan.profile.healthCondition, true);
+    assert.match(readProfile({ ...person, medical: true }).error, /needs a doctor/);
     assert.equal(await DietPlan.countDocuments(), 0);
   },
   'a new plan sets the calorie goal and the weight of the day': async () => {
-    await BodyMetric.create({ userId: user._id, date: today, weightKg: 70, waistCm: 80 });
+    await BodyMetric.updateOne({ userId: user._id, date: today }, { weightKg: 70, waistCm: 80 }, { upsert: true });
     const { status, body } = await call('POST', '/', { profile: person, today }, user);
     assert.equal(status, 201);
     assert.equal(await goalOf(), body.weeks[0].energy.kcal);
@@ -294,7 +306,7 @@ const api = {
   },
   'the protein, carbs and fat goals of the Food page follow the plan': async () => {
     const goals = async (date, who = user) => (await callAt(`/summary?date=${date}`, 'GET', null, who)).body.macroGoals;
-    const { days, energy } = (await call('GET', '/', null, user)).body.weeks[0];
+    const { days, energy } = (await call('GET', '/', undefined, user)).body.weeks[0];
     for (const { date, protein, carbs, fat } of [days[0], days[3]]) {
       assert.deepEqual(await goals(date), { protein: Math.round(protein), carbs: Math.round(carbs), fat: Math.round(fat) });
     }
@@ -308,7 +320,7 @@ const api = {
     await User.updateOne({ _id: user._id }, { dailyCalorieGoal: energy.kcal });
   },
   'a meal that was eaten is in the food log once, and can be taken back': async () => {
-    const { weeks: [week] } = (await call('GET', '/', null, user)).body;
+    const { weeks: [week] } = (await call('GET', '/', undefined, user)).body;
     const url = `/weeks/${week._id}/days/${today}/meals/breakfast`;
     const eat = (eaten) => call('PUT', url, { eaten, today }, user);
     await eat(true);
@@ -323,15 +335,15 @@ const api = {
     assert.equal((await call('PUT', url.replace('breakfast', 'x'), { eaten: true, today }, user)).status, 404);
     // Deleted on the Food page: no longer ticked here.
     await callAt(`/meals/${meals[0]._id}`, 'DELETE', null, user);
-    assert.equal((await call('GET', '/', null, user)).body.weeks[0].days[0].meals[0].eaten, false);
+    assert.equal((await call('GET', '/', undefined, user)).body.weeks[0].days[0].meals[0].eaten, false);
   },
   'nobody else can touch the plan': async () => {
     const week = await DietPlanWeek.findOne({ userId: user._id });
     assert.equal((await call('PUT', `/weeks/${week._id}/days/${today}/meals/breakfast`, { eaten: true, today }, other)).status, 404);
-    assert.equal((await call('GET', '/', null, other)).body.plan, null);
+    assert.equal((await call('GET', '/', undefined, other)).body.plan, null);
   },
   'a food can be swapped, but not in a meal that was eaten': async () => {
-    const { weeks: [week] } = (await call('GET', '/', null, user)).body;
+    const { weeks: [week] } = (await call('GET', '/', undefined, user)).body;
     const line = week.days[0].meals[1].lines.find((l) => l.role === 'main');
     const swap = (toId) => call('PUT', `/weeks/${week._id}/days/${today}/swap`, { slot: line.slot, toId }, user);
     assert.equal((await swap('cola')).status, 404);
@@ -355,13 +367,13 @@ const api = {
     const go = (more = {}) => call('POST', '/next', { week: 1, today, checkIn: { weightKg: 84.4, hunger: 'ok', energy: 'ok', follow: 'ok', medical: false, ...more } }, user);
     assert.equal((await go()).status, 400);
     await goBack(7);
-    const week = (await call('GET', '/', null, user)).body.weeks[0];
+    const week = (await call('GET', '/', undefined, user)).body.weeks[0];
     for (const day of week.days) for (const meal of day.meals) await call('PUT', `/weeks/${week._id}/days/${day.date}/meals/${meal.slot}`, { eaten: true, today }, user);
     await Workout.create({ userId: user._id, date: addDays(today, -3), name: 'Running', trackingType: 'duration', durationMinutes: 40, caloriesBurned: 400 });
     assert.equal((await go({ medical: undefined })).status, 400);
     await Promise.all([go(), go(), go()]);
     await go();
-    const { body } = await call('GET', '/', null, user);
+    const { body } = await call('GET', '/', undefined, user);
     assert.deepEqual(body.weeks.map((w) => w.number), [1, 2]);
     const { review: r, startDate, energy } = body.weeks[1];
     assert.equal(startDate, today);
@@ -373,7 +385,7 @@ const api = {
   },
   'ending the plan keeps the meals and brings the old goal back': async () => {
     const before = await Meal.countDocuments({ userId: user._id });
-    assert.equal((await call('DELETE', '/', null, user)).body.plan, null);
+    assert.equal((await call('DELETE', '/', undefined, user)).body.plan, null);
     assert.ok(before > 20 && before === (await Meal.countDocuments({ userId: user._id })));
     assert.equal(await goalOf(), 2345);
     assert.equal((await callAt(`/summary?date=${today}`, 'GET', null, user)).body.macroGoals, null);

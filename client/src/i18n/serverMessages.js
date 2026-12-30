@@ -110,19 +110,14 @@ const MESSAGES = [
     ar: 'خطة الطعام لمن بلغ ١٨ عامًا فأكثر.',
   }],
   [/^Losing weight from 65/, {
-    en: 'From 65, talk to a doctor before losing weight. You can choose “Keep my weight and eat better”.',
-    bn: '৬৫ বছর বা তার বেশি হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ওজন ঠিক রেখে ভালো খাওয়া” বেছে নিতে পারেন।',
-    ar: 'من سن ٦٥ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «الحفاظ على وزني مع أكل أفضل».',
+    en: 'From 65, talk to a doctor before losing weight. You can choose “Get fit and healthy”, or only workouts.',
+    bn: '৬৫ বছর বা তার বেশি হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ফিট ও সুস্থ থাকা” বা শুধু ব্যায়াম বেছে নিতে পারেন।',
+    ar: 'من سن ٦٥ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «اللياقة والصحة» أو التمارين فقط.',
   }],
   [/^A very low weight needs a doctor/, {
     en: 'Your weight is very low for your height. Please see a doctor before you change how you eat.',
     bn: 'উচ্চতার তুলনায় আপনার ওজন খুব কম। খাওয়ার নিয়ম বদলানোর আগে ডাক্তার দেখান।',
     ar: 'وزنك منخفض جدًا بالنسبة إلى طولك. راجع طبيبًا قبل أن تغيّر طريقة أكلك.',
-  }],
-  [/^This diet week is not over/, {
-    en: 'This week is not over yet. You can plan the next one on its last day.',
-    bn: 'এ সপ্তাহ এখনো শেষ হয়নি। শেষ দিনে পরের সপ্তাহ সাজাতে পারবেন।',
-    ar: 'لم ينتهِ هذا الأسبوع بعد. يمكنك تخطيط الأسبوع التالي في آخر يوم منه.',
   }],
   [/^This meal is still to come/, {
     en: 'This meal is on a later day. Tick it when you have eaten it.',

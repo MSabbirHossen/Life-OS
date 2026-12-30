@@ -62,3 +62,18 @@ export const saveDraft = (key, results) => {
     // Private windows may not allow it.
   }
 };
+
+/** Whether a check-in is due. With meals, both weeks end on their last day, so both next ones start together. */
+export const isPlanDue = ({ workout, diet }, today) => {
+  const [training, food] = [workout.weeks.at(-1), diet.weeks.at(-1)];
+  if (!food) return Boolean(training) && isWeekOver(training, today);
+  return today >= food.endDate || Boolean(training && today >= training.endDate);
+};
+
+/** Why someone gets no meal plan ('medical', 'young', 'old'), or null. The server checks it again. */
+export const whyNoMeals = ({ medical, age, goal }) => {
+  if (medical) return 'medical';
+  // The form takes nobody under 16: a smaller number is an age that is still being typed.
+  if (Number(age) >= 16 && Number(age) < 18) return 'young';
+  return Number(age) >= 65 && goal === 'lose_fat' ? 'old' : null;
+};

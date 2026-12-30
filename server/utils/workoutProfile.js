@@ -29,6 +29,8 @@ export const readProfile = (body) => {
     focus: listOf(b.focus, FOCUS, 2),
     avoid: listOf(b.avoid, PAIN_AREAS),
     healthCondition: b.healthCondition === true,
+    // The answer to the wider question of the shared form; older plans were not asked it.
+    ...(typeof b.medical === 'boolean' ? { medical: b.medical } : {}),
   };
   const known = GOALS.includes(b.goal) && Object.hasOwn(LEVELS, b.experience ?? '') && ['male', 'female'].includes(b.sex) && PLACES.includes(b.place);
   if (!known || !profile.age || !profile.weightKg || !profile.heightCm || !profile.minutes) {

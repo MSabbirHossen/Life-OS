@@ -7,6 +7,26 @@
 - `server/models/WorkoutPlan.js`: the plan, and one document per week with the `state` it was built from.
 - `server/testWorkoutPlanner.js`: the checks, with long simulated runs.
 
+## Together with the meals
+
+`/api/plan` makes this plan and the [diet plan](diet-planner.md) from one set of answers (`server/utils/planAnswers.js`), so nobody answers a question twice.
+
+| Goal | Food |
+| --- | --- |
+| Lose fat | Less than needed, at the chosen pace |
+| Build muscle | More than needed, at the chosen pace |
+| Lose fat and build muscle, get stronger | As much as needed, with 1.6 g of protein per kg |
+| Get fit and healthy | As much as needed |
+
+- Training days and the length of a workout go to the meals: those days get more food.
+- One check-in plans both next weeks. With meals it comes on the last day of the week, also when all workouts are done earlier, so both weeks start on the same day.
+- Only the meals answer to the body weight. Without meals, the workouts change the cardio and give advice about food; doing both would correct the same thing twice.
+- Protein and the weeks to the target come from the meal plan on both pages.
+- Adding meals in the middle of a week starts a new week for both on that day.
+- A medical issue ends the meals and makes the workouts gentler.
+
+That food follows the goal in this way is our own choice, except where the table below or the diet page names a source.
+
 ## What the numbers rest on
 
 "Read" means the page itself was read. "Summary" means the site blocked it and only a search summary was seen, so check it before relying on the exact figure.

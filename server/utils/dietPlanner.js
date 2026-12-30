@@ -30,8 +30,8 @@ export const PACE = {
 // the body uses at rest, and the body saves some of it later in the day.
 const REALLY_EXTRA = 0.6;
 export const trainingKcal = (burned) => burned * REALLY_EXTRA;
-/** One session when nothing is logged yet: 45 minutes of moderate exercise. */
-const usualSession = (profile) => trainingKcal(5 * profile.weightKg * 0.75);
+/** One session when nothing is logged yet: moderate exercise for as long as the workouts are planned, or 45 minutes. */
+const usualSession = (profile) => trainingKcal(5 * profile.weightKg * ((profile.sessionMinutes ?? 45) / 60));
 
 /** What a day of food should hold on average, and how that number came about. */
 export const energyFor = (profile, state) => {
@@ -49,8 +49,10 @@ export const energyFor = (profile, state) => {
 export const proteinGoal = (profile) => {
   const kg = Math.min(profile.weightKg, 25 * (profile.heightCm / 100) ** 2);
   const trains = profile.trainDays.length >= 2;
+  // Muscle is also built while the weight stays the same.
+  const builds = profile.goal !== 'maintain' || ['recomp', 'strength'].includes(profile.purpose);
   const perKg = Math.max(
-    trains && profile.goal !== 'maintain' ? 1.6 : profile.goal === 'maintain' ? 1.2 : 1.4,
+    trains && builds ? 1.6 : profile.goal === 'maintain' ? 1.2 : 1.4,
     STYLE_RULES[profile.style].protein ?? 0,
   );
   return round(kg * perKg, 5);
@@ -299,7 +301,9 @@ export const adjustState = (state, before, after) => {
   const fresh = firstState(after);
   const same = ['goal', 'pace', 'targetWeightKg'].every((k) => before[k] === after[k]);
   const sameWork = before.work === after.work;
-  const perDay = before.trainDays.length ? state.training / before.trainDays.length : 0;
+  // Longer or shorter workouts need another guess.
+  const sameTime = (before.sessionMinutes ?? null) === (after.sessionMinutes ?? null);
+  const perDay = sameTime && before.trainDays.length ? state.training / before.trainDays.length : 0;
   return {
     ...state,
     nudge: 0,

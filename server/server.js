@@ -26,6 +26,7 @@ import exerciseRoutes from './routes/exerciseRoutes.js';
 import journalQuestionRoutes from './routes/journalQuestionRoutes.js';
 import workoutPlanRoutes from './routes/workoutPlanRoutes.js';
 import dietPlanRoutes from './routes/dietPlanRoutes.js';
+import planRoutes from './routes/planRoutes.js';
 import islamicRoutes from './routes/islamicRoutes.js';
 import studyRoutes from './routes/studyRoutes.js';
 import goalsRoutes from './routes/goalsRoutes.js';
@@ -197,6 +198,7 @@ app.use('/api/finance', financeRoutes);
 app.use('/api/habits', habitsRoutes);
 app.use('/api/workout-plan', workoutPlanRoutes); // Before /api: guests may preview a plan
 app.use('/api/diet-plan', dietPlanRoutes);
+app.use('/api/plan', planRoutes); // Workouts and meals together
 app.use('/api/health-module', healthRoutes);
 app.use('/api', healthRoutes); // Mount health endpoints (/meals, /workouts, /body-metrics, /water, /summary, /food-items/search, /workout-types/search)
 app.use('/api/islamic', islamicRoutes); // Mounted: /salah, /qada, /hadith, /vows, /quran, /adhkar, /fasts

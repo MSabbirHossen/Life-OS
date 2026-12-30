@@ -1,6 +1,6 @@
 # Diet planner
 
-`/diet` in the app, `/api/diet-plan` on the server. The user answers questions about health, goal and food and gets seven days of meals. When the week is over, the next one is worked out from the meals, workouts and weigh-ins.
+`/diet` in the app, made and checked in together with the workouts through `/api/plan`; `/api/diet-plan` only ticks and swaps meals. The user answers questions about health, goal and food and gets seven days of meals. When the week is over, the next one is worked out from the meals, workouts and weigh-ins.
 
 No AI is used when a plan is made: `server/testDietPlanner.js` fails if the planner starts calling one.
 
@@ -25,7 +25,7 @@ No AI is used when a plan is made: `server/testDietPlanner.js` fails if the plan
 | Keto, under 800 kcal, detox, single-food diets | No | Hard to keep up, not balanced, or only with a doctor |
 | Alternate-day fasting | No | 1.3 kg more in trials, below the 2 kg that the authors call meaningful, and hard to live with |
 
-What makes it personal: sex, age, body, work, training days (from the workout planner when there is one), kitchen, foods left out, foods swapped away, meal times, fasting days and the weekly results.
+What makes it personal: sex, age, body, work, training days and workout length (from the same answers as the [workouts](workout-planner.md#together-with-the-meals)), kitchen, foods left out, foods swapped away, meal times, fasting days and the weekly results.
 
 ## What the numbers rest on
 

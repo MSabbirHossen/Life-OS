@@ -1,5 +1,6 @@
 // Reads the answers of the diet planner's form. Gives { profile } or { error }.
 import { CUISINES, EATS, GOALS, LEAVE_OUT, PACES, PATTERNS, STYLES, WORK } from '../config/dietPlanData.js';
+import { GOALS as TRAINING_GOALS } from '../config/workoutPlanData.js';
 import { bmiOf } from './workoutPlanner.js';
 
 const LOWEST_BMI = 18.5; // below this the WHO counts an adult as underweight
@@ -40,6 +41,9 @@ export const readProfile = (body) => {
     fastDays: listOf(b.fastDays, DAYS).sort(),
     ramadan: b.ramadan === true,
     autoStyle: !STYLES.includes(b.style) || b.autoStyle === true,
+    // From the training: what it is for, and how long a workout takes.
+    purpose: TRAINING_GOALS.includes(b.purpose) ? b.purpose : null,
+    sessionMinutes: number(b.sessionMinutes, 10, 180),
     medical: false,
   };
   profile.style = profile.autoStyle ? pickStyle(profile) : b.style;

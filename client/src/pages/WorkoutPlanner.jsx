@@ -1,16 +1,15 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeftRight, CalendarCheck, Dumbbell, Lightbulb, Play, Settings2, Target } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeftRight, Dumbbell, Lightbulb, Play, Settings2, Target } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { useSyncRefresh } from '../hooks/useSyncRefresh';
+import { usePlan } from '../hooks/usePlan';
 import { useWeightUnit } from '../hooks/useWeightUnit';
 import api from '../utils/api';
-import { notifyError, notifyGuestAction, showConfirmDialog, showSuccessToast } from '../utils/alerts';
-import { getSavedMacroSettings } from '../utils/calorieCalculator';
+import { notifyGuestAction, showSuccessToast } from '../utils/alerts';
 import { getFormattedDate } from '../utils/dateHelpers';
 import { formatDuration, formatLongDate } from '../utils/hijri';
 import { notifyStreakUpdate } from '../utils/streakEvents';
-import { between, currentWeekOf, dayTypeKey, fill, isWeekOver, nextDayOf, weekWith } from '../utils/plannerView';
+import { between, currentWeekOf, dayTypeKey, fill, nextDayOf, weekWith } from '../utils/plannerView';
 import { Bar, BentoHeader, Big, Meta, Tile } from '../components/Bento';
 import { pill } from '../components/bentoStyles';
 import { Button } from '../components/Button';
@@ -20,21 +19,13 @@ import { Choices } from '../components/FormKit';
 import { LoadErrorNotice } from '../components/LoadErrorNotice';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { Modal } from '../components/Modal';
-import { CheckInModal } from '../components/planner/CheckInModal';
 import { DayCard } from '../components/planner/DayCard';
 import { PlanAbout } from '../components/planner/PlanAbout';
-import { PlanForm } from '../components/planner/PlanForm';
+import { CheckInTile, PlanDialogs } from '../components/planner/PlanDialogs';
 import { SessionModal } from '../components/planner/SessionModal';
 import { WeekReview } from '../components/planner/WeekReview';
 
-const EMPTY = { plan: null, weeks: [], history: [] };
 const SHORT = { day: 'numeric', month: 'short' };
-
-// A guest's answers to the calorie calculator are on this device.
-const guestBody = () => {
-  const { gender, age, weightKg, heightCm } = getSavedMacroSettings()?.bodyProfile || {};
-  return { sex: age ? gender : null, age: age || null, weightKg: Number(weightKg) || null, heightCm: Number(heightCm) || null };
-};
 
 export const WorkoutPlanner = ({ selectedDate }) => {
   const { user } = useAuth();
@@ -43,39 +34,15 @@ export const WorkoutPlanner = ({ selectedDate }) => {
   const today = getFormattedDate();
   const date = selectedDate || today;
 
-  const [data, setData] = useState(EMPTY);
-  const [known, setKnown] = useState(guestBody); // The body as saved before, to fill in the form.
-  const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(null); // number of the week picked from the list, or null for the chosen day's
   const [openDay, setOpenDay] = useState(null);
-  const [form, setForm] = useState(false);
-  const [checkIn, setCheckIn] = useState(false);
   const [session, setSession] = useState(null); // date of the day being written down
   const [swap, setSwap] = useState(null); // { day, line }
-  const [swapping, setSwapping] = useState(false);
-
-  const load = useCallback(async () => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    try {
-      const [plan, body] = await Promise.all([api.get('/workout-plan'), api.get('/body')]);
-      setData(plan.data);
-      setKnown(body.data);
-      setFailed(false);
-    } catch (err) {
-      console.error('Failed to load the workout plan', err);
-      setFailed(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-  useEffect(() => {
-    load();
-  }, [load]);
-  useSyncRefresh(load);
+  const planner = usePlan('workout', (number) => {
+    setShown(number);
+    setOpenDay(null);
+  });
+  const { loading, failed, busy, load, send, change } = planner;
 
   // Another day brings its own week and workout.
   useEffect(() => {
@@ -83,7 +50,7 @@ export const WorkoutPlanner = ({ selectedDate }) => {
     setOpenDay(null);
   }, [date]);
 
-  const { plan, weeks, history } = data;
+  const { plan, weeks, history } = planner.workout;
   const lastWeek = weeks.at(-1);
   const week = weeks.find((w) => w.number === shown) ?? weekWith(weeks, date) ?? currentWeekOf(weeks, today);
   // Only the newest week can be changed: the ones before it have been counted.
@@ -93,48 +60,20 @@ export const WorkoutPlanner = ({ selectedDate }) => {
   const opened = openDay ?? dateDay?.date ?? (date === today || shown !== null ? nextDay?.date : null);
   const sessionDay = week?.days.find((d) => d.date === session) ?? null;
 
-  // Sends a change and shows the plan that comes back. Returns whether it worked.
-  const send = async (request) => {
-    try {
-      const res = await request();
-      setData(res.data);
-      return res.data;
-    } catch (err) {
-      console.error('Failed to change the workout plan', err);
-      notifyError(err, t('toast.saveFailed'));
-      return null;
-    }
-  };
-
-  const savePlan = async (profile) => {
-    const request = !user
-      ? () => api.post('/workout-plan/preview', { profile, today })
-      : plan
-        ? () => api.put('/workout-plan/settings', { profile, today })
-        : () => api.post('/workout-plan', { profile, today });
-    const saved = await send(request);
-    if (!saved) return;
-    setForm(false);
-    setShown(null);
-    setOpenDay(null);
-    if (!user) notifyGuestAction();
-    else if (saved.from) showSuccessToast(t(saved.from === 'now' ? 'planner.settingsNow' : 'planner.settingsNext'));
-  };
-
   // A guest's ticks only change the page.
   const guestDay = (day, { status, results }) => {
-    const change = (d) => ({
+    const edit = (d) => ({
       ...d,
       status,
       exercises: d.exercises.map(({ result: _before, ...line }) => (status === 'done' ? { ...line, result: results[line.slot] } : line)),
     });
-    setData((now) => ({ ...now, weeks: now.weeks.map((w) => ({ ...w, days: w.days.map((d) => (d.date === day.date ? change(d) : d)) })) }));
+    change((now) => ({ ...now, weeks: now.weeks.map((w) => ({ ...w, days: w.days.map((d) => (d.date === day.date ? edit(d) : d)) })) }));
     notifyGuestAction();
     return true;
   };
   const saveDay = async (day, body) => {
     const saved = user
-      ? await send(() => api.put(`/workout-plan/weeks/${week._id}/days/${day.date}`, { ...body, today }))
+      ? await send(() => api.put(`/workout-plan/weeks/${week._id}/days/${day.date}`, { ...body, today }), true)
       : guestDay(day, body);
     if (saved) setSession(null);
     if (saved && user) notifyStreakUpdate();
@@ -142,33 +81,13 @@ export const WorkoutPlanner = ({ selectedDate }) => {
     return Boolean(saved);
   };
 
-  const planNext = async (answers) => {
-    const saved = await send(() => api.post('/workout-plan/next', { week: lastWeek.number, checkIn: answers, today }));
-    if (!saved) return;
-    setCheckIn(false);
-    setShown(saved.weeks.at(-1).number);
-    setOpenDay(null);
-    showSuccessToast(t('planner.checkIn.ready'));
-  };
-
   const doSwap = async (toId) => {
-    if (swapping) return;
-    setSwapping(true);
-    const saved = await send(() => api.put(`/workout-plan/weeks/${week._id}/days/${swap.day.date}/swap`, { slot: swap.line.slot, toId }));
-    setSwapping(false);
+    if (busy) return;
+    const saved = await send(() => api.put(`/workout-plan/weeks/${week._id}/days/${swap.day.date}/swap`, { slot: swap.line.slot, toId }), true);
     if (saved) setSwap(null);
   };
 
-  const endPlan = async () => {
-    const sure = await showConfirmDialog({ title: t('planner.endTitle'), text: t('planner.endText'), confirmButtonText: t('planner.end') });
-    if (!sure) return;
-    if (user) await send(() => api.delete('/workout-plan'));
-    else setData(EMPTY);
-  };
-
   if (loading) return <LoadingScreen fullScreen={false} size="md" />;
-
-  const planForm = <PlanForm isOpen={form} onClose={() => setForm(false)} profile={plan?.profile} known={known} onSave={savePlan} />;
 
   if (!plan) {
     return (
@@ -186,28 +105,29 @@ export const WorkoutPlanner = ({ selectedDate }) => {
                 </li>
               ))}
             </ol>
-            <button type="button" onClick={() => setForm(true)} className={`${pill.base} ${pill.primary} self-start mt-2`}>
+            <button type="button" onClick={() => planner.openForm()} className={`${pill.base} ${pill.primary} self-start mt-2`}>
               <Target className="w-4 h-4" aria-hidden="true" />
               {t('planner.make')}
             </button>
           </Tile>
         )}
         <PlanAbout />
-        {planForm}
+        <PlanDialogs plan={planner} />
       </div>
     );
   }
 
   const { profile } = plan;
   const doneCount = week.days.filter((d) => d.status === 'done').length;
-  const over = user && canChange && isWeekOver(week, today);
+  const over = canChange && planner.due;
   const heading = !nextDay
     ? ''
     : nextDay.date === today
       ? t('planner.today.title')
       : fill(t(nextDay.date > today ? 'planner.today.nextTitle' : 'planner.today.missedTitle'), { day: formatLongDate(nextDay.date, language, { weekday: 'long' }) });
   const reached = week.review?.notes.some((n) => n.code === 'reached');
-  const weeksLeft = lastWeek.review?.weeksLeft ?? plan.weeksLeft;
+  // With meals, the pace of the meal plan counts on both pages.
+  const weeksLeft = plan.fed ? plan.weeksLeft : (lastWeek.review?.weeksLeft ?? plan.weeksLeft);
   const tips = [
     ...week.tips.map((tip) => t(`planner.tips.${tip}`)),
     week.cardio.walk > 0 && fill(t('planner.tips.walk'), { time: formatDuration(week.cardio.walk, language) }),
@@ -223,7 +143,7 @@ export const WorkoutPlanner = ({ selectedDate }) => {
           n: num(week.number), a: formatLongDate(week.startDate, language, SHORT), b: formatLongDate(week.endDate, language, SHORT),
         })}
         actions={
-          <button type="button" onClick={() => setForm(true)} className={`${pill.base} ${pill.surface} rounded-full`}>
+          <button type="button" onClick={() => planner.openForm()} className={`${pill.base} ${pill.surface} rounded-full`}>
             <Settings2 className="w-4 h-4" aria-hidden="true" />
             {t('planner.settings')}
           </button>
@@ -243,13 +163,7 @@ export const WorkoutPlanner = ({ selectedDate }) => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {over ? (
-          <Tile tone="coral" title={t('planner.checkIn.tile')} className="sm:col-span-2">
-            <p className="text-[15px]">{t('planner.checkIn.tileText')}</p>
-            <button type="button" onClick={() => setCheckIn(true)} className={`${pill.base} ${pill.primary} self-start mt-auto`}>
-              <CalendarCheck className="w-4 h-4" aria-hidden="true" />
-              {t('planner.checkIn.button')}
-            </button>
-          </Tile>
+          <CheckInTile plan={planner} className="sm:col-span-2" />
         ) : nextDay ? (
           <Tile tone="coral" title={heading} className="sm:col-span-2">
             <Big className="!text-[1.75rem] sm:!text-[2.25rem]">{t(`planner.types.${dayTypeKey(nextDay.type)}`)}</Big>
@@ -328,11 +242,11 @@ export const WorkoutPlanner = ({ selectedDate }) => {
               ))}
             </ul>
           </Card>
-          {history.length > 1 && (
+          {history.some((w) => w.review) && (
             <Card title={t('planner.history.title')}>
               <ul className="m-0 p-0 list-none flex flex-col gap-2 text-sm">
                 {/* The look back on a week is kept with the week after it. */}
-                {history.slice(1).map((w) => (
+                {history.filter((w) => w.review).map((w) => (
                   <li key={w.number} className="flex items-baseline justify-between gap-2">
                     <span className="font-semibold text-primary">{fill(t('planner.week'), { n: num(w.number - 1) })}</span>
                     <span className="text-muted">
@@ -348,16 +262,15 @@ export const WorkoutPlanner = ({ selectedDate }) => {
       </div>
 
       <PlanAbout />
-      <Button variant="ghost" onClick={endPlan}>{t('planner.end')}</Button>
+      <Button variant="ghost" onClick={planner.end}>{t('planner.end')}</Button>
 
-      {planForm}
-      <CheckInModal isOpen={checkIn} onClose={() => setCheckIn(false)} onSave={planNext} />
+      <PlanDialogs plan={planner} />
       <SessionModal week={week} day={sessionDay} today={today} onClose={() => setSession(null)} onSave={saveDay} />
       <Modal isOpen={Boolean(swap)} onClose={() => setSwap(null)} icon={ArrowLeftRight} tone="coral" title={t('planner.swap.title')} subtitle={t('planner.swap.text')}>
         <ul data-untracked className="m-0 p-0 pb-5 list-none flex flex-col gap-1">
           {swap?.line.swaps.map((other) => (
             <li key={other.id}>
-              <button type="button" disabled={swapping} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-lg text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
+              <button type="button" disabled={busy} onClick={() => doSwap(other.id)} className="w-full flex items-center gap-3 p-2 rounded-lg text-start hover:bg-subtle cursor-pointer disabled:opacity-60">
                 <ExerciseThumb photo={other.photo} size="md" />
                 <span className="text-[15px] font-bold text-primary">{name(other.name)}</span>
               </button>

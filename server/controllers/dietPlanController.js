@@ -2,22 +2,14 @@ import mongoose from 'mongoose';
 import { DietPlan, DietPlanWeek } from '../models/DietPlan.js';
 import { Meal } from '../models/Meal.js';
 import { Workout } from '../models/Workout.js';
-import { WorkoutPlan } from '../models/WorkoutPlan.js';
 import { BodyMetric } from '../models/BodyMetric.js';
 import { User } from '../models/User.js';
 import { foodById } from '../utils/foodLibrary.js';
 import { readProfile } from '../utils/dietProfile.js';
 import { readBody, saveBody, withBody } from '../utils/bodyProfile.js';
-import { addDays, daysBetween } from '../utils/workoutPlanner.js';
+import { todayFrom } from '../utils/planDates.js';
+import { addDays } from '../utils/workoutPlanner.js';
 import { adjustState, alternatives, buildWeek, firstState, reviewWeek, swapFood, weeksLeft } from '../utils/dietPlanner.js';
-
-const isDate = (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text));
-
-/** The user's own date. It can only be a day away from the server's. */
-const todayFrom = (value) => {
-  const here = new Date().toISOString().slice(0, 10);
-  return isDate(value) && Math.abs(daysBetween(here, value)) <= 1 ? value : here;
-};
 
 const fail = (res, error, message) => {
   console.error('[Diet plan]:', error);
@@ -71,15 +63,8 @@ const weekFor = (week, profile, open, eaten) => {
   return { ...rest, days };
 };
 
-// What the workout planner already knows, to fill in the form.
-const fromWorkouts = async (userId) => {
-  const plan = await WorkoutPlan.findOne({ userId, active: true }).sort({ createdAt: -1 }).select('profile').lean();
-  return plan ? { trainDays: plan.profile.days, medical: plan.profile.healthCondition || null } : null;
-};
-
-const answer = async (plan, userId) => {
-  const workoutPlan = await fromWorkouts(userId);
-  if (!plan) return { ...NOTHING, workoutPlan };
+export const answer = async (plan, userId) => {
+  if (!plan) return NOTHING;
   const mine = { planId: plan._id, userId };
   const [history, recent, body] = await Promise.all([
     DietPlanWeek.find(mine).select('number startDate endDate energy review').sort({ number: 1 }).lean(),
@@ -93,12 +78,18 @@ const answer = async (plan, userId) => {
     plan: { _id: plan._id, startDate: plan.startDate, profile, weeksLeft: weeksLeft(profile, weeks.at(-1).energy) },
     weeks: weeks.map((week, i) => weekFor(week, profile, i === weeks.length - 1, eaten)),
     history,
-    workoutPlan,
   };
 };
 
 const activePlan = (userId) => DietPlan.findOne({ userId, active: true }).sort({ createdAt: -1 });
 const lastWeek = (plan) => DietPlanWeek.findOne({ planId: plan._id, userId: plan.userId }).sort({ number: -1 });
+
+/** The plan in use with its newest week, or null. */
+export const currentMeals = async (userId) => {
+  const plan = await activePlan(userId);
+  const week = plan && (await lastWeek(plan));
+  return week ? { plan, week } : null;
+};
 
 // The week that was asked for, if it may still be changed. Answers the request otherwise.
 const openWeek = async (req, res) => {
@@ -142,49 +133,32 @@ const usualBurn = async (userId, today) => {
 // ---------------------------------------------------------------- requests
 
 /** A first week for anyone, without an account. Nothing is saved. */
-export const previewPlan = (req, res) => {
-  const { profile, error } = readProfile(req.body?.profile);
-  if (error) return res.status(400).json({ message: error });
-  const { state, ...week } = buildWeek({ profile, state: firstState(profile), number: 1, startDate: todayFrom(req.body.today) });
-  return res.json({
+export const previewMeals = (profile, startDate) => {
+  const { state, ...week } = buildWeek({ profile, state: firstState(profile), number: 1, startDate });
+  return {
     plan: { profile, weeksLeft: weeksLeft(profile, week.energy) },
     weeks: [{ ...week, _id: 'guest', review: null, days: withPhotos(week.days, profile, false).map((d) => ({ ...d, eaten: null })) }],
     history: [],
-  });
+  };
 };
 
-export const getPlan = async (req, res) => {
-  try {
-    res.json(await answer(await activePlan(req.user._id), req.user._id));
-  } catch (error) {
-    fail(res, error, 'Failed to load the diet plan');
-  }
+/** Makes the plan with its first week and ends the one before it. */
+export const startMeals = async (userId, profile, today, startDate = today) => {
+  const before = await activePlan(userId);
+  const state = firstState(profile, await usualBurn(userId, today));
+  const week = buildWeek({ profile, state, number: 1, startDate });
+  const goalBefore = before ? before.goalBefore : (await User.findById(userId).select('dailyCalorieGoal').lean())?.dailyCalorieGoal;
+  const plan = await DietPlan.create({ userId, startDate, profile, goalBefore });
+  await DietPlanWeek.create({ ...week, userId, planId: plan._id });
+  // The old plan ends only when the new one is complete.
+  await DietPlan.updateMany({ userId, active: true, _id: { $ne: plan._id } }, { active: false });
+  await saveBody(userId, bodyOf(profile), today);
+  await setFoodGoal(userId, week.energy.kcal);
+  return plan;
 };
 
-export const createPlan = async (req, res) => {
-  try {
-    const { profile, error } = readProfile(req.body?.profile);
-    if (error) return res.status(400).json({ message: error });
-    const userId = req.user._id;
-    const today = todayFrom(req.body.today);
-
-    const before = await activePlan(userId);
-    const state = firstState(profile, await usualBurn(userId, today));
-    const week = buildWeek({ profile, state, number: 1, startDate: today });
-    const goalBefore = before ? before.goalBefore : req.user.dailyCalorieGoal;
-    const plan = await DietPlan.create({ userId, startDate: today, profile, goalBefore });
-    await DietPlanWeek.create({ ...week, userId, planId: plan._id });
-    // The old plan ends only when the new one is complete.
-    await DietPlan.updateMany({ userId, active: true, _id: { $ne: plan._id } }, { active: false });
-    await saveBody(userId, bodyOf(profile), today);
-    await setFoodGoal(userId, week.energy.kcal);
-    return res.status(201).json(await answer(plan, userId));
-  } catch (error) {
-    return fail(res, error, 'Failed to make the diet plan');
-  }
-};
-
-const stopPlan = async (userId) => {
+/** Ends the plan. The meals that were eaten stay in the log. */
+export const stopMeals = async (userId) => {
   const plan = await activePlan(userId);
   if (!plan) return;
   const week = await lastWeek(plan);
@@ -195,41 +169,20 @@ const stopPlan = async (userId) => {
   }
 };
 
-/** Other settings: for this week when nothing of it has been eaten yet, otherwise from the next one. */
-export const updateSettings = async (req, res) => {
-  try {
-    const userId = req.user._id;
-    // A medical issue ends the plan at once.
-    if (req.body?.profile?.medical === true) {
-      await stopPlan(userId);
-      return res.json({ ...(await answer(null, userId)), stopped: true });
-    }
-    const { profile, error } = readProfile(req.body?.profile);
-    if (error) return res.status(400).json({ message: error });
-    const plan = await activePlan(userId);
-    const week = plan && (await lastWeek(plan));
-    if (!week) return res.status(404).json({ message: 'Diet plan not found' });
-    const today = todayFrom(req.body.today);
+export const isUntouched = async (week) => !(await Meal.exists({ userId: week.userId, planWeekId: week._id }));
 
-    const state = adjustState(week.state, plan.profile, profile);
-    const untouched = !(await Meal.exists({ userId, planWeekId: week._id }));
-    if (untouched) {
-      const startDate = [week.startDate, today].sort().at(-1);
-      week.set(buildWeek({ profile, state, number: week.number, startDate }));
-    } else {
-      week.set('state', state);
-    }
-    // An emptied target is only an answer when the goal asks for one.
-    const cleared = !profile.targetWeightKg && profile.goal !== 'maintain';
-    await saveBody(userId, { ...bodyOf(profile), ...(cleared ? { targetWeightKg: null } : {}) }, today);
-    plan.set('profile', profile);
-    await week.save();
-    await plan.save();
-    if (untouched) await setFoodGoal(userId, week.energy.kcal);
-    return res.json({ ...(await answer(plan, userId)), from: untouched ? 'now' : 'next' });
-  } catch (error) {
-    return fail(res, error, 'Failed to save the diet plan');
-  }
+/** Saves other settings. With `startDate` the week is made again from that day, otherwise they wait for the next one. */
+export const changeMeals = async ({ plan, week }, profile, today, startDate) => {
+  const state = adjustState(week.state, plan.profile, profile);
+  if (startDate) week.set(buildWeek({ profile, state, number: week.number, startDate }));
+  else week.set('state', state);
+  // An emptied target is only an answer when the goal asks for one.
+  const cleared = !profile.targetWeightKg && profile.goal !== 'maintain';
+  await saveBody(plan.userId, { ...bodyOf(profile), ...(cleared ? { targetWeightKg: null } : {}) }, today);
+  plan.set('profile', profile);
+  await week.save();
+  await plan.save();
+  if (startDate) await setFoodGoal(plan.userId, week.energy.kcal);
 };
 
 /** Writes a planned meal in the meal log, or takes it out again. */
@@ -288,70 +241,40 @@ export const swapLine = async (req, res) => {
   }
 };
 
-/** Looks back on the week and plans the next one. */
-export const planNextWeek = async (req, res) => {
+/** Looks back on the week and plans the next one. `training` is what the workout plan says now. */
+export const nextMeals = async ({ plan, week }, given, today, { startDate, training } = {}) => {
+  const { userId } = plan;
+  const weightKg = Number(given.weightKg);
+  if (weightKg >= 30 && weightKg <= 300) await BodyMetric.updateOne({ userId, date: today }, { $set: { weightKg } }, { upsert: true });
+  const oneOf = (value, allowed) => (allowed.includes(value) ? value : 'ok');
+  const checkIn = {
+    hunger: oneOf(given.hunger, ['low', 'high']),
+    energy: oneOf(given.energy, ['low', 'high']),
+    follow: oneOf(given.follow, ['easy', 'hard']),
+  };
+  const [eaten, workouts, metrics, body] = await Promise.all([
+    eatenByDay(userId, plan.startDate, today),
+    workoutDays(userId, week.startDate, week.endDate),
+    BodyMetric.find({ userId, weightKg: { $gt: 0 }, date: { $gte: addDays(plan.startDate, -3), $lte: today } }).lean(),
+    readBody(userId),
+  ]);
+  const now = withBody(plan.profile, body);
+  const { review, state, startDate: from } = reviewWeek({
+    profile: now, week, eaten: [...eaten.values()], workouts, weights: metrics.map((m) => ({ date: m.date, kg: m.weightKg })), checkIn, today,
+  });
+
+  // The goal and the training days follow the workouts. An app that is not updated yet changes only those.
+  const wanted = { ...now, weightKg: review.weightKg ?? now.weightKg, ...training };
+  const profile = wanted.goal === now.goal ? wanted : readProfile(wanted).profile ?? { ...wanted, goal: now.goal, purpose: now.purpose };
+  const next = buildWeek({ profile, state: profile.goal === now.goal ? state : adjustState(state, now, profile), number: week.number + 1, startDate: startDate ?? from });
+  review.kcalNext = next.energy.kcal;
+  review.change = next.energy.kcal - week.energy.kcal;
   try {
-    const userId = req.user._id;
-    const given = req.body?.checkIn ?? {};
-    const plan = await activePlan(userId);
-    const week = plan && (await lastWeek(plan));
-    if (!week) return res.status(404).json({ message: 'Diet plan not found' });
-    // A new illness, medicine or pregnancy ends the plan at once.
-    if (given.medical === true) {
-      await stopPlan(userId);
-      return res.json({ ...(await answer(null, userId)), stopped: true });
-    }
-    const today = todayFrom(req.body?.today);
-    // A second press, or another device, must not skip a week.
-    if (Number(req.body?.week) !== week.number) return res.json(await answer(plan, userId));
-    if (given.medical !== false) return res.status(400).json({ message: 'Goal, body and health details are required' });
-    if (today < week.endDate) return res.status(400).json({ message: 'This diet week is not over yet' });
-
-    const weightKg = Number(given.weightKg);
-    if (weightKg >= 30 && weightKg <= 300) await BodyMetric.updateOne({ userId, date: today }, { $set: { weightKg } }, { upsert: true });
-    const oneOf = (value, allowed) => (allowed.includes(value) ? value : 'ok');
-    const checkIn = {
-      hunger: oneOf(given.hunger, ['low', 'high']),
-      energy: oneOf(given.energy, ['low', 'high']),
-      follow: oneOf(given.follow, ['easy', 'hard']),
-    };
-    const [eaten, workouts, metrics, body, training] = await Promise.all([
-      eatenByDay(userId, plan.startDate, today),
-      workoutDays(userId, week.startDate, week.endDate),
-      BodyMetric.find({ userId, weightKg: { $gt: 0 }, date: { $gte: addDays(plan.startDate, -3), $lte: today } }).lean(),
-      readBody(userId),
-      fromWorkouts(userId),
-    ]);
-    const now = withBody(plan.profile, body);
-    const { review, state, startDate } = reviewWeek({
-      profile: now, week, eaten: [...eaten.values()], workouts, weights: metrics.map((m) => ({ date: m.date, kg: m.weightKg })), checkIn, today,
-    });
-
-    // The training days follow the workout planner.
-    const profile = { ...now, weightKg: review.weightKg ?? now.weightKg, ...(training ? { trainDays: training.trainDays } : {}) };
-    const next = buildWeek({ profile, state, number: week.number + 1, startDate });
-    review.kcalNext = next.energy.kcal;
-    review.change = next.energy.kcal - week.energy.kcal;
-    try {
-      await DietPlanWeek.create({ ...next, review, userId, planId: plan._id });
-    } catch (error) {
-      if (error.code !== 11000) throw error; // made by another device just now
-    }
-    plan.set('profile', profile);
-    await plan.save();
-    await setFoodGoal(userId, next.energy.kcal);
-    return res.status(201).json(await answer(plan, userId));
+    await DietPlanWeek.create({ ...next, review, userId, planId: plan._id });
   } catch (error) {
-    return fail(res, error, 'Failed to plan the next week');
+    if (error.code !== 11000) throw error; // made by another device just now
   }
-};
-
-/** Ends the plan. The meals that were eaten stay in the log. */
-export const endPlan = async (req, res) => {
-  try {
-    await stopPlan(req.user._id);
-    res.json(await answer(null, req.user._id));
-  } catch (error) {
-    fail(res, error, 'Failed to end the diet plan');
-  }
+  plan.set('profile', profile);
+  await plan.save();
+  await setFoodGoal(userId, next.energy.kcal);
 };
