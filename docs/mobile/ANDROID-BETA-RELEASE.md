@@ -4,14 +4,14 @@ How to build the Life OS Android beta and install it on the Redmi Note 11 Pro.
 
 - **App ID:** `com.msabbirhossen.lifeos`
 - **Name:** Life OS
-- **Version:** 1.2 (versionCode 3)
+- **Version:** 1.3 (versionCode 4)
 - **Minimum Android version:** 8.0
 
 > **Status (2026-12-28):** debug and signed release builds work on the build Mac (the signed one was tested with a
 > throwaway key). The real release key has not been created yet, so the first
 > published version, `v1.0-beta.1`, is a debug build the owner approved as a test version (2026-12-29).
 > `v1.1-beta.1` (2026-12-30) is one too, signed with the same debug key, so it updates 1.0 without uninstalling it.
-> So is `v1.2-beta.1` (2026-12-30).
+> So are `v1.2-beta.1` (2026-12-30) and `v1.3-beta.1` (2026-12-31).
 
 ## 1. Before you build
 
