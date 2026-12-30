@@ -1,5 +1,5 @@
 import { Journal } from '../models/Journal.js';
-import { DEFAULT_JOURNAL_PROMPTS } from '../config/journalPrompts.js';
+import { asPrompt, randomQuestion } from '../utils/journalLibrary.js';
 
 // Keyword dictionary for deterministic auto-tagging
 const TAG_DICTIONARY = [
@@ -50,11 +50,12 @@ const withoutInk = (entry) => {
   return rest;
 };
 
-// @desc    Get a random journal question
+// @desc    Get a random journal question. Installed apps still ask here;
+//          the page itself uses /api/journal-questions.
 // @route   GET /api/journal/prompt
 // @access  Private
 export const getJournalPrompt = (req, res) => {
-  res.json(DEFAULT_JOURNAL_PROMPTS[Math.floor(Math.random() * DEFAULT_JOURNAL_PROMPTS.length)]);
+  res.json(asPrompt(randomQuestion({ every: 'day' })));
 };
 
 // @desc    Get journal entries for current user (with date filtering)

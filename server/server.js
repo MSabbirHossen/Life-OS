@@ -23,6 +23,7 @@ import habitsRoutes from './routes/habitsRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import foodRoutes from './routes/foodRoutes.js';
 import exerciseRoutes from './routes/exerciseRoutes.js';
+import journalQuestionRoutes from './routes/journalQuestionRoutes.js';
 import workoutPlanRoutes from './routes/workoutPlanRoutes.js';
 import islamicRoutes from './routes/islamicRoutes.js';
 import studyRoutes from './routes/studyRoutes.js';
@@ -155,9 +156,10 @@ app.get('/api/health', async (req, res) => {
   });
 });
 
-// The food and exercise databases are part of the code, so they need neither MongoDB nor an account
+// The foods, exercises and journal questions are part of the code, so they need neither MongoDB nor an account
 app.use('/api/foods', foodRoutes);
 app.use('/api/exercises', exerciseRoutes);
+app.use('/api/journal-questions', journalQuestionRoutes);
 
 // Database Readiness Middleware for all /api endpoints (prevents 10s timeouts)
 app.use('/api', async (req, res, next) => {
