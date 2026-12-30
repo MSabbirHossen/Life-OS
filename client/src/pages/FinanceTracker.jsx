@@ -347,6 +347,10 @@ export const FinanceTracker = ({ selectedDate }) => {
   };
 
   const handleEditTransaction = (tx) => {
+    if (tx.type === 'transfer') {
+      openTransferEdit(tx);
+      return;
+    }
     setEditingTransactionId(tx._id);
     setFormType(tx.type || 'expense');
     setFormDate(tx.date || getFormattedDate());
@@ -360,8 +364,28 @@ export const FinanceTracker = ({ selectedDate }) => {
     setIsTransactionModalOpen(true);
   };
 
+  // A transfer has two sides, so it is edited in its own form.
+  const openTransferEdit = (tx) => {
+    const from = tx.currency || defaultCurrency;
+    const to = tx.toCurrency || from;
+    setEditingTransactionId(tx._id);
+    setTransferDate(tx.date || getFormattedDate());
+    // A title the app wrote is left empty, so it is written again to match.
+    setTransferTitle(/^(Transfer|Exchange): /.test(tx.title || '') ? '' : name(tx.title) || '');
+    setFromMethod(tx.paymentMethod || 'Bank Transfer');
+    setToMethod(tx.toPaymentMethod || tx.paymentMethod || 'Cash');
+    setFromCurrency(from);
+    setToCurrency(to);
+    setFromAmount(String(tx.amount ?? ''));
+    setToAmount(String(tx.toAmount ?? tx.amount ?? ''));
+    setIsCustomRate(from !== to);
+    setTransferNotes(tx.notes || '');
+    setIsTransferModalOpen(true);
+  };
+
   // Open Transfer / Exchange Modal
   const openTransferModal = (initFromCurr = null, initToCurr = null) => {
+    setEditingTransactionId(null);
     setTransferDate(selectedDate || getFormattedDate());
     setTransferTitle('');
     setFromMethod('Bank Transfer');
@@ -545,37 +569,36 @@ export const FinanceTracker = ({ selectedDate }) => {
       fromAmount: numFromAmount,
       toAmount: numToAmount,
       amount: numFromAmount,
+      currency: fromCurrency,
+      paymentMethod: fromMethod,
+      category: 'Transfer',
       notes: transferNotes.trim(),
     };
 
     if (!user) {
       const mockTransfer = {
-        _id: `guest-transfer-${Date.now()}`,
+        _id: editingTransactionId || `guest-transfer-${Date.now()}`,
         ...transferPayload,
         createdAt: new Date().toISOString(),
       };
-      setTransactions((prev) => [mockTransfer, ...prev]);
+      setTransactions((prev) => (editingTransactionId ? prev.map((tx) => (tx._id === editingTransactionId ? mockTransfer : tx)) : [mockTransfer, ...prev]));
       setIsTransferModalOpen(false);
       notifyGuestAction();
       return;
     }
 
     try {
-      const res = await api.post('/finance/transfer', {
-        date: transferDate,
-        title: transferTitle.trim() || autoTitle,
-        fromPaymentMethod: fromMethod,
-        toPaymentMethod: toMethod,
-        fromCurrency,
-        toCurrency,
-        fromAmount: numFromAmount,
-        toAmount: numToAmount,
-        notes: transferNotes.trim(),
-      });
-
-      setIsTransferModalOpen(false);
-      if (res.data) setTransactions((prev) => [res.data, ...prev]);
-      notifyCreated('Transfer');
+      if (editingTransactionId) {
+        const res = await api.put(`/finance/transactions/${editingTransactionId}`, transferPayload);
+        setIsTransferModalOpen(false);
+        if (res.data) setTransactions((prev) => prev.map((tx) => (tx._id === editingTransactionId ? res.data : tx)));
+        notifyUpdated('Transfer');
+      } else {
+        const res = await api.post('/finance/transfer', transferPayload);
+        setIsTransferModalOpen(false);
+        if (res.data) setTransactions((prev) => [res.data, ...prev]);
+        notifyCreated('Transfer');
+      }
       fetchFinanceData(false);
     } catch (err) {
       console.error('Failed to transfer funds', err);
@@ -1025,7 +1048,7 @@ export const FinanceTracker = ({ selectedDate }) => {
       <Modal
         isOpen={isTransferModalOpen}
         onClose={() => setIsTransferModalOpen(false)}
-        title={t('finance.transferFunds')}
+        title={editingTransactionId ? t('finance.editTransfer') : t('finance.transferFunds')}
         subtitle={t('finance.transferSubtitle')}
         icon={ArrowRightLeft}
         tone="teal"
@@ -1039,7 +1062,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               <NumberField label={t('finance.amountToSend')} unit={currencyUnit(fromCurrency, language)} min={0.01} placeholder="0.00" value={fromAmount} onChange={handleFromAmountChange} inputClassName="!text-xl !font-extrabold" required data-autofocus />
               <Field label={t('finance.fromMethod')}>
                 <select value={fromMethod} onChange={(e) => setFromMethod(e.target.value)} className="select-base">
-                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{name(m)}</option>)}
+                  {withCurrent(PAYMENT_METHODS, fromMethod).map((m) => <option key={m} value={m}>{name(m)}</option>)}
                 </select>
               </Field>
               <CurrencySelectorInput label={t('finance.sendCurrency')} value={fromCurrency} onChange={handleFromCurrencyChange} availableCurrencies={availableCurrencies} />
@@ -1061,7 +1084,7 @@ export const FinanceTracker = ({ selectedDate }) => {
               <NumberField label={t('finance.amountReceived')} unit={currencyUnit(toCurrency, language)} min={0.01} placeholder="0.00" value={toAmount} onChange={handleToAmountChange} inputClassName="!text-xl !font-extrabold" required />
               <Field label={t('finance.toMethod')}>
                 <select value={toMethod} onChange={(e) => setToMethod(e.target.value)} className="select-base">
-                  {PAYMENT_METHODS.map((m) => <option key={m} value={m}>{name(m)}</option>)}
+                  {withCurrent(PAYMENT_METHODS, toMethod).map((m) => <option key={m} value={m}>{name(m)}</option>)}
                 </select>
               </Field>
               <CurrencySelectorInput label={t('finance.receiveCurrency')} value={toCurrency} onChange={handleToCurrencyChange} availableCurrencies={availableCurrencies} />
@@ -1089,7 +1112,7 @@ export const FinanceTracker = ({ selectedDate }) => {
             </Field>
           </More>
 
-          <ModalFooter submitLabel={isCrossCurrency ? t('finance.executeExchange') : t('finance.executeTransfer')} />
+          <ModalFooter submitLabel={editingTransactionId ? t('settings.saveChanges') : isCrossCurrency ? t('finance.executeExchange') : t('finance.executeTransfer')} />
         </ModalForm>
       </Modal>
     </div>

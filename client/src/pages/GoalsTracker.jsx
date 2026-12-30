@@ -9,6 +9,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, NumberField } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -45,6 +47,7 @@ export const GoalsTracker = () => {
   const [linkedHabits, setLinkedHabits] = useState([]);
   const [habitSearch, setHabitSearch] = useState('');
 
+  const [loadError, setLoadError] = useState(false);
   const fetchData = async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
@@ -53,9 +56,11 @@ export const GoalsTracker = () => {
         api.get('/habits'),
       ]);
       setGoals(goalsRes.data || []);
+      setLoadError(false);
       setAvailableHabits(habitsRes.data || []);
     } catch (err) {
       console.error('Failed to fetch goals data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -159,6 +164,24 @@ export const GoalsTracker = () => {
     }
   };
 
+  // Finished by hand, or taken back so its habits count again.
+  const handleMarkGoal = async (goal, done) => {
+    const change = { manualProgressPercent: done ? 100 : null, status: done ? 'completed' : 'active' };
+    if (!user) {
+      setGoals((prev) => prev.map((g) => (g._id === goal._id ? { ...g, ...change, progressPercent: done ? 100 : 0 } : g)));
+      notifyGuestAction();
+      return;
+    }
+    try {
+      await api.put(`/goals/${goal._id}`, change);
+      notifyUpdated('Goal');
+      fetchData(false);
+    } catch (err) {
+      console.error('Failed to mark goal', err);
+      notifyError(err, t('toast.saveFailed'));
+    }
+  };
+
   const handleDeleteGoal = async (targetId) => {
     const isConfirmed = await confirmDelete('goal', goals.find((g) => g._id === targetId)?.title);
     if (!isConfirmed) return;
@@ -201,6 +224,7 @@ export const GoalsTracker = () => {
           today={today}
           open={openGoalId === goal._id}
           onToggle={() => setOpenGoalId(openGoalId === goal._id ? null : goal._id)}
+          onMark={(done) => handleMarkGoal(goal, done)}
           onEdit={() => handleEditGoal(goal)}
           onDelete={() => handleDeleteGoal(goal._id)}
         />
@@ -220,6 +244,8 @@ export const GoalsTracker = () => {
           </button>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
       {hasBothTypes && (
         <div className="flex w-fit max-w-full bg-surface card-shadow p-1 rounded-full touch-scroll-x no-scrollbar">

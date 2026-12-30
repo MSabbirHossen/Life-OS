@@ -7,6 +7,8 @@ import { Button } from '../components/Button';
 import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, FormError, More } from '../components/FormKit';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import api from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, showSuccessToast, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -218,6 +220,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
   const [visibleCount, setVisibleCount] = useState(10);
   const [modalError, setModalError] = useState('');
 
+  const [loadError, setLoadError] = useState(false);
   const fetchData = useCallback(async (showLoading = true) => {
     if (showLoading) setLoading(true);
     try {
@@ -226,6 +229,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
         api.get('/islamic/fasts/summary'),
       ]);
       setFastLogs(fastsRes.data || []);
+      setLoadError(false);
       setFastSummary(
         fastSummaryRes.data || {
           totalCompleted: 0,
@@ -238,6 +242,7 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
       );
     } catch (err) {
       console.error('Failed to fetch Islamic fasting data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       if (showLoading) setLoading(false);
     }
@@ -452,6 +457,8 @@ export const IslamicFastingTracker = ({ selectedDate }) => {
           </button>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchData(false)} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Today */}

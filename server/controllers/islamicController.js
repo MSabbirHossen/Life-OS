@@ -1,4 +1,5 @@
 import { syncAutoHabits, syncSalah } from '../utils/autoHabits.js';
+import { missedCounts, setOwed, withMissed } from '../utils/qada.js';
 import { SalahLog } from '../models/SalahLog.js';
 import { SalahVow } from '../models/SalahVow.js';
 import { QuranLog } from '../models/QuranLog.js';
@@ -39,9 +40,15 @@ export const logSalah = async (req, res) => {
       return res.json({ date, salah: name, status: 'pending' });
     }
 
+    // Saying "missed" again changes nothing.
+    if (status === 'missed') {
+      const same = await SalahLog.findOne({ userId: req.user._id, date, salah: name, status });
+      if (same) return res.json(same);
+    }
+
     const log = await SalahLog.findOneAndUpdate(
       { userId: req.user._id, date, salah: name },
-      { status },
+      { status, inQada: status === 'missed' },
       { new: true, upsert: true }
     );
     await syncSalah(req.user._id, name, date);
@@ -102,52 +109,41 @@ export const getQadaLogs = async (req, res) => {
       qadaRecords = await QadaLog.find({ userId: req.user._id });
     }
 
-    res.json(qadaRecords);
+    const counts = await missedCounts(req.user._id);
+    res.json(qadaRecords.map((record) => withMissed(record, counts)));
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to fetch Qada logs' });
   }
 };
 
+// `totalOwed` sets the whole amount owed, `addOwed` adds to it.
 export const updateQada = async (req, res) => {
   try {
-    const { prayerName, prayers, totalOwed, incrementCompleted, setCompleted } = req.body;
-
-    // Support batch update if prayerName is 'All' or if array of prayers is passed
-    if (prayerName === 'All' || Array.isArray(prayers) || Array.isArray(prayerName)) {
-      const targets = Array.isArray(prayers)
-        ? prayers
-        : Array.isArray(prayerName)
-        ? prayerName
-        : ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha', 'Witr'];
-
-      const updatedRecords = [];
-      for (const p of targets) {
-        let record = await QadaLog.findOne({ userId: req.user._id, prayerName: p });
-        if (!record) {
-          record = new QadaLog({ userId: req.user._id, prayerName: p, totalOwed: 0, totalCompleted: 0 });
-        }
-        if (totalOwed !== undefined) record.totalOwed = Math.max(0, Number(totalOwed));
-        if (incrementCompleted) record.totalCompleted = Math.max(0, record.totalCompleted + Number(incrementCompleted));
-        if (setCompleted !== undefined) record.totalCompleted = Math.max(0, Number(setCompleted));
-        await record.save();
-        updatedRecords.push(record);
-      }
-      return res.json(updatedRecords);
+    const { prayerName, prayers, totalOwed, addOwed, incrementCompleted, setCompleted } = req.body;
+    const amounts = [totalOwed, addOwed, incrementCompleted, setCompleted].filter((n) => n !== undefined);
+    if (amounts.some((n) => !Number.isFinite(Number(n)))) {
+      return res.status(400).json({ message: 'Amount must be a positive number' });
     }
 
-    if (!prayerName) return res.status(400).json({ message: 'Prayer name is required' });
+    // Several prayers at once: a list, or 'All'.
+    const list = [prayers, prayerName].find(Array.isArray) || (prayerName === 'All' ? PRAYERS : null);
+    if (!list && !prayerName) return res.status(400).json({ message: 'Prayer name is required' });
 
-    let record = await QadaLog.findOne({ userId: req.user._id, prayerName });
-    if (!record) {
-      record = new QadaLog({ userId: req.user._id, prayerName, totalOwed: 0, totalCompleted: 0 });
+    const counts = await missedCounts(req.user._id);
+    const updated = [];
+    for (const name of list || [prayerName]) {
+      const record =
+        (await QadaLog.findOne({ userId: req.user._id, prayerName: name })) ||
+        new QadaLog({ userId: req.user._id, prayerName: name, totalOwed: 0, totalCompleted: 0 });
+
+      if (totalOwed !== undefined) await setOwed(record, Math.max(0, Number(totalOwed)), counts);
+      if (addOwed) record.totalOwed = Math.max(0, record.totalOwed + Number(addOwed));
+      if (incrementCompleted) record.totalCompleted = Math.max(0, record.totalCompleted + Number(incrementCompleted));
+      if (setCompleted !== undefined) record.totalCompleted = Math.max(0, Number(setCompleted));
+      await record.save();
+      updated.push(withMissed(record, counts));
     }
-
-    if (totalOwed !== undefined) record.totalOwed = Math.max(0, Number(totalOwed));
-    if (incrementCompleted) record.totalCompleted = Math.max(0, record.totalCompleted + Number(incrementCompleted));
-    if (setCompleted !== undefined) record.totalCompleted = Math.max(0, Number(setCompleted));
-
-    await record.save();
-    res.json(record);
+    res.json(list ? updated : updated[0]);
   } catch (error) {
     res.status(500).json({ message: error.message || 'Failed to update Qada record' });
   }

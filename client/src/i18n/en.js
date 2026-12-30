@@ -99,7 +99,7 @@ export const en = {
     workedOut: 'Use {n} kcal, counted from protein, carbs and fat',
     missedPerPrayer: 'Missed, each prayer',
     missedTotal: 'All together',
-    replacesTotal: 'This replaces the missed count of these prayers.',
+    addsToTotal: 'This is added to what you already have.',
     hadithPlaceholder: 'e.g. Actions are judged by intentions…',
     narratorPlaceholder: 'e.g. Umar ibn al-Khattab',
     referencePlaceholder: 'e.g. Bukhari 1',
@@ -467,7 +467,7 @@ export const en = {
     subjectsHint: 'You are studying',
   },
   body: {
-    weightEstimate: 'This is a guess. Add a measurement.',
+    weightNone: 'Add a measurement to see it here.',
     fitnessTitle: 'Workouts',
     burned: 'Burned today',
     exerciseOne: '{n} exercise',
@@ -1128,6 +1128,7 @@ export const en = {
   },
   finance: {
     editTransaction: 'Edit transaction',
+    editTransfer: 'Edit transfer',
     logIncome: 'Add income',
     logExpense: 'Add expense',
     titlePlaceholder: 'e.g. Salary, groceries',
@@ -1552,6 +1553,8 @@ export const en = {
     noneToday: 'No habits due today',
     notToday: 'not today',
     noLinkedHabits: 'No habits linked yet. Edit the goal to choose some.',
+    markDone: 'Mark as done',
+    notDoneYet: 'Not done yet',
   },
   reports: {
     noReviewsYet: 'No reviews yet',

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { formatLongDate } from '../utils/hijri';
 import { goalHabits, goalPace, isReached } from '../utils/goals';
@@ -16,7 +16,7 @@ const paceText = (pace, t, num) => {
 
 // One goal on one line: its name, finish date and progress. Opening it shows
 // the habits behind it and the buttons to change it.
-export const GoalRow = ({ goal, habits, today, open, onToggle, onEdit, onDelete }) => {
+export const GoalRow = ({ goal, habits, today, open, onToggle, onMark, onEdit, onDelete }) => {
   const { t, language, num, percent } = useLanguage();
   const progress = goal.progressPercent || 0;
   const pace = goalPace(goal, today);
@@ -24,6 +24,7 @@ export const GoalRow = ({ goal, habits, today, open, onToggle, onEdit, onDelete 
   const linked = goalHabits(goal, habits, today);
   const due = linked.filter((h) => h.due || h.done);
   const doneToday = due.filter((h) => h.done).length;
+  const markedDone = goal.manualProgressPercent === 100;
   const panelId = `goal-${goal._id}`;
   const barColor = isReached(goal) ? 'var(--color-success)' : 'var(--color-accent)';
 
@@ -98,6 +99,12 @@ export const GoalRow = ({ goal, habits, today, open, onToggle, onEdit, onDelete 
           )}
 
           <div className="flex flex-wrap gap-2">
+            {(markedDone || !isReached(goal)) && (
+              <button type="button" onClick={() => onMark(!markedDone)} className={`${pill.base} ${markedDone ? pill.subtle : pill.primary}`}>
+                {markedDone ? <RotateCcw className="w-4 h-4" aria-hidden="true" /> : <Check className="w-4 h-4" aria-hidden="true" />}
+                {t(markedDone ? 'goals.notDoneYet' : 'goals.markDone')}
+              </button>
+            )}
             <button type="button" onClick={onEdit} className={`${pill.base} ${pill.subtle}`}>
               <Pencil className="w-4 h-4" aria-hidden="true" />
               {t('common.edit')}

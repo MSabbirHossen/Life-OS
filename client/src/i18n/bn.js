@@ -99,7 +99,7 @@ export const bn = {
     workedOut: 'প্রোটিন, শর্করা ও চর্বি থেকে পাওয়া {n} ক্যালরি বসান',
     missedPerPrayer: 'প্রতি ওয়াক্তে কাযা',
     missedTotal: 'সব মিলিয়ে',
-    replacesTotal: 'এই সালাতগুলোর কাযার সংখ্যা এটি দিয়ে বদলে যাবে।',
+    addsToTotal: 'আগের সংখ্যার সাথে এটি যোগ হবে।',
     hadithPlaceholder: 'যেমন: সকল কাজ নিয়তের উপর নির্ভরশীল…',
     narratorPlaceholder: 'যেমন: উমর ইবনুল খাত্তাব',
     referencePlaceholder: 'যেমন: বুখারি ১',
@@ -467,7 +467,7 @@ export const bn = {
     subjectsHint: 'যা পড়ছেন',
   },
   body: {
-    weightEstimate: 'এটি অনুমান। একটি মাপ যোগ করুন।',
+    weightNone: 'এখানে দেখতে একটি মাপ যোগ করুন।',
     fitnessTitle: 'ব্যায়াম',
     burned: 'আজ খরচ হয়েছে',
     exerciseOne: '{n}টি ব্যায়াম',
@@ -1128,6 +1128,7 @@ export const bn = {
   },
   finance: {
     editTransaction: 'লেনদেন বদলান',
+    editTransfer: 'স্থানান্তর বদলান',
     logIncome: 'আয় যোগ করুন',
     logExpense: 'খরচ যোগ করুন',
     titlePlaceholder: 'যেমন: বেতন, বাজার',
@@ -1552,6 +1553,8 @@ export const bn = {
     noneToday: 'আজ কোনো অভ্যাস নেই',
     notToday: 'আজ নয়',
     noLinkedHabits: 'এখনো কোনো অভ্যাস জোড়া হয়নি। লক্ষ্যটি বদলে বেছে নিন।',
+    markDone: 'সম্পন্ন করুন',
+    notDoneYet: 'এখনো শেষ হয়নি',
   },
   reports: {
     noReviewsYet: 'এখনো কোনো পর্যালোচনা নেই',

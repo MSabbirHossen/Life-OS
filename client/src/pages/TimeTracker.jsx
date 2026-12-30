@@ -8,6 +8,8 @@ import { Modal, ModalFooter, ModalForm } from '../components/Modal';
 import { Choices, Field, LabelAction, SuggestField, Summary } from '../components/FormKit';
 import { EmptyState } from '../components/EmptyState';
 import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadErrorNotice } from '../components/LoadErrorNotice';
+import { isLoadFailure } from '../utils/loadError';
 import api, { getLocalCache, setLocalCache } from '../utils/api';
 import { useSyncRefresh } from '../hooks/useSyncRefresh';
 import { notifyCreated, notifyUpdated, notifyDeleted, notifyError, confirmDelete, notifyGuestAction } from '../utils/alerts';
@@ -69,6 +71,7 @@ export const TimeTracker = ({ selectedDate }) => {
     return `${h}:${m}`;
   };
 
+  const [loadError, setLoadError] = useState(false);
   const fetchLogs = useCallback(async (showLoading = true) => {
     const hasCache = getLocalCache(`/time-tracker/logs?date=${currentDate}`);
     if (showLoading && !hasCache) setLoading(true);
@@ -84,10 +87,12 @@ export const TimeTracker = ({ selectedDate }) => {
       setLocalCache('/time-tracker/activities', actRes.data || []);
 
       setLogs(logsRes.data || []);
+      setLoadError(false);
       setSummary(summaryRes.data || { totalMinutes: 0, byCategory: {} });
       setActivitiesList(actRes.data || []);
     } catch (err) {
       console.error('Failed to fetch time tracker data', err);
+      setLoadError(isLoadFailure(err));
     } finally {
       setLoading(false);
     }
@@ -322,6 +327,8 @@ export const TimeTracker = ({ selectedDate }) => {
           </button>
         }
       />
+
+      {loadError && <LoadErrorNotice onRetry={() => fetchLogs(false)} />}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Tile tone="ink" title={t('today.timeLogged', 'Time logged')} className="col-span-2 lg:row-span-2">
