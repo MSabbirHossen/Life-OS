@@ -29,28 +29,30 @@ What makes it personal: sex, age, body, work, training days (from the workout pl
 
 ## What the numbers rest on
 
-"Read" means the page itself was read. "Summary" means only a search summary was seen, so check it before relying on the exact figure. "Known" was not looked up for this work.
+"Read" means the page itself was read. "Abstract read" means only the abstract of the first paper in the row was read. "Summary" means only a search summary was seen, so check it before relying on the exact figure. "Known" was not looked up for this work.
 
 | Rule in the planner | Based on | Seen as |
 | --- | --- | --- |
 | 400 g of vegetables and fruit, fat up to 30%, carbs 45–75%, salt under 5 g | [WHO, January 2026](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) | Read |
 | DASH portions | [NHLBI](https://www.nhlbi.nih.gov/education/dash-eating-plan) | Read |
 | Fasting about equal to eating less every day | [Semnani-Azad et al., BMJ 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12175170/), 99 trials | Abstract read |
-| Small differences between named diets, smaller after 12 months | [Ge et al., BMJ 2020](https://pubmed.ncbi.nlm.nih.gov/32238384/), [Johnston et al., JAMA 2014](https://pubmed.ncbi.nlm.nih.gov/25182101/) | Summary |
-| Resting need by Mifflin-St Jeor, within 10% for about 8 in 10 people | [Bias and accuracy, 2013](https://pubmed.ncbi.nlm.nih.gov/23631843/) | Summary |
+| Small differences between named diets, smaller after 12 months | [Ge et al., BMJ 2020](https://pubmed.ncbi.nlm.nih.gov/32238384/), [Johnston et al., JAMA 2014](https://pubmed.ncbi.nlm.nih.gov/25182101/) | Abstract read |
+| Resting need by Mifflin-St Jeor, within 10% for about 8 in 10 people | [Bias and accuracy, 2013](https://pubmed.ncbi.nlm.nih.gov/23631843/) | Abstract read |
 | Need corrected from weight over time | [Sanghvi et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4515869/) use a fuller model; ours is a simple energy balance | Summary |
-| The body saves 28% of exercise energy | [Careau et al. 2021](https://pubmed.ncbi.nlm.nih.gov/34453886/) | Summary |
+| The body saves 28% of exercise energy | [Careau et al. 2021](https://pubmed.ncbi.nlm.nih.gov/34453886/) | Abstract read |
 | About 30% of adults write down too little food | [Poslusna et al. 2009](https://cambridge.org/core/services/aop-cambridge-core/content/view/S0007114509990602) | Summary |
-| Writing food down goes with more weight lost; weak evidence | [Burke et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21185970/) | Summary |
-| At least 1,200 kcal for women and 1,500 for men; 500–750 kcal less than needed | [AHA/ACC/TOS 2013](https://www.ncbi.nlm.nih.gov/books/NBK278952/) | Summary |
+| Writing food down goes with more weight lost; weak evidence | [Burke et al. 2011](https://pubmed.ncbi.nlm.nih.gov/21185970/) | Abstract read |
+| At least 1,200 kcal for women and 1,500 for men; 500–750 kcal less than needed | [AHA/ACC/TOS 2013](https://pubmed.ncbi.nlm.nih.gov/24222017/), also in [Endotext](https://www.ncbi.nlm.nih.gov/books/NBK278952/) | Summary; the guideline itself was not read |
 | Lose 0.5–1% a week, gain 0.25–0.5%, 1.6 g of protein per kg | See [workout-planner.md](workout-planner.md) | Summary |
 | Suhoor 30–40%, iftar 40–50%, snacks 10–20% | [IDF-DAR](https://pmc.ncbi.nlm.nih.gov/articles/PMC7586529/table/T3) | Summary |
-| Breaks from dieting lower hunger and do not cost fat loss | [Peos et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33587549/) and [a trial in women](https://pubmed.ncbi.nlm.nih.gov/37181269/) | Summary |
-| 2.0 l of water for women and 2.5 l for men, food included | [EFSA](https://www.efsa.europa.eu/en/topics/topic/drv) | Summary |
+| Breaks from dieting lower hunger and do not cost fat loss | [Peos et al. 2021](https://pubmed.ncbi.nlm.nih.gov/33587549/) and [a trial in women](https://pubmed.ncbi.nlm.nih.gov/37181269/) | Abstract read |
+| 2.0 l of water for women and 2.5 l for men, food included | [EFSA 2010](https://doi.org/10.2903/j.efsa.2010.1459) | Summary |
 | Red meat twice a week at most | World Cancer Research Fund advice | Known |
 | 7,700 kcal in a kilo of body weight | Common rule of thumb; the first weeks differ, since water goes first | Known |
 
 NICE's guideline on weight management could not be opened, so nothing here rests on it.
+
+The user sees these sources under "How it's worked out" (`client/src/components/diet/DietAbout.jsx`); keep the two together.
 
 ## Our own choices
 

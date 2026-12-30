@@ -53,6 +53,7 @@ export const DietPlanner = ({ selectedDate }) => {
   const [openDay, setOpenDay] = useState(null);
   const [form, setForm] = useState(false);
   const [checkIn, setCheckIn] = useState(false);
+  const [about, setAbout] = useState(false);
   const [shopping, setShopping] = useState(false);
   const [swap, setSwap] = useState(null); // { day, line }
   const [busy, setBusy] = useState(false);
@@ -184,7 +185,7 @@ export const DietPlanner = ({ selectedDate }) => {
     return (
       <div className="space-y-6 sm:space-y-8 animate-fade-in">
         <BentoHeader title={t('diet.title')} subtitle={t('diet.noPlanSubtitle')} />
-        <DietCaution />
+        <DietCaution onAbout={() => setAbout(true)} />
         {stopped && (
           <Tile title={t('diet.stop.title')}>
             <p className="text-[15px]" role="status">{t('diet.stop.stopped')}</p>
@@ -208,7 +209,7 @@ export const DietPlanner = ({ selectedDate }) => {
             </button>
           </Tile>
         )}
-        <DietAbout />
+        <DietAbout isOpen={about} onClose={() => setAbout(false)} />
         {planForm}
       </div>
     );
@@ -242,7 +243,7 @@ export const DietPlanner = ({ selectedDate }) => {
           </>
         }
       />
-      <DietCaution />
+      <DietCaution onAbout={() => setAbout(true)} />
 
       {weeks.length > 1 && (
         <Choices
@@ -340,7 +341,7 @@ export const DietPlanner = ({ selectedDate }) => {
         </div>
       </div>
 
-      <DietAbout />
+      <DietAbout isOpen={about} onClose={() => setAbout(false)} />
       <Button variant="ghost" onClick={endPlan}>{t('planner.end')}</Button>
 
       {planForm}

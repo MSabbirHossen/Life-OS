@@ -1105,11 +1105,80 @@ export const en = {
     about: {
       method: 'Studies that compare named diets find only small differences in weight after some months. What helps is a plan you can keep up. That is why you choose the food and the times.',
       energy: 'How much you need comes from your sex, age, height, weight, work and workouts. This is an estimate, and it can be ten percent off or more.',
-      weekly: 'So each week we compare what you ate with what your weight did, and correct the number in small steps. You never get less than 1,200 kcal as a woman or 1,500 kcal as a man.',
+      weekly: 'Each week we compare what you ate with what your weight did, and correct the number in small steps. You never get less than 1,200 kcal as a woman or 1,500 kcal as a man.',
       protein: 'Protein keeps your muscle while you lose weight. You get 1.2 to 1.8 grams for each kilo of a healthy weight.',
       plate: 'Every day has about 400 grams of vegetables and fruit or more. Whole grains and lentils come often, and red meat twice a week at most.',
       fasting: 'Eating within a few hours works about as well as eating less at every meal, not better. Choose it only if it suits you.',
       notHere: 'Keto, very low calorie diets, fasting every other day and detox diets are not offered. They are hard to keep up or need a doctor.',
+      own: 'Some numbers are our own careful choices, because no study gives them exactly. One example: the plan changes by at most 200 kcal from week to week.',
+      subtitle: 'The rules behind your plan, and where they come from',
+      rulesTab: 'The rules',
+      advice: 'Health advice',
+      studies: 'Studies',
+      titles: {
+        energy: 'How much you eat',
+        weekly: 'Corrected every week',
+        protein: 'Protein',
+        plate: 'What is on the plate',
+        method: 'The way of eating',
+        fasting: 'Meal times',
+        notHere: 'What we leave out',
+        own: 'Our own choices',
+      },
+    },
+    sources: {
+      who: {
+        title: 'What a healthy diet is',
+        text: 'At least 400 g of vegetables and fruit a day, whole grains and lentils, and little salt.',
+      },
+      dash: {
+        title: 'The DASH way of eating',
+        text: 'How much of each kind of food belongs in a day.',
+      },
+      floor: {
+        title: 'Losing weight safely',
+        text: 'Advice for doctors on treating overweight. The lowest amounts in the plan follow it.',
+      },
+      water: {
+        title: 'How much water',
+        text: 'The amount for women and for men. Your glasses a day are based on it.',
+      },
+      ramadan: {
+        title: 'Eating in Ramadan',
+        text: 'Written for people with diabetes. We use only how it divides food between suhoor and iftar. With diabetes, see your doctor.',
+      },
+      rest: {
+        title: 'Calories at rest',
+        text: 'The formula for what your body uses without moving.',
+      },
+      weight: {
+        title: 'Learning from your weight',
+        text: 'Weighing yourself again and again shows how much you really eat.',
+      },
+      burn: {
+        title: 'Calories from workouts',
+        text: 'On average, about 72% of the extra calories you burn count in the end. The plan counts a bit less.',
+      },
+      named: {
+        title: 'Diets compared',
+        text: '121 trials of 14 known diets. After a year, most of the weight loss was gone.',
+      },
+      hours: {
+        title: 'Fasting and weight',
+        text: 'Compares eating within a few hours and other kinds of fasting with eating less every day.',
+      },
+      muscle: {
+        title: 'Protein and muscle',
+        text: 'With strength training, more than about 1.6 g per kilo a day built no more muscle.',
+      },
+      log: {
+        title: 'Writing down what you eat',
+        text: 'People who did it lost more weight, but the evidence is weak.',
+      },
+      pause: {
+        title: 'Breaks from losing weight',
+        text: 'Breaks did not change how much fat people lost, but they were less hungry.',
+      },
     },
   },
   exerciseGuide: {
