@@ -6,20 +6,15 @@ import { BodyMetric } from '../models/BodyMetric.js';
 import { PAIN_AREAS } from '../config/workoutPlanData.js';
 import { calculateWorkoutCalories } from '../config/workoutDataset.js';
 import { exerciseById, exerciseByName } from '../utils/exerciseLibrary.js';
+import { DietPlan, DietPlanWeek } from '../models/DietPlan.js';
+import { isDate, todayFrom } from '../utils/planDates.js';
+import { weeksLeft } from '../utils/dietPlanner.js';
 import { readProfile } from '../utils/workoutProfile.js';
 import { readBody, saveBody, withBody } from '../utils/bodyProfile.js';
 import {
-  WEIGHT_RANGE, addDays, adjustState, alternatives, buildWeek, cardioCredit, daysBetween, firstState, minutesOf,
+  WEIGHT_RANGE, addDays, adjustState, alternatives, buildWeek, cardioCredit, firstState, minutesOf,
   proteinFor, reviewWeek, swapLine, weeksToTarget,
 } from '../utils/workoutPlanner.js';
-
-const isDate = (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(Date.parse(text));
-
-/** The user's own date. It can only be a day away from the server's. */
-const todayFrom = (value) => {
-  const here = new Date().toISOString().slice(0, 10);
-  return isDate(value) && Math.abs(daysBetween(here, value)) <= 1 ? value : here;
-};
 
 const fail = (res, error, message) => {
   console.error('[Workout plan]:', error);
@@ -59,13 +54,21 @@ const planFor = (profile, extra = {}) => ({
   weeksLeft: weeksToTarget(profile, profile.weightKg),
 });
 
-const answer = async (plan) => {
+// With a meal plan, its protein and pace count, so both pages show the same numbers.
+const mealNumbers = async (userId, body) => {
+  const diet = await DietPlan.findOne({ userId, active: true }).sort({ createdAt: -1 }).lean();
+  const week = diet && (await DietPlanWeek.findOne({ planId: diet._id, userId }).sort({ number: -1 }).select('energy protein').lean());
+  return week ? { fed: true, protein: week.protein, weeksLeft: weeksLeft(withBody(diet.profile, body), week.energy) } : {};
+};
+
+export const answer = async (plan) => {
   if (!plan) return { plan: null, weeks: [], history: [] };
   const all = await WorkoutPlanWeek.find({ planId: plan._id, userId: plan.userId }).select('number startDate endDate easyWeek review').sort({ number: 1 }).lean();
-  const profile = withBody(plan.profile, await readBody(plan.userId));
+  const body = await readBody(plan.userId);
+  const profile = withBody(plan.profile, body);
   const recent = await WorkoutPlanWeek.find({ planId: plan._id, userId: plan.userId }).sort({ number: -1 }).limit(4);
   return {
-    plan: planFor(profile, { _id: plan._id, startDate: plan.startDate }),
+    plan: { ...planFor(profile, { _id: plan._id, startDate: plan.startDate }), ...(await mealNumbers(plan.userId, body)) },
     weeks: recent.reverse().map((week, i, list) => weekFor(week, profile, i === list.length - 1)),
     history: all,
   };
@@ -73,6 +76,13 @@ const answer = async (plan) => {
 
 const activePlan = (userId) => WorkoutPlan.findOne({ userId, active: true }).sort({ createdAt: -1 });
 const lastWeek = (plan) => WorkoutPlanWeek.findOne({ planId: plan._id, userId: plan.userId }).sort({ number: -1 });
+
+/** The plan in use with its newest week, or null. */
+export const currentWorkouts = async (userId) => {
+  const plan = await activePlan(userId);
+  const week = plan && (await lastWeek(plan));
+  return week ? { plan, week } : null;
+};
 
 // The week that was asked for, if it may still be changed. Answers the request otherwise.
 const openWeek = async (req, res) => {
@@ -124,15 +134,18 @@ const cardioOutsidePlan = async (userId, from, to) => {
 // ---------------------------------------------------------------- requests
 
 /** A first week for anyone, without an account. Nothing is saved. */
-export const previewPlan = (req, res) => {
-  const { profile, error } = readProfile(req.body?.profile);
-  if (error) return res.status(400).json({ message: error });
-  const { state, ...week } = buildWeek({ profile, state: firstState(profile), number: 1, startDate: todayFrom(req.body.today) });
-  return res.json({
+export const previewWorkouts = (profile, startDate) => {
+  const { state, ...week } = buildWeek({ profile, state: firstState(profile), number: 1, startDate });
+  return {
     plan: planFor(profile),
     weeks: [{ ...week, _id: 'guest', review: null, days: withPhotos(week.days, profile, null) }],
     history: [],
-  });
+  };
+};
+
+export const previewPlan = (req, res) => {
+  const { profile, error } = readProfile(req.body?.profile);
+  return error ? res.status(400).json({ message: error }) : res.json(previewWorkouts(profile, todayFrom(req.body.today)));
 };
 
 export const getPlan = async (req, res) => {
@@ -143,25 +156,52 @@ export const getPlan = async (req, res) => {
   }
 };
 
+/** Makes the plan with its first week and ends the one before it. */
+export const startWorkouts = async (userId, profile, today, startDate = today) => {
+  const state = firstState(profile, await liftHistory(userId, today));
+  const week = buildWeek({ profile, state, number: 1, startDate });
+  const plan = await WorkoutPlan.create({ userId, startDate, profile });
+  await WorkoutPlanWeek.create({ ...week, userId, planId: plan._id });
+  // The old plan ends only when the new one is complete.
+  await WorkoutPlan.updateMany({ userId, active: true, _id: { $ne: plan._id } }, { active: false });
+  await saveWeight(userId, today, profile.weightKg);
+  await saveBody(userId, bodyOf(profile), today);
+  return plan;
+};
+
 export const createPlan = async (req, res) => {
   try {
     const { profile, error } = readProfile(req.body?.profile);
     if (error) return res.status(400).json({ message: error });
-    const userId = req.user._id;
-    const today = todayFrom(req.body.today);
-
-    const state = firstState(profile, await liftHistory(userId, today));
-    const week = buildWeek({ profile, state, number: 1, startDate: today });
-    const plan = await WorkoutPlan.create({ userId, startDate: today, profile });
-    await WorkoutPlanWeek.create({ ...week, userId, planId: plan._id });
-    // The old plan ends only when the new one is complete.
-    await WorkoutPlan.updateMany({ userId, active: true, _id: { $ne: plan._id } }, { active: false });
-    await saveWeight(userId, today, profile.weightKg);
-    await saveBody(userId, bodyOf(profile), today);
-    return res.status(201).json(await answer(plan));
+    return res.status(201).json(await answer(await startWorkouts(req.user._id, profile, todayFrom(req.body.today))));
   } catch (error) {
     return fail(res, error, 'Failed to make the workout plan');
   }
+};
+
+export const isUntouched = (week) => week.days.every((d) => d.status !== 'done');
+
+/** Saves other settings. With `startDate` the week is made again from that day, otherwise they wait for the next one. */
+export const changeWorkouts = async ({ plan, week }, profile, today, startDate) => {
+  const state = adjustState(week.state, plan.profile, profile);
+  if (startDate) week.set(buildWeek({ profile, state, number: week.number, startDate }));
+  else week.set('state', state);
+  // An emptied target is only an answer when the goal asks for one.
+  const cleared = !profile.targetWeightKg && ['lose_fat', 'build_muscle'].includes(profile.goal);
+  await saveBody(plan.userId, { ...bodyOf(profile), ...(cleared ? { targetWeightKg: null } : {}) }, today);
+  plan.set('profile', profile);
+  await week.save();
+  await plan.save();
+};
+
+/** Ends the week yesterday and starts a new one today, so that a meal plan can start on the same day. */
+export const restartWorkouts = async ({ plan, week }, profile, today) => {
+  const next = buildWeek({ profile, state: adjustState(week.state, plan.profile, profile), number: week.number + 1, startDate: today });
+  await WorkoutPlanWeek.create({ ...next, userId: plan.userId, planId: plan._id });
+  week.set({ endDate: addDays(today, -1), days: week.days.filter((d) => d.date < today || d.status === 'done') });
+  await week.save();
+  await saveBody(plan.userId, bodyOf(profile), today);
+  await plan.set('profile', profile).save();
 };
 
 /** Other settings: for this week when nothing has been done yet, otherwise from the next one. */
@@ -169,26 +209,12 @@ export const updateSettings = async (req, res) => {
   try {
     const { profile, error } = readProfile(req.body?.profile);
     if (error) return res.status(400).json({ message: error });
-    const plan = await activePlan(req.user._id);
-    const week = plan && (await lastWeek(plan));
-    if (!week) return res.status(404).json({ message: 'Workout plan not found' });
+    const now = await currentWorkouts(req.user._id);
+    if (!now) return res.status(404).json({ message: 'Workout plan not found' });
     const today = todayFrom(req.body.today);
-
-    const state = adjustState(week.state, plan.profile, profile);
-    const untouched = week.days.every((d) => d.status !== 'done');
-    if (untouched) {
-      const startDate = [week.startDate, today].sort().at(-1);
-      week.set(buildWeek({ profile, state, number: week.number, startDate }));
-    } else {
-      week.set('state', state);
-    }
-    // An emptied target is only an answer when the goal asks for one.
-    const cleared = !profile.targetWeightKg && ['lose_fat', 'build_muscle'].includes(profile.goal);
-    await saveBody(plan.userId, { ...bodyOf(profile), ...(cleared ? { targetWeightKg: null } : {}) }, today);
-    plan.set('profile', profile);
-    await week.save();
-    await plan.save();
-    return res.json({ ...(await answer(plan)), from: untouched ? 'now' : 'next' });
+    const untouched = isUntouched(now.week);
+    await changeWorkouts(now, profile, today, untouched ? [now.week.startDate, today].sort().at(-1) : null);
+    return res.json({ ...(await answer(now.plan)), from: untouched ? 'now' : 'next' });
   } catch (error) {
     return fail(res, error, 'Failed to save the workout plan');
   }
@@ -282,43 +308,45 @@ export const swapExercise = async (req, res) => {
   }
 };
 
-/** Looks back on the week and plans the next one. */
+export const isWeekOver = (week, today) => today >= week.endDate || week.days.every((d) => d.status !== 'planned');
+
+/** Looks back on the week and plans the next one. With a meal plan (`fed`), the food answers to the weight. */
+export const nextWorkouts = async ({ plan, week }, given, today, { startDate, fed = false, change = {} } = {}) => {
+  const { userId } = plan;
+  const weightKg = count(given.weightKg, 300);
+  if (weightKg >= 30) await saveWeight(userId, today, weightKg);
+  const oneOf = (value) => (['low', 'ok', 'high'].includes(value) ? value : 'ok');
+  const checkIn = {
+    energy: oneOf(given.energy),
+    soreness: oneOf(given.soreness),
+    pain: PAIN_AREAS.filter((area) => Array.isArray(given.pain) && given.pain.includes(area)),
+  };
+  const [weights, extraCardio] = await Promise.all([weighIns(userId, today), cardioOutsidePlan(userId, week.startDate, week.endDate)]);
+  const now = withBody({ ...plan.profile, ...change }, await readBody(userId));
+  const { review, state, startDate: from } = reviewWeek({ profile: now, week, weights, extraCardio, checkIn, today, fed });
+
+  const profile = { ...now, weightKg: review.weightKg ?? now.weightKg };
+  const next = buildWeek({ profile, state, number: week.number + 1, startDate: startDate ?? from });
+  try {
+    await WorkoutPlanWeek.create({ ...next, review, userId, planId: plan._id });
+  } catch (error) {
+    if (error.code !== 11000) throw error; // made by another device just now
+  }
+  plan.set('profile', profile);
+  await plan.save();
+};
+
 export const planNextWeek = async (req, res) => {
   try {
-    const userId = req.user._id;
-    const plan = await activePlan(userId);
-    const week = plan && (await lastWeek(plan));
-    if (!week) return res.status(404).json({ message: 'Workout plan not found' });
+    const now = await currentWorkouts(req.user._id);
+    if (!now) return res.status(404).json({ message: 'Workout plan not found' });
     const today = todayFrom(req.body?.today);
-    const given = req.body?.checkIn ?? {};
     // A second press, or another device, must not skip a week.
-    if (Number(req.body?.week) !== week.number) return res.json(await answer(plan));
-    if (today < week.endDate && week.days.some((d) => d.status === 'planned')) {
-      return res.status(400).json({ message: 'This week is not finished yet' });
-    }
-
-    const weightKg = count(given.weightKg, 300);
-    if (weightKg >= 30) await saveWeight(userId, today, weightKg);
-    const oneOf = (value) => (['low', 'ok', 'high'].includes(value) ? value : 'ok');
-    const checkIn = {
-      energy: oneOf(given.energy),
-      soreness: oneOf(given.soreness),
-      pain: PAIN_AREAS.filter((area) => Array.isArray(given.pain) && given.pain.includes(area)),
-    };
-    const [weights, extraCardio] = await Promise.all([weighIns(userId, today), cardioOutsidePlan(userId, week.startDate, week.endDate)]);
-    const now = withBody(plan.profile, await readBody(userId));
-    const { review, state, startDate } = reviewWeek({ profile: now, week, weights, extraCardio, checkIn, today });
-
-    const profile = { ...now, weightKg: review.weightKg ?? now.weightKg };
-    const next = buildWeek({ profile, state, number: week.number + 1, startDate });
-    try {
-      await WorkoutPlanWeek.create({ ...next, review, userId, planId: plan._id });
-    } catch (error) {
-      if (error.code !== 11000) throw error; // made by another device just now
-    }
-    plan.set('profile', profile);
-    await plan.save();
-    return res.status(201).json(await answer(plan));
+    if (Number(req.body?.week) !== now.week.number) return res.json(await answer(now.plan));
+    if (!isWeekOver(now.week, today)) return res.status(400).json({ message: 'This week is not finished yet' });
+    const fed = Boolean(await DietPlan.exists({ userId: req.user._id, active: true }));
+    await nextWorkouts(now, req.body?.checkIn ?? {}, today, { fed });
+    return res.status(201).json(await answer(now.plan));
   } catch (error) {
     return fail(res, error, 'Failed to plan the next week');
   }

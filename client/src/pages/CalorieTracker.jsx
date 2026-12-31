@@ -158,14 +158,15 @@ export const CalorieTracker = ({ selectedDate }) => {
     };
   }, []);
 
-  // Compute live target macros based on daily calorie goal & selected split
+  // The diet plan's grams for the day, or else a share of the calorie goal.
   const currentMacroTargets = useMemo(() => {
+    if (summary.macroGoals) return { targetGrams: summary.macroGoals };
     return calculateMacroTargets(
       summary.dailyCalorieGoal || 2000,
       macroSettings.presetId || 'balanced',
       macroSettings.customSplits
     );
-  }, [summary.dailyCalorieGoal, macroSettings]);
+  }, [summary.dailyCalorieGoal, summary.macroGoals, macroSettings]);
 
   // Autocomplete Food Item Search
   useEffect(() => {
@@ -800,6 +801,7 @@ export const CalorieTracker = ({ selectedDate }) => {
           setSummary((prev) => ({
             ...prev,
             dailyCalorieGoal: result.budgetKcal,
+            macroGoals: null, // the user's own choice from here on
             remainingCalories: Math.max(0, result.budgetKcal - (prev.caloriesConsumed || 0)),
           }));
         }}

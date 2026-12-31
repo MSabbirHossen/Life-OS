@@ -572,8 +572,9 @@ const LONG_BREAK = 14;
  * week: as saved, with `days[].status` and `days[].exercises[].result`
  * weights: [{ date, kg }]; extraCardio: minutes done outside the plan
  * checkIn: { energy: low|ok|high, soreness: low|ok|high, pain: [area] }
+ * fed: there is a meal plan. It answers to the weight, so the workouts must not do the same a second time.
  */
-export const reviewWeek = ({ profile, week, weights = [], extraCardio = 0, checkIn = {}, today }) => {
+export const reviewWeek = ({ profile, week, weights = [], extraCardio = 0, checkIn = {}, today, fed = false }) => {
   const { state } = week;
   const planned = week.days.length;
   const doneDays = week.days.filter((d) => d.status === 'done');
@@ -673,7 +674,7 @@ export const reviewWeek = ({ profile, week, weights = [], extraCardio = 0, check
   const reached = range && latest && profile.targetWeightKg
     && (profile.goal === 'lose_fat' ? latest <= profile.targetWeightKg : latest >= profile.targetWeightKg);
   if (reached) notes.push({ code: 'reached' });
-  else if (range && percent !== null) {
+  else if (range && !fed && percent !== null) {
     const [low, high] = range;
     const thin = latest && bmiOf(latest, profile.heightCm) < 20;
     if (percent < low - 0.1) {
@@ -687,7 +688,7 @@ export const reviewWeek = ({ profile, week, weights = [], extraCardio = 0, check
         if (['progress', 'steady'].includes(decision)) cardio *= 1.15;
       }
     } else notes.push({ code: 'onPace' });
-  } else if (range) notes.push({ code: 'weighMore' });
+  } else if (range && !fed) notes.push({ code: 'weighMore' });
   next.cardio = clamp(round(cardio, 5), 30, MOST_CARDIO);
 
   if (pain.length) notes.push({ code: 'pain', areas: pain });

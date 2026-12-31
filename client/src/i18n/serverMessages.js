@@ -99,6 +99,31 @@ const MESSAGES = [
     bn: 'গুগলে এই ইমেইল এখনো যাচাই হয়নি। আগে গুগলে যাচাই করুন।',
     ar: 'لم تؤكد غوغل هذا البريد بعد. أكّده لدى غوغل أولًا.',
   }],
+  [/^A medical issue needs a doctor/, {
+    en: 'With a medical issue, please see a doctor. This diet plan is not for you.',
+    bn: 'শারীরিক সমস্যা থাকলে ডাক্তার দেখান। এই খাবারের পরিকল্পনা আপনার জন্য নয়।',
+    ar: 'مع وجود مشكلة صحية راجع طبيبًا. خطة الطعام هذه لا تناسبك.',
+  }],
+  [/^The diet planner is for adults/, {
+    en: 'The diet planner is for people aged 18 and over.',
+    bn: 'খাবারের পরিকল্পনা ১৮ বছর বা তার বেশি বয়সীদের জন্য।',
+    ar: 'خطة الطعام لمن بلغ ١٨ عامًا فأكثر.',
+  }],
+  [/^Losing weight from 65/, {
+    en: 'From 65, talk to a doctor before losing weight. You can choose “Get fit and healthy”, or only workouts.',
+    bn: '৬৫ বছর বা তার বেশি হলে ওজন কমানোর আগে ডাক্তারের সঙ্গে কথা বলুন। “ফিট ও সুস্থ থাকা” বা শুধু ব্যায়াম বেছে নিতে পারেন।',
+    ar: 'من سن ٦٥ تحدث إلى طبيب قبل إنقاص الوزن. يمكنك اختيار «اللياقة والصحة» أو التمارين فقط.',
+  }],
+  [/^A very low weight needs a doctor/, {
+    en: 'Your weight is very low for your height. Please see a doctor before you change how you eat.',
+    bn: 'উচ্চতার তুলনায় আপনার ওজন খুব কম। খাওয়ার নিয়ম বদলানোর আগে ডাক্তার দেখান।',
+    ar: 'وزنك منخفض جدًا بالنسبة إلى طولك. راجع طبيبًا قبل أن تغيّر طريقة أكلك.',
+  }],
+  [/^This meal is still to come/, {
+    en: 'This meal is on a later day. Tick it when you have eaten it.',
+    bn: 'এই খাবার সামনের কোনো দিনের। খাওয়ার পরে টিক দিন।',
+    ar: 'هذه الوجبة ليوم قادم. علّمها بعد أن تأكلها.',
+  }],
   [/^The planner is for people aged 16/, {
     en: 'The planner is for people aged 16 and over.',
     bn: 'এই পরিকল্পনা ১৬ বছর বা তার বেশি বয়সীদের জন্য।',

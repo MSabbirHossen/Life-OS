@@ -4,6 +4,7 @@ import { Workout } from '../models/Workout.js';
 import { WorkoutType } from '../models/WorkoutType.js';
 import { BodyMetric } from '../models/BodyMetric.js';
 import { readBody, readBodyChange, saveBody } from '../utils/bodyProfile.js';
+import { plannedMacros } from '../utils/dietGoals.js';
 import { WaterLog } from '../models/WaterLog.js';
 import { FoodItem } from '../models/FoodItem.js';
 import { User } from '../models/User.js';
@@ -906,10 +907,11 @@ export const getHealthSummary = async (req, res) => {
     const user = await User.findById(req.user._id);
     const dailyCalorieGoal = user?.dailyCalorieGoal || 2000;
 
-    const [meals, workouts, water] = await Promise.all([
+    const [meals, workouts, water, macroGoals] = await Promise.all([
       Meal.find({ userId: req.user._id, date }),
       Workout.find({ userId: req.user._id, date }),
       WaterLog.findOne({ userId: req.user._id, date }),
+      plannedMacros(req.user._id, dailyCalorieGoal, date),
     ]);
 
     let caloriesConsumed = 0;
@@ -932,6 +934,7 @@ export const getHealthSummary = async (req, res) => {
     res.json({
       date,
       dailyCalorieGoal,
+      macroGoals, // from the diet plan, or null
       caloriesConsumed,
       caloriesBurned,
       netCalories: caloriesConsumed - caloriesBurned,
