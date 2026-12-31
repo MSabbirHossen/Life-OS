@@ -1,4 +1,4 @@
-import { JOURNAL_QUESTIONS, JOURNAL_STEPS, RETIRED_QUESTIONS } from '../config/journalQuestions.js';
+import { JOURNAL_OCCASIONS, JOURNAL_QUESTIONS, JOURNAL_STEPS, RETIRED_QUESTIONS } from '../config/journalQuestions.js';
 import { getFormattedDate } from './dateHelpers.js';
 
 const shiftDate = (date, days) => {
@@ -8,7 +8,7 @@ const shiftDate = (date, days) => {
 
 export const AREAS = Object.keys(JOURNAL_STEPS);
 
-const areaByQuestion = new Map([...Object.entries(RETIRED_QUESTIONS), ...JOURNAL_QUESTIONS.map(({ question, area }) => [question, area])]);
+const areaByQuestion = new Map([...Object.entries({ ...RETIRED_QUESTIONS, ...JOURNAL_OCCASIONS }), ...JOURNAL_QUESTIONS.map(({ question, area }) => [question, area])]);
 
 /** The area of life a saved question is about. */
 export const areaOf = (question) => areaByQuestion.get(question);
@@ -39,4 +39,13 @@ export const lastPlan = (entries, date = getFormattedDate()) => {
   return entries
     .filter((entry) => entry.notesForTomorrow?.trim() && entry.date >= from && entry.date < date)
     .reduce((newest, entry) => (!newest || entry.date > newest.date ? entry : newest), null);
+};
+
+/** Why the server chose a question, in the reader's words; '' when there is nothing to say. */
+export const whyText = (reason, { t, name }) => {
+  const { rule, title, mood, area } = reason || {};
+  if (!['eventBefore', 'eventAfter', 'week', 'hardDays', 'mood', 'plan', 'area'].includes(rule)) return '';
+  // The marks keep a title in another script from mixing up the sentence.
+  const value = title ? `\u2068${title}\u2069` : mood ? t(`journal.moods.${mood}`, mood) : name(area);
+  return t(`journal.why.${rule}`).replace('{value}', () => value);
 };
