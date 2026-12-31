@@ -23,6 +23,7 @@ import { SalahPicker } from '../components/SalahPicker';
 import { HabitsTile } from '../components/HabitsTile';
 import { TimerControl } from '../components/TimerControl';
 import { fastTypeFor } from '../utils/startingValues';
+import { whyText } from '../utils/journalQuestions';
 import { PlanTile } from '../components/calendar/PlanTile';
 import { formatDuration, formatHijri, formatLongDate, formatMoney } from '../utils/hijri';
 
@@ -240,6 +241,7 @@ export const Dashboard = ({ selectedDate }) => {
 
   // ---- Derived numbers ----------------------------------------------------
   const summary = data?.summary || {};
+  const questionWhy = whyText(summary.prompt?.reason, { t, name });
   const salahDone = PRAYERS.filter((p) => isPrayed(salahMap[p] || 'pending')).length;
   // Habits due that day; older servers only send how many there are.
   const habitsActive = summary.habits?.plannedCount ?? summary.habits?.activeCount ?? 0;
@@ -417,6 +419,7 @@ export const Dashboard = ({ selectedDate }) => {
           <p className="font-heading text-2xl font-bold leading-snug tracking-tight text-wrap-balance">
             {name(summary.prompt?.question) || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}
           </p>
+          {questionWhy && <Meta>{questionWhy}</Meta>}
           {summary.journal?.promptAnswer ? (
             <p className="text-[15px] leading-relaxed bg-surface text-primary rounded-2xl p-4">{summary.journal.promptAnswer}</p>
           ) : (

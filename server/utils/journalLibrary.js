@@ -1,13 +1,18 @@
-import { JOURNAL_AREAS, JOURNAL_QUESTIONS } from '../config/journalQuestions.js';
+import { JOURNAL_AREAS, JOURNAL_OCCASIONS, JOURNAL_QUESTIONS, RETIRED_QUESTIONS } from '../config/journalQuestions.js';
 
 export const AREA_IDS = JOURNAL_AREAS.map((area) => area.id);
 export const EVERY = ['day', 'week'];
 
 const areaById = new Map(JOURNAL_AREAS.map((area) => [area.id, area]));
 const withStep = (question) => ({ ...question, step: areaById.get(question.area).step });
-const byId = new Map(JOURNAL_QUESTIONS.map((question) => [question.id, withStep(question)]));
+const byId = new Map([...JOURNAL_QUESTIONS, ...JOURNAL_OCCASIONS].map((question) => [question.id, withStep(question)]));
 
 export const questionById = (id) => byId.get(id);
+
+// Entries keep the English text of their question.
+const byText = new Map([...byId.values()].map((question) => [question.en, question]));
+export const questionByText = (text) => byText.get(text);
+export const areaOfQuestion = (text) => byText.get(text)?.area ?? RETIRED_QUESTIONS[text];
 
 // One question from each area in turn, so that days in a row are about different
 // parts of life and every area comes back before any question does.
@@ -19,11 +24,18 @@ const inTurn = (every) => {
 const DAILY = inTurn('day');
 const WEEKLY = inTurn('week');
 
-/** The question of a day (YYYY-MM-DD), the same for everyone. Fridays look back on the week. */
-export const questionOfDay = (date) => {
-  const day = Math.max(0, Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) || 0);
+export const dayNumber = (date) => Math.max(0, Math.floor(Date.parse(`${date}T00:00:00Z`) / 86400000) || 0);
+
+/** Fridays look back on the week. */
+export const isWeekDay = (date) => dayNumber(date) % 7 === 1;
+
+/** All questions about the day or the week, the one whose turn it is on `date` (YYYY-MM-DD) first. */
+export const questionsInTurn = (date, every) => {
+  const day = dayNumber(date);
   const fridays = Math.floor((day + 6) / 7); // Up to and with this day; 2 January 1970 was the first.
-  return day % 7 === 1 ? WEEKLY[(fridays - 1) % WEEKLY.length] : DAILY[(day - fridays) % DAILY.length];
+  const list = every === 'week' ? WEEKLY : DAILY;
+  const start = Math.max(0, every === 'week' ? fridays - 1 : day - fridays) % list.length;
+  return [...list.slice(start), ...list.slice(0, start)];
 };
 
 const matching = ({ q = '', area, every } = {}) => {
@@ -47,4 +59,4 @@ export const searchQuestions = ({ limit = 20, offset = 0, ...filter } = {}) => {
 };
 
 /** The short form the app's own pages use: English, which they translate. */
-export const asPrompt = ({ id, area, every, en, step }) => ({ id, question: en, category: area, every, step: step.en });
+export const asPrompt = ({ id, area, every, en, step, reason }) => ({ id, question: en, category: area, every, step: step.en, reason });

@@ -6,7 +6,7 @@ import path from 'node:path';
 process.env.VERCEL = '1'; // server.js must not start its own listener
 process.env.JWT_SECRET = 'journal-questions-test';
 
-const { AREA_IDS, asPrompt, questionOfDay } = await import('./utils/journalLibrary.js');
+const { AREA_IDS, asPrompt, isWeekDay, questionsInTurn } = await import('./utils/journalLibrary.js');
 const { JOURNAL_QUESTIONS } = await import('./config/journalQuestions.js');
 const { default: app } = await import('./server.js');
 
@@ -17,6 +17,7 @@ const call = async (url) => {
   return { status: res.status, body: await res.json() };
 };
 const days = (from, count) => Array.from({ length: count }, (_, i) => new Date(Date.parse(from) + i * 86400000).toISOString().slice(0, 10));
+const questionOfDay = (date) => questionsInTurn(date, isWeekDay(date) ? 'week' : 'day')[0];
 const isFriday = (date) => new Date(date).getUTCDay() === 5;
 
 const checks = {
@@ -47,7 +48,10 @@ const checks = {
     assert.equal(second.body.questions[0].id, JOURNAL_QUESTIONS[5].id);
   },
   'today, random and one by id': async () => {
-    assert.equal((await call('/today?date=2027-01-01')).body.every, 'week');
+    assert.equal((await call('/today?date=2027-01-08')).body.every, 'week');
+    assert.equal((await call('/today?date=2026-12-31')).body.id, 'on-yearEnd');
+    // Questions for special days come only on their day.
+    for (let i = 0; i < 100; i += 1) assert.notEqual((await call('/random?area=deen')).body.every, 'occasion');
     for (let i = 0; i < 30; i += 1) {
       const { body } = await call('/random?area=study&every=week&not=study-week-1');
       assert.equal(body.id, 'study-week-2');

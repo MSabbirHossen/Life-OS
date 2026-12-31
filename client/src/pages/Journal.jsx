@@ -19,7 +19,7 @@ import { getFormattedDate, formatDisplayDate } from '../utils/dateHelpers';
 import { JournalEntryModal } from '../components/JournalEntryModal';
 import { EntryInk } from '../components/InkPreview';
 import { Choices } from '../components/FormKit';
-import { AREAS, answersByArea, areaOf, lastPlan, otherQuestion } from '../utils/journalQuestions';
+import { AREAS, answersByArea, areaOf, lastPlan, otherQuestion, whyText } from '../utils/journalQuestions';
 import {
   BookOpen,
   Plus,
@@ -61,8 +61,8 @@ export const Journal = ({ selectedDate }) => {
     try {
       const { data } = another
         ? await api.get('/journal-questions/random', { params: { ...(from ? { area: from } : { every: 'day' }), not: prompt?.id } })
-        : await api.get('/journal-questions/today', { params: { date: selectedDate || getFormattedDate() } });
-      next = { id: data.id, question: data.en };
+        : await api.get(user ? '/journal/question' : '/journal-questions/today', { params: { date: selectedDate || getFormattedDate() } });
+      next = { id: data.id, question: data.en, reason: data.reason };
     } catch (err) {
       // Offline, or a server without these questions: the page has them too.
       console.error('Failed to fetch journal question', err);
@@ -170,6 +170,7 @@ export const Journal = ({ selectedDate }) => {
 
   const answers = answersByArea(entries, activeDate);
   const plan = lastPlan(entries, activeDate);
+  const why = whyText(prompt?.reason, { t, name });
   const areaName = (id) => {
     const text = name(id) || '';
     return text.charAt(0).toUpperCase() + text.slice(1);
@@ -216,6 +217,7 @@ export const Journal = ({ selectedDate }) => {
           <p className="font-heading text-2xl sm:text-[1.75rem] font-bold leading-snug tracking-tight text-wrap-balance">
             “{name(prompt?.question) || t('today.fallbackPrompt', 'What is one intentional choice you made today that your future self will thank you for?')}”
           </p>
+          {why && <Meta>{why}</Meta>}
           <div className="flex flex-wrap gap-2 mt-auto">
             <button type="button" onClick={() => write('question')} className={`${pill.base} ${pill.primary}`}>
               <Plus className="w-4 h-4" aria-hidden="true" />

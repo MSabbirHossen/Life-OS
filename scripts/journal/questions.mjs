@@ -202,6 +202,42 @@ export const AREAS = {
   },
 };
 
+// Asked only when their day comes; server/utils/questionRules.js says when.
+// `Before` is the evening before an event, `After` the day it ends. Hijri days can
+// be a day later than the calendar here, so none of these says "today is Eid".
+export const OCCASIONS = {
+  ramadanSoon: ['deen', 'Ramadan is near. What will you get ready before it comes?', 'রমজান কাছে এসে গেছে। তার আগে কী কী গুছিয়ে নেবেন?', 'اقترب رمضان. ماذا ستجهّز قبل أن يأتي؟'],
+  ramadanStart: ['deen', 'What do you want to be different in you by the end of this Ramadan?', 'এই রমজান শেষে নিজের মধ্যে কোন পরিবর্তনটা দেখতে চান?', 'ما الذي تريد أن يتغير فيك مع نهاية رمضان هذا؟'],
+  ramadanLastTen: ['deen', 'How will you spend the last ten nights of Ramadan?', 'রমজানের শেষ দশ রাত কীভাবে কাটাবেন?', 'كيف ستقضي العشر الأواخر من رمضان؟'],
+  ramadanEnd: ['deen', 'Which habit from this Ramadan will you keep after it?', 'এই রমজানের কোন অভ্যাসটা পরেও ধরে রাখবেন?', 'أي عادة من رمضان هذا ستحافظ عليها بعده؟'],
+  eid: ['relationships', 'What do you want to remember from this Eid?', 'এই ঈদের কোন কথাটা মনে রাখতে চান?', 'ما الذي تريد أن تتذكره من هذا العيد؟'],
+  dhulHijjah: ['deen', 'Which good deed will you do more of in the first ten days of Dhul Hijjah?', 'জিলহজের প্রথম দশ দিনে কোন নেক আমলটা বেশি করবেন?', 'أي عمل صالح ستكثر منه في عشر ذي الحجة؟'],
+  arafah: ['deen', 'The day of Arafah is near. What will you ask Allah for?', 'আরাফার দিন কাছে এসে গেছে। আল্লাহর কাছে কী চাইবেন?', 'اقترب يوم عرفة. ماذا ستسأل الله فيه؟'],
+  hijriYear: ['deen', 'A new Hijri year has come. What will you leave behind for the sake of Allah?', 'নতুন হিজরি বছর এসেছে। আল্লাহর জন্য কোন কাজটা ছেড়ে দেবেন?', 'بدأ عام هجري جديد. ما الذي ستتركه لله؟'],
+  ashura: ['deen', 'Ashura is near. Will you fast, and who could you ask to join you?', 'আশুরা কাছে এসে গেছে। রোজা রাখবেন কি, আর সঙ্গে কাকে ডাকতে পারেন?', 'اقترب يوم عاشوراء. هل ستصوم، ومن يمكنك أن تدعوه ليصوم معك؟'],
+  monthEnd: ['growth', 'What went better this month than last month, and what did not?', 'গত মাসের চেয়ে এই মাসে কী ভালো হয়েছে, আর কী হয়নি?', 'ما الذي تحسّن هذا الشهر عن الشهر الماضي، وما الذي لم يتحسّن؟'],
+  yearEnd: ['growth', 'What are you proud of from this year, and what will you not repeat?', 'এই বছরের কোন কাজটা নিয়ে আপনি খুশি, আর কোনটা আর করবেন না?', 'بأي شيء تفخر من هذا العام، وما الذي لن تكرره؟'],
+  yearStart: ['discipline', 'If only one thing went well this year, what should it be?', 'এই বছর যদি একটা কাজই ভালোভাবে হয়, সেটা কী হওয়া উচিত?', 'لو نجح أمر واحد فقط هذا العام، فماذا تريد أن يكون؟'],
+
+  examBefore: ['study', 'Your exam is tomorrow. What will you go over tonight, and when will you sleep?', 'আগামীকাল পরীক্ষা। আজ রাতে কী ঝালিয়ে নেবেন, আর কখন ঘুমাবেন?', 'امتحانك غدًا. ماذا ستراجع الليلة، ومتى ستنام؟'],
+  examAfter: ['study', 'How did the exam go, and how will you prepare for the next one?', 'পরীক্ষা কেমন হলো, আর পরেরটার প্রস্তুতি কীভাবে নেবেন?', 'كيف كان الامتحان، وكيف ستستعد للامتحان القادم؟'],
+  interviewBefore: ['career', 'What should they know about you after the interview tomorrow?', 'আগামীকালের ইন্টারভিউ থেকে তাঁরা আপনার সম্পর্কে কী জানবেন বলে চান?', 'ماذا تريد أن يعرفوا عنك في مقابلة الغد؟'],
+  interviewAfter: ['career', 'What went well in the interview, and which answer would you change?', 'ইন্টারভিউতে কী ভালো হয়েছে, আর কোন উত্তরটা বদলাতে চান?', 'ما الذي سار جيدًا في المقابلة، وأي إجابة كنت ستغيّرها؟'],
+  meetingBefore: ['career', 'What do you want to get out of the meeting tomorrow?', 'আগামীকালের মিটিং থেকে কী পেতে চান?', 'ما الذي تريد أن تخرج به من اجتماع الغد؟'],
+  meetingAfter: ['career', 'What was decided in the meeting, and what is your part?', 'মিটিংয়ে কী ঠিক হলো, আর আপনার কাজ কোনটা?', 'ماذا تقرر في الاجتماع، وما دورك أنت؟'],
+  deadlineBefore: ['discipline', 'Something is due tomorrow. What is still missing?', 'আগামীকাল একটা কাজ জমা দেওয়ার শেষ দিন। আর কী বাকি আছে?', 'عندك عمل موعده غدًا. ما الذي ما زال ناقصًا؟'],
+  deadlineAfter: ['discipline', 'Did you finish on time, and what helped or held you up?', 'সময়মতো শেষ করতে পেরেছেন? কীসে সুবিধা হয়েছে, আর কীসে দেরি হয়েছে?', 'هل أنهيت العمل في موعده؟ ما الذي ساعدك، وما الذي أخّرك؟'],
+  tripBefore: ['discipline', 'You are travelling tomorrow. What do you still have to do before you go?', 'আগামীকাল সফর। যাওয়ার আগে আর কী কী করা বাকি?', 'ستسافر غدًا. ما الذي بقي عليك فعله قبل السفر؟'],
+  tripAfter: ['gratitude', 'What do you want to remember from this trip?', 'এই সফরের কোন কথাটা মনে রাখতে চান?', 'ما الذي تريد أن تتذكره من هذه الرحلة؟'],
+  familyBefore: ['relationships', 'What can you do to make tomorrow a good day for the people you love?', 'আপনজনদের জন্য আগামীকালের দিনটা সুন্দর করতে কী করতে পারেন?', 'ماذا يمكنك أن تفعل ليكون الغد يومًا جميلًا لمن تحب؟'],
+  familyAfter: ['relationships', 'Who were you happy to see today, and did you tell them?', 'আজ কাকে দেখে ভালো লেগেছে, আর তাঁকে কি তা বলেছেন?', 'من سررت برؤيته اليوم، وهل أخبرته بذلك؟'],
+  doctorBefore: ['health', 'What do you want to ask the doctor tomorrow?', 'আগামীকাল ডাক্তারকে কী জিজ্ঞেস করবেন?', 'ماذا تريد أن تسأل الطبيب غدًا؟'],
+  doctorAfter: ['health', 'What did the doctor say, and what will you do about it?', 'ডাক্তার কী বললেন, আর এখন আপনি কী করবেন?', 'ماذا قال الطبيب، وماذا ستفعل الآن؟'],
+
+  hardDays: ['mindset', 'The last few days were hard. Who can you talk to about it?', 'গত কয়েকটা দিন কঠিন গেছে। এ নিয়ে কার সঙ্গে কথা বলতে পারেন?', 'كانت الأيام الأخيرة صعبة. مع من يمكنك أن تتحدث عنها؟'],
+  planCheck: ['discipline', 'Did you do what you planned last time, and what helped or got in the way?', 'গতবারের পরিকল্পনাটা কি করতে পেরেছেন? কীসে সুবিধা হয়েছে, আর কীসে বাধা এসেছে?', 'هل فعلت ما خططت له في المرة الماضية؟ ما الذي ساعدك، وما الذي أعاقك؟'],
+};
+
 // No longer asked, but still in older entries: [area, English, Bangla, Arabic].
 export const RETIRED = [
   ['gratitude', 'What went well today?', 'আজ কী ভালো হয়েছে?', 'ما الذي سار جيدًا اليوم؟'],
