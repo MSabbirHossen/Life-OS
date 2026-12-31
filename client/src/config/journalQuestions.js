@@ -114,6 +114,38 @@ export const JOURNAL_QUESTIONS = [
   {"question":"What can you do now that you could not do three months ago?","area":"growth","every":"week"},
 ];
 
+// Only the server asks these, when their day comes: question to area.
+export const JOURNAL_OCCASIONS = {
+  "Ramadan is near. What will you get ready before it comes?": "deen",
+  "What do you want to be different in you by the end of this Ramadan?": "deen",
+  "How will you spend the last ten nights of Ramadan?": "deen",
+  "Which habit from this Ramadan will you keep after it?": "deen",
+  "What do you want to remember from this Eid?": "relationships",
+  "Which good deed will you do more of in the first ten days of Dhul Hijjah?": "deen",
+  "The day of Arafah is near. What will you ask Allah for?": "deen",
+  "A new Hijri year has come. What will you leave behind for the sake of Allah?": "deen",
+  "Ashura is near. Will you fast, and who could you ask to join you?": "deen",
+  "What went better this month than last month, and what did not?": "growth",
+  "What are you proud of from this year, and what will you not repeat?": "growth",
+  "If only one thing went well this year, what should it be?": "discipline",
+  "Your exam is tomorrow. What will you go over tonight, and when will you sleep?": "study",
+  "How did the exam go, and how will you prepare for the next one?": "study",
+  "What should they know about you after the interview tomorrow?": "career",
+  "What went well in the interview, and which answer would you change?": "career",
+  "What do you want to get out of the meeting tomorrow?": "career",
+  "What was decided in the meeting, and what is your part?": "career",
+  "Something is due tomorrow. What is still missing?": "discipline",
+  "Did you finish on time, and what helped or held you up?": "discipline",
+  "You are travelling tomorrow. What do you still have to do before you go?": "discipline",
+  "What do you want to remember from this trip?": "gratitude",
+  "What can you do to make tomorrow a good day for the people you love?": "relationships",
+  "Who were you happy to see today, and did you tell them?": "relationships",
+  "What do you want to ask the doctor tomorrow?": "health",
+  "What did the doctor say, and what will you do about it?": "health",
+  "The last few days were hard. Who can you talk to about it?": "mindset",
+  "Did you do what you planned last time, and what helped or got in the way?": "discipline",
+};
+
 // No longer asked, but still in older entries: question to area.
 export const RETIRED_QUESTIONS = {
   "What went well today?": "gratitude",
