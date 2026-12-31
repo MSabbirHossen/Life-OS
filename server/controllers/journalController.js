@@ -1,5 +1,7 @@
 import { Journal } from '../models/Journal.js';
 import { asPrompt, randomQuestion } from '../utils/journalLibrary.js';
+import { questionForUser } from '../utils/todaysQuestion.js';
+import { isDate } from '../utils/calendarEvents.js';
 
 // Keyword dictionary for deterministic auto-tagging
 const TAG_DICTIONARY = [
@@ -56,6 +58,19 @@ const withoutInk = (entry) => {
 // @access  Private
 export const getJournalPrompt = (req, res) => {
   res.json(asPrompt(randomQuestion({ every: 'day' })));
+};
+
+// @desc    Get the question of a day, chosen by the calendar and earlier entries
+// @route   GET /api/journal/question?date=YYYY-MM-DD
+// @access  Private
+export const getJournalQuestion = async (req, res) => {
+  try {
+    const { date } = req.query;
+    if (!isDate(date)) return res.status(400).json({ message: 'date must be YYYY-MM-DD' });
+    res.json({ date, ...(await questionForUser(req.user._id, date)) });
+  } catch (error) {
+    res.status(500).json({ message: error.message || 'Failed to fetch journal question' });
+  }
 };
 
 // @desc    Get journal entries for current user (with date filtering)

@@ -1,4 +1,5 @@
-import { AREA_IDS, EVERY, questionById, questionOfDay, randomQuestion, searchQuestions } from '../utils/journalLibrary.js';
+import { pickQuestion } from '../utils/questionRules.js';
+import { AREA_IDS, EVERY, questionById, randomQuestion, searchQuestions } from '../utils/journalLibrary.js';
 
 const whole = (value, fallback, max) => Math.min(max, Math.max(0, Number.parseInt(value, 10) || fallback));
 const isDay = (date) => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(`${date}T00:00:00Z`));
@@ -28,12 +29,13 @@ export const listQuestions = (req, res) => {
 };
 
 // GET /api/journal-questions/today?date=2026-12-30
+// The same for everyone, so by the date alone. /api/journal/question knows the person.
 export const getTodaysQuestion = (req, res) => {
   const { date } = req.query;
   // The day is the reader's own: the server's may already be tomorrow or still yesterday.
   if (!isDay(date)) return res.status(400).json({ message: 'date must be YYYY-MM-DD' });
   res.set('Cache-Control', 'public, max-age=3600');
-  res.json({ date, ...questionOfDay(date) });
+  res.json({ date, ...pickQuestion({ date }) });
 };
 
 // GET /api/journal-questions/random?area=study&every=day&not=study-1

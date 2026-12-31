@@ -1,5 +1,6 @@
 import { Journal } from '../models/Journal.js';
-import { asPrompt, questionOfDay } from '../utils/journalLibrary.js';
+import { asPrompt } from '../utils/journalLibrary.js';
+import { questionForUser } from '../utils/todaysQuestion.js';
 import { TimeLog } from '../models/TimeLog.js';
 import { StudySession } from '../models/StudySession.js';
 import { Meal } from '../models/Meal.js';
@@ -74,6 +75,7 @@ export const getDashboardSummary = async (req, res) => {
       pastQuranLogs,
       pastAdhkarLogs,
       pastHadithLogs,
+      question,
     ] = await Promise.all([
       Journal.findOne({ userId, date }).lean(),
       TimeLog.find({ userId, date }).lean(),
@@ -102,6 +104,7 @@ export const getDashboardSummary = async (req, res) => {
       QuranLog.distinct('date', { userId, date: streakDateFilter }),
       AdhkarLog.distinct('date', { userId, date: streakDateFilter, $or: [{ morningCompleted: true }, { eveningCompleted: true }] }),
       HadithLog.distinct('date', { userId, date: streakDateFilter }),
+      questionForUser(userId, date),
     ]);
 
     // Derive today transactions from the month query to eliminate redundant DB roundtrip
@@ -218,7 +221,7 @@ export const getDashboardSummary = async (req, res) => {
       },
       summary: {
         journal: journal || null,
-        prompt: asPrompt(questionOfDay(date)),
+        prompt: asPrompt(question),
         streak: {
           currentStreak: globalStreak,
           isSecuredToday,

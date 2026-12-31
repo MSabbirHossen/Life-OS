@@ -1,23 +1,50 @@
 # Journal questions
 
-`questions.mjs` holds every question the journal asks, in English, Bangla and Arabic: 12 areas of life with 6 questions about the day and 2 about the week each, and the plan every area ends with. Change it there, then:
+`questions.mjs` holds every question the journal asks, in English, Bangla and Arabic: 12 areas of life with 6 questions about the day and 2 about the week each, and the plan every area ends with. `OCCASIONS` holds 28 more for special days, events and hard days. Change it there, then:
 
 ```bash
 node scripts/journal/build.mjs          # writes the files below
 node scripts/journal/build.mjs --check  # only says whether they are out of date
 node server/testJournalQuestions.js
+node server/testQuestionRules.js
 ```
 
 It writes `server/config/journalQuestions.js`, `client/src/config/journalQuestions.js` and `client/src/i18n/journalNames.js`.
 
+## Which question comes when
+
+`server/utils/questionRules.js` goes down this list and takes the first rule that has a question. Fixed rules, never an AI call: the same day, calendar and entries always give the same question.
+
+| | Rule | Question |
+|---|---|---|
+| 1 | The day already has an answer | The question that was answered |
+| 2 | A known event tomorrow, or one that ends today | Before and after an exam, interview, meeting, deadline, trip, family day or doctor's visit. Known by words in the title, in all three languages. Events that come every day or week don't count |
+| 3 | A special day | Ramadan (before, start, last ten nights, end), Eid, the first days of Dhul Hijjah, Arafah, Ashura, the Hijri new year, the end of a month, the end and start of a year |
+| 4 | Two of the last three entries (within 7 days) were tired or annoyed | A kind one, first: who can you talk to? |
+| 5 | Friday | About the week |
+| 6 | A mood in the last 3 days | One that fits it. Then 3 days without a mood question |
+| 7 | A plan in the last 3 days | Did it work out? Once in 7 days at most |
+| 8 | 5 or more answers in 30 days | From one of the areas answered least |
+| 9 | Anything else | The next one in turn |
+
+- A question about the day waits 30 days before it comes again, one about the week 60, one for a mood 14.
+- After a tired or annoyed entry, questions about faults wait (`HARD`).
+- Hijri dates are Umm al-Qura. In Bangladesh and elsewhere the month often starts a day later, so each question is asked on a day that fits both, and none says "today is Eid".
+- The page says why a question came, except when the question says it itself. "Another question" is always there.
+- Guests get rules 3, 5 and 9: nothing is known about them. "What was asked" means saved in an entry.
+- The order and the numbers of days are our own choice, not from research.
+
 ## API
+
+`GET /api/journal/question?date=YYYY-MM-DD` needs an account and follows all the rules. It adds `reason`, such as `{ "rule": "mood", "mood": "Tired" }`. The rest:
+
 
 Public, no account needed, all three languages in every answer.
 
 | Request | Gives |
 |---|---|
 | `GET /api/journal-questions?q=&area=&every=day\|week&limit=20&offset=0` | The list and the 12 areas |
-| `GET /api/journal-questions/today?date=YYYY-MM-DD` | The question of that day |
+| `GET /api/journal-questions/today?date=YYYY-MM-DD` | The question of that day, by the date alone |
 | `GET /api/journal-questions/random?area=&every=&not=<id>` | Any other question |
 | `GET /api/journal-questions/<id>` | One question, such as `deen-1` or `study-week-2` |
 
