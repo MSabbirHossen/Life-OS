@@ -56,7 +56,7 @@ export const lifeOsProject = {
     'Integrate third-party calendar providers and optional AI-powered suggestions or insights.',
     'Expand into a more robust multi-user or collaborative personal productivity platform without losing the single-user focus.',
   ],
-  githubUrl: 'https://github.com/MSabbirHossen/Life-OS',
+  githubUrl: 'https://github.com/sabb1rhossen/Life-OS',
   liveUrl: 'https://lifeosclient.vercel.app',
   screenshots: ['/screenshots/life-os-dashboard.png'],
   featured: true,

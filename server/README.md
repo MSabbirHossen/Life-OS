@@ -2,7 +2,7 @@
 
 Express and MongoDB API for Life OS. Live at https://lifeosserver.vercel.app
 
-This code is developed in the `server/` folder of [Life-OS](https://github.com/MSabbirHossen/Life-OS) and copied to [lifeosserver](https://github.com/MSabbirHossen/lifeosserver). Make changes in Life-OS, not in the copy.
+This code is developed in the `server/` folder of [Life-OS](https://github.com/sabb1rhossen/Life-OS) and copied to [lifeosserver](https://github.com/sabb1rhossen/lifeosserver). Make changes in Life-OS, not in the copy.
 
 ## Run it
 

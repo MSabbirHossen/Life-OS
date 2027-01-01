@@ -1,7 +1,7 @@
 # Personal Life OS — Implementation & Design Plan
 *A hand-off document for an AI coding agent*
 
-> Source: personal draft plan (journal / time / study / health / finance / islamic / habits tracker) + inspiration from `github.com/MSabbirHossen/lifeos` (structure only, not copied).
+> Source: personal draft plan (journal / time / study / health / finance / islamic / habits tracker) + inspiration from `github.com/sabb1rhossen/lifeos` (structure only, not copied).
 
 ---
 

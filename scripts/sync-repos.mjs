@@ -16,8 +16,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TARGETS = {
-  server: 'https://github.com/MSabbirHossen/lifeosserver.git',
-  client: 'https://github.com/MSabbirHossen/lifeosclient.git',
+  server: 'https://github.com/sabb1rhossen/lifeosserver.git',
+  client: 'https://github.com/sabb1rhossen/lifeosclient.git',
 };
 
 const args = process.argv.slice(2);
@@ -88,7 +88,7 @@ const sync = (folder) => {
       '-c', `user.email=${git('config', 'user.email')}`,
       'commit-tree', tree, '-p', parent,
       '-m', `chore(sync): update from Life-OS ${shortSource}`,
-      '-m', `${subject}\n\nSource: https://github.com/MSabbirHossen/Life-OS/commit/${source}`
+      '-m', `${subject}\n\nSource: https://github.com/sabb1rhossen/Life-OS/commit/${source}`
     );
     repo('push', '--quiet', 'origin', `${commit}:refs/heads/${branch}`);
     console.log(`${folder}: pushed ${commit.slice(0, 7)} to ${branch} (Life-OS ${shortSource})`);

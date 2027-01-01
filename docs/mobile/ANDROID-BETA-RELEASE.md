@@ -149,7 +149,7 @@ section 4 before publishing. A phone that has the debug app needs it uninstalled
 ## 7. Publish it for download (owner only)
 
 The website's **Get the app** page (`/download`) and the README link to the newest GitHub release:
-`https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk`
+`https://github.com/sabb1rhossen/Life-OS/releases/latest/download/life-os.apk`
 
 1. Raise `versionCode` and `versionName` in `client/android/app/build.gradle`.
 2. Build the signed APK and check it on a phone (section 6). Don't publish the debug APK: anyone with a phone
@@ -158,7 +158,7 @@ The website's **Get the app** page (`/download`) and the README link to the newe
 
    ```sh
    zip life-os.zip life-os.apk
-   gh release create v1.0 life-os.apk life-os.zip --repo MSabbirHossen/Life-OS --title "Life OS 1.0" --notes "First Android release"
+   gh release create v1.0 life-os.apk life-os.zip --repo sabb1rhossen/Life-OS --title "Life OS 1.0" --notes "First Android release"
    ```
 
 The page asks GitHub for the newest release, so the button, version and size appear without a new deployment.

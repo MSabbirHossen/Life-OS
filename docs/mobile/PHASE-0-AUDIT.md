@@ -215,5 +215,5 @@ S1 affects the **live web app today**, independent of mobile. It should be fixed
 | React 18 | React 19.2.8 |
 | "Vanilla CSS Design System" | Tailwind CSS v4 with `@theme` tokens in `styles/theme.css` |
 | Dev client on `http://localhost:5173`; `CLIENT_ORIGIN=http://localhost:5173` | Vite runs on port **3000** (`vite.config.js`) |
-| `git clone https://github.com/your-username/lifeos.git` | `https://github.com/MSabbirHossen/Life-OS.git` |
+| `git clone https://github.com/your-username/lifeos.git` | `https://github.com/sabb1rhossen/Life-OS.git` |
 | (not mentioned) | Lint uses oxlint; there is no test runner; Vercel deploys the client and the API separately (`lifeosclient` and `lifeosserver`) |

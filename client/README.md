@@ -2,7 +2,7 @@
 
 React and Vite web app for Life OS, with Android and iOS projects. Live at https://lifeosclient.vercel.app
 
-This code is developed in the `client/` folder of [Life-OS](https://github.com/MSabbirHossen/Life-OS) and copied to [lifeosclient](https://github.com/MSabbirHossen/lifeosclient). Make changes in Life-OS, not in the copy.
+This code is developed in the `client/` folder of [Life-OS](https://github.com/sabb1rhossen/Life-OS) and copied to [lifeosclient](https://github.com/sabb1rhossen/lifeosclient). Make changes in Life-OS, not in the copy.
 
 ## Run it
 

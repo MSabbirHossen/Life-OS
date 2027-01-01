@@ -29,7 +29,7 @@ None of these were staged, reset, stashed or committed. They went over to `featu
 
 | Name | URL |
 | --- | --- |
-| `origin` | `https://github.com/MSabbirHossen/Life-OS.git` (fetch and push) |
+| `origin` | `https://github.com/sabb1rhossen/Life-OS.git` (fetch and push) |
 
 `git ls-remote origin` succeeds over HTTPS, so read access works. Push access was not tested, because pushing is not authorized.
 
@@ -57,7 +57,7 @@ None of these were staged, reset, stashed or committed. They went over to `featu
 
 | Check | Result |
 | --- | --- |
-| Remote URL correct | Yes: `MSabbirHossen/Life-OS` |
+| Remote URL correct | Yes: `sabb1rhossen/Life-OS` |
 | `main` tracks `origin/main` | Yes |
 | `feature/mobile-v1` upstream | None (local only; no push was authorized) |
 | Branch protection / PR conventions | **Not verified.** The `gh` CLI is not installed, and no authenticated API access was used. |

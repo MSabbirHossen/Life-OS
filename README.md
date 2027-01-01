@@ -2,7 +2,7 @@
 
 A comprehensive, production-ready single-user personal operating system and dashboard. Built with React (Vite), TailwindCSS, Node.js (Express), and MongoDB (Mongoose).
 
-**[Open the web app](https://life-os-lime-pi.vercel.app)** · **[Get the phone app](https://life-os-lime-pi.vercel.app/download)** · **[All releases](https://github.com/MSabbirHossen/Life-OS/releases)**
+**[Open the web app](https://life-os-lime-pi.vercel.app)** · **[Get the phone app](https://life-os-lime-pi.vercel.app/download)** · **[All releases](https://github.com/sabb1rhossen/Life-OS/releases)**
 
 ---
 
@@ -75,7 +75,7 @@ A comprehensive, production-ready single-user personal operating system and dash
 | Device | How to get it |
 |---|---|
 | Web | [life-os-lime-pi.vercel.app](https://life-os-lime-pi.vercel.app) |
-| Android 8 or newer | [`life-os.apk`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk) or [`life-os.zip`](https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.zip) (the same app, zipped) |
+| Android 8 or newer | [`life-os.apk`](https://github.com/sabb1rhossen/Life-OS/releases/latest/download/life-os.apk) or [`life-os.zip`](https://github.com/sabb1rhossen/Life-OS/releases/latest/download/life-os.zip) (the same app, zipped) |
 | iPhone and iPad | Not in the App Store yet. Open the web app in Safari, tap **Share**, then **Add to Home Screen** |
 
 **Installing on Android:** open the downloaded file, allow installing apps from that source if the phone asks, tap **Install**, then sign in. If you took the zip, unzip it first.
@@ -124,7 +124,7 @@ Life OS integrates 10 core personal management modules into a single, unified wo
 ### 1. Clone & Install Dependencies
 ```bash
 # Clone the repository
-git clone https://github.com/MSabbirHossen/Life-OS.git
+git clone https://github.com/sabb1rhossen/Life-OS.git
 cd Life-OS
 
 # Install everything (also installs client/ and server/)

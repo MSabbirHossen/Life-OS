@@ -6,8 +6,8 @@ const release = { tag_name: 'v1.2', assets: [{ name: 'life-os.apk', state: 'uplo
 const answer = (status, body) => async () => ({ status, ok: status < 400, json: async () => body });
 
 test('the link always points at the newest release', () => {
-  assert.equal(APK_URL, 'https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.apk');
-  assert.equal(ZIP_URL, 'https://github.com/MSabbirHossen/Life-OS/releases/latest/download/life-os.zip');
+  assert.equal(APK_URL, 'https://github.com/sabb1rhossen/Life-OS/releases/latest/download/life-os.apk');
+  assert.equal(ZIP_URL, 'https://github.com/sabb1rhossen/Life-OS/releases/latest/download/life-os.zip');
 });
 
 test('a release with the app gives its version and size', async () => {
