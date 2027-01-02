@@ -23,6 +23,7 @@ export const TEXT = {
     sendEmail: 'Send by email',
     subject: 'Message from Life OS',
     projects: 'Projects',
+    open: 'Open {app}',
     links: {
       whatsapp: 'WhatsApp',
       telegram: 'Telegram',
@@ -59,6 +60,7 @@ export const TEXT = {
     sendEmail: 'ইমেইলে পাঠান',
     subject: 'Life OS থেকে বার্তা',
     projects: 'আমার কাজ',
+    open: '{app} খুলুন',
     links: {
       whatsapp: 'হোয়াটসঅ্যাপ',
       telegram: 'টেলিগ্রাম',
@@ -95,6 +97,7 @@ export const TEXT = {
     sendEmail: 'أرسل بالبريد الإلكتروني',
     subject: 'رسالة من Life OS',
     projects: 'أعمالي',
+    open: 'افتح {app}',
     links: {
       whatsapp: 'واتساب',
       telegram: 'تيليغرام',

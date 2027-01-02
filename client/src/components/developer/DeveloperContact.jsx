@@ -59,7 +59,7 @@ export function DeveloperContact({ text }) {
           <fieldset className="dev-logos">
             <legend className="dev-sr">{text.sendVia}</legend>
             {CHATS.map((chat) => (
-              <label key={chat.id} className="dev-logo" title={`${text.links[chat.id]}: ${chat.handle}`}>
+              <label key={chat.id} className="dev-logo" data-tip={`${text.links[chat.id]}\n${chat.handle}`}>
                 <input
                   type="radio"
                   name="dev-via"

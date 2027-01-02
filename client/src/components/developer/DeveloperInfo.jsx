@@ -15,9 +15,9 @@ const ProjectIcon = ({ id, name }) =>
     </span>
   );
 
-const LinkRow = ({ link, mark, title, text }) => (
+const LinkRow = ({ link, mark, title, text, tip }) => (
   <li>
-    <a {...outside(link)} className="dev-row">
+    <a {...outside(link)} className="dev-row" data-tip={tip}>
       {mark}
       <span className="dev-row-text">
         <bdi className="dev-row-title">{title}</bdi>
@@ -72,6 +72,7 @@ export function DeveloperInfo({ lang = 'en' }) {
               link={project.site}
               mark={<ProjectIcon {...project} />}
               title={project.name}
+              tip={text.open.replace('{app}', project.name)}
               text={project.site.replace(/^https:\/\/|\/$/g, '')}
             />
           ))}
@@ -81,7 +82,7 @@ export function DeveloperInfo({ lang = 'en' }) {
       <ul className="dev-profiles">
         {PROFILES.map((profile) => (
           <li key={profile.id}>
-            <a {...outside(profile.link)} aria-label={text.links[profile.id]} title={text.links[profile.id]}>
+            <a {...outside(profile.link)} aria-label={text.links[profile.id]} data-tip={text.links[profile.id]}>
               <BrandMark {...profile} />
             </a>
           </li>
