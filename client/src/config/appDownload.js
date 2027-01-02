@@ -1,7 +1,7 @@
 // Where the Android app is downloaded from: the newest GitHub release of this repo.
 // Every release must have the app attached under exactly these names (the zip holds
 // the same app), so the links never change. Steps: docs/mobile/ANDROID-BETA-RELEASE.md, section 7.
-import { SOURCE_URL } from './developer.js';
+const SOURCE_URL = 'https://github.com/sabb1rhossen/Life-OS';
 
 export const DOWNLOAD_PATH = '/download';
 export const APK_NAME = 'life-os.apk';

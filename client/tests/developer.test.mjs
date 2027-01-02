@@ -1,19 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ACADEMY, CHATS, EMAIL, PROFILES, SOURCE_URL } from '../src/config/developer.js';
-import { en } from '../src/i18n/en.js';
-import { bn } from '../src/i18n/bn.js';
-import { ar } from '../src/i18n/ar.js';
+import { CHATS, PROFILES, PROJECTS } from '../src/components/developer/developerData.js';
+import { TEXT } from '../src/components/developer/developerText.js';
 
 test('the contact links open a chat or an email', () => {
   const link = Object.fromEntries(CHATS.map((chat) => [chat.id, chat.link]));
   assert.match(link.whatsapp, /^https:\/\/wa\.me\/\d+$/);
-  assert.equal(link.email, `mailto:${EMAIL}`);
-  for (const url of [...PROFILES.map((p) => p.link), link.telegram, SOURCE_URL, ACADEMY.site]) assert.equal(new URL(url).protocol, 'https:');
+  assert.match(link.email, /^mailto:\S+@\S+$/);
+  for (const url of [...PROFILES.map((p) => p.link), link.telegram, ...PROJECTS.map((p) => p.site)]) assert.equal(new URL(url).protocol, 'https:');
 });
 
 test('every link has its text in each language', () => {
-  for (const { developer } of [en, bn, ar]) {
-    for (const { id } of [...CHATS, ...PROFILES]) assert.ok(developer.links[id], id);
+  for (const lang of ['en', 'bn', 'ar']) {
+    for (const { id } of [...CHATS, ...PROFILES]) assert.ok(TEXT[lang].links[id], `${lang} ${id}`);
   }
+});
+
+test('projects open their live site, not the code', () => {
+  for (const { site } of PROJECTS) assert.notEqual(new URL(site).hostname, 'github.com');
 });
