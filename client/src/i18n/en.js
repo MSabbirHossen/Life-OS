@@ -2106,7 +2106,7 @@ export const en = {
     dataOwnershipSubtitle: 'Download a copy of everything',
     exportAllDataBtn: 'Download',
     aboutTheCreator: 'About',
-    aboutTheCreatorSubtitle: 'Made by MS Hossen',
+    aboutTheCreatorSubtitle: 'Made by Md. Sabbir Hossen',
     savedSuccessfully: 'Saved',
     customCurrencyCode: 'Currency code (3 letters)',
     customCurrencyOption: 'Other currency code…',

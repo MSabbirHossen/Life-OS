@@ -2106,7 +2106,7 @@ export const bn = {
     dataOwnershipSubtitle: 'সবকিছুর একটি কপি নামিয়ে রাখুন',
     exportAllDataBtn: 'ডাউনলোড',
     aboutTheCreator: 'পরিচিতি',
-    aboutTheCreatorSubtitle: 'নির্মাতা: এমএস হোসাইন',
+    aboutTheCreatorSubtitle: 'নির্মাতা: মো. সাব্বির হোসেন',
     savedSuccessfully: 'সংরক্ষিত হয়েছে',
     customCurrencyCode: 'মুদ্রার কোড (৩ অক্ষর)',
     customCurrencyOption: 'অন্য মুদ্রার কোড…',
