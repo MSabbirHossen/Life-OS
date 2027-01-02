@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CHATS, PROFILES, PROJECTS } from '../src/components/developer/developerData.js';
+import { CHATS, PROFILES, PROJECTS, messageLink } from '../src/components/developer/developerData.js';
 import { TEXT } from '../src/components/developer/developerText.js';
 
 test('the contact links open a chat or an email', () => {
@@ -18,4 +18,14 @@ test('every link has its text in each language', () => {
 
 test('projects open their live site, not the code', () => {
   for (const { site } of PROJECTS) assert.notEqual(new URL(site).hostname, 'github.com');
+});
+
+test('a message keeps its lines and signs in both apps', () => {
+  const message = 'সালাম & hello?\nSecond line';
+  const whatsapp = new URL(messageLink('https://wa.me/880', 'Message from X', message));
+  assert.equal(whatsapp.searchParams.get('text'), `Message from X\n\n${message}`);
+  const email = new URL(messageLink('mailto:a@b.co', 'Message from X', message));
+  assert.equal(email.pathname, 'a@b.co');
+  assert.equal(email.searchParams.get('subject'), 'Message from X');
+  assert.equal(email.searchParams.get('body'), message.replace('\n', '\r\n'));
 });
