@@ -1,5 +1,6 @@
 export const TEXT = {
   en: {
+    name: 'Md. Sabbir Hossen',
     role: 'Full-stack developer · Maker of Life OS',
     location: 'Madinah, Saudi Arabia · Originally from Dinajpur, Bangladesh',
     overview: 'Overview',
@@ -34,6 +35,7 @@ export const TEXT = {
     },
   },
   bn: {
+    name: 'মো. সাব্বির হোসেন',
     role: 'ওয়েব ডেভেলপার · Life OS-এর নির্মাতা',
     location: 'মদিনা, সৌদি আরব · মূল নিবাস: দিনাজপুর, বাংলাদেশ',
     overview: 'সংক্ষিপ্ত পরিচিতি',
@@ -68,6 +70,7 @@ export const TEXT = {
     },
   },
   ar: {
+    name: 'محمد صبير حسين',
     role: 'مطوّر ويب متكامل · صانع Life OS',
     location: 'المدينة المنورة، المملكة العربية السعودية · الأصل من ديناجبور، بنغلاديش',
     overview: 'نبذة مختصرة',

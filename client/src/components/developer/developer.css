@@ -79,6 +79,12 @@
   letter-spacing: -0.02em;
 }
 
+/* Bangla and Arabic letters join up and stand taller. */
+.dev-info:not(:lang(en)) h1 {
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+
 .dev-info .dev-head p {
   color: var(--dev-muted);
   font-size: calc(1rem * var(--dev-scale));

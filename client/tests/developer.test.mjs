@@ -10,6 +10,12 @@ test('the contact links open a chat or an email', () => {
   for (const url of [...PROFILES.map((p) => p.link), link.telegram, ...PROJECTS.map((p) => p.site)]) assert.equal(new URL(url).protocol, 'https:');
 });
 
+test('the name is written in the script of each language', () => {
+  assert.match(TEXT.en.name, /^[A-Za-z. ]+$/);
+  assert.match(TEXT.bn.name, /^[\p{Script=Bengali}. ]+$/u);
+  assert.match(TEXT.ar.name, /^[\p{Script=Arabic} ]+$/u);
+});
+
 test('every link has its text in each language', () => {
   for (const lang of ['en', 'bn', 'ar']) {
     for (const { id } of [...CHATS, ...PROFILES]) assert.ok(TEXT[lang].links[id], `${lang} ${id}`);

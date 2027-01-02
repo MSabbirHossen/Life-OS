@@ -1,7 +1,6 @@
 // Who made this, and where to reach them. The same list is in every project of
 // Md. Sabbir Hossen, so change it everywhere. The texts are in developerText.
 
-export const DEVELOPER_NAME = 'Md. Sabbir Hossen';
 export const APP_NAME = 'Life OS';
 
 // `path` is the brand's mark on a 24 × 24 grid; a globe is drawn without one.
